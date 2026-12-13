@@ -1025,3 +1025,18 @@ class WeatherKrRegistryTests(unittest.TestCase):
         self.assertEqual(len(LIVE),21)
         self.assertTrue(all(name.startswith("kma_") and callable(handler) for name,handler in LIVE.items()))
         self.assertIs(LIVE["kma_tsunami"],live_tsunami)
+
+
+class WeatherKrRegistrationTests(unittest.TestCase):
+    def test_registration(self):
+        import kma
+        from weather_kr import hooks,hub,usage
+        from weather_kr.tsunami.service import tsunami_state
+        self.assertIs(kma.conf,hooks.conf)
+        self.assertIs(kma.attach,hooks.attach)
+        self.assertIs(kma.hub_text,hub.hub_text)
+        self.assertIs(kma.usage,usage.usage)
+        self.assertIs(kma.tsunami_state,tsunami_state)
+        self.assertEqual([r.path for r in kma.router.routes],[
+            "/kma/usage","/kma/catalog","/kma/item/{item_id}","/kma/call/{item_id}","/kma/tsunami",
+        ])

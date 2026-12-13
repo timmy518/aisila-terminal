@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1285 — 2026-12-14
+
+### Changed
+
+- Kept KMA route registration and compatibility exports at the entry point. Verified five route paths and the functions used by other modules.
+
 ## 0.1.1284 — 2026-12-14
 
 ### Changed
