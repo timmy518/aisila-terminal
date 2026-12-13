@@ -1,11 +1,9 @@
 """소셜 계정 목록."""
-from social.platforms import BSKY, TG, TRUTH
+from social.platforms import BSKY, TG
+from social.sources.figures import FIGURES
 
 FEEDS_SOCIAL = [
-    ("Devin Nunes (트루스소셜)", TRUTH + "107777378958166346/statuses?exclude_replies=true&limit=20", "en", "figures", 1800),
-    ("Donald J. Trump", TRUTH + "107780257626128497/statuses?exclude_replies=true&limit=20", "en", "figures", 300),
-    ("White House (트루스소셜)", TRUTH + "113686491998750334/statuses?exclude_replies=true&limit=20", "en", "figures", 600),
-    ("연준 연설", "https://www.federalreserve.gov/feeds/speeches.xml", "en", "figures", 1800),
+    *FIGURES,
 #     ("Віталій Кличко", TG + "vitaliy_klitschko", "uk", "alert", 900),
 #     ("Мария Захарова", TG + "mariavladimirovnazakharova", "ru", "alert", 900),
 #     ("러시아 국방부", TG + "mod_russia", "ru", "alert", 900),

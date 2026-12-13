@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1486 — 2026-12-14
+
+### Changed
+
+- Moved public figure feeds to social.sources.figures. Verified source order, item counts and active platforms in each edition.
+
 ## 0.1.1485 — 2026-12-14
 
 ### Changed

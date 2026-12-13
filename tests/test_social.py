@@ -159,3 +159,17 @@ class SocialRoutesTests(unittest.TestCase):
             self.assertEqual(result["counts"]["matched"], 2)
             self.assertEqual(result["counts"]["total"], 3)
             translate.assert_called_once_with(["A"])
+
+
+class SocialSourcesFiguresTests(unittest.TestCase):
+    def test_figures(self):
+        from social.sources.figures import FIGURES
+        from social.catalog import FEEDS_SOCIAL
+        from social.platforms import TG
+        import main
+        public=len(main.app.routes)==81
+        expected=[row for row in FEEDS_SOCIAL if row[3]=="figures"]
+        self.assertEqual(FIGURES,expected)
+        self.assertEqual(len(expected),4 if public else 4)
+        self.assertEqual(sum(url.startswith(TG) for _,url,_,_,_ in expected),0 if public else 0)
+        self.assertTrue(all(name and lang and delay>0 for name,_,lang,_,delay in expected))
