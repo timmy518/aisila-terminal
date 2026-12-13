@@ -1,4 +1,5 @@
 """뉴스·소셜 번역 순서."""
+from translation.audience import audience_tools
 from translation.title_sources import title_sources
 from translation.local_titles import keep_local
 from translation.queue import pending_titles
@@ -9,12 +10,11 @@ from concurrent.futures import ThreadPoolExecutor
 import secret_vault
 from markets.settings import settings
 from translation.apps_script import _translate_gas, _translate_gas_mixed
-from translation.batches import TR_PER_PASS, _tr_chunks
+from translation.batches import TR_PER_PASS
 from translation.cache import _tr_cache, _tr_save
 from translation.claude import claude_tr
 from translation.engines import TR, _haiku_only, _tr_fail, _tr_ok, _tr_ready
 from translation.gemini import GEMINI_MODELS, _translate_gemini
-from translation.prompts import TR_PROMPT, TR_PROMPT_SOCIAL
 from translation.retry_policy import TR_CLAUDE_NO_MAX, TR_CLAUDE_PAR
 
 def _translate_pending(titles, limit=TR_PER_PASS):
@@ -33,8 +33,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
         todo = pending_titles(titles, cache, giveup, no, only, now, limit)
         todo = keep_local(todo, new)
         lang_of, market_titles, social = title_sources()
-        prompt_of = lambda chunk: TR_PROMPT_SOCIAL if chunk[0] in social else TR_PROMPT
-        split = lambda ts: _tr_chunks([t for t in ts if t not in social]) + _tr_chunks([t for t in ts if t in social])
+        prompt_of, split = audience_tools(social)
         rest = list(todo)
         # ① Claude
         if _tr_ready(conf)[:1] == ["claude"]:

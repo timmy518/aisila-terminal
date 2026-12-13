@@ -239,3 +239,14 @@ class TranslationTitleSourcesTests(unittest.TestCase):
             self.assertEqual(m.title_sources(),({"market":"en","other":"fr"},{"market"},{"other"}))
             m.NEWS_ALL["items"]=[dict(title="all",lang="es")]
             self.assertEqual(m.title_sources()[0],{"all":"es","other":"fr"})
+
+
+class TranslationAudienceTests(unittest.TestCase):
+    def test_audience(self):
+        from translation.audience import audience_tools
+        from translation.prompts import TR_PROMPT, TR_PROMPT_SOCIAL
+        prompt,split=audience_tools({"post","reply"})
+        groups=split(["post","one","two","reply"])
+        self.assertEqual(groups,[["one","two"],["post","reply"]])
+        self.assertEqual([prompt(g) for g in groups],[TR_PROMPT,TR_PROMPT_SOCIAL])
+        self.assertEqual(split([]),[])

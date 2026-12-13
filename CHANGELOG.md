@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1472 — 2026-12-14
+
+### Changed
+
+- Moved news and social translation batching to translation.audience. Checked news-first ordering and the prompt for each content type.
+
 ## 0.1.1471 — 2026-12-14
 
 ### Changed
