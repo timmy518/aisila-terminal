@@ -1,22 +1,25 @@
-"""국가교통정보센터(openapi.its.go.kr) 호출의 달 단위 셈과 멈춤 — 2026-10-16, API별로 고침 2026-10-17.
+"""국가교통정보센터 사용량 관리.
 
-열쇠(its_kr_key) 하나를 여럿이 같이 쓴다: 관제 지도의 레이어(atlas.py · its_feeds.py, 'map'), 길 찾기의 실시간 교통·가변 속도제한·교통예측(nav_kr.py, 'nav'),
-CCTV 연구의 영상 모으기(내 PC의 스크립트가 NAS를 거쳐 부른다, 'cctv'). 2026-10-15 밤 그쪽의 '월간 API 호출 한도'를 넘겨 셋이 함께 멈췄다.
-2026-10-16 사용자가 월 10만 건으로 늘렸다. 그쪽 인증키 화면(2026-10-17 사용자가 보여 줌)에 따르면 **한도는 API마다 따로 10만 건**이다
-(교통소통정보 · 돌발상황정보 · CCTV 화상자료 · 교통예측정보 · VDS · VMS · 주의운전구간 · VSL · 위험물질 운송차량 사고정보 · 재난상황정보). 그래서:
-  - 이달(한국 시각) 호출 수를 API별로, 그리고 쓰는 곳별로 센다 → data/its_usage.json (5초마다·꺼질 때). 달이 바뀌면 0부터.
-  - 한도는 settings.json 의 its_month_limit (없으면 100,000 — API마다 같은 값). 그 API의 이달 호출이 90%에 닿으면 영상 모으기('cctv')부터 멈추고,
-    99%에서 지도·길 찾기도 멈춘다 — 지도와 길 찾기가 월말 전에 끊기지 않게.
-  - 이 셈은 이 서버가 켜진 뒤부터만 안다. 그 전에 쓴 몫은 settings.json 의 its_month_seed 로 맞춘다:
-    {"month": "2026-10", "at": "2026-10-17 23:00", "cctvInfo": 1091, ...} — 그쪽 화면의 숫자를 그 시각에 적은 것. 그 시각(시 단위) 뒤로 센 것을 더한다.
-  - 그쪽이 '월간 한도 초과'(resultCode 4001)라고 답하면 그 API를 한 시간 동안 부르지 않고, 그 뒤 한 번 다시 묻는다
-    (우리 셈과 그쪽 셈이 달라도 헛호출을 줄이고, 증설이 승인되면 한 시간 안에 저절로 풀린다).
-열쇠 값은 다루지 않는다 — 세고 막기만 한다."""
-from traffic_kr.errors import QuotaStop, REFUSED_TEXT
-from traffic_kr.settings import limit, seed
-from traffic_kr.totals import used
-from traffic_kr.debit import take
-from traffic_kr.refusal import is_refusal
+관제 등 외부 요청을 보내는 쪽에서 take를 먼저 호출한다.
+월별 기록은 traffic_kr.ledger, 용도 및 API별 기준은 traffic_kr.limits,
+운영자가 입력한 사용량의 합산은 traffic_kr.totals에서 처리한다.
+"""
 from traffic_kr.cooldown import refused
+from traffic_kr.debit import take
+from traffic_kr.errors import QuotaStop, REFUSED_TEXT
+from traffic_kr.refusal import is_refusal
+from traffic_kr.settings import limit, seed
 from traffic_kr.summary import status
+from traffic_kr.totals import used
 
+__all__ = [
+    "QuotaStop",
+    "REFUSED_TEXT",
+    "is_refusal",
+    "limit",
+    "refused",
+    "seed",
+    "status",
+    "take",
+    "used",
+]

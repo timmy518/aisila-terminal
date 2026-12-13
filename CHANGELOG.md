@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1298 — 2026-12-14
+
+### Changed
+
+- Kept traffic quota entry points and verified identity of shared functions and exceptions.
+
 ## 0.1.1297 — 2026-12-14
 
 ### Changed

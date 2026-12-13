@@ -158,3 +158,14 @@ class TrafficKrSummaryTests(unittest.TestCase):
             self.assertEqual(report["api"]["trafficInfo"]["resting_min"],2)
             self.assertEqual(report["api"]["eventInfo"]["counted"],0)
             self.assertEqual(report["today"],0)
+
+
+class TrafficKrItsQuotaTests(unittest.TestCase):
+    def test_its_quota(self):
+        import its_quota as q
+        from traffic_kr import debit,summary,errors,refusal,cooldown
+        self.assertIs(q.take,debit.take)
+        self.assertIs(q.status,summary.status)
+        self.assertIs(q.QuotaStop,errors.QuotaStop)
+        self.assertIs(q.is_refusal,refusal.is_refusal)
+        self.assertIs(q.refused,cooldown.refused)
