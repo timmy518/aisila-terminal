@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1009 — 2026-12-13
+
+### Changed
+
+- Moved Korean map stream state to `kmap.state`. Verified independent viewer and tick state and the retention settings.
+
 ## 0.1.1008 — 2026-12-13
 
 ### Changed

@@ -176,3 +176,11 @@ class KmapQuoteCacheTests(unittest.TestCase):
             self.assertEqual(c._cached(c.QUOTES, "key", 30, load), (0, 5))
             load.assert_called_once_with()
             self.assertEqual(c.HIST["key"], (0, 8))
+
+
+class KmapStateTests(unittest.TestCase):
+    def test_state(self):
+        from kmap import state as s
+        self.assertEqual((s.VIEW_TTL, s.REST_BATCH, s.TICK_MAX), (30, 200, 6000))
+        self.assertIsNot(s.TICKS["rows"], s.LIVE["last"])
+        self.assertIn("seq", s.TICKS)
