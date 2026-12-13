@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.846 — 2026-12-13
+
+### Changed
+
+- Extract cash-flow insurance labels. Preserved the displayed units and existing calculations.
+
 ## 0.1.845 — 2026-12-13
 
 ### Changed

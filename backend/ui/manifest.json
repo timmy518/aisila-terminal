@@ -227,6 +227,7 @@
     "cashflow/simulation/summary.js",
     "cashflow/simulation/breakdown.js",
     "cashflow/simulation/tax_status.js",
+    "cashflow/simulation/health.js",
     "cashflow/calculate.js",
     "cashflow/chart.js",
     "cashflow/tax.js",
