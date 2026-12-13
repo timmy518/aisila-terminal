@@ -187,3 +187,17 @@ class SocialSourcesAnnouncementsTests(unittest.TestCase):
         self.assertEqual(len(expected),0 if public else 8)
         self.assertEqual(sum(url.startswith(TG) for _,url,_,_,_ in expected),0 if public else 8)
         self.assertTrue(all(name and lang and delay>0 for name,_,lang,_,delay in expected))
+
+
+class SocialSourcesAnalysisTests(unittest.TestCase):
+    def test_analysis(self):
+        from social.sources.analysis import OSINT
+        from social.catalog import FEEDS_SOCIAL
+        from social.platforms import TG
+        import main
+        public=len(main.app.routes)==81
+        expected=[row for row in FEEDS_SOCIAL if row[3]=="osint"]
+        self.assertEqual(OSINT,expected)
+        self.assertEqual(len(expected),229 if public else 240)
+        self.assertEqual(sum(url.startswith(TG) for _,url,_,_,_ in expected),0 if public else 11)
+        self.assertTrue(all(name and lang and delay>0 for name,_,lang,_,delay in expected))

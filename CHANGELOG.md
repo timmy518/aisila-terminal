@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1488 — 2026-12-14
+
+### Changed
+
+- Moved open source analysis feeds to social.sources.analysis. Verified source order, item counts and active platforms in each edition.
+
 ## 0.1.1487 — 2026-12-14
 
 ### Changed
