@@ -1,4 +1,5 @@
 """종목별 재무·시세 요약."""
+from research.quote_fields import quote_fields
 from research.korean_quote import korean_quote
 from research.session_label import session_label
 from research.earnings_history import earnings_history
@@ -31,11 +32,7 @@ def load_stock_summary(sym):
         "sym": sym, "name": price.get("longName") or price.get("shortName") or sym, "ko": basic.get("stockName") if kr else (NAMES.get() or {}).get(ticker_key(sym), ""),
         "exchange": price.get("exchangeName"), "type": price.get("quoteType"), "currency": price.get("currency"), "state": state,
         "sector": prof.get("sector"), "industry": prof.get("industry"),
-        "price": _raw(price, "regularMarketPrice"), "prev": _raw(price, "regularMarketPreviousClose"), "change": _raw(price, "regularMarketChange"),
-        "pct": (_raw(price, "regularMarketChangePercent") or 0) * 100,
-        "extPrice": _raw(price, ext + "MarketPrice") if ext else None, "extPct": (_raw(price, ext + "MarketChangePercent") or 0) * 100 if ext else None, "extKind": ext,
-        "dayLow": _raw(price, "regularMarketDayLow"), "dayHigh": _raw(price, "regularMarketDayHigh"), "lo52": _raw(detail, "fiftyTwoWeekLow"), "hi52": _raw(detail, "fiftyTwoWeekHigh"),
-        "volume": _raw(price, "regularMarketVolume"), "avgVolume": _raw(detail, "averageVolume"), "marketCap": _raw(price, "marketCap"),
+        **quote_fields(price, detail, ext),
         "pe": _raw(detail, "trailingPE"), "forwardPe": _raw(detail, "forwardPE"), "eps": _raw(stats, "trailingEps"), "epsGrowth": _raw(fin, "earningsGrowth"),
         "revenue": _raw(fin, "totalRevenue"), "revenueGrowth": _raw(fin, "revenueGrowth"), "dividendYield": _raw(detail, "dividendYield"), "dividendRate": _raw(detail, "dividendRate"),
         "beta": _raw(detail, "beta"), "floatShares": _raw(stats, "floatShares"),

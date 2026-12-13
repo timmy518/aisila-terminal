@@ -606,3 +606,13 @@ class ResearchKoreanQuoteTests(unittest.TestCase):
         self.assertEqual(korean_quote(original,{},"CLOSED")[0]["regularMarketPrice"],110)
         with self.assertRaises(ValueError):
             korean_quote({},{},"")
+
+
+class ResearchQuoteFieldsTests(unittest.TestCase):
+    def test_quote_fields(self):
+        from research.quote_fields import quote_fields
+        a={"regularMarketPrice":{"raw":55},"regularMarketChangePercent":0.25,"preMarketChangePercent":{"raw":-0.15},"regularMarketVolume":42,"marketCap":770}
+        data=quote_fields(a,{"averageVolume":88},"pre")
+        self.assertEqual([data[k] for k in ("price","pct","extPct","volume","avgVolume","marketCap")],[55,25,-15,42,88,770])
+        self.assertIsNone(quote_fields({},{},"")["extPct"])
+        self.assertEqual(quote_fields({},{},"")["pct"],0)

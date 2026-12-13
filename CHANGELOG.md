@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1531 — 2026-12-14
+
+### Changed
+
+- Moved stock price and volume fields to research.quote_fields. Checked regular and extended percentages, volume, capitalization and absent prices.
+
 ## 0.1.1530 — 2026-12-14
 
 ### Changed
