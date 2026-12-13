@@ -15,33 +15,19 @@
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
 import math
 import time
-from datetime import datetime, timezone
 
 from fastapi import APIRouter
 from coastal.japan.areas import areas
-from coastal.japan.client import HTTP
 from coastal.japan.state import LOCK
 from coastal.japan.codes import EAST_SEA
 from coastal.japan.bulletins import tsunami_state
 from coastal.japan.layer import layer_tsunami
 from coastal.buoys.stations import DART, STALE_H
+from coastal.buoys.read import dart_one
 
 router = APIRouter(prefix="/jp/quake")
 # ---------------------------------------------------------------- NOAA DART 부표
-DART_URL = "https://www.ndbc.noaa.gov/data/realtime2/{}.dart"
 DART_CACHE = {"at": 0.0, "rows": None}
-def dart_one(sid):
-    res = HTTP.get(DART_URL.format(sid), headers={"Range": "bytes=0-8191"}, timeout=20)
-    if res.status_code not in (200, 206): raise RuntimeError(f"HTTP {res.status_code}")
-    rows = []
-    for line in res.text.splitlines():
-        t = line.split()
-        if len(t) < 8 or t[0].startswith("#"): continue
-        try: rows.append((int(datetime(int(t[0]), int(t[1]), int(t[2]), int(t[3]), int(t[4]), int(t[5]), tzinfo=timezone.utc).timestamp()), int(t[6]), float(t[7])))  # 파일 시각은 UTC
-        except ValueError: continue  # 잘린 마지막 줄 등
-    return sorted(rows)
-
-
 def dart_eval(rows):
     """→ (마지막 시각, 형태, 수심 m, 편차 cm, 이벤트 시작). 형태: 1 = 15분(평소), 2 = 1분, 3 = 15초(이벤트 모드)"""
     if not rows: return None

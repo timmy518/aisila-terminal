@@ -934,3 +934,18 @@ class CoastalBuoysStationsTests(unittest.TestCase):
         for code,(lat,lon,name) in DART.items():
             self.assertTrue(code.isdigit() and name)
             self.assertTrue(-180<=lon<=180 and -90<=lat<=90)
+
+
+class CoastalBuoysReadTests(unittest.TestCase):
+    def test_read(self):
+        from coastal.buoys import read as m
+        from unittest.mock import patch
+        with patch.object(m,"HTTP") as client:
+            response=client.get.return_value
+            response.status_code=206
+            response.text="# rows\n1970 01 01 00 01 00 1 100.0\n1970 01 01 00 00 00 3 101\nbad row"
+            self.assertEqual(m.dart_one("sample"),[(0,3,101.0),(60,1,100.0)])
+            self.assertEqual(client.get.call_args.kwargs["headers"]["Range"],"bytes=0-8191")
+            response.status_code=404
+            with self.assertRaisesRegex(RuntimeError,"HTTP 404"):
+                m.dart_one("sample")

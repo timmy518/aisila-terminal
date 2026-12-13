@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1391 — 2026-12-14
+
+### Changed
+
+- Moved DART observation retrieval to `coastal.buoys.read`. Checked partial content, ignored incomplete lines and verified chronological UTC output.
+
 ## 0.1.1390 — 2026-12-14
 
 ### Changed
