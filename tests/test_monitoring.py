@@ -823,3 +823,15 @@ class MonitoringSpaceOrbitsTests(unittest.TestCase):
             os.utime(Path(temp, "tle_stations.json"), (0, 0))
             send.return_value.text = ""
             self.assertEqual(o.live_sats({}), dict(one, old=True))
+
+
+class MonitoringSpaceScheduleTests(unittest.TestCase):
+    def test_schedule(self):
+        from monitoring.space import schedule as s
+        from unittest.mock import patch
+        with patch.object(s, "fetch") as send, patch.object(s, "cached", side_effect=lambda k, t, make: make()):
+            send.return_value.json.return_value = {"results": [{}, {"name": "Demo", "pad": {"latitude": 1, "longitude": 2},
+                                                             "mission": {"description": "a" * 500}}]}
+            row, = s.live_launches({})["rows"]
+            self.assertEqual(row[:3], [2, 1, "Demo"])
+            self.assertEqual(len(row[-1]), 300)

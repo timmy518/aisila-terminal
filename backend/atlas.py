@@ -67,6 +67,7 @@ from monitoring.weather.fires import live_fires
 from monitoring.weather.radar import live_radar
 from monitoring.locations.outages import live_outages
 from monitoring.space.orbits import live_sats
+from monitoring.space.schedule import live_launches
 router = APIRouter(prefix="/atlas")
 register_datasets()
 # ================================================================ 항공
@@ -531,18 +532,6 @@ def live_hot_airports(q):
         rows.sort(key=lambda r: -r[6])
         return table(["lon", "lat", "name", "iata", "air", "ground", "n"], rows[:200], ts=world.get("ts"), every=max(60, world.get("every") or 60))
     return cached(f"hot_airports:{world.get('ts')}", 600, make)
-
-
-def live_launches(q):
-    def make():
-        rows = []
-        for r in fetch("https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=25", timeout=40).json().get("results") or []:
-            pad = r.get("pad") or {}
-            if num(pad.get("latitude")) is None: continue
-            rows.append([round(float(pad["longitude"]), 3), round(float(pad["latitude"]), 3), r.get("name") or "", (r.get("status") or {}).get("name") or "", stamp((r.get("net") or "")[:19], "%Y-%m-%dT%H:%M:%S"),
-                         (pad.get("location") or {}).get("name") or pad.get("name") or "", (r.get("launch_service_provider") or {}).get("name") or "", ((r.get("mission") or {}).get("description") or "")[:300]])
-        return table(["lon", "lat", "name", "status", "ts", "place", "who", "text"], rows)
-    return cached("launches", 3600, make)
 
 
 def live_gpsjam(q):

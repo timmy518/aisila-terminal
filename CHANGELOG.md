@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.754 — 2026-12-13
+
+### Changed
+
+- Moved spaceflight schedule display to `monitoring.space.schedule`. Tested missing positions and the description length limit with a fictional schedule.
+
 ## 0.1.753 — 2026-12-13
 
 ### Changed
