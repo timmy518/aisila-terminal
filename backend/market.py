@@ -59,6 +59,7 @@ from events.weekly import CALENDAR
 from events.nasdaq import _nasdaq
 from events.economy import _econ_day
 from events.earnings import EARNINGS_MIN_CAP, _earn_day
+from events.watchlist import WATCH_ETFS, _div_watched
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -76,10 +77,6 @@ router = APIRouter(prefix="/api/mkt")
 
 # ---------------------------------------------------------------- 달력: 경제일정·실적 발표·배당락·액면분할 (나스닥 일정표 · 배당락·분할은 Massive 로 보탬)
 
-# 배당락·분할을 챙길 ETF. 개별 종목은 S&P 500 구성 종목만 본다
-WATCH_ETFS = {"SCHD", "JEPI", "JEPQ", "VYM", "VIG", "DGRO", "DVY", "HDV", "SPYD", "NOBL", "SPY", "VOO", "IVV", "VTI", "QQQ", "QQQM",
-              "DIA", "IWM", "TLT", "IEF", "BND", "AGG", "LQD", "HYG", "SOXX", "SMH", "XLK", "XLF", "XLE", "XLV"}
-
 # 날짜별로 받아 쌓는 저장소. 지난 날짜는 한 번만 받고 앞으로의 날짜만 주기적으로 다시 받는다.
 # 처음 채울 때 요청이 100번 넘게 나가므로 뒤에서 받고, 화면에는 그때까지 받은 것을 먼저 준다
 CAL = {"econ": {}, "earn": {}, "div": {}, "splits": [], "ts": 0.0, "busy": False}
@@ -88,14 +85,6 @@ CAL = {"econ": {}, "earn": {}, "div": {}, "splits": [], "ts": 0.0, "busy": False
 # 열쇠는 .env 의 POLYGON_API_KEY(main.py 현금흐름 계산과 같은 열쇠) — 없거나 못 받으면 지금처럼 나스닥 것만 나간다.
 MASSIVE_API = "https://api.massive.com"
 CAL_EXTRA = {"div": [], "splits": [], "ts": 0.0, "tried": 0.0, "error": None, "calls": 0}  # calls: 서버가 뜬 뒤 Massive 를 부른 횟수
-
-
-def _div_watched():
-    """배당락·분할을 챙길 종목: S&P 500 구성 종목과 주요 ETF. 반환: {맞춤 키: 표시 이름}
-    (10-28 이름 바꿈: 예전엔 _watched 였는데 아래 시세 쪽 _watched(목록)가 같은 이름으로 덮어써서, 배당·분할 일정이 목록을 사전처럼 쓰다 비거나 오류가 났다)"""
-    names = {ticker_key(s["sym"]): s["name"] for s in (CONSTITUENTS.get() or [])}
-    names.update({etf: "" for etf in WATCH_ETFS if etf not in names})
-    return names
 
 
 def _cal_us_date(text):

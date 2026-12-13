@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.82 — 2026-12-13
+
+### Changed
+
+- Moved corporate action watchlists to `events.watchlist`. Checked index and ETF watchlist merging.
+
 ## 0.1.81 — 2026-12-13
 
 ### Changed

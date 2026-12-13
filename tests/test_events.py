@@ -53,3 +53,14 @@ class EventsEarningsTests(unittest.TestCase):
             data = e._earn_day(date(2026, 1, 1))
             self.assertEqual([r["cap"] for r in data], [10**11, 10**10])
             self.assertEqual(data[0]["time"], "장전")
+
+
+class EventsWatchlistTests(unittest.TestCase):
+    def test_watchlist(self):
+        from events import watchlist as w
+        from unittest.mock import patch
+        etf = next(iter(w.WATCH_ETFS))
+        with patch.object(w.CONSTITUENTS, "get", return_value=[{"sym": "BRK-B", "name": "A"}, {"sym": etf, "name": "B"}]):
+            out = w._div_watched()
+            self.assertEqual((out["BRKB"], out[etf]), ("A", "B"))
+            self.assertTrue(set(w.WATCH_ETFS).issubset(out))
