@@ -22,3 +22,18 @@ class VaultStoreFormatTests(unittest.TestCase):
         self.assertNotEqual(f._aad("first"),f._aad("second"))
         self.assertEqual(f._aad("first"),b"aisila-vault:v1:first")
         self.assertEqual(datetime.fromisoformat(f._now_iso()).utcoffset(),timedelta(hours=9))
+
+
+class VaultStorePathsTests(unittest.TestCase):
+    def test_paths(self):
+        import secret_vault as v
+        from vault_store import paths as p
+        from unittest.mock import patch
+        from pathlib import Path
+        self.assertIs(v.data_dir,p.data_dir)
+        with patch.dict(p.os.environ,AISILA_MASTER_KEY_FILE=" sample.key ",AISILA_VAULT_FILE=" sample.json "):
+            self.assertEqual(v.master_key_path(),"sample.key")
+            self.assertEqual(v.vault_path(),"sample.json")
+        with patch.dict(p.os.environ,AISILA_MASTER_KEY_FILE="",AISILA_VAULT_FILE="",TERMINAL_DATA_DIR=""),patch.object(p.os.path,"isfile",return_value=True):
+            self.assertEqual(v.master_key_path(),p.CONTAINER_MASTER_PATH)
+            self.assertEqual(Path(v.vault_path()),Path(p.BASE)/"data"/"secrets.enc.json")

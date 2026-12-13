@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.414 — 2026-12-13
+
+### Changed
+
+- Moved vault path resolution to `vault_store.paths`. Checked application, container and environment path precedence without reading key files.
+
 ## 0.1.413 — 2026-12-13
 
 ### Changed
