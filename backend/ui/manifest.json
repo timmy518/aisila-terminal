@@ -109,6 +109,7 @@
     "terminal/news/archive.js",
     "terminal/tape/us.js",
     "terminal/tape/korea.js",
-    "terminal/tape/session.js"
+    "terminal/tape/session.js",
+    "terminal/tape/rotation.js"
   ]
 }
