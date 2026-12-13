@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1201 — 2026-12-14
+
+### Changed
+
+- Moved KMA file locations to `weather_kr.paths`. Checked configurable data files and resource locations relative to the backend.
+
 ## 0.1.1200 — 2026-12-14
 
 ### Changed

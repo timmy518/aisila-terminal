@@ -28,12 +28,9 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 
 import secret_vault
+from weather_kr.paths import CATALOG_FILE, SETTINGS_FILE, STN_FILE, USAGE_FILE
 
 router = APIRouter(prefix="/kma")
-BASE = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.getenv("TERMINAL_DATA_DIR") or os.path.join(BASE, "data")
-SETTINGS_FILE, USAGE_FILE = os.path.join(DATA_DIR, "settings.json"), os.path.join(DATA_DIR, "kma_usage.json")
-STN_FILE, CATALOG_FILE = os.path.join(BASE, "atlas_data", "kma_stations.json"), os.path.join(BASE, "kma_catalog.json")
 HUB = "https://apihub.kma.go.kr"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
 KST = timezone(timedelta(hours=9))
