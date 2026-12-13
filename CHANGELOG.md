@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1214 — 2026-12-14
+
+### Changed
+
+- Moved KMA values and wind directions to `weather_kr.values`. Checked missing values, subzero temperatures and angle wrapping.
+
 ## 0.1.1213 — 2026-12-14
 
 ### Changed

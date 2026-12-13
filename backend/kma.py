@@ -33,6 +33,7 @@ from weather_kr.quota import book, spent
 from weather_kr.usage import usage
 from weather_kr.transport import CGI, HTTP, HUB, HUB_GAP, HUB_LAST, HUB_LINE, T01, UA
 from weather_kr.text import by_comma, by_space, data_lines, text_of
+from weather_kr.values import f, temp, turn
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -77,15 +78,6 @@ def hub_text(path, params=None, tag="etc", cap=8_000_000):
 
 
 # ---------------------------------------------------------------- 글 읽기 도구
-def f(x, low=-0.5):
-    """숫자로. low 이하(기상청의 '자료 없음' 표시: -9, -99, -999 …)이면 None. 음수가 있을 수 있는 값(기온)은 low를 낮춰 부른다"""
-    try: v = float(x)
-    except (TypeError, ValueError): return None
-    return None if v != v or v <= low else v
-
-
-def temp(x): return f(x, -90.0)
-def turn(wd): return None if wd is None else round((wd + 180) % 360, 1)  # 바람이 불어 가는 쪽 (화살표를 돌릴 각도)
 def table(cols, rows, **extra): return {"cols": cols, "rows": rows, **{k: v for k, v in extra.items() if v not in ("", None)}}
 def odd(text, rows):
     """자료 줄을 하나도 못 읽었을 때 응답 앞머리를 알림으로 (꼴이 바뀌었거나 그 시각의 자료가 아직 없을 때 원인을 볼 수 있게)"""

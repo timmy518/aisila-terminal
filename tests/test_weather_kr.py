@@ -182,3 +182,15 @@ class WeatherKrTextTests(unittest.TestCase):
             self.assertEqual(text_of("관측".encode(encoding)),"관측")
         self.assertEqual(by_space("# comment\n  a  b\n   # other\n\n"),[["a","b"]])
         self.assertEqual(by_comma("a, ,c,=,\n \n # other"),[["a","","c"]])
+
+
+class WeatherKrValuesTests(unittest.TestCase):
+    def test_values(self):
+        from weather_kr.values import f,temp,turn
+        self.assertEqual(f("1.2"),1.2)
+        for value in ("bad",None,"-9","nan"):
+            self.assertIsNone(f(value))
+        self.assertEqual(temp("-12"),-12.0)
+        self.assertIsNone(temp("-99"))
+        self.assertIsNone(turn(None))
+        self.assertEqual([turn(x) for x in (0,180,270)],[180,0,90])
