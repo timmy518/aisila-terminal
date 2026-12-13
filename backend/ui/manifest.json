@@ -90,6 +90,7 @@
     "terminal/charts/exchanges.js",
     "terminal/charts/sources.js",
     "terminal/charts/search.js",
-    "terminal/charts/live.js"
+    "terminal/charts/live.js",
+    "terminal/charts/indicators.js"
   ]
 }
