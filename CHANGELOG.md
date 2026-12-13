@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.720 — 2026-12-13
+
+### Changed
+
+- Moved New Zealand traffic camera records to monitoring.cameras.newzealand. Verified region, coordinate order and media type using a synthetic response.
+
 ## 0.1.719 — 2026-12-13
 
 ### Changed
