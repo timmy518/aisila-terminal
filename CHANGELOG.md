@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1063 — 2026-12-14
+
+### Changed
+
+- Moved lab request rules to `series_lab.request`. Checked symbols, series codes and size limits.
+
 ## 0.1.1062 — 2026-12-14
 
 ### Changed

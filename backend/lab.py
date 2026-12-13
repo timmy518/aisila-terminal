@@ -18,12 +18,9 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from series_lab.period import day_of
 from series_lab.observations import series
+from series_lab.request import BROWSER, RE_KEY
 
 router = APIRouter(prefix="/lab")
-
-BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
-RE_KEY = re.compile(r"^([a-z]{2,8}):([A-Za-z0-9^=.\-_/@&,% ]{1,120})$")
-
 
 def src_yahoo(code):
     """Yahoo 차트: 지수·종목·환율·원자재·크립토의 일봉 전체 기간 (시가·고가·저가·종가·거래량)."""

@@ -25,3 +25,13 @@ class SeriesLabObservationsTests(unittest.TestCase):
         r = series("a","",[7,0,14],[2,1,3],extra={"x":[20,10,30]})
         self.assertEqual((r["t"],r["v"],r["x"],r["freq"]),([0,7,14],[1,2,3],[10,20,30],"W"))
         self.assertEqual([series("k","n",[0,n],[1,2])["freq"] for n in (4,5,9,10,35,36,100,101)], list("DWWMMQQA"))
+
+
+class SeriesLabRequestTests(unittest.TestCase):
+    def test_request(self):
+        from series_lab.request import RE_KEY, BROWSER
+        self.assertIn("User-Agent",BROWSER)
+        for key in ("yahoo:^IXIC","dbn:A/B/C","wb:KR/A.B","yahoo:ABC-A"):
+            self.assertIsNotNone(RE_KEY.fullmatch(key))
+        self.assertIsNone(RE_KEY.fullmatch("a:b"))
+        self.assertIsNone(RE_KEY.fullmatch("fred:"+"x"*121))
