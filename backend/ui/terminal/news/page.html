@@ -1,0 +1,20 @@
+    <!-- 뉴스 탭: 주제와 관계없이 모든 속보와 실시간 뉴스 (시장 탭은 증시 관련만 보여준다) -->
+    <section class="page" id="page-news">
+        <div class="macro-bar"><span id="nw-views" title="소셜·OSINT: 오픈소스 정보 계정 글만 따로 봅니다"></span><span class="sub" id="nw-view-note"></span></div>
+        <div class="panel">
+            <div class="panel-title">속보 <span class="sub" id="nw-brk-sub"></span><span class="right" id="nw-hours"></span></div>
+            <div class="news-filters"><span id="nw-brk-cat"></span><span class="sep"><span id="nw-brk-lang"></span></span></div>
+            <div class="panel-body" id="nw-brk"><div class="empty">불러오는 중...</div></div>
+        </div>
+        <div class="panel">
+            <div class="panel-title">실시간 뉴스 <span class="sub" id="nw-count"></span></div>
+            <div class="news-filters"><span id="nw-cat"></span><span class="sep"><input type="text" id="nw-q" placeholder="제목·매체 찾기" autocomplete="off" spellcheck="false"><button type="button" class="chip" id="nw-orig" title="영어 제목을 번역하지 않고 원문 그대로 봅니다">원문</button><span id="nw-lang"></span></span></div>
+            <div class="panel-body" id="nw-list"><div class="empty">불러오는 중...</div></div>
+        </div>
+        <div class="panel" id="nw-social">
+            <div class="panel-title">소셜·OSINT <span class="sub" id="nw-soc-sub"></span></div>
+            <div class="news-filters"><span id="nw-soc-grp"></span><span class="sep"><span id="nw-soc-plat"></span></span><span class="sep"><input type="text" id="nw-soc-q" placeholder="글·계정 찾기" autocomplete="off" spellcheck="false"><button type="button" class="chip" id="nw-soc-orig" title="번역하지 않고 원문 그대로 봅니다">원문</button></span></div>
+            <div class="panel-body" id="nw-soc-list"><div class="empty">불러오는 중...</div></div>
+        </div>
+    </section>
+

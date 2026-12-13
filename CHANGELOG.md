@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.267 — 2026-12-13
+
+### Changed
+
+- Moved news and social page markup to ui/terminal/news/page.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.266 — 2026-12-13
 
 ### Changed
