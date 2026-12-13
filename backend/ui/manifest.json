@@ -92,6 +92,7 @@
     "terminal/charts/search.js",
     "terminal/charts/live.js",
     "terminal/charts/indicators.js",
-    "terminal/charts/widgets.js"
+    "terminal/charts/widgets.js",
+    "terminal/charts/grid.js"
   ]
 }

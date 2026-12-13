@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.334 — 2026-12-13
+
+### Changed
+
+- Moved chart grid construction to ui/terminal/charts/grid.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.333 — 2026-12-13
 
 ### Changed
