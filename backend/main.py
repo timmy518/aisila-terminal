@@ -6,17 +6,15 @@ from fastapi.responses import HTMLResponse
 from typing import Dict, Optional
 import yfinance as yf
 import pandas as pd
-import requests
 # from bs4 import BeautifulSoup
 import os
 import re
 import time
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 import secret_vault
 from version import __version__
 from worker_lifecycle import WorkerGroup
 from cashflow.models import PortfolioRequest
+from cashflow.http import get_robust_session
 
 workers = WorkerGroup()
 app = FastAPI(title="Portfolio Cashflow Terminal API", version=__version__, lifespan=workers.lifespan)
@@ -31,17 +29,6 @@ app.add_middleware(
 
 def _polygon_key() -> str:
     return secret_vault.get_secret("POLYGON_API_KEY")
-
-def get_robust_session():
-    session = requests.Session()
-    retry = Retry(connect=3, read=3, backoff_factor=0.5, status_forcelist=[500, 502, 503, 504])
-    adapter = HTTPAdapter(max_retries=retry)
-    session.mount("https://", adapter)
-    session.headers.update({
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        "Accept": "application/json, text/html, */*"
-    })
-    return session
 
 def yahoo_price_and_dividend(symbol: str) -> tuple:
     """Yahoo 차트 API에서 (현재가, 최근 1년 주당 배당 합계)를 받는다. 못 받으면 (0.0, 0.0)"""

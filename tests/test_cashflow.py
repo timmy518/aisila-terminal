@@ -116,3 +116,13 @@ class CashflowIsolationTests(unittest.TestCase):
         self.assertEqual(first.as_dict()["total_annual_cashflow"], 100)
         self.assertEqual(second.as_dict()["total_annual_cashflow"], 0)
         self.assertEqual(second.asset_summary["domestic_breakdown"], [])
+
+
+class CashflowHttpTests(unittest.TestCase):
+    def test_http(self):
+        from cashflow.http import get_robust_session
+        with get_robust_session() as first, get_robust_session() as second:
+            self.assertIsNot(first, second)
+            retries = first.adapters["https" + "://"].max_retries
+            self.assertEqual((retries.connect, retries.read, retries.backoff_factor), (3, 3, 0.5))
+            self.assertEqual(retries.status_forcelist, [500, 502, 503, 504])
