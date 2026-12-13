@@ -601,3 +601,17 @@ class MonitoringCamerasKoreaTests(unittest.TestCase):
             result = c.live_cams_kr({"w": 125, "s": 35, "e": 130, "n": 39})
             self.assertEqual([r[3:5] for r in result["rows"]], [["hls", "sample"]] * 2)
             self.assertEqual([c.kwargs["type"] for c in request.call_args_list], ["ex", "its"])
+
+
+class MonitoringCamerasWindyTests(unittest.TestCase):
+    def test_windy(self):
+        from monitoring.cameras import windy as w
+        from unittest.mock import patch
+        with patch.object(w, "conf", return_value="demo"), patch.object(w, "fetch") as request, \
+             patch.object(w, "cached", side_effect=lambda key, ttl, fn: fn()):
+            request.return_value.json.return_value = {"webcams": [{}, {"location": {"latitude": 10, "longitude": 20},
+                                                   "images": {"current": {"thumbnail": "sample"}}}]}
+            for start, end in [(-1, 10), (999, 250)]:
+                row, = w.live_cams_windy({"r": str(start)})["rows"]
+                self.assertEqual(row[:5], [20, 10, "", "img", "sample"])
+                self.assertTrue(request.call_args.kwargs["params"]["nearby"].endswith("," + str(end)))

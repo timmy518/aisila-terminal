@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.739 — 2026-12-13
+
+### Changed
+
+- Moved Windy camera display data to `monitoring.cameras.windy`. Checked nearby radius limits, missing coordinates and thumbnail fallback.
+
 ## 0.1.738 — 2026-12-13
 
 ### Changed
