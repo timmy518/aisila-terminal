@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.65 — 2026-12-13
+
+### Changed
+
+- Moved federal funds futures projections to `macro.futures`. Checked year boundaries and the next contract as a rate anchor.
+
 ## 0.1.64 — 2026-12-13
 
 ### Changed

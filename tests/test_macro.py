@@ -75,3 +75,17 @@ class MacroRateOddsTests(unittest.TestCase):
         _range_odds(path, 4)
         self.assertEqual([row["pct"] for row in path[1]["ranges"]], [25, 50, 25])
         self.assertEqual(path[1]["ranges"][1]["lo"], 4)
+
+
+class MacroFuturesTests(unittest.TestCase):
+    def test_futures(self):
+        from macro import futures as f
+        from unittest.mock import patch
+        from datetime import datetime, timezone
+        self.assertEqual(f._next_month(2026, 12), (2027, 1))
+        with patch.object(f, "datetime") as clock, patch.object(f.FOMC_DATES, "get", return_value=["2026-12-10"]), \
+             patch.object(f, "yahoo_spark", side_effect=lambda syms, *_: {s: {"close": [96]} for s in syms}):
+            clock.now.return_value = datetime(2026, 12, 2, tzinfo=timezone.utc)
+            data = f.load_fomc()
+            self.assertEqual(data["base"], [4.0, 4.25])
+            self.assertEqual(data["path"][0]["odds"], [{"label": "동결", "pct": 100}])
