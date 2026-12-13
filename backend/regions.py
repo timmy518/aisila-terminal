@@ -53,9 +53,9 @@ from regional.intraday.market import live_market
 from regional.intraday.performance import live_perf, live_sectors
 from regional.intraday.overview import region_live
 from regional.japan.rates import jp_curve, jp_rate_rows
-from regional.eastmoney import em
 from regional.japan.indicators import jp_cards
 from regional.china.indicators import cn_cards
+from regional.china.yields import cn_yields
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -71,24 +71,6 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 일본: 재무성(국채 금리) + 이스트머니(물가·실업률) + FRED(일본은행 자산) + Yahoo
 
 # ---------------------------------------------------------------- 중국: 이스트머니(지표·국채 금리) + Yahoo
-
-CN_YIELDS = {"2년": "EMM00588704", "5년": "EMM00166462", "10년": "EMM00166466", "30년": "EMM00166469", "미국 10년": "EMG00001310"}
-
-
-def cn_yields():
-    # 게시용에서 웹 자동 수집 중지
-    # def load():
-    #     rows = em("RPTA_WEB_TREASURYYIELD", sort="SOLAR_DATE", size=260)
-    #     out = {}
-    #     for name, field in CN_YIELDS.items():
-    #         out[name] = []
-    #         for r in reversed(rows):
-    #             try: out[name].append((str(r["SOLAR_DATE"])[:10], float(r[field])))
-    #             except (TypeError, ValueError, KeyError): pass
-    #     return out
-    # return memo("cn_yields", 3600, load)
-    return {}
-
 
 def cn_curve(ctx):
     # 게시용에서 웹 자동 수집 중지

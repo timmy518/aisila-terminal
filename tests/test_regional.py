@@ -446,3 +446,20 @@ class RegionalChinaIndicatorsTests(unittest.TestCase):
                 request.assert_not_called()
             else:
                 self.assertEqual(values, ["3.00%", "3.50%"])
+
+
+class RegionalChinaYieldsTests(unittest.TestCase):
+    def test_yields(self):
+        from regional.china import yields as y
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        import main
+        rows = [{"SOLAR_DATE": "2025-01-02", y.CN_YIELDS["2년"]: 2}, {"SOLAR_DATE": "2025-01-01", y.CN_YIELDS["2년"]: 1}]
+        with patch.dict(MEMO, clear=True), patch.object(y, "em", return_value=rows) as get:
+            series = y.cn_yields()
+            if len(main.app.routes) == 81:
+                self.assertEqual(series, {})
+                get.assert_not_called()
+            else:
+                self.assertEqual(series["2년"], [("2025-01-01", 1), ("2025-01-02", 2)])
+                self.assertEqual(series["30년"], [])

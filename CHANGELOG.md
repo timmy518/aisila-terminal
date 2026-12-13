@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.662 — 2026-12-13
+
+### Changed
+
+- Moved Chinese and US yield data to `regional.china.yields`. Checked ordering, partial maturities and public source restrictions.
+
 ## 0.1.661 — 2026-12-13
 
 ### Changed
