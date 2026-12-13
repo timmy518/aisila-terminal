@@ -59,6 +59,7 @@ from broker.us_order import us_priority
 from broker.us_prices import us_rest
 from broker.us_idle import us_idle
 from broker.kr_order import kr_wanted
+from broker.kr_delivery import _send_kr
 
 router = APIRouter(prefix="/api/mkt/toss")
 # ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
@@ -66,19 +67,6 @@ router = APIRouter(prefix="/api/mkt/toss")
 # 종목마다 1초에 한 번만 넘긴다 — 그 사이 체결은 마지막 가격·시각으로 묶고 수량은 더한다(차트 거래량은 그대로 맞는다). 조용해지면 stream_loop 이 남은 것을 내보낸다
 KR_EVERY = 1.0
 KR_PEND, KR_SENT = {}, {}  # 종목 -> [가격, 시각 ms, 쌓인 수량] · 종목 -> 마지막으로 넘긴 때
-
-
-def _send_kr(rows):
-    """국내 체결 넘기기 (11-06): 한국 지도 때문에만 받는 종목은 kr_map.push(지도 전용 줄)로, 그 밖은 streaming.trades._emit(시세 합류 줄 — 예전 그대로).
-    테이프·차트와 지도에 다 든 종목은 둘 다. 지도를 안 보면 KR_ROUTE['map'] 이 비어 전부 예전처럼 시세 합류 줄로 간다"""
-    if not rows: return
-    mapc, watch, km = KR_ROUTE["map"], KR_ROUTE["watch"], sys.modules.get("kr_map")
-    if mapc and km is not None and hasattr(km, "push"):
-        km.push([r for r in rows if r[0][:6] in mapc])
-        rows = [r for r in rows if r[0][:6] not in mapc or r[0][:6] in watch]
-    if rows:
-        from streaming.trades import _emit
-        _emit(rows)
 
 
 def kr_flush(force=False):

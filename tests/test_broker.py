@@ -291,3 +291,16 @@ class BrokerKrOrderTests(unittest.TestCase):
             self.assertTrue(kr_map.router)
             self.assertEqual(m.kr_wanted(),{"000001":"000001.KS","000003":"000003.KQ"})
             self.assertEqual(m.KR_ROUTE,{"watch":{"000001"},"map":{"000001","000003"}})
+
+
+class BrokerKrDeliveryTests(unittest.TestCase):
+    def test_kr_delivery(self):
+        import kr_map
+        from broker import kr_delivery as d
+        from unittest.mock import patch
+        rows = [(f"00000{i}.KS",1,2,3,"t") for i in range(3)]
+        with patch.dict(d.KR_ROUTE, map={"000000","000001"},watch={"000001"}), patch("kmap.ticks.push") as push,patch("streaming.trades._emit") as emit:
+            self.assertTrue(kr_map.router)
+            d._send_kr(rows)
+            push.assert_called_once_with(rows[:2])
+            emit.assert_called_once_with(rows[1:])

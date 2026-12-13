@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1048 — 2026-12-14
+
+### Changed
+
+- Moved Korean trade dispatch to `broker.kr_delivery`. Checked delivery and order for map-only, shared and watch-only ticks.
+
 ## 0.1.1047 — 2026-12-14
 
 ### Changed
