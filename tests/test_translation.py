@@ -428,3 +428,17 @@ class TranslationFallbackTests(unittest.TestCase):
             self.assertEqual(m.translate_batch(None,["other"],ctx,{},{}),(False,["other"]))
             fail.assert_called_once()
             self.assertIsInstance(fail.call_args.args[1],RuntimeError)
+
+
+class TranslationFallbackPassTests(unittest.TestCase):
+    def test_fallback_pass(self):
+        from translation import fallback_pass as m
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        ctx=SimpleNamespace(conf={},lang_of={},split=lambda ts:[[t] for t in ts])
+        giveup={}
+        with patch.object(m,"_tr_ready",return_value=["gemini"]),patch.object(m,"translate_batch",side_effect=[(True,[]),(False,["b"])]) as translate,patch.object(m.time,"time",return_value=100),patch.object(m.time,"sleep") as pause:
+            m.run_fallback(["a","b","c"],ctx,giveup,{},{})
+            self.assertEqual(giveup,{"b":3700})
+            self.assertEqual(translate.call_count,2)
+            pause.assert_called_once_with(1)

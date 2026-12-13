@@ -1,18 +1,18 @@
 """뉴스·소셜 번역 순서."""
-from translation.fallback import translate_batch
-from translation.claude_pass import run_claude
-from translation.context import prepare_pass
-from translation.cooldowns import prune_cooldowns
-from translation.fallback_batches import fallback_batches
-from translation.local_titles import keep_local
-from translation.queue import pending_titles
-from translation.rejections import active_rejections
 import time
 
 from markets.settings import settings
 from translation.batches import TR_PER_PASS
 from translation.cache import _tr_cache, _tr_save
-from translation.engines import TR, _haiku_only, _tr_ok, _tr_ready
+from translation.claude_pass import run_claude
+from translation.context import prepare_pass
+from translation.cooldowns import prune_cooldowns
+from translation.engines import TR, _haiku_only, _tr_ready
+from translation.fallback_pass import run_fallback
+from translation.local_titles import keep_local
+from translation.queue import pending_titles
+from translation.rejections import active_rejections
+
 
 def _translate_pending(titles, limit=TR_PER_PASS):
     """번역 한 회차. 10-28 사용자 "소넷을 안쓰고 하이쿠단독에 어려운언어만 제미나이로":
@@ -35,13 +35,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
         # ② 제미나이 → Apps Script. 전용 모드의 미번역 제목은 원문으로 남긴다.
         if only:
             rest = []
-        engines = [n for n in _tr_ready(conf) if n != "claude"]
-        batches = fallback_batches(engines, rest, context.split, context.lang_of)
-        for i, (src, batch) in enumerate(batches):
-            if i: time.sleep(1)  # 호출 사이를 조금 띄운다 (10-28 4초→1초: 제미나이는 유료 등급 — 4초는 무료 등급의 분당 한도용이었고 소셜까지 상시 번역하니 밀렸다)
-            done, pending = translate_batch(src, batch, context, new, cache)
-            for t in pending: giveup[t] = time.time() + 3600  # 쓸 수 있는 엔진을 다 거쳐도 안 된 제목은 한 시간 쉰다 (매 회차 같은 제목에 돈을 쓰지 않게)
-            if not done: break
+        run_fallback(rest, context, giveup, new, cache)
         prune_cooldowns(giveup, now)
         if new:
             cache.update(new)

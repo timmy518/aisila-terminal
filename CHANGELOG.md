@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1485 — 2026-12-14
+
+### Changed
+
+- Moved fallback translation scheduling to translation.fallback_pass. Checked pacing, the one-hour cooldown and the stop condition after a failed batch.
+
 ## 0.1.1484 — 2026-12-14
 
 ### Changed
