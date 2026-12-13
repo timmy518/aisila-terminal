@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1550 — 2026-12-14
+
+### Changed
+
+- Moved social response retry decisions to social.response. Checked unchanged responses, throttling, missing accounts and permission failures.
+
 ## 0.1.1549 — 2026-12-14
 
 ### Changed

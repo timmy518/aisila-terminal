@@ -332,3 +332,24 @@ class SocialRequestTests(unittest.TestCase):
             self.assertNotIn("headers",get.call_args.kwargs)
             self.assertIs(m.request_posts("sample",state),get.return_value)
             get.assert_called_with("sample",headers=state["cond"],timeout=8)
+
+
+class SocialResponseTests(unittest.TestCase):
+    def test_response(self):
+        from social import response as m
+        from unittest.mock import patch,Mock
+        state={"error":"old"}
+        res=Mock(status_code=304,headers={"Retry-After":"2"})
+        self.assertTrue(m.handled_response(res,"x",state,100,60))
+        self.assertEqual(state,{"next":160,"error":None})
+        with patch.object(m,"_social_throttle",return_value=200) as pause:
+            res.status_code=429
+            self.assertTrue(m.handled_response(res,"x",state,100,60))
+            self.assertEqual(state["next"],200)
+            pause.assert_called_once_with("x","2")
+        for code,delay in [(400,21600),(401,1800),(403,1800)]:
+            res.status_code=code
+            self.assertTrue(m.handled_response(res,m.BSKY+"test/rss",state,100,60))
+            self.assertEqual(state["next"],100+delay)
+        res.status_code=200
+        self.assertFalse(m.handled_response(res,"x",state,100,60))
