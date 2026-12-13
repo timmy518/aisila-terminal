@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.26 — 2026-12-13
+
+### Changed
+
+- Moved the option provider fallback order to `options.fallback`. Checked duplicate and unknown providers and default ordering.
+
 ## 0.1.25 — 2026-12-13
 
 ### Changed

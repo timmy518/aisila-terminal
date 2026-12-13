@@ -187,3 +187,11 @@ class OptionsProvidersSpotTests(unittest.TestCase):
             self.assertEqual(spot._opt_spot("SPX", "SPX"), 88)
             self.assertEqual(get.call_count, 2)
             self.assertTrue(get.call_args_list[0].args[0].endswith("%5ESPX"))
+
+
+class OptionsFallbackTests(unittest.TestCase):
+    def test_fallback(self):
+        from unittest.mock import patch
+        from options import fallback
+        with patch.object(fallback, "settings", return_value={"options_order": ["alpaca", "none", "alpaca"]}):
+            self.assertEqual(fallback._opt_order(), ["alpaca", "marketdata", "tradytics"])
