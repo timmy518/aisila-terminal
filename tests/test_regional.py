@@ -785,3 +785,14 @@ class RegionalCryptoPremiumTests(unittest.TestCase):
             ctx = {"px": {"KRW=X": [(1, 1000)]}}
             self.assertEqual([r["value"] for r in p.premium(ctx)], ["+10.00%", "0.00%", "+10.000%"])
             self.assertEqual([r["value"] for r in p.premium(ctx)], ["0.00%", "0.00%"])
+
+
+class RegionalCryptoHashrateTests(unittest.TestCase):
+    def test_hashrate(self):
+        from regional.crypto import hashrate as h
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(h, "get") as query:
+            query.return_value.json.return_value = {"values": [{"y": 1e6}] * 30 + [{"y": 2e6}]}
+            row = h.hashrate()[0]
+            self.assertEqual((row["value"], row["chg"]), ("2 EH/s", "+100.0%"))

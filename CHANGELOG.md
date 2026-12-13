@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.690 — 2026-12-13
+
+### Changed
+
+- Moved network hashrate history to regional.crypto.hashrate. Checked units and the 30-day comparison.
+
 ## 0.1.689 — 2026-12-13
 
 ### Changed
