@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1029 — 2026-12-13
+
+### Changed
+
+- Moved broker configuration access to `broker.config`. Checked the vault lookup boundary, cached preferences and input restrictions.
+
 ## 0.1.1028 — 2026-12-13
 
 ### Changed

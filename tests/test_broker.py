@@ -60,3 +60,19 @@ class BrokerStateTests(unittest.TestCase):
         self.assertIsNot(state.SET_LOCK, state.TOKEN_LOCK)
         self.assertTrue({"value","issued","at","fail_at","revoked"} <= state.TOKEN.keys())
         self.assertIn("settings", state.STATE)
+
+
+class BrokerConfigTests(unittest.TestCase):
+    def test_config(self):
+        from broker import config as c
+        from unittest.mock import patch
+        from pathlib import Path
+        self.assertEqual(Path(c.SETTINGS_FILE),Path(c.data_dir()) / "settings.json")
+        with patch.dict(c.STATE,settings=(100, {"plain":" a "})), patch.object(c.time,"time",return_value=101), \
+             patch.object(c.secret_vault,"get_secret",return_value="stub") as lookup:
+            self.assertEqual(c.conf("plain"),"a")
+            lookup.assert_not_called()
+            self.assertEqual(c.conf("toss_client_id"),"stub")
+            lookup.assert_called_once_with("toss_client_id")
+        self.assertIsNone(c.RE_KEY_VALUE.fullmatch("a b"))
+        self.assertIsNone(c.RE_KEY_VALUE.fullmatch("a"*513))
