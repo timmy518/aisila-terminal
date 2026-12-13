@@ -7,3 +7,14 @@ class EventsTitlesTests(unittest.TestCase):
         self.assertEqual(_cal_title("Unemployment Rate"), "실업률")
         self.assertEqual(_cal_title("Unemployment Rate y/y"), "실업률 전년비")
         self.assertEqual(_cal_title("Other q/q"), "Other q/q")
+
+
+class EventsWeeklyTests(unittest.TestCase):
+    def test_weekly(self):
+        from events import weekly
+        from unittest.mock import patch
+        rows = [{"country": c, "impact": level, "date": f"2026-01-0{d}T10:00:00+00:00", "title": "Unemployment Rate"} for c, level, d in
+                [("USD", "High", 2), ("USD", "Low", 3), ("USD", "Holiday", 1), ("EUR", "Medium", 4)]]
+        with patch.object(weekly.requests, "get") as get:
+            get.return_value.json.return_value = rows
+            self.assertEqual([row["impact"] for row in weekly.load_calendar()], ["Holiday", "High"])

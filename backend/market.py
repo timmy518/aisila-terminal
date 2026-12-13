@@ -55,7 +55,7 @@ from macro.sentiment import FEARGREED
 from macro.recession import RECESSION
 from macro.history import SCORE_FILE, score_history
 from macro.routes import get_macro
-from events.titles import _cal_title
+from events.weekly import CALENDAR
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -70,17 +70,6 @@ router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 공포·탐욕
 
 # ---------------------------------------------------------------- 경제일정 (이번 주, 미국)
-
-def load_calendar():
-    res = requests.get("https://nfs.faireconomy.media/ff_calendar_thisweek.json", headers=HEADERS, timeout=8)
-    res.raise_for_status()
-    events = []
-    for e in res.json():
-        if e.get("country") != "USD" or e.get("impact") not in ("High", "Medium", "Holiday"): continue
-        events.append({"ts": int(datetime.fromisoformat(e["date"]).timestamp()), "title": _cal_title(e["title"]),
-                       "impact": e["impact"], "forecast": e.get("forecast", ""), "previous": e.get("previous", "")})
-    return sorted(events, key=lambda e: e["ts"])
-
 
 # ---------------------------------------------------------------- 달력: 경제일정·실적 발표·배당락·액면분할 (나스닥 일정표 · 배당락·분할은 Massive 로 보탬)
 
@@ -3441,7 +3430,6 @@ def load_social():
 
 # ---------------------------------------------------------------- 엔드포인트
 
-CALENDAR = Cache("경제일정", load_calendar, 3600)
 NEWS = Cache("뉴스", load_news, 30)
 SOCIAL = Cache("소셜", load_social, 60)  # 뉴스 탭 '소셜·OSINT' (10-27)
 threading.Thread(target=SOCIAL.get, daemon=True).start()  # 첫 화면 요청이 계정을 다 받을 때까지 기다리지 않게 미리

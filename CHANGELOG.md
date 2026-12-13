@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.78 — 2026-12-13
+
+### Changed
+
+- Moved the weekly event calendar to `events.weekly`. Checked currency, impact and date ordering.
+
 ## 0.1.77 — 2026-12-13
 
 ### Changed
