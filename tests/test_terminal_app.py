@@ -117,3 +117,22 @@ class TerminalAppKoreaTests(unittest.TestCase):
             register_korea(app)
             app.include_router.assert_not_called()
             notice.assert_called_once()
+
+
+class TerminalAppHttpTests(unittest.TestCase):
+    def test_http(self):
+        from fastapi import FastAPI
+        from fastapi.middleware.cors import CORSMiddleware
+        from fastapi.middleware.gzip import GZipMiddleware
+        from terminal_app.http import configure_http
+        import main
+        app=FastAPI()
+        configure_http(app)
+        gzip,cors=app.user_middleware
+        self.assertIs(gzip.cls,GZipMiddleware)
+        self.assertIs(cors.cls,CORSMiddleware)
+        self.assertEqual(gzip.kwargs["minimum_size"],1000)
+        self.assertFalse(cors.kwargs["allow_credentials"])
+        self.assertEqual(cors.kwargs["allow_origins"],["*"])
+        self.assertEqual([m.cls for m in main.app.user_middleware[-2:]],[GZipMiddleware,CORSMiddleware])
+        self.assertEqual(len(main.app.user_middleware),3)

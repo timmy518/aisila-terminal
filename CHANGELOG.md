@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1464 — 2026-12-14
+
+### Changed
+
+- Moved compression and cross-origin settings to terminal_app.http. Checked middleware order, credential policy and the compression threshold.
+
 ## 0.1.1463 — 2026-12-14
 
 ### Changed

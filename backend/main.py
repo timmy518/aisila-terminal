@@ -1,28 +1,14 @@
 from ui.pages import router as page_routes
 from cashflow.routes import router as cashflow_routes
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import HTMLResponse
-from typing import Dict, Optional
-import pandas as pd
-import os
+from fastapi import FastAPI
+from terminal_app.http import configure_http
 from version import __version__
 from worker_lifecycle import WorkerGroup
 
 workers = WorkerGroup()
 app = FastAPI(title="Portfolio Cashflow Terminal API", version=__version__, lifespan=workers.lifespan)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,  # 로그인 쿠키를 다른 사이트의 요청에 실어 보내지 못하게 (2026-10-14 사이트 전체 로그인과 함께)
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
-app.add_middleware(GZipMiddleware, minimum_size=1000)  # 뉴스 목록처럼 큰 응답은 압축해서 보낸다
+configure_http(app)
 
 import app_routes
 app_routes.install(app, workers)
