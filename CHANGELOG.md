@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.189 — 2026-12-13
+
+### Changed
+
+- Moved short interest and intraday endpoints to `research.volume_routes`. Checked provider selection and the Korean market refresh interval.
+
 ## 0.1.188 — 2026-12-13
 
 ### Changed

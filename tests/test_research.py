@@ -472,3 +472,16 @@ class ResearchDisclosuresTests(unittest.TestCase):
             with self.assertRaises(HTTPException) as error:
                 d.get_stock_insider("test", receipt="20260102000001")
             self.assertEqual(error.exception.status_code, 404)
+
+
+class ResearchVolumeRoutesTests(unittest.TestCase):
+    def test_volume_routes(self):
+        from research import volume_routes as v
+        from unittest.mock import patch
+        with patch.object(v, "research_symbol", return_value="123456.KS"), patch.object(v, "stock_cached") as cache, patch.object(v, "_kr_hours", return_value=True):
+            v.get_stock_short("abc")
+            self.assertIs(cache.call_args.args[2], v.load_stock_short)
+            v.get_stock_short("123456")
+            self.assertIs(cache.call_args.args[2], v.load_kr_short)
+            v.get_stock_intraday("123456")
+            self.assertEqual(cache.call_args.args[3](), 60)
