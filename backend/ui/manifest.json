@@ -244,6 +244,7 @@
   ],
   "lab_formula.js": [
     "lab_formula/entry.js",
-    "lab_formula/tokenize.js"
+    "lab_formula/tokenize.js",
+    "lab_formula/parser.js"
   ]
 }
