@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.835 — 2026-12-13
+
+### Changed
+
+- Extract dual-axis chart hover labels. Checked left and right values along with pointer exit.
+
 ## 0.1.834 — 2026-12-13
 
 ### Changed
