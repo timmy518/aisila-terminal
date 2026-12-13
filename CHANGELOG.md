@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1370 — 2026-12-14
+
+### Changed
+
+- Kept compatibility exports for IOC tide monitoring. Verified the shared thresholds, observation processing and alert entry points.
+
 ## 0.1.1369 — 2026-12-14
 
 ### Changed

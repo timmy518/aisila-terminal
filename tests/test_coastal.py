@@ -657,3 +657,15 @@ class CoastalIocLayerTests(unittest.TestCase):
             self.assertEqual(len(row),len(data["cols"]))
             self.assertEqual(row[2],"-2")
             self.assertEqual(row[4:7],["sample","local","Sample"])
+
+
+class CoastalIocTideTests(unittest.TestCase):
+    def test_ioc_tide(self):
+        from coastal.ioc import residuals,snapshot,candidates,layer
+        from coastal import policy
+        import ioc_tide as m
+        self.assertEqual((m.FACTOR,m.RUN_MIN),(policy.FACTOR,policy.RUN_MIN))
+        self.assertIs(m.residual,residuals.residual)
+        self.assertIs(m.suspect,candidates.suspect)
+        self.assertIs(m.state,snapshot.state)
+        self.assertIs(m.LAYERS,layer.LAYERS)

@@ -13,13 +13,23 @@
   2026-11-02 (사용자): 쓰나미 근거(규모·거리 기준의 지진 · 공식 쓰나미 정보)가 있을 때만 '쓰나미 의심 후보'(over), 없으면 '조위 이상'(anom) — 규칙은 tsunami_gate.py.
   2026-10-27 잰 p999: 일본 3.6(이시가키지마)~37.7(하코다테) · 부산 29 · 러시아 3.9(페트로파블롭스크)~24.1 · 사이판 39 cm. 노토·미나미토리시마는 그날 자료가 비어 있었다.
 빈 분: 6분 안쪽 빈칸은 앞뒤를 선으로 이어 채운다. 마지막 106분 안에 더 긴 빈칸이 있으면 그 회는 어긋남을 재지 않는다. 마지막 값이 30분 넘게 묵었으면 '늦음'(세지 않는다).
-화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다). 5분마다 39곳 = 하루 약 11,000건 + 기준 다시 재기 하루 39건."""
+화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다). 5분마다 39곳 = 하루 약 11,000건 + 기준 다시 재기 하루 39건.
 
-
-from coastal.paths import SETTINGS_FILE
-from coastal.policy import FACTOR, RUN_MIN
-from coastal.ioc.residuals import residual
-from coastal.ioc.snapshot import state
+관측소 자료 처리와 지도 표시는 coastal.ioc, 두 출처가 공유하는 계산은 coastal에서 관리한다.
+"""
 from coastal.ioc.candidates import suspect
 from coastal.ioc.layer import LAYERS
+from coastal.ioc.residuals import residual
+from coastal.ioc.snapshot import state
+from coastal.paths import SETTINGS_FILE
+from coastal.policy import FACTOR, RUN_MIN
 
+__all__ = [
+    "FACTOR",
+    "LAYERS",
+    "RUN_MIN",
+    "SETTINGS_FILE",
+    "residual",
+    "state",
+    "suspect",
+]
