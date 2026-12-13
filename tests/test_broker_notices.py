@@ -32,3 +32,27 @@ class BrokerNoticesHttpTests(unittest.TestCase):
             ex=failure.exception
             self.assertNotIn("demo",str((ex.code,ex.message,quotes.STATE["error"])))
             self.assertIn("400",ex.message)
+
+
+class BrokerNoticesStreamTests(unittest.TestCase):
+    def test_stream(self):
+        from broker.notices import response_code
+        import toss as wire
+        import toss as events
+        import json
+        from unittest.mock import patch
+        for value in ("", "HTTP/1.1 １２３", "HTTP/1.1 demo request", "HTTP/1.1 1234"):
+            self.assertEqual(response_code(value),"?")
+        with patch.object(wire.socket,"create_connection"),patch.object(wire.ssl,"create_default_context") as ctx:
+            ctx.return_value.wrap_socket.return_value.recv.return_value=b"HTTP/1.1 401 demo request\r\n\r\n"
+            with self.assertRaises(wire.TossError) as reject:
+                wire.WS("example")
+            self.assertNotIn("demo",str(reject.exception))
+            self.assertEqual(reject.exception.code,"401")
+        with patch.dict(events.STREAMS["us"]):
+            for err in ("demo",{"code":"demo","message":"demo"}):
+                events.on_frame("us",json.dumps({"type":"error","error":err}),{})
+                self.assertNotIn("demo",events.STREAMS["us"]["error"])
+                self.assertTrue(events.STREAMS["us"]["redeclare"])
+            with self.assertRaises(ConnectionError):
+                events.on_frame("us",json.dumps({"type":"error","error":{"code":"server-shutdown"}}),{})

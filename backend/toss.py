@@ -30,6 +30,8 @@
   - 미국 종목 이름은 토스가 점을 쓴다(BRK.B — Yahoo는 BRK-B). 없는 종목은 오류 없이 빠진다 (10-27 실측).
   - 이 모듈은 시세·종목·장 운영 시간 같은 조회(GET)만 부른다. 계좌·주문·조건주문은 부르지 않는다(ALLOWED 밖은 막는다).
   - 데이터 이용 정책(faq): 투자자 본인의 매매 목적에 한해 이용, 비상업이어도 제3자 배포 금지 → 사이트 전체 로그인 뒤에서만 보인다(혼자 쓰는 터미널)."""
+from broker.notices import notice_code
+from broker.notices import response_code
 from broker.notices import http_notice
 import base64
 import json
@@ -291,8 +293,8 @@ class WS:
         line = top.split(b"\r\n", 1)[0].decode("latin-1")
         if " 101" not in line:
             self.sock.close()
-            code = line.split(" ")[1] if line.count(" ") >= 1 else "?"
-            raise TossError("stream", code, "웹소켓 연결 거절: " + line[:60], hint(int(code) if code.isdigit() else 0, "ip-not-allowed" if code == "403" else "invalid-token" if code == "401" else ""))
+            code = response_code(line)
+            raise TossError("stream", code, "웹소켓 연결 거절: " + code, hint(int(code) if code.isdigit() else 0, "ip-not-allowed" if code == "403" else "invalid-token" if code == "401" else ""))
         self.sock.settimeout(2)
         self.parts, self.lock = [], threading.Lock()
 
@@ -460,8 +462,8 @@ def on_frame(kind, text, names):
         S["state"] = "받는 중"
     elif typ == "error":
         err = msg.get("error") or {}
-        code = str(err.get("code") or "")
-        S["error"] = time.strftime("%H:%M:%S") + " " + code + " " + str(err.get("message") or "")[:80]
+        code = notice_code(err.get("code") if isinstance(err, dict) else None)
+        S["error"] = time.strftime("%H:%M:%S") + " " + code
         if code == "server-shutdown": raise ConnectionError("토스 서버 배포 — 다시 붙는다")
         S["redeclare"] = True  # 선언 단위 실패는 옛 구독이 그대로 남는다(문서) → stream_loop 이 1초 뒤 다시 선언한다 (11-06, 문서 권장)
 

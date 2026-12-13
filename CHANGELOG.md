@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.455 — 2026-12-13
+
+### Fixed
+
+- Removed raw handshake and message text from broker stream errors. Verified authentication status codes and server-requested reconnects offline.
+
 ## 0.1.454 — 2026-12-13
 
 ### Fixed
