@@ -353,3 +353,13 @@ class SocialResponseTests(unittest.TestCase):
             self.assertEqual(state["next"],100+delay)
         res.status_code=200
         self.assertFalse(m.handled_response(res,"x",state,100,60))
+
+
+class SocialRecordsTests(unittest.TestCase):
+    def test_records(self):
+        from social.records import post_records
+        url="https"+"://example.org/"
+        ts="2025-01-01T00:00:00Z"
+        posts=[("title"*100,url,ts),("@sample xx",url,ts),(url,url,ts),("old",url,"2024-01-01T00:00:00Z"),("bad","other",ts),("late",url,"2026-01-01T00:00:00Z")]
+        row,=post_records(posts,"name",url,"en","sample",1735689600)
+        self.assertEqual((len(row["title"]),row["plat"],row["ts"]),(400,"rss",1735689600))

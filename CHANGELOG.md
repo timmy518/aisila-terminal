@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1551 — 2026-12-14
+
+### Changed
+
+- Moved social post display records to social.records. Checked reply and URL filtering, retention and the 400-character cap.
+
 ## 0.1.1550 — 2026-12-14
 
 ### Changed
