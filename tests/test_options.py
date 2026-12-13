@@ -68,3 +68,11 @@ class OptionsValuesTests(unittest.TestCase):
         for bad in (None, "", "nan", "inf"):
             self.assertIsNone(_f(bad))
         self.assertEqual(_opt_err(requests.Timeout("details")), "Timeout")
+
+
+class OptionsCatalogTests(unittest.TestCase):
+    def test_catalog(self):
+        from options.catalog import OPT_ROOTS, OPT_FIELDS, OPT_KEYS
+        self.assertEqual(OPT_ROOTS["SPX"], ("SPX", "SPXW"))
+        self.assertEqual(OPT_FIELDS[5:8], ["oi", "iv", "delta"])
+        self.assertEqual(set(OPT_KEYS.values()), {"marketdata", "alpaca", "tradytics"})

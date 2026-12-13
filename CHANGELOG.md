@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.17 — 2026-12-13
+
+### Changed
+
+- Moved option symbol and provider metadata to `options.catalog`. Checked weekly index contracts and field ordering.
+
 ## 0.1.16 — 2026-12-13
 
 ### Changed
