@@ -1,6 +1,6 @@
 """옵션 누락값 보완과 30일 변동성 보간."""
-import math
 
+from options.variance import interpolate_iv30
 from options.pricing import _bs_greeks, _bs_iv
 from options.maturity import years_remaining
 
@@ -37,11 +37,4 @@ def _opt_iv30(expiries, spot, when):
         k = min(both, key=lambda s: abs(s - spot))
         ivs = [v for v in (calls[k], puts[k]) if v and v > 0]
         if ivs: pts.append((T, sum(ivs) / len(ivs)))
-    if not pts: return None
-    want, lower, upper = 30 / 365, [p for p in pts if p[0] <= 30 / 365], [p for p in pts if p[0] >= 30 / 365]
-    if lower and upper:
-        (t1, v1), (t2, v2) = max(lower), min(upper)
-        if t2 <= t1: return round(v1 * 100, 2)
-        w = v1 * v1 * t1 + (v2 * v2 * t2 - v1 * v1 * t1) * (want - t1) / (t2 - t1)
-        return round(math.sqrt(max(w, 0) / want) * 100, 2)
-    return round(min(pts, key=lambda p: abs(p[0] - want))[1] * 100, 2)
+    return interpolate_iv30(pts)

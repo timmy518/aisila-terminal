@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1520 — 2026-12-14
+
+### Changed
+
+- Moved thirty-day variance interpolation to options.variance. Checked an exact thirty-day tenor, interpolation and single-sided estimates.
+
 ## 0.1.1519 — 2026-12-14
 
 ### Changed

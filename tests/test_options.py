@@ -625,3 +625,12 @@ class OptionsMaturityTests(unittest.TestCase):
             self.assertEqual(years_remaining(key,close.timestamp()),0)
             self.assertEqual(years_remaining(key,close.timestamp()-86400),1/365)
             self.assertLess(years_remaining(key,close.timestamp()+1),0)
+
+
+class OptionsVarianceTests(unittest.TestCase):
+    def test_variance(self):
+        from options.variance import interpolate_iv30
+        self.assertIsNone(interpolate_iv30([]))
+        self.assertEqual(interpolate_iv30([(30/365,0.225)]),22.5)
+        self.assertEqual(interpolate_iv30([(20/365,0.20),(40/365,0.40)]),34.64)
+        self.assertEqual(interpolate_iv30([(50/365,0.40),(45/365,0.2)]),20)
