@@ -24,3 +24,16 @@ class BrokerQuotaTests(unittest.TestCase):
             self.assertEqual(q.usage("STOCK"),0.1)
             self.assertEqual(g["hist"],[91,99])
             self.assertIsNot(g,q.group("AUTH"))
+
+
+class BrokerPacingTests(unittest.TestCase):
+    def test_pacing(self):
+        from broker import pacing as p, quota
+        from unittest.mock import patch
+        with patch.object(quota, "GROUPS",{}), patch.object(p.time,"time",return_value=100), patch.object(p.time,"sleep") as wait:
+            group = p.group("STOCK")
+            group.update(pause=104,next=102)
+            wait.side_effect = lambda delay: self.assertFalse(group["lock"].locked())
+            p.pace("STOCK")
+            wait.assert_called_once_with(4)
+            self.assertAlmostEqual(group["next"],104.25)

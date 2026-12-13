@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1026 — 2026-12-13
+
+### Changed
+
+- Moved broker request spacing to `broker.pacing`. Checked the longer delay and sleeping outside the group lock.
+
 ## 0.1.1025 — 2026-12-13
 
 ### Changed
