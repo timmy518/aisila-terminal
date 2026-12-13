@@ -38,14 +38,11 @@ from coastal.residuals import residual
 from coastal.description import how
 from coastal.korea.stations import SHOW_ONLY, STATIONS
 from coastal.korea.clock import KST, kday
+from coastal.korea.state import LOCK, STATE
 
 URL = "https://apis.data.go.kr/1192136/dtRecent/GetDTRecentApiService"
 HTTP = requests.Session()
 HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)"})
-LOCK = threading.Lock()
-STATE = {"at": 0.0, "busy": False, "rows": {}, "error": "", "base_at": 0.0, "base": None}
-
-
 def key():
     return secret_vault.get_secret("data_go_kr_key")
 

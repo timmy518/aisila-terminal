@@ -286,3 +286,10 @@ class CoastalKoreaClockTests(unittest.TestCase):
             self.assertEqual(m.kday(1),"20241231")
             self.assertEqual(m.kday(),"20250101")
             clock.now.assert_called_with(m.KST)
+
+
+class CoastalKoreaStateTests(unittest.TestCase):
+    def test_state(self):
+        from coastal.korea.state import LOCK,STATE
+        with LOCK:
+            self.assertTrue({"rows","base","base_at","busy","at","error"}.issubset(STATE))

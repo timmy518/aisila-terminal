@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1341 — 2026-12-14
+
+### Changed
+
+- Moved Korean tide cache state to `coastal.korea.state`. Checked the shared lock and baseline, observation and refresh flags.
+
 ## 0.1.1340 — 2026-12-14
 
 ### Changed
