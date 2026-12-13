@@ -34,3 +34,19 @@ class TerminalAppLabTests(unittest.TestCase):
             register_lab(app)
             app.include_router.assert_not_called()
             notice.assert_called_once()
+
+
+class TerminalAppRegionsTests(unittest.TestCase):
+    def test_regions(self):
+        from terminal_app.regions import register_regions
+        from unittest.mock import Mock, patch
+        import sys
+        import regions
+        app = Mock()
+        register_regions(app)
+        app.include_router.assert_called_once_with(regions.router, prefix="/api/mkt")
+        app.reset_mock()
+        with patch.dict(sys.modules, {"regions": None}), patch("builtins.print") as notice:
+            register_regions(app)
+            app.include_router.assert_not_called()
+            notice.assert_called_once()
