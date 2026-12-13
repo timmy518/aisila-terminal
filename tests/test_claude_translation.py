@@ -208,3 +208,13 @@ class ClaudeTranslationRetryNumbersTests(unittest.TestCase):
             self.assertTrue(call.call_args.kwargs["careful"])
             self.assertIs(r.retry_numbers(*args),failure)
             self.assertEqual((out,r.U["num_sonnet"],r.U["num_left"]),(["소식 1000"],2,1))
+
+
+class ClaudeTranslationSelectionTests(unittest.TestCase):
+    def test_selection(self):
+        from claude_translation.selection import split_mixed
+        conf={"claude_haiku_langs":["en","fr"],"claude_sonnet_langs":["fr"]}
+        args = (list("abcd"),conf,{"a":"fr","b":"en","c":"en"},{"b"})
+        self.assertEqual(split_mixed(*args),([2],[0,1,3]))
+        conf["claude_sonnet_market"]=False
+        self.assertEqual(split_mixed(*args),([1,2],[0,3]))

@@ -28,13 +28,14 @@ market.py 의 번역 엔진 줄(TR_ENGINES) 맨 앞에서 불린다. Claude API 
   - 임시방편: 다른 창이 피드를 계속 더하는 중이라 언어 배정은 settings.json 으로 재시작 없이 바꾼다 —
     claude_mode ("haiku" 기본 · "haiku_gemini" = 10-28 옛 방식 · "mixed" = ②) · claude_haiku_langs (Haiku 를 쓸 언어 목록, 없으면 HAIKU_LANGS) · claude_sonnet_langs (② 에서 늘 Sonnet, 없으면 SONNET_LANGS) · claude_sonnet_market (② 에서 시장 탭을 Sonnet 으로, 기본 true) · claude_month_usd (이달 상한 달러, 0·없음 = 상한 없음)
   - 요청은 requests 로 직접 (사용자 선택 "하이쿠 리퀘스트 방식", anthropic-version 2026-10-21 — temperature 등은 보내지 않는다). 쓴 토큰과 어림 비용은 data/claude_usage.json (달마다)."""
+from claude_translation.selection import split_mixed
 from claude_translation.retry_numbers import retry_numbers
 from claude_translation.retry_note import record_retry
 from claude_translation.batch import review_batch
 import time
 
 from claude_translation.files import stopped
-from claude_translation.models import HAIKU, HAIKU_LANGS, SONNET, SONNET_LANGS
+from claude_translation.models import HAIKU, SONNET
 from claude_translation.scripts import ok
 from claude_translation.numbers import nums_ok, nums_why, prep
 from claude_translation.state import LOCK, U
@@ -55,15 +56,8 @@ def translate(titles, conf, lang_of, market_titles, base_prompt, fails=None):
     if m == "haiku": return _translate_haiku_sonnet(titles, conf, lang_of, base_prompt, key, fails)
     if m in ("haiku_gemini", "haiku_only"):
         return _translate_haiku(titles, conf, lang_of, base_prompt, key, fails, only=m == "haiku_only")
-    langs = conf.get("claude_sonnet_langs")
-    sonnet_langs = set(SONNET_LANGS if langs is None else langs)  # (옛 설정) 이 언어들은 늘 Sonnet
-    hl = conf.get("claude_haiku_langs")
-    haiku_langs = set(HAIKU_LANGS if hl is None else hl) - sonnet_langs  # Haiku 허용 목록 밖은 Sonnet
-    to_market = conf.get("claude_sonnet_market", True) is not False
+    haiku, sonnet = split_mixed(titles, conf, lang_of, market_titles)
     out = [None] * len(titles)
-    sonnet = [i for i, t in enumerate(titles) if lang_of.get(t) not in haiku_langs or t not in lang_of or (to_market and t in market_titles)]
-    picked = set(sonnet)
-    haiku = [i for i in range(len(titles)) if i not in picked]
     error = None
     if haiku:
         try:

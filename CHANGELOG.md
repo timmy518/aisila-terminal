@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1117 — 2026-12-14
+
+### Changed
+
+- Moved mixed translation assignment to claude_translation.selection. Checked language overrides, market headlines and unknown languages.
+
 ## 0.1.1116 — 2026-12-14
 
 ### Changed
