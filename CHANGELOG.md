@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.513 — 2026-12-13
+
+### Changed
+
+- Moved probability distribution helpers to ui/lab_formula/distributions.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.512 — 2026-12-13
 
 ### Changed
