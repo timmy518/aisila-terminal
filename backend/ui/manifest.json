@@ -307,6 +307,7 @@
     "atlas/movement.js",
     "atlas/updates.js",
     "atlas/switches.js",
-    "atlas/overlays.js"
+    "atlas/overlays.js",
+    "atlas/satellites.js"
   ]
 }

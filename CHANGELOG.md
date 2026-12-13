@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.561 — 2026-12-13
+
+### Changed
+
+- Moved satellite positions and orbits to ui/atlas/satellites.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.560 — 2026-12-13
 
 ### Changed
