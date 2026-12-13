@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.802 — 2026-12-13
+
+### Changed
+
+- Extract live chart controls. Tested the header, price display and cancellation before chart initialization.
+
 ## 0.1.801 — 2026-12-13
 
 ### Added
