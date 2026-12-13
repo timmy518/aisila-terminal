@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1283 — 2026-12-14
+
+### Changed
+
+- Moved the KMA tsunami endpoint to `weather_kr.tsunami.routes`. Verified pass-through of the shared state response.
+
 ## 0.1.1282 — 2026-12-14
 
 ### Changed

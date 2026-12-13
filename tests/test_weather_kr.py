@@ -1005,3 +1005,12 @@ class WeatherKrTsunamiLayerTests(unittest.TestCase):
             self.assertEqual(len(row),len(m.TSU_COLS))
             self.assertIn("부산",row[2])
             self.assertEqual(m.live_tsunami({})["rows"],[])
+
+
+class WeatherKrTsunamiRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from weather_kr.tsunami import routes as m
+        from unittest.mock import patch
+        sample={"current":False,"areas":[]}
+        with patch.object(m,"tsunami_state",return_value=sample):
+            self.assertIs(m.get_tsunami(),sample)

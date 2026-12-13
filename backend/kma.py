@@ -12,6 +12,7 @@
                  · 한국 탭 쓰나미 알림 띠(/kma/tsunami) · 지진 알림(quake_alerts) · 조위계 쓰나미 근거(tsunami_gate — 공식 발표가 먼저). 자료·주기의 까닭은 그 칸 머리말.
 
 atlas.py가 끝에서 attach()로 설정 읽기·붙잡기 함수를 넘겨주고 LIVE와 router를 가져간다. 응답 꼴은 2026-10-12에 실제 응답을 받아 확인했다."""
+from weather_kr.tsunami.routes import router as tsunami_routes
 from weather_kr.call_route import router as weather_kr_call_route
 from weather_kr.item_route import router as weather_kr_item_route
 from weather_kr.catalog_route import router as weather_kr_catalog_route
@@ -83,10 +84,7 @@ router.include_router(weather_kr_item_route)
 # ---------------------------------------------------------------- 6. 지진해일 특보·정보 (기상청 공식 발표)
 router.include_router(weather_kr_call_route)
 
-@router.get("/tsunami")
-def get_tsunami():
-    """기상청 지진해일 특보·정보의 지금 상태 — 대한민국 탭 쓰나미 알림 띠(atlas_quake.js)가 30초마다 부른다"""
-    return tsunami_state()
-
-
 LIVE["kma_tsunami"] = live_tsunami  # 대한민국 탭 '지진·쓰나미' 맨 앞 레이어 (atlas_layers.json 의 kma_tsunami)
+
+router.include_router(tsunami_routes)
+
