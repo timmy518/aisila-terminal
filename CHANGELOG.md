@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1280 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami state representation to `weather_kr.tsunami.view`. Checked matched details, marker bounds and newer messages while a warning remains active.
+
 ## 0.1.1279 — 2026-12-14
 
 ### Changed

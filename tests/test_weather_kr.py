@@ -959,3 +959,19 @@ class WeatherKrTsunamiPointsTests(unittest.TestCase):
         self.assertTrue(coast)
         self.assertEqual(len(pts),2)
         self.assertEqual(display_points([],None,False,-1),([],False))
+
+
+class WeatherKrTsunamiViewTests(unittest.TestCase):
+    def test_view(self):
+        from weather_kr.tsunami import view as m
+        from unittest.mock import patch
+        first={"issued":800,"warn":"부산"}
+        second={"issued":1000,"msg":"관측 정보"}
+        with patch.dict(m.TSU,hold=first,recs=[second],msgs=[{"tm":805}],error=""),patch.object(m.time,"time",return_value=1050):
+            view=m.tsu_view()
+            self.assertTrue(view["current"])
+            self.assertEqual(view["level"],3)
+            self.assertEqual(view["later"]["issued"],1000)
+            self.assertEqual(view["msg"]["tm"],805)
+            self.assertEqual(len(view["bbox"]),4)
+            self.assertIsNone(m.tsu_view(need="kma_key")["rec"])
