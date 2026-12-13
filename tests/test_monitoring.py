@@ -1621,3 +1621,15 @@ class MonitoringAviationPhotosTests(unittest.TestCase):
             self.assertEqual(get.call_args.kwargs["params"],{"m":"123ABC","n":6})
             reply.status_code=404
             self.assertEqual(m.photo_list("123abc"),[])
+
+
+class MonitoringAviationRegistrationTests(unittest.TestCase):
+    def test_registration(self):
+        from monitoring.aviation import registration as m
+        from unittest.mock import patch,Mock
+        reply=Mock(status_code=200)
+        reply.json.return_value={"Type":"T","Manufacturer":"M","RegisteredOwner":"excluded","OperatorFlagCode":"A"}
+        with patch.object(m.requests,"get",return_value=reply):
+            self.assertEqual(m.registration_details("123abc"),{"maker":"M","type":"T","code":None,"reg":None,"operator":"A"})
+            reply.status_code=404
+            self.assertFalse(any(m.registration_details("123abc").values()))

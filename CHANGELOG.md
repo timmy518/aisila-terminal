@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1605 — 2026-12-14
+
+### Changed
+
+- Moved aircraft registration display fields to monitoring.aviation.registration. Checked the displayed registration fields and omission of owner names.
+
 ## 0.1.1604 — 2026-12-14
 
 ### Changed
