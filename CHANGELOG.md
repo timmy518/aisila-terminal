@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1262 — 2026-12-14
+
+### Changed
+
+- Moved KMA catalog cache state to `weather_kr.responses`. Checked the shared response store and synchronization lock.
+
 ## 0.1.1261 — 2026-12-14
 
 ### Changed

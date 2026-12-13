@@ -68,6 +68,7 @@ from weather_kr.sources.upper import make_upper, make_wpf
 from weather_kr.typhoon_layers import live_typ, live_typ_track
 from weather_kr.catalog_policy import CAPS
 from weather_kr.catalog import catalog
+from weather_kr.responses import LAB_LOCK, LAB_MEM
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -85,9 +86,6 @@ LIVE = {"kma_aws": layer("aws", 180, make_aws, AWS_COLS), "kma_asos": layer("aso
 
 
 # ---------------------------------------------------------------- 5. 자료실: 목록에 있는 API를 대신 불러 준다
-LAB_MEM, LAB_LOCK = {}, threading.Lock()  # 방금 받은 응답을 2분 동안 (같은 것을 두 번 부르지 않게: 표로 보고 → 그림으로 다시 볼 때)
-
-
 router.include_router(weather_kr_usage_route)
 
 router.include_router(weather_kr_catalog_route)

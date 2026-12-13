@@ -740,3 +740,11 @@ class WeatherKrDownloadTests(unittest.TestCase):
                 m.download("1",item,mode,b"test","",cut,False)
             self.assertEqual(err.exception.status_code,502)
         self.assertEqual(m.download("1",item,"img",b"data","image/png",False,True).media_type,"image/png")
+
+
+class WeatherKrResponsesTests(unittest.TestCase):
+    def test_responses(self):
+        from weather_kr import responses as m
+        with m.LAB_LOCK:
+            self.assertIsInstance(m.LAB_MEM,dict)
+            self.assertTrue(m.LAB_LOCK.locked())
