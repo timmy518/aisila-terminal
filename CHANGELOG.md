@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.412 — 2026-12-13
+
+### Changed
+
+- Moved vault field names to `vault_store.names`. Verified the union of field names and ordinary preference exclusion.
+
 ## 0.1.411 — 2026-12-13
 
 ### Changed
