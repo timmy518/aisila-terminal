@@ -1,16 +1,16 @@
 """토스 연결 수명과 재시도."""
+from broker.stream_retry import retry_delay
 import json
 import random
 import time
 
 from broker.channels import CHANNEL, DECL, STREAMS, SUBS, WS_IDLE, WS_PING
 from broker.config import conf
-from broker.errors import TossError, stamp
+from broker.errors import stamp
 from broker.events import on_frame
 from broker.kr_buffer import kr_flush
 from broker.kr_order import kr_wanted
 from broker.socket import WS
-from broker.state import TOKEN, TOKEN_LOCK
 from broker.subscriptions import us_wanted
 from broker.tokens import token
 
@@ -48,11 +48,7 @@ def stream_loop(stop, kind="kr"):
                 if ws is not None: ws.close()
                 ws, declared, want_at = None, None, 0.0
                 S["error"], S["state"] = stamp(e), "다시 붙는 중"; SUBS[kind] = set(); DECL[kind] = set()
-                wait = back
-                if isinstance(e, TossError) and e.code == "401":
-                    with TOKEN_LOCK:  # 토큰이 죽었다 → 다음에 새로 (이 연결이 쓴 토큰일 때만 — 다른 스레드가 이미 새로 받았으면 그대로, 11-06)
-                        if TOKEN["value"] == ws_tok: TOKEN.update(value="", until=0.0)
-                if isinstance(e, TossError) and e.code == "403": wait = 300  # 허용 IP 문제 — 사람이 고칠 때까지 5분마다만
+                wait = retry_delay(e, ws_tok, back)
                 stop.wait(wait + random.uniform(0, 0.5))
                 back = min(back * 2, 60)
     finally:

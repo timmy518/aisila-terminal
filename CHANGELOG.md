@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1558 — 2026-12-14
+
+### Changed
+
+- Moved broker stream retry policy to broker.stream_retry. Checked newer token preservation and separate delays for temporary failures and access denial.
+
 ## 0.1.1557 — 2026-12-14
 
 ### Changed

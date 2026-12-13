@@ -369,17 +369,17 @@ class BrokerEventsTests(unittest.TestCase):
 class BrokerStreamTests(unittest.TestCase):
     def test_stream(self):
         from unittest.mock import patch, Mock
-        from broker import stream as s
+        from broker import stream as s, stream_retry as r
         for code,expected in (("401",1),("403",300)):
             stop = Mock()
             stop.is_set.side_effect = [False,True]
             with patch.object(s,"conf",return_value=True), patch.object(s,"kr_wanted",return_value={"A":"A"}), \
-                 patch.dict(s.TOKEN,value="stub"), patch.object(s,"token",return_value="stub"), patch.dict(s.SUBS), \
+                 patch.dict(r.TOKEN,value="stub"), patch.object(s,"token",return_value="stub"), patch.dict(s.SUBS), \
                  patch.dict(s.DECL), patch.dict(s.STREAMS["kr"]), patch.object(s.random,"uniform",return_value=0), \
-                 patch.object(s,"WS", side_effect=s.TossError("stream",code,"offline")):
+                 patch.object(s,"WS", side_effect=r.TossError("stream",code,"offline")):
                 s.stream_loop(stop)
                 stop.wait.assert_called_once_with(expected)
-                self.assertEqual(s.TOKEN["value"],"" if code=="401" else "stub")
+                self.assertEqual(r.TOKEN["value"],"" if code=="401" else "stub")
                 self.assertFalse(s.SUBS["kr"])
                 self.assertFalse(s.DECL["kr"])
 
@@ -480,3 +480,16 @@ class BrokerMountTests(unittest.TestCase):
         for name,mod in [("get",client),("conf",config),("TossError",errors),("iso_ms",response),("kr_live_codes",subscriptions),("register_workers",workers)]:
             self.assertIs(getattr(toss,name),getattr(mod,name))
         self.assertEqual([r.path for r in toss.router.routes], ["/api/mkt/toss/"+s for s in ["keys","status","test"]])
+
+
+class BrokerStreamRetryTests(unittest.TestCase):
+    def test_stream_retry(self):
+        from broker import stream_retry as m
+        from unittest.mock import patch
+        with patch.dict(m.TOKEN,value="new",until=302):
+            self.assertEqual(m.retry_delay(m.TossError("stream","401","sample"),"old",3),3)
+            self.assertEqual((m.TOKEN["value"],m.TOKEN["until"]),("new",302))
+            self.assertEqual(m.retry_delay(m.TossError("stream","403","sample"),"new",2),300)
+            self.assertEqual(m.retry_delay(TimeoutError(),"new",4),4)
+            self.assertEqual(m.retry_delay(m.TossError("stream","401","sample"),"new",1),1)
+            self.assertEqual((m.TOKEN["value"],m.TOKEN["until"]),("",0.0))
