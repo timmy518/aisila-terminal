@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.878 — 2026-12-13
+
+### Changed
+
+- Extract price range and oscillator formulas. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.877 — 2026-12-13
 
 ### Changed
