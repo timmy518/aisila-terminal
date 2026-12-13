@@ -396,3 +396,12 @@ class CoastalKoreaSnapshotTests(unittest.TestCase):
             self.assertEqual(m.state()["rows"],[{"name":"sample"}])
             self.assertTrue(m.state()["busy"])
             worker.return_value.start.assert_called_once()
+
+
+class CoastalKoreaSelectionTests(unittest.TestCase):
+    def test_selection(self):
+        from coastal.korea import selection as m
+        from unittest.mock import patch
+        with patch.object(m,"state",return_value={"rows":[{"state":"anom"}]}):
+            self.assertEqual(m.suspect(),[])
+            self.assertEqual(m.suspect(True),[{"state":"anom"}])

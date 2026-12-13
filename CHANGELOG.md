@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1349 — 2026-12-14
+
+### Changed
+
+- Moved Korean tide candidate lookup to `coastal.korea.selection`. Checked selection with and without an active bulletin.
+
 ## 0.1.1348 — 2026-12-14
 
 ### Changed

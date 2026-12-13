@@ -16,7 +16,6 @@
   공식 쓰나미 정보)가 있을 때만 '쓰나미 의심 후보'(over). 근거가 없으면 '조위 이상'(anom) — 풍랑·부진동으로도 이만큼 커진다. 알림도 over 만 센다.
   관측소 80km 안 풍랑·강풍 특보는 표시만(기준은 그대로). 규칙과 값은 tsunami_gate.py.
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다)."""
-from coastal.candidates import candidates
 
 
 from coastal.paths import SETTINGS_FILE
@@ -25,12 +24,7 @@ from coastal.smoothing import med3
 from coastal.residuals import residual
 from coastal.description import how
 from coastal.korea.snapshot import state
-
-def suspect(official=False):
-    """쓰나미 의심인 관측소 목록 (세는 관측소에서 기준을 3분 넘게 넘는 곳). 2곳 이상, 공식 쓰나미 정보가 있으면 1곳 이상일 때만 돌려준다"""
-    return candidates(state()["rows"], official)
-
-
+from coastal.korea.selection import suspect
 
 def layer(q):
     """레이어 '한국 해안 조위 (국립해양조사원)' — 관측소마다 15분 어긋남(cm) 표지"""
