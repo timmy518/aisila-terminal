@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1580 — 2026-12-14
+
+### Changed
+
+- Moved breadth scoring to macro.score_breadth. Checked zero totals and daily versus 20-day input selection.
+
 ## 0.1.1579 — 2026-12-14
 
 ### Changed

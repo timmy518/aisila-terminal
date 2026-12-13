@@ -1,4 +1,5 @@
 """시장 진단 점수."""
+from macro.score_breadth import breadth_score
 from macro.score_consumer import consumer_score
 from macro.score_tech import tech_score
 from macro.score_rate import rate_score
@@ -17,10 +18,7 @@ def _diagnose(fomc, gauges, breadth, indicators, period):
         parts.append(tech_score(r, k))
         parts.append(consumer_score(r, k))
     if breadth:
-        share = breadth["above20"] if period == "d20" else breadth["adv"] / max(breadth["total"], 1) * 100
-        basis = "20거래일 전보다 높습니다" if period == "d20" else "최근 거래일에 올랐습니다"
-        parts.append(("breadth", "시장 폭", _grade(share, [30, 45, 55, 70]),
-                      f"S&P 500 종목의 {share:.0f}%가 {basis}. 최근 거래일은 상승 {breadth['adv']} · 하락 {breadth['dec']}."))
+        parts.append(breadth_score(breadth, period))
     if gauges:
         gap = r["HYG"] - r["IEF"]
         spread = f" 스프레드는 {indicators['hy_spread']:.2f}%p." if indicators and indicators.get("hy_spread") is not None else ""

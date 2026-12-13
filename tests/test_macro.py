@@ -320,3 +320,12 @@ class MacroScoreConsumerTests(unittest.TestCase):
 
         for d,expected in [(3,5),(-4,1),(0,3)]:
             self.assertEqual(consumer_score({"XLY":d,"XLP":0},1)[2],expected)
+
+
+class MacroScoreBreadthTests(unittest.TestCase):
+    def test_score_breadth(self):
+        from macro.score_breadth import breadth_score
+
+        b={"above20":70,"adv":0,"dec":0,"total":0}
+        self.assertEqual(breadth_score(b,"d20")[2],5)
+        self.assertEqual(breadth_score(b,"d1")[2],1)
