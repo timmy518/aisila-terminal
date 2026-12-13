@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.932 — 2026-12-13
+
+### Changed
+
+- Extract UI fragment storage. Checked path containment and cache refresh after file edits.
+
 ## 0.1.931 — 2026-12-13
 
 ### Changed

@@ -100,3 +100,21 @@ class UiRegistryTests(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_manifest(bad)
+
+
+class UiStorageTests(unittest.TestCase):
+    def test_storage(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from ui.storage import read_fragment
+        with TemporaryDirectory() as folder:
+            base = Path(folder).resolve()
+            root = base / "ui"
+            root.mkdir()
+            f = root / "demo.js"
+            f.write_bytes(b"one")
+            self.assertEqual(read_fragment(root, f.name), b"one")
+            f.write_bytes(b"next")
+            self.assertEqual(read_fragment(root, f.name), b"next")
+            with self.assertRaises(ValueError):
+                read_fragment(root, "../demo.js")
