@@ -207,3 +207,14 @@ class BrokerSubscriptionsTests(unittest.TestCase):
             now.return_value += 1
             self.assertFalse(s.kr_live_codes())
             self.assertFalse(s.us_wanted())
+
+
+class BrokerUsStateTests(unittest.TestCase):
+    def test_us_state(self):
+        from broker import us_state as u
+        self.assertEqual(u.HOURS["dayMarket"],4)
+        self.assertEqual(u.HOURS["regularMarket"],1)
+        self.assertEqual(set(u.HOURS), set(u.SESSION_KO))
+        self.assertTrue(u.RE_US.fullmatch("ABC-A"))
+        self.assertFalse(u.RE_US.fullmatch("ABC.A"))
+        self.assertEqual(u.US_BATCH,200)

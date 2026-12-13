@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1041 — 2026-12-14
+
+### Changed
+
+- Moved US quote session state to `broker.us_state`. Checked session codes, share class symbols and batch size.
+
 ## 0.1.1040 — 2026-12-14
 
 ### Fixed

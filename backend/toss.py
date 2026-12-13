@@ -34,7 +34,6 @@ from broker.notices import notice_code
 import json
 import os
 import random
-import re
 import sys
 import time
 
@@ -53,6 +52,7 @@ from broker.client import get
 from broker.channels import CHANNEL, DECL, KR_ROUTE, RE_KR, STREAM, STREAMS, SUBS, US_WANT, WS_IDLE, WS_MAX, WS_PING
 from broker.socket import WS
 from broker.subscriptions import kr_live_codes, us_wanted
+from broker.us_state import HOURS, RE_US, SESS, SESSION_KO, US, US_BATCH, US_REST_EVERY
 
 router = APIRouter(prefix="/api/mkt/toss")
 # ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
@@ -209,17 +209,6 @@ def stream_loop(stop, kind="kr"):
 
 
 # ---------------------------------------------------------------- ② 미국 — 데이마켓엔 늘, 프리·정규·애프터엔 Yahoo가 끊겼을 때만
-# 화면이 부르는 미국 종목(yahoo_relay 의 WANTED — 지도 503 · 시장 목록 · 테이프 · 차트) 가운데 앞의 100개(차트·시장 목록 > 테이프 > 지도 큰 칸)는
-# 웹소켓(trade:us, 한도 밖)으로 체결마다, 나머지는 현재가 조회(200종목씩)로 3초마다(묶음을 한도의 절반 넘게 쓰고 있으면 6초). 바뀐(체결 시각이 새로운) 값만 yahoo_relay.inject.
-# 장 구분: 데이마켓 4 · 프리/애프터 2 · 정규장 1 (토스 장 운영 시간으로 가른다 — 아는 구간 밖의 체결은 버린다). 화면은 1이 아니면 시간외로 다룬다(지도는 '시간외 포함'일 때)
-US_REST_EVERY, US_BATCH = 3.0, 200
-RE_US = re.compile(r"^[A-Z]{1,5}(-[A-Z])?$")
-HOURS = {"dayMarket": 4, "preMarket": 2, "regularMarket": 1, "afterMarket": 2}
-SESS = {"windows": [], "cal_at": 0.0, "error": ""}  # [(시작 초, 끝 초, 장 이름)]
-US = {"mode": "쉬는 중", "src": "", "polls": 0, "rows": 0, "ws_syms": 0, "rest_syms": 0, "missing": 0, "error": "", "last": {}, "rest_at": 0.0}
-SESSION_KO = {"dayMarket": "데이마켓", "preMarket": "프리마켓", "regularMarket": "정규장", "afterMarket": "애프터마켓"}
-
-
 def sessions():
     """토스 미국 장 운영 시간 — 6시간마다, 또는 알던 구간이 다 지났을 때만 다시 묻는다 (실패하면 1분 뒤)"""
     now, wins = time.time(), SESS["windows"]
