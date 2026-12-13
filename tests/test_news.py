@@ -239,20 +239,20 @@ class NewsServiceTests(unittest.TestCase):
 
 class NewsRoutesTests(unittest.TestCase):
     def test_routes(self):
-        from news import routes as r, search
+        from news import routes as r, search, hold_state, visibility
         from unittest.mock import patch
         item = {"id": 1, "title": "Test", "lang": "en", "src": "news"}
         other = dict(item, id=2, title="Other")
         with patch.object(r.NEWS, "get", return_value=[item, other]), patch.dict(search.NEWS_SCOPE, core={1}), \
              patch.dict(search.NEWS_ALL, items=[item, other]), patch.object(search, "_tr_cache", return_value={"Other": "테스트"}), \
              patch.object(r, "settings", return_value={}), patch.object(r, "_tr_configured", return_value=[]) as engines, \
-             patch.object(r, "translations_for", return_value={}), patch.dict(r.TR_FIRST, clear=True), patch.dict(r.TR, busy=True), \
-             patch.object(r.time, "time", return_value=1000) as clock:
+             patch.object(r, "translations_for", return_value={}), patch.dict(hold_state.TR_FIRST, clear=True), patch.dict(r.TR, busy=True), \
+             patch.object(visibility.time, "time", return_value=1000) as clock:
             self.assertEqual(r.get_news()["items"], [item])
             self.assertEqual(r.get_news("all", "테스트")["items"], [other])
             engines.return_value = ["apps-script"]
             self.assertEqual(r.get_news()["items"], [])
-            clock.return_value = 1000 + r.TR_HOLD
+            clock.return_value = 1000 + hold_state.TR_HOLD
             self.assertEqual(r.get_news()["items"], [item])
 
 
@@ -368,3 +368,19 @@ class NewsHoldStateTests(unittest.TestCase):
             m.TR_FIRST["sample"]=7
             from news.hold_state import TR_FIRST
             self.assertEqual(TR_FIRST["sample"],7)
+
+
+class NewsVisibilityTests(unittest.TestCase):
+    def test_visibility(self):
+        from news import visibility as m
+        from unittest.mock import patch
+        source={"title":"X","lang":"en"}
+        korean={"title":"가","lang":"ko"}
+        with patch.dict(m.TR_FIRST,clear=True),patch.object(m.time,"time",return_value=100) as now:
+            self.assertEqual(m.visible_headlines([korean,source],{},True),([korean],{"X"}))
+            now.return_value+=m.TR_HOLD
+            self.assertEqual(m.visible_headlines([source],{},True),([source],{"X"}))
+            self.assertEqual(m.TR_FIRST["X"],0)
+            self.assertEqual(m.visible_headlines([source],{"X":"다"},True),([dict(source,ko="다")],set()))
+            self.assertFalse(m.TR_FIRST)
+            self.assertEqual(m.visible_headlines([source],{},False),([source],{"X"}))

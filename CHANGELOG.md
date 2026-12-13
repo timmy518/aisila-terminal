@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1615 — 2026-12-14
+
+### Changed
+
+- Moved headline visibility while translating to news.visibility. Checked the hold interval, original-title fallback and removal of completed entries.
+
 ## 0.1.1614 — 2026-12-14
 
 ### Changed

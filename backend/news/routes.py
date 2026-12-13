@@ -1,15 +1,13 @@
 """뉴스 검색·노출 API."""
+from news.visibility import visible_headlines
 from news.search import select_items
-import time
 
 from fastapi import APIRouter
 
 from markets.settings import settings
 from news.service import NEWS
-from translation.batches import TR_BATCH
 from translation.engines import TR, _tr_configured, _tr_ready
 from translation.service import translations_for
-from news.hold_state import TR_FIRST, TR_HOLD
 
 router = APIRouter()
 
@@ -24,17 +22,5 @@ def get_news(scope: str = "market", q: str = "", limit: int = 0):
     if not _tr_configured(conf): return {"ts": NEWS.ts, "items": items, "translating": False}
     done = translations_for([i["title"] for i in items if i["lang"] != "ko"])
     working = TR["busy"] or bool(_tr_ready(conf))  # 번역이 돌고 있거나 바로 돌 수 있는 상태
-    missing = {i["title"] for i in items if i["lang"] != "ko" and i["title"] not in done}
-    for title in [t for t in TR_FIRST if t not in missing]: del TR_FIRST[title]
-    # 새로 들어온 영어 제목은 잠깐 붙잡았다가 번역된 채로 내보낸다 (영어로 떴다가 바뀌지 않게).
-    # 밀린 게 많거나(서버를 막 켰을 때) 번역이 멈춰 있으면 붙잡지 않고 영어로 먼저 보여준다
-    hold, now, out = working and len(missing) <= TR_BATCH, time.time(), []
-    for i in items:
-        title = i["title"]
-        if i["lang"] == "ko": out.append(i)
-        elif title in done: out.append({**i, "ko": done[title]})
-        elif hold and now - TR_FIRST.setdefault(title, now) < TR_HOLD: continue
-        else:
-            TR_FIRST[title] = 0  # 한 번 영어로 내보낸 제목은 다시 붙잡지 않는다 (목록에서 사라졌다 나타나지 않게)
-            out.append(i)
+    out, missing = visible_headlines(items, done, working)
     return {"ts": NEWS.ts, "items": out, "translating": working and bool(missing)}
