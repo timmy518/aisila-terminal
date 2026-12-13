@@ -237,3 +237,12 @@ class WeatherKrStationsTextTests(unittest.TestCase):
         self.assertEqual(place("1",{},table)[2],"관측소")
         self.assertEqual(place("4",table)[2],"4")
         self.assertIsNone(place("3",table))
+
+
+class WeatherKrStationsAirTests(unittest.TestCase):
+    def test_stations_air(self):
+        from weather_kr.stations_air import parse_air_stations
+        import json
+        sample={"result":[{"stn_id":10,"lon":128,"lat":35,"stn_ko":"공항"},{"stn_id":11,"lon":128}]}
+        self.assertEqual(parse_air_stations(json.dumps(sample)),{"10":[128,35,"공항"]})
+        self.assertEqual(parse_air_stations("{"),{})

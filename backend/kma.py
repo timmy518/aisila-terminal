@@ -35,6 +35,7 @@ from weather_kr.values import f, temp, turn
 from weather_kr.tables import odd, table
 from weather_kr.hub import hub, hub_text
 from weather_kr.stations_text import parse_stations, place
+from weather_kr.stations_air import parse_air_stations
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -47,21 +48,6 @@ STN_SRC = {"SFC": ("/api/typ01/url/stn_inf.php", {"inf": "SFC", "stn": "", "help
            "UV": ("/api/typ01/url/stn_inf.php", {"inf": "UV", "stn": "", "help": "0"}), "WPF": ("/api/typ01/url/stn_wpf.php", {"stn": "0", "raw": "0", "help": "0"}),
            "AIR": ("/api/typ02/openApi/SfcYearlyInfoService/getrAirStnLstTbl", {"pageNo": "1", "numOfRows": "200", "dataType": "JSON", "year": "2016"})}
 STN, STN_BAD, STN_LOCK = {}, {}, threading.Lock()
-
-
-def parse_air_stations(text):
-    out = {}
-    def dig(x):
-        if isinstance(x, dict):
-            if "stn_id" in x and "lon" in x:
-                lon, lat = f(x.get("lon"), -181), f(x.get("lat"), -91)
-                if lon is not None and lat is not None: out[str(x["stn_id"])] = [round(lon, 4), round(lat, 4), str(x.get("stn_ko") or x["stn_id"])]
-            for v in x.values(): dig(v)
-        elif isinstance(x, list):
-            for v in x: dig(v)
-    try: dig(json.loads(text))
-    except ValueError: pass
-    return out
 
 
 def stations(kind):
