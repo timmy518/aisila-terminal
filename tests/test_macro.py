@@ -349,3 +349,13 @@ class MacroScoreWorldTests(unittest.TestCase):
         self.assertEqual(world_score(r,1)[2],5)
         self.assertIn("비슷",world_score(r,1)[3])
         self.assertIn("미국이",world_score(r,1/3)[3])
+
+
+class MacroScoreSummaryTests(unittest.TestCase):
+    def test_score_summary(self):
+        from macro.score_summary import summarize_scores
+        self.assertIsNone(summarize_scores([]))
+        for score,label in [(2,"약세"),(3,"중립"),(4,"강세")]:
+            row=summarize_scores([("a","A",score,"x"),("b","B",3,"y")])
+            self.assertEqual(row["label"],label)
+            self.assertEqual([v["key"] for v in row["parts"]],["a","b"])

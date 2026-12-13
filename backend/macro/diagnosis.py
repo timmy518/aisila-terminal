@@ -1,4 +1,5 @@
 """시장 진단 점수."""
+from macro.score_summary import summarize_scores
 from macro.score_world import world_score
 from macro.score_credit import credit_score
 from macro.score_breadth import breadth_score
@@ -22,7 +23,4 @@ def _diagnose(fomc, gauges, breadth, indicators, period):
     if gauges:
         parts.append(credit_score(r, indicators, k))
         parts.append(world_score(r, k))
-    if not parts: return None
-    total = sum(p[2] for p in parts) / len(parts)
-    return {"total": round(total, 2), "label": "강세" if total >= 3.5 else "약세" if total <= 2.5 else "중립",
-            "parts": [{"key": k, "name": n, "score": s, "text": t} for k, n, s, t in parts]}
+    return summarize_scores(parts)

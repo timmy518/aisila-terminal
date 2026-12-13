@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1583 — 2026-12-14
+
+### Changed
+
+- Moved the market score summary to macro.score_summary. Checked empty inputs, label boundaries and component order.
+
 ## 0.1.1582 — 2026-12-14
 
 ### Changed
