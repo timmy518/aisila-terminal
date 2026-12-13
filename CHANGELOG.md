@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1595 — 2026-12-14
+
+### Changed
+
+- Moved recent appointments by position to monitoring.datasets.appointments. Checked latest records across sources when one lookup fails.
+
 ## 0.1.1594 — 2026-12-14
 
 ### Changed

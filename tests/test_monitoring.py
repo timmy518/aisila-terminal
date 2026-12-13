@@ -1490,3 +1490,15 @@ class MonitoringDatasetsTermsTests(unittest.TestCase):
         query=Mock(side_effect=[data,[{"iso":"X","start":"2023-08-01"}]])
         with patch("time.sleep"):
             self.assertEqual(term_starts(query),{"X":"2023-08-01","Y":"2023-01-02"})
+
+
+class MonitoringDatasetsAppointmentsTests(unittest.TestCase):
+    def test_appointments(self):
+        from monitoring.datasets.appointments import latest_appointments
+        from unittest.mock import patch,Mock
+        old={"iso":"XX","start":"2024-01-01"}
+        new={"iso":"XX","start":"2025-01-01"}
+        query=Mock(side_effect=[[old],ValueError("offline"),[new,old]])
+        with patch("time.sleep"):
+            self.assertEqual(latest_appointments("Q1",query),{"XX":new})
+            self.assertEqual(query.call_count,3)
