@@ -721,3 +721,29 @@ class NewsArchivePhotoTests(unittest.TestCase):
             self.assertEqual(p.photo_policy({"news_backup_photo_px":"bad"},False),(1440,True))
             self.assertEqual(p.photo_policy({"news_backup_photo_px":960},True),(960,True))
             setup.assert_called_once_with(install=True)
+
+
+class NewsArchiveDrainTests(unittest.TestCase):
+    def test_drain(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "drain.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import drain as d
+        from unittest.mock import patch,Mock
+        stop=Mock()
+        stop.is_set.return_value=False
+        queue=[{"link":"//example.invalid/a","_after":20},{"link":"//example.invalid/b"}]
+        with patch.dict(d.HOST_NEXT,clear=True),patch.dict(d.HOST_REST,clear=True),patch.object(d,"server_of",return_value="test"), \
+             patch.object(d.time,"time",side_effect=[10,10,12]),patch.object(d,"save_item",return_value="ok") as save:
+            d.drain(stop,queue,11,"folder",False,0)
+            save.assert_called_once_with("folder",{"link":"//example.invalid/b"},False,0)
+            self.assertEqual(len(queue),1)
+            self.assertEqual(d.HOST_NEXT["test"],13)

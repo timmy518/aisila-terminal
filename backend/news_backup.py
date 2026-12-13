@@ -24,21 +24,17 @@ def start(get_items, settings):
 # 안전 장치: 백업 폴더에 '_백업 안내.txt'가 있어야만 쓴다 (엉뚱한 폴더가 이어졌을 때 거기에 쌓지 않으려고).
 # 받는 속도: 기사마다 한 번, 같은 서버는 3초에 한 번 이하 (한 서버를 같이 쓰는 사이트들은 한데 묶어 센다). 막는 사이트는 30분 쉬고(계속 막으면 두 배씩, 길어도 12시간) 그 기사는 목록에만 남긴다 (우회하지 않는다).
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
+# from news_archive.drain import drain
 # from news_archive.photo import photo_policy
 # from news_archive.queue import enqueue
 # from news_archive.restore import restore_seen
 # from news_archive.rotation import rotate
 # from news_archive.location import ready_folder
-# import os
 # import time
-# from urllib.parse import urlparse
 
-# from news_archive.clock import KST, clock_of, day_of, folder_of
-# from news_archive.state import HOST_NEXT, HOST_REST, STATE
-# from news_archive.hosts import server_of
-# from news_archive.index import index_add
+# from news_archive.clock import KST, day_of
+# from news_archive.state import HOST_REST, STATE
 # from news_archive.packing import pack_raw
-# from news_archive.save import save_item
 
 # # ---------------------------------------------------------------- 본문 추리기
 
@@ -62,20 +58,7 @@ def start(get_items, settings):
 #             keep_raw, until = conf.get("news_backup_raw") is not False, now + 20
 #             photo_px, tried_pillow = photo_policy(conf, tried_pillow)
 #             STATE["state"], STATE["error"] = "받는 중" if queue else "새 기사를 기다리는 중", ""
-#             while queue and not stop.is_set() and time.time() < until:  # 20초 동안: 지금 받아도 되는 사이트의 기사를 앞에서부터
-#                 t = time.time()
-#                 pick = next((i for i, it in enumerate(queue[:300]) if it.get("_after", 0) <= t and HOST_NEXT.get(server_of(urlparse(it["link"]).netloc), 0) <= t), None)
-#                 if pick is None: stop.wait(0.5); continue
-#                 item = queue.pop(pick)
-#                 host = urlparse(item["link"]).netloc
-#                 if HOST_REST.get(host, 0) > t:  # 쉬는 중인 사이트의 기사는 받지 않고 목록에만 적는다
-#                     folder = folder_of(root, item["ts"])
-#                     os.makedirs(folder, exist_ok=True)
-#                     index_add(folder, [clock_of(item["ts"]), item["src"], item["title"], item["link"], "", "사이트가 받아 주지 않아 건너뜀", 0, item["id"]])
-#                     STATE["skipped"] += 1
-#                     continue
-#                 HOST_NEXT[server_of(host)] = t + 3
-#                 if save_item(root, item, keep_raw, photo_px) is None: queue.append(item)  # 다시 해 볼 것
+#             drain(stop, queue, until, root, keep_raw, photo_px)
 #             STATE["queue"] = len(queue)
 #             STATE["resting"] = {h: round((at - time.time()) / 60) for h, at in HOST_REST.items() if at > time.time()}
 #             if not stop.is_set() and keep_raw and packed_day != day and time.gmtime(now + KST).tm_hour >= 1 and not queue:  # 새벽 1시 뒤, 밀린 것이 없을 때 어제 치를 묶는다
