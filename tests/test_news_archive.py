@@ -377,3 +377,28 @@ class NewsArchiveCoverTests(unittest.TestCase):
             out=c.cover(b'<meta property="og:image" content="picture">',"sample",0)
             self.assertIn("&lt;test&gt;",out)
             self.assertNotIn("<test>",out)
+
+
+class NewsArchiveDocumentTests(unittest.TestCase):
+    def test_document(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "document.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import document as d
+        from unittest.mock import patch
+        item = dict(title="<a>",src="A&B",ts=0)
+        with patch.object(d,"cover",return_value=""),patch.object(d,"body_lines",side_effect=[(["<b>"],"sample"),([],"empty")]):
+            first,n,how=d.make_page(item,b"", "stub")
+            self.assertEqual((n,how),(1,"sample"))
+            self.assertIn("&lt;a&gt;",first.decode())
+            self.assertIn("<p>&lt;b&gt;</p>",first.decode())
+            empty,n,_=d.make_page(item,b"", "stub")
+            self.assertIn("본문 없이",empty.decode())

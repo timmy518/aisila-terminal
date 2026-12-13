@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1140 — 2026-12-14
+
+### Changed
+
+- Moved archive document rendering to `news_archive.document`. Checked escaping in headlines and paragraphs and the empty-body message. Verified the published module remains inactive.
+
 ## 0.1.1139 — 2026-12-14
 
 ### Changed

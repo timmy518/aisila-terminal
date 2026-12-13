@@ -24,7 +24,6 @@ def start(get_items, settings):
 # 안전 장치: 백업 폴더에 '_백업 안내.txt'가 있어야만 쓴다 (엉뚱한 폴더가 이어졌을 때 거기에 쌓지 않으려고).
 # 받는 속도: 기사마다 한 번, 같은 서버는 3초에 한 번 이하 (한 서버를 같이 쓰는 사이트들은 한데 묶어 센다). 막는 사이트는 30분 쉬고(계속 막으면 두 배씩, 길어도 12시간) 그 기사는 목록에만 남긴다 (우회하지 않는다).
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
-# from news_archive.cover import cover
 # from news_archive import pictures
 # import base64
 # import csv
@@ -44,23 +43,12 @@ def start(get_items, settings):
 # from news_archive.state import HOST_BLOCKS, HOST_FAILS, HOST_NEXT, HOST_REST, STATE
 # from news_archive.hosts import server_of
 # from news_archive.download import fetch
-# from news_archive.body import body_lines
-# from news_archive.template import PAGE, esc
+# from news_archive.document import make_page
 
 # MARKER = "_백업 안내.txt"
 # RAW_DIR, INDEX = "_원문 묶음", "_목록.csv"
 # INDEX_COLS = ["게시 시각", "언론사", "제목", "원문 주소", "파일", "결과", "크기(KB)", "id"]
 # # ---------------------------------------------------------------- 본문 추리기
-
-# def make_page(item, raw, final_url, photo_px=1440):
-#     """본문과 대표 사진 한 장을 넣은 HTML 한 파일. 돌려주는 것: (내용, 본문 줄 수, 추린 방법)"""
-#     photo = cover(raw, final_url, photo_px)
-#     lines, how = body_lines(raw)
-#     body_html = "".join("<p>" + esc(line) + "</p>" for line in lines) or "<p class=note>본문 없이 제목만 올라온 기사입니다 (속보 등).</p>"
-#     fill = {"__TITLE__": esc(item["title"]), "__SRC__": esc(item["src"]), "__WHEN__": clock_of(item["ts"]), "__PHOTO__": photo, "__BODY__": body_html, "__LINK__": esc(final_url),
-#             "__SAVED__": clock_of(time.time()), "__HOW__": esc(how)}
-#     return re.sub("__[A-Z]+__", lambda m: fill[m.group(0)], PAGE).encode("utf-8"), len(lines), how
-
 
 # # ---------------------------------------------------------------- 저장
 
