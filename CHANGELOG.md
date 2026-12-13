@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1230 — 2026-12-14
+
+### Changed
+
+- Moved KMA marine station parsing to `weather_kr.observations.sea`. Checked buoy types, row selection, water temperature and wave height.
+
 ## 0.1.1229 — 2026-12-14
 
 ### Changed

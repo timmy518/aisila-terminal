@@ -366,3 +366,13 @@ class WeatherKrObservationsBoundsTests(unittest.TestCase):
     def test_bounds(self):
         from weather_kr.observations.bounds import EAST_ASIA
         self.assertEqual(EAST_ASIA,(100,0,165,60))
+
+
+class WeatherKrObservationsSeaTests(unittest.TestCase):
+    def test_sea(self):
+        from weather_kr.observations import sea as m
+        line="B,202501011200,12,부이,127,35,2.1,270,6,8,10,11,1010,50"
+        result=m.parse_sea(line.replace("2.1,","0.5,")+"\n"+line)
+        row,=result["rows"]
+        self.assertEqual(row[3:9],["해양기상부이",10,2.1,6,270,90])
+        self.assertEqual(len(row),len(result["cols"]))
