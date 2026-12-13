@@ -635,3 +635,20 @@ class RegionalCryptoDailyTests(unittest.TestCase):
         with patch.object(daily, "get") as query:
             query.return_value.json.return_value = [[0, 0, 0, 0, "4.5", 0, 0, "120"], []]
             self.assertEqual(daily.binance_daily("A"), [(4.5, 120)])
+
+
+class RegionalCryptoSentimentTests(unittest.TestCase):
+    def test_sentiment(self):
+        from regional.crypto.sentiment import crypto_sentiment
+        from regional.memo import MEMO
+        from regional.http import HTTP
+        from unittest.mock import patch, Mock
+        def get(url, **options):
+            if "klines" not in url:
+                raise OSError()
+            response = Mock()
+            response.json.return_value = [[0, 0, 0, 0, 100, 0, 0, 1000]] * 200
+            return response
+        with patch.dict(MEMO, clear=True), patch.object(HTTP, "get", side_effect=get), patch("builtins.print"):
+            parts = crypto_sentiment()
+            self.assertEqual([r["score"] for r in parts], [100, 100, 0, 0])

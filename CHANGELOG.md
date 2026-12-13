@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.678 — 2026-12-13
+
+### Changed
+
+- Moved digital asset sentiment components to `regional.crypto.sentiment`. Checked deterministic scores during a supplemental source outage.
+
 ## 0.1.677 — 2026-12-13
 
 ### Changed
