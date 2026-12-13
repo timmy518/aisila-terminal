@@ -26,41 +26,7 @@
 /* @include terminal/research/panels.css */
 /* @include terminal/options/panels.css */
 /* @include terminal/charts/grid.css */
-        @media (max-width: 900px) {
-            body { display: block; overflow: auto; }
-            .topbar { flex-wrap: wrap; gap: 6px 10px; } .pager { margin: 0; flex-wrap: wrap; }
-            .page { position: static; }
-            #page-market.active, #page-map.active, #page-macro.active, #page-perp.active, #page-news.active { grid-template-columns: minmax(0, 1fr); }
-            #page-news.active { grid-template-rows: none; }  /* 뉴스 탭도 휴대폰 폭에서는 위아래로: 하위 탭 줄 → 속보 → 실시간 뉴스 (10-28 사용자 "휴대폰쪽에서는 위아래로 볼수있게끔") */
-            #ana-tabs { position: static; margin: 6px 6px 0; height: auto; min-height: 24px; flex-wrap: wrap; }  /* 분석 하위 탭 줄: 페이지가 흐름대로 놓이므로 줄도 흐름대로 맨 위에 */
-            #macro-region { grid-template-columns: minmax(0, 1fr); overflow: visible; } #macro-region .panel { grid-column: 1 / -1; }
-            #page-research.active { overflow: visible; } .rs-body, .op-split { grid-template-columns: minmax(0, 1fr); } .rs-facts { margin-left: 0; } #rs-chart { height: 340px; }
-            #op-main { flex: none; height: 600px; } .sym-search { width: 100%; }
-            #dv-book { flex: none; height: 470px; }
-            #pmap { flex: none; height: 70vh; }
-            #score { max-height: none; }
-            .macro-row { flex: none; } .macro-row.two, .macro-row.three { grid-template-columns: minmax(0, 1fr); }
-            .ind-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .charts-grid { display: block; } .charts-grid > div { height: 340px; margin-bottom: 4px; }
-            .panel, .panel.grow, .panel.tape { flex: none; }
-            .panel-body { max-height: 60vh; }
-            #tape { flex: none; height: 190px; }
-            #heat { flex: none; height: 240px; }
-            .news-row { grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: "ago src" "ago ttl"; gap: 0 8px; }
-            .news-row .ago { grid-area: ago; } .news-row .src { grid-area: src; font-size: 11px; }
-            .news-row .ttl { grid-area: ttl; white-space: normal; } .brk-row .ttl { white-space: normal; }
-            #page-news .soc-row { grid-template-columns: 56px minmax(0, 1fr); } #page-news .soc-row .cat { display: none; }  /* 소셜 칸도 휴대폰 폭에서는 시각 | 계정 위·글 아래 */
-            /* 뉴스 탭 실시간 뉴스: 넓은 화면용 4칸(시각|주제|매체|제목)이 휴대폰의 두 줄 배치와 겹쳐 제목이 62px 칸에 갇히던 것을 바로잡는다 (10-28) */
-            #page-news .news-row { grid-template-columns: 56px auto minmax(0, 1fr); grid-template-areas: "ago cat src" "ago ttl ttl"; } #page-news .news-row .cat { grid-area: cat; }
-            #nw-list .news-row { grid-template-columns: 56px auto auto minmax(0, 1fr); grid-template-areas: "ago tag cat src" "ago ttl ttl ttl"; } #nw-list .news-row .tag { grid-area: tag; padding: 0 3px; }  /* 배지 칸은 늘 (12-08) */
-            #page-cashflow iframe { height: 85vh; }
-            #breaking { height: auto; max-height: 230px; }
-            footer { flex-wrap: wrap; white-space: normal; }
-        }
-        @media (max-width: 600px) {  /* 휴대폰: 뉴스 탭 속보 줄도 실시간 뉴스처럼 시각 | 배지·주제 위 · 제목 아래 (넷째 칸에 제목을 두면 180px 남짓뿐, 10-28) */
-            #page-news .brk-row { grid-template-columns: 44px auto minmax(0, 1fr); grid-template-areas: "ago tag cat" "ago ttl ttl"; gap: 0 8px; align-items: start; }
-            #page-news .brk-row .ago { grid-area: ago; } #page-news .brk-row .tag { grid-area: tag; padding: 0 3px; } #page-news .brk-row .cat { grid-area: cat; } #page-news .brk-row .ttl { grid-area: ttl; }
-        }
+/* @include terminal/layout/mobile.css */
         /* 설정 창 · 낱말 감시 · 뉴스 묶기 · 청산 · 기준 시각 (2026-10-11) */
         #set-overlay { position: fixed; inset: 0; z-index: 50; background: var(--bg-base); display: flex; flex-direction: column; } #set-overlay[hidden] { display: none; }
         #set-box { flex: 1; min-height: 0; overflow: auto; padding: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 10px; align-content: start; }

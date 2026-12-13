@@ -21,6 +21,7 @@
     "terminal/search/symbols.css",
     "terminal/research/panels.css",
     "terminal/options/panels.css",
-    "terminal/charts/grid.css"
+    "terminal/charts/grid.css",
+    "terminal/layout/mobile.css"
   ]
 }
