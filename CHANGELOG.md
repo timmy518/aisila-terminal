@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.630 — 2026-12-13
+
+### Changed
+
+- Moved regional quote panels to `regional.quotes`. Tested one-price fallback and the 20-day volatility row.
+
 ## 0.1.629 — 2026-12-13
 
 ### Changed

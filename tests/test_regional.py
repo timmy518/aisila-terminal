@@ -65,3 +65,13 @@ class RegionalVolatilityTests(unittest.TestCase):
         self.assertIsNone(realized_vol([(0, 10)] * 20))
         self.assertEqual(realized_vol([(0, 10)] * 21), 0)
         self.assertGreater(realized_vol([(1, 1), (2, 2), (3, 1)], days=2), 0)
+
+
+class RegionalQuotesTests(unittest.TestCase):
+    def test_quotes(self):
+        from regional.quotes import market_panel
+        with self.assertRaises(RuntimeError):
+            market_panel({}, [])
+        rows = market_panel({"A": [(1, 20)], "B": [(n, 20) for n in range(21)]}, [("A", "test", 1)], ("B", "B"))["rows"]
+        self.assertEqual(rows[0]["chg"], "")
+        self.assertEqual(rows[1]["value"], "0.0%")
