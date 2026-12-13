@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.96 — 2026-12-13
+
+### Changed
+
+- Moved market relevance checks to `news.relevance`. Checked business results and cryptocurrency exceptions.
+
 ## 0.1.95 — 2026-12-13
 
 ### Changed

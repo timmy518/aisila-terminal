@@ -62,7 +62,8 @@ from events.refresh import CAL
 from events.service import calendar_data
 from news.headlines import clean_title
 from news.scripts import RE_HANGUL, RE_OTHER_SCRIPT, foreign_script
-from news.topics import RE_CRYPTO, RE_GENERAL, _classify
+from news.topics import RE_CRYPTO, _classify
+from news.relevance import RE_SOFT_KEEP, hard_news
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -2090,11 +2091,6 @@ RE_SOFT_TITLE = re.compile(r"♥|열애|근황|컴백|아이돌(?!봄)|걸그룹
                            r"|개그맨|개그우먼|방송인|K팝|케이팝|(?<![가-힣])(?:배우|가수|래퍼)\s[가-힣]{2,4}"
                            r"|celebrit|kardashian|taylor swift|beyonc|red carpet|\bgrammys?\b|\boscars\b|academy awards?|\bemmys?\b|k-pop|pop ?star"
                            r"|reality (?:tv|star|show)|\bactress\b|\brapper\b|showbiz|supermodel|boy band|girl group", re.I)
-RE_SOFT_KEEP = re.compile(r"매출|영업이익|수출|공급망|인수|합병|상장|투자|집회|시위")  # 연예·스포츠 얘기가 섞여도 남길 산업·사회 소식
-# 증시·분쟁·정치·크립토·산업 소식인가. 구역 이름표나 제목 낱말만으로 판단할 때, 이런 소식이면 연예·스포츠·홍보 낱말이 섞여 있어도 그쪽으로 넘기지 않는다
-hard_news = lambda title: bool(RE_CRYPTO.search(title) or RE_SOFT_KEEP.search(title) or any(pattern.search(title) for _, pattern in RE_GENERAL))
-
-
 # 매체마다 구역 이름이 다르다: '연예일반', '연예가화제', '해외축구', '야구(국내)', '방송·연예', '올림픽·아시안게임', '문화·스포츠', 'SPORTS+' …
 RE_SOFT_LABEL = re.compile(r"연예|스포츠|야구|축구|농구|배구|골프|올림픽|아시안게임|가요|예능|드라마|대중문화|(?<![a-z])sports?(?![a-z])|(?<![a-z])entertain|^(?:스타|영화|music|k-?pop)$", re.I)
 # 구역 표시가 없는 목록(KBS·중앙일보 등의 최신 기사 목록)에서 스포츠 기사를 알아보는 제목 낱말. 다른 뜻으로도 쓰이는 낱말(삼진·세이브·안타·홈런·올림픽·월드컵, 흔한 이름의 선수)은 넣지 않는다

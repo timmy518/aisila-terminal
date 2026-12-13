@@ -22,3 +22,11 @@ class NewsTopicsTests(unittest.TestCase):
         self.assertEqual(_classify("Bitcoin update", "market"), "crypto")
         self.assertEqual(_classify("Sample", "market"), "market")
         self.assertEqual(_classify("Sample", "general"), "general")
+
+
+class NewsRelevanceTests(unittest.TestCase):
+    def test_relevance(self):
+        from news.relevance import hard_news
+        self.assertTrue(hard_news("스포츠 기업 매출 발표"))
+        self.assertTrue(hard_news("bitcoin"))
+        self.assertFalse(hard_news("sample"))
