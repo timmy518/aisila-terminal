@@ -136,6 +136,7 @@
     "terminal/options/pricing.js",
     "terminal/options/exposure.js",
     "terminal/options/labels.js",
-    "terminal/options/state.js"
+    "terminal/options/state.js",
+    "terminal/options/controller.js"
   ]
 }
