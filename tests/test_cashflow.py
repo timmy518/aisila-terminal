@@ -64,3 +64,14 @@ class CashflowTrackingTests(unittest.TestCase):
         item.apply_health, item.apply_tax = False, True
         self.assertEqual(record_income(totals, item, 30, 0.1), 27)
         self.assertEqual(list(totals.values()), [30, 20, 10])
+
+
+class CashflowScheduleTests(unittest.TestCase):
+    def test_schedule(self):
+        from cashflow.schedule import allocate, SCHEDULES
+        totals = dict.fromkeys(range(1, 15), 0)
+        self.assertEqual(allocate(totals, (14,), 60)[13], 60)
+        self.assertEqual(allocate(totals, SCHEDULES[4], 40)[2], 10)
+        self.assertEqual(allocate(totals, SCHEDULES[12], 12)[11], 1)
+        self.assertEqual(allocate(totals, (), 20), [0] * 14)
+        self.assertEqual((totals[12], totals[13], totals[14]), (11, 0, 60))

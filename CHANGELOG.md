@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.224 — 2026-12-13
+
+### Changed
+
+- Moved payout scheduling to cashflow.schedule. Checked the deposit slot, the blank separator and periodic payouts.
+
 ## 0.1.223 — 2026-12-13
 
 ### Changed
