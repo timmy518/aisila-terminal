@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1093 — 2026-12-14
+
+### Changed
+
+- Moved numeric token candidates to translation_numbers.tokens. Checked clock suppression, short fiscal years and ambiguous suffixes.
+
 ## 0.1.1092 — 2026-12-14
 
 ### Changed

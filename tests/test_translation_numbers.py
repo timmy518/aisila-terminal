@@ -103,3 +103,12 @@ class TranslationNumbersNormalizeTests(unittest.TestCase):
         from translation_numbers.normalize import normalize_text
         for text,lang,expected in [("miliyan 3","ha","3 miliyan"),("2 de milioane","ro","2 milioane"),("3 mil 100","pt","3100"),("5 mil 600","es","5600")]:
             self.assertEqual(normalize_text(text,lang),expected)
+
+
+class TranslationNumbersTokensTests(unittest.TestCase):
+    def test_tokens(self):
+        from translation_numbers.tokens import number_tokens
+        self.assertEqual(number_tokens("12:30",False,{}),[])
+        self.assertEqual(number_tokens("fy26",False,{})[0][0],[26,1926,2026,2025])
+        self.assertEqual(number_tokens("3m",False,{})[0][0],[3,3000000])
+        self.assertEqual(number_tokens("$3m",False,{})[0][0],[3000000])
