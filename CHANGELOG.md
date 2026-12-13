@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.677 — 2026-12-13
+
+### Changed
+
+- Moved Binance daily candles to `regional.crypto.daily`. Checked completed candles and numeric conversion.
+
 ## 0.1.676 — 2026-12-13
 
 ### Changed

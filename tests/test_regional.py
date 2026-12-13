@@ -626,3 +626,12 @@ class RegionalCryptoPercentileTests(unittest.TestCase):
         self.assertIsNone(rank(4, [None] + list(range(29))))
         self.assertEqual(rank(5, range(30)), 20)
         self.assertEqual(rank(5, range(30), invert=True), 80)
+
+
+class RegionalCryptoDailyTests(unittest.TestCase):
+    def test_daily(self):
+        from regional.crypto import daily
+        from unittest.mock import patch
+        with patch.object(daily, "get") as query:
+            query.return_value.json.return_value = [[0, 0, 0, 0, "4.5", 0, 0, "120"], []]
+            self.assertEqual(daily.binance_daily("A"), [(4.5, 120)])

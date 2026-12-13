@@ -57,6 +57,7 @@ from regional.crypto.summary import crypto_cards
 from regional.crypto.performance import crypto_perf
 from regional.crypto.sectors import crypto_sectors
 from regional.crypto.percentile import rank
+from regional.crypto.daily import binance_daily
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -78,12 +79,6 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 크립토
 
 FG_BANDS = [(25, "extreme fear"), (45, "fear"), (55, "neutral"), (75, "greed"), (101, "extreme greed")]  # CNN 지수와 같은 구간
-
-
-def binance_daily(sym, limit=500):
-    """바이낸스 현물 일봉: [(종가, 거래대금)…] 오래된 것부터. 아직 끝나지 않은 오늘 봉은 뺀다"""
-    rows = get(f"https://api.binance.com/api/v3/klines?symbol={sym}&interval=1d&limit={limit}", timeout=15).json()
-    return [(float(r[4]), float(r[7])) for r in rows[:-1]]
 
 
 def crypto_sentiment():
