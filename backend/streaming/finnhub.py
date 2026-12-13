@@ -1,4 +1,5 @@
 """Finnhub 체결 수신."""
+from streaming.finnhub_trades import accept_trades
 from streaming.finnhub_heartbeat import check_idle
 from streaming.finnhub_subscriptions import update_symbols
 import hashlib
@@ -6,8 +7,7 @@ import json
 import time
 
 import secret_vault
-from streaming.finnhub_filter import FH_CODES, _fh_ok
-from streaming.trades import FH, _emit
+from streaming.trades import FH
 
 def _fh_key():  # 호출 시점에 암호화 볼트에서 복호화 (메모리 평문 캐시 없음)
     return secret_vault.get_secret("finnhub_key")
@@ -36,15 +36,7 @@ def _fh_run(key):
                 if text is None: break
                 m = json.loads(text)
                 if m.get("type") == "trade":
-                    data = m.get("data") or []
-                    FH["count"] += len(data)
-                    rows = []
-                    for d in data:
-                        sym, price = str(d.get("s") or "").replace(".", "-"), d.get("p")
-                        for code in d.get("c") or []: FH_CODES[str(code)] = FH_CODES.get(str(code), 0) + 1
-                        if price and _fh_ok(sym, price): rows.append((sym, price, d.get("t"), d.get("v") or 0, "f"))
-                        else: FH["dropped"] = FH.get("dropped", 0) + 1
-                    _emit(rows)
+                    accept_trades(m)
                     wait = 5
                 elif m.get("type") == "error": FH["state"] = "Finnhub: 시세 수신 오류"
         except ConnectionError as e:

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.458 — 2026-12-13
+
+### Changed
+
+- Moved Finnhub trade messages to streaming.finnhub_trades. Checked price filtering, condition counts, normalized symbols and default volume.
+
 ## 0.1.457 — 2026-12-13
 
 ### Changed

@@ -48,17 +48,17 @@ class StreamingFinnhubSymbolsTests(unittest.TestCase):
 
 class StreamingFinnhubTests(unittest.TestCase):
     def test_finnhub(self):
-        from streaming import finnhub as f
+        from streaming import finnhub as f, finnhub_trades as trades
         from unittest.mock import patch
         import json
         trade = {"type": "trade", "data": [{"s": "ABC.B", "p": 100, "t": 7, "v": 3, "c": [1]}]}
-        with patch.dict(f.FH, seen=900, count=0, state="", thread="test"), patch.dict(f.FH_CODES, clear=True), \
+        with patch.dict(f.FH, seen=900, count=0, state="", thread="test"), patch.dict(trades.FH_CODES, clear=True), \
              patch.object(f.time, "time", return_value=1000), patch.object(f, "_fh_key", side_effect=["fake", "fake", "", ""]), \
-             patch("transport.websocket.WebSocket") as ws, patch.object(f, "_emit") as emit, patch.object(f, "_fh_ok", return_value=True):
+             patch("transport.websocket.WebSocket") as ws, patch.object(trades, "_emit") as emit, patch.object(trades, "_fh_ok", return_value=True):
             ws.return_value.recv.return_value = json.dumps(trade)
             f._fh_run("fake")
             emit.assert_called_once_with([("ABC-B", 100, 7, 3, "f")])
-            self.assertEqual(f.FH_CODES, {"1": 1})
+            self.assertEqual(trades.FH_CODES, {"1": 1})
             ws.return_value.close.assert_called_once()
             self.assertIsNone(f.FH["thread"])
 
@@ -240,3 +240,13 @@ class StreamingFinnhubHeartbeatTests(unittest.TestCase):
             clock.return_value=101
             with self.assertRaises(ConnectionError):
                 m.check_idle(ws,41)
+
+
+class StreamingFinnhubTradesTests(unittest.TestCase):
+    def test_finnhub_trades(self):
+        from streaming import finnhub_trades as m
+        from unittest.mock import patch
+        with patch.dict(m.FH,count=0,dropped=0),patch.dict(m.FH_CODES,clear=True),patch.object(m,"_emit") as emit,patch.object(m,"_fh_ok",side_effect=[True,False]):
+            m.accept_trades({"data":[{"s":"X.Y","p":10,"c":[1,3]},{"s":"B","p":0},{"s":"C","p":7,"c":[3]}]})
+            self.assertEqual((m.FH["count"],m.FH["dropped"],m.FH_CODES),(3,2,{"1":1,"3":2}))
+            emit.assert_called_once_with([("X-Y",10,None,0,"f")])
