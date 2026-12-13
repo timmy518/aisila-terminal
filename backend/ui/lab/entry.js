@@ -26,6 +26,7 @@ const Lab = (() => {
 /* @include lab/results.js */
 /* @include lab/sidebar.js */
 /* @include lab/selections.js */
+/* @include lab/library.js */
 /* @include lab/saved.js */
 /* @include lab/views.js */
 /* @include lab/display.js */

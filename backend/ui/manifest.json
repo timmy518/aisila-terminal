@@ -272,6 +272,7 @@
     "lab/results.js",
     "lab/sidebar.js",
     "lab/selections.js",
+    "lab/library.js",
     "lab/saved.js",
     "lab/views.js",
     "lab/display.js",
