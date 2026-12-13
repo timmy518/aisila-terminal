@@ -126,3 +126,17 @@ class WeatherKrQuotaTests(unittest.TestCase):
                 m.book("next")
             self.assertEqual(counters["refused"],1)
             self.assertNotIn("next",counters["by"])
+
+
+class WeatherKrUsageTests(unittest.TestCase):
+    def test_usage(self):
+        from weather_kr import usage as m
+        from unittest.mock import patch
+        import kma
+        with patch.object(m,"_roll"),patch.object(m,"conf",return_value="example"), \
+             patch.dict(m.USE,by={"a":[1,5],"b":[3,0]},bytes=m.STOP["bytes"]):
+            row=kma.usage()
+            self.assertEqual(list(row["by"]),["b","a"])
+            self.assertTrue(row["stopped"])
+            self.assertIs(row["key"],True)
+            self.assertNotIn("example",str(row))

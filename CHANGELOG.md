@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1210 — 2026-12-14
+
+### Changed
+
+- Moved KMA usage reporting to `weather_kr.usage`. Verified cutoff flags, ordering by call count and boolean key presence.
+
 ## 0.1.1209 — 2026-12-14
 
 ### Changed

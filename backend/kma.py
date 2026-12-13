@@ -29,10 +29,9 @@ from weather_kr.paths import CATALOG_FILE, STN_FILE
 from weather_kr.errors import KmaError
 from weather_kr.hooks import attach, cached, conf
 from weather_kr.clock import KST, epoch, kst_now, utc_now, ymd
-from weather_kr.quota_policy import LAB, LIMIT, STOP
-from weather_kr.counters import USE, USE_LOCK
-from weather_kr.ledger import _roll
+from weather_kr.counters import USE
 from weather_kr.quota import book, spent
+from weather_kr.usage import usage
 
 router = APIRouter(prefix="/kma")
 HUB = "https://apihub.kma.go.kr"
@@ -42,13 +41,6 @@ HTTP = requests.Session()
 
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
 # ---------------------------------------------------------------- 1. 호출 예산
-def usage():
-    with USE_LOCK:
-        _roll()
-        return {"day": USE["day"], "calls": USE["calls"], "bytes": USE["bytes"], "lab_calls": USE["lab_calls"], "lab_bytes": USE["lab_bytes"], "refused": USE["refused"], "limit": LIMIT, "stop": STOP, "lab": LAB,
-                "stopped": USE["calls"] >= STOP["calls"] or USE["bytes"] >= STOP["bytes"], "by": dict(sorted(USE["by"].items(), key=lambda kv: -kv[1][0])), "last_error": USE["last_error"], "key": bool(conf("kma_key"))}
-
-
 # ---------------------------------------------------------------- 2. 받기
 HUB_LINE, HUB_LAST, HUB_GAP = threading.Lock(), {"at": 0.0}, 0.25
 
