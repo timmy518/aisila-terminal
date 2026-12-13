@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.753 — 2026-12-13
+
+### Changed
+
+- Moved satellite catalog caching to `monitoring.space.orbits`. Verified disk reuse and stale fallback using synthetic records in a temporary directory.
+
 ## 0.1.752 — 2026-12-13
 
 ### Changed

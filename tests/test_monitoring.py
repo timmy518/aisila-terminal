@@ -801,3 +801,25 @@ class MonitoringLocationsOutagesTests(unittest.TestCase):
              patch.object(o, "read_set", return_value={"rows": [["XX", None, "Test", None, 1, 2]]}):
             send.return_value.json.return_value = {"data": [{}, {"entity": {"code": "XX"}, "event_cnt": 3, "scores": {"overall": 2.6}}]}
             self.assertEqual(o.live_outages({})["rows"], [[1, 2, "Test", "XX", 3, 3]])
+
+
+class MonitoringSpaceOrbitsTests(unittest.TestCase):
+    def test_orbits(self):
+        from monitoring.space import orbits as o
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from unittest.mock import patch
+        from fastapi import HTTPException
+        import os
+        with TemporaryDirectory() as temp, patch.object(o, "SET_DIR", temp), patch.dict(o.ERRORS), \
+             patch.object(o, "fetch") as send, patch.object(o, "cached", side_effect=lambda k, t, make: make()):
+            with self.assertRaises(HTTPException):
+                o.live_sats({"group": "unknown"})
+            send.return_value.text = "Example\n1 a\n2 b\nbad"
+            one = o.live_sats({})
+            self.assertEqual(one["tle"], [["Example", "1 a", "2 b"]])
+            self.assertEqual(o.live_sats({}), one)
+            send.assert_called_once()
+            os.utime(Path(temp, "tle_stations.json"), (0, 0))
+            send.return_value.text = ""
+            self.assertEqual(o.live_sats({}), dict(one, old=True))
