@@ -143,3 +143,29 @@ class SeriesLabCacheTests(unittest.TestCase):
                 with self.assertRaises(HTTPException) as err:
                     c.load_series(name)
                 self.assertEqual(err.exception.status_code,status)
+
+
+class SeriesLabConcurrentTests(unittest.TestCase):
+    def test_concurrent(self):
+        from series_lab import cache as c
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        from unittest.mock import patch
+        import gc
+        gate = Barrier(2)
+        calls = []
+        def load(name):
+            calls.append(name)
+            if name in ("A","B"):
+                gate.wait(timeout=5)
+            return {"name":name}
+        with patch.dict(c.SOURCES,xx=(load,60)), patch.dict(c.CACHE,clear=True):
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                data = list(pool.map(c.load_series, ["xx:A","xx:B","xx:A","xx:B"]))
+                list(pool.map(c.load_series, ["xx:"+str(n) for n in range(130)]))
+            self.assertIs(data[0], data[2])
+            self.assertIs(data[1], data[3])
+            self.assertEqual(len(calls),132)
+            self.assertEqual(len(c.CACHE),120)
+            gc.collect()
+            self.assertEqual(len(c.LOCKS),0)

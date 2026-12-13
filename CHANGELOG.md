@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1072 — 2026-12-14
+
+### Fixed
+
+- Serialized cache eviction and released unused locks. Tested simultaneous loads, duplicate requests and the 120-series limit.
+
 ## 0.1.1071 — 2026-12-14
 
 ### Changed
