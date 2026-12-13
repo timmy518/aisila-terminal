@@ -45,6 +45,7 @@ def start(get_items, settings):
 # from bs4 import BeautifulSoup
 # from news_archive.clock import KST, clock_of, day_of, folder_of
 # from news_archive.filenames import file_name
+# from news_archive.state import HOST_BLOCKS, HOST_FAILS, HOST_NEXT, HOST_REST, STATE
 
 # # 사진을 줄여 담는 데 Pillow를 쓴다. 컨테이너 이미지에 없으면 이 폴더의 vendor에 받아 둔 것을 쓰고, 그것도 없으면 서버가 한 번 받아 둔다
 # # (PyPI의 Pillow 10.4.0, 약 5MB. 이미지를 다시 빌드하지 않아도 재시작만으로 켜지게 하려는 것). 끝내 못 구하면 사진을 받은 그대로 담는다
@@ -81,9 +82,6 @@ def start(get_items, settings):
 # UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36", "Accept-Language": "ko-KR,ko;q=0.9"}
 # SESSION = requests.Session()
 # SESSION.headers.update(UA)
-# STATE = {"state": "시작 전", "dir": "", "queue": 0, "today": "", "saved": 0, "failed": 0, "skipped": 0, "in_mb": 0.0, "out_mb": 0.0, "last": "", "last_at": 0.0, "total_saved": 0, "resting": {}, "error": ""}
-# HOST_NEXT, HOST_REST, HOST_FAILS = {}, {}, {}  # 사이트 -> 다음에 받아도 되는 때 / 막혀서 쉬는 끝 시각 / 잇달아 연결에 실패한 횟수
-# HOST_BLOCKS = {}  # 사이트 -> 잇달아 막힌 횟수. 막힐 때마다 쉬는 시간을 두 배로 늘린다 (30분, 1시간, 2시간 … 길어도 12시간)
 # SERVER_OF = {}  # 사이트 -> (그 사이트가 올라가 있는 서버의 주소, 알아본 때)
 
 

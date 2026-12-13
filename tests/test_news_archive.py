@@ -38,3 +38,22 @@ class NewsArchiveFilenamesTests(unittest.TestCase):
         self.assertTrue(name.startswith("1970-01-01 [A／B] 새 기사？"))
         self.assertLessEqual(len(name.encode()),200)
         self.assertNotIn("/",name)
+
+
+class NewsArchiveStateTests(unittest.TestCase):
+    def test_state(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "state.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import state as s
+        self.assertIs(s.STATE,market_jobs.backup.STATE)
+        self.assertTrue({"saved","failed","total_saved","in_mb","out_mb"}<=s.STATE.keys())
+        self.assertEqual(len({id(v) for v in (s.HOST_NEXT,s.HOST_REST,s.HOST_FAILS,s.HOST_BLOCKS)}),4)

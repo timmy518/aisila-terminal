@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1124 — 2026-12-14
+
+### Changed
+
+- Moved archive state to `news_archive.state`. Checked separation of totals, backoff and scheduling. Verified the published module remains inactive.
+
 ## 0.1.1123 — 2026-12-14
 
 ### Changed
