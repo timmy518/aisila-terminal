@@ -29,11 +29,10 @@ from fastapi import APIRouter, HTTPException
 
 from regional.http import get
 from regional.memo import memo
-from regional.formats import cls, period, sign, usd
+from regional.formats import cls, sign, usd
 from regional.cards import card, thin
 from regional.closes import closes
 from regional.performance import sector_panel
-from regional.rates import curve_panel, rate_row, spread_row
 from regional.calendar_time import KST
 from regional.growth import yoy
 from regional.korea.rates import kr_curve, kr_rate_rows
@@ -56,7 +55,7 @@ from regional.china.indicators import cn_cards
 from regional.china.rates import cn_curve, cn_rate_rows
 from regional.europe.ecb import ecb
 from regional.europe.eurostat import eurostat
-from regional.europe.yields import EU_CURVE, eu_yields
+from regional.europe.rates import eu_curve, eu_rate_rows
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -74,17 +73,6 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 중국: 이스트머니(지표·국채 금리) + Yahoo
 
 # ---------------------------------------------------------------- 유럽: 유럽중앙은행(금리 곡선·정책금리·자산·스트레스) + Eurostat(실업률·성장률) + FRED(물가) + Yahoo
-
-def eu_curve(ctx):
-    r = eu_yields()
-    return curve_panel([(name, r[name]) for name in EU_CURVE], period(r["10년"][-1][0]), "유로존 국채(AAA 등급) · 유럽중앙은행")
-
-
-def eu_rate_rows(ctx):
-    r = eu_yields()
-    rows = [rate_row("국채 2년 (AAA)", r["2년"]), rate_row("국채 10년 (AAA)", r["10년"]), rate_row("국채 30년 (AAA)", r["30년"]), spread_row("장단기 금리차 (10년−2년)", r["10년"], r["2년"], "AAA 등급 국채 10년에서 2년을 뺀 값")]
-    return {"kind": "rows", "sub": f"유럽중앙은행 · {period(r['10년'][-1][0])} 기준", "rows": [x for x in rows if x]}
-
 
 def eu_cards(ctx):
     def load():

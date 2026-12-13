@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.668 — 2026-12-13
+
+### Changed
+
+- Moved euro area yield panels to `regional.europe.rates`. Checked curve order and the maturity spread.
+
 ## 0.1.667 — 2026-12-13
 
 ### Changed

@@ -524,3 +524,12 @@ class RegionalEuropeYieldsTests(unittest.TestCase):
             data = y.eu_yields()
             self.assertEqual(data["10년"], [("2025", 2)])
             self.assertEqual(data["2년"], [])
+
+
+class RegionalEuropeRatesTests(unittest.TestCase):
+    def test_rates(self):
+        from regional.europe import rates as r
+        from unittest.mock import patch
+        with patch.object(r, "eu_yields", return_value={k: [("2025-02-02", n)] for n, k in enumerate(r.EU_CURVE)}):
+            self.assertEqual(len(r.eu_curve({})["points"]), 6)
+            self.assertEqual(r.eu_rate_rows({})["rows"][-1]["value"], "+2.00%p")
