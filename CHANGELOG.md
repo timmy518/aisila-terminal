@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.472 — 2026-12-13
+
+### Changed
+
+- Moved responsive lab styles to ui/lab/mobile.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.471 — 2026-12-13
 
 ### Changed

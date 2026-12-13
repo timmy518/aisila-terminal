@@ -200,6 +200,7 @@
     "lab/items.css",
     "lab/catalog.css",
     "lab/results.css",
-    "lab/sidebar.css"
+    "lab/sidebar.css",
+    "lab/mobile.css"
   ]
 }

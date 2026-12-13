@@ -4,7 +4,4 @@
 /* @include lab/catalog.css */
 /* @include lab/results.css */
 /* @include lab/sidebar.css */
-@media (max-width: 900px) {
-    #page-lab.active { grid-template-columns: minmax(0, 1fr); }
-    #lab-chart { flex: none; height: 380px; } #lab-results { max-height: none; }
-}
+/* @include lab/mobile.css */
