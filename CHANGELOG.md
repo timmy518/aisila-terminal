@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.895 — 2026-12-13
+
+### Changed
+
+- Extract bond pricing and yield calculations. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.894 — 2026-12-13
 
 ### Changed

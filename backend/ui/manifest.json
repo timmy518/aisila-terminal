@@ -356,6 +356,7 @@
     "lab_formula2/oscillators.js",
     "lab_formula2/momentum.js",
     "lab_formula2/technical.js",
+    "lab_formula2/bond_price.js",
     "lab_formula2/bonds.js"
   ],
   "atlas_assets/atlas.css": [
