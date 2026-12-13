@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.752 — 2026-12-13
+
+### Changed
+
+- Moved country network availability summaries to `monitoring.locations.outages`. Checked country lookups and rounded scores for supported locations.
+
 ## 0.1.751 — 2026-12-13
 
 ### Changed
