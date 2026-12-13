@@ -292,13 +292,13 @@ class KmapCoverageTests(unittest.TestCase):
 
 class KmapRowsTests(unittest.TestCase):
     def test_rows(self):
-        from kmap import rows as m
+        from kmap import rows as m, quote_choice as q
         from unittest.mock import patch
         stocks = [dict(sym=x, name=x, sector="", ind="", cands=[], cap=v) for x,v in zip("AB",[1,3])]
         hist = {"A.KS":[(f"2026-01-{n:02d}", n*10) for n in range(1,23)]}
         with patch.object(m, "_today", return_value="2026-01-21"), patch.object(m, "_kr_open", return_value=True), \
              patch.object(m, "_receiving", return_value=True), patch.object(m.toss,"kr_live_codes",return_value=set("AB")), \
-             patch.object(m, "_ms_day", return_value="2026-01-21"), patch.dict(m.TOSS_LAST, A=(220,30), B=(9,20)):
+             patch.object(q, "_ms_day", return_value="2026-01-21"), patch.dict(q.TOSS_LAST, A=(220,30), B=(9,20)):
             a,b = m.map_rows(stocks, ".KS", {"A":(210,5,"2026-01-21",200,21),"B":(10,0,"2026-01-21",10,22)}, hist)
             self.assertEqual([a[x] for x in ("price","t","b1","d1","b5","d5","b20","w")], [220,30,200,10,160,37.5,10,25])
             self.assertEqual([b[x] for x in ("price","t","w","d5","d20")],[10,22,75,None,None])
@@ -392,3 +392,16 @@ class KmapUnclassifiedTests(unittest.TestCase):
             self.assertEqual(m.outside_caps(universe,{"0":{}},{}),{"1":40})
             self.assertEqual([len(c.args[1]["symbols"].split(",")) for c in request.call_args_list],[200,200,1,1])
             self.assertEqual(request.call_args.args[1]["symbols"],"201")
+
+
+class KmapQuoteChoiceTests(unittest.TestCase):
+    def test_quote_choice(self):
+        from kmap import quote_choice as q
+        from unittest.mock import patch
+        with patch.dict(q.TOSS_LAST,X=(120,40)),patch.object(q,"_ms_day",return_value="now"):
+            old=(100,5,"yesterday")
+            self.assertEqual(q.choose_quote("X",old,"now",True,False,{"X"},True),(100,100,0,"now",0))
+            out=q.choose_quote("X",old,"now",True,True,{"X"},False)
+            self.assertEqual((out[:2],round(out[2]),out[3:]),((120,100),20,("now",40)))
+            self.assertEqual(q.choose_quote("X",(90,-10,"now",100,90),"now",False,True,{"X"},True),(90,100,-10,"now",90))
+            self.assertEqual(q.choose_quote("X",(),"now",True,True,{"X"},True),(None,None,None,"",0))

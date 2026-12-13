@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1570 — 2026-12-14
+
+### Changed
+
+- Moved Korean map quote selection to kmap.quote_choice. Checked legacy 3-field quotes, opening references, newer trades and fallback values after the stream stops.
+
 ## 0.1.1569 — 2026-12-14
 
 ### Changed
