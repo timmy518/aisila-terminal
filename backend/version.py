@@ -1,3 +1,3 @@
 """Product version reported by FastAPI."""
 
-__version__ = "0.1.1214"
+__version__ = "0.1.1215"

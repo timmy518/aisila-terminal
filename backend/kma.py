@@ -34,6 +34,7 @@ from weather_kr.usage import usage
 from weather_kr.transport import CGI, HTTP, HUB, HUB_GAP, HUB_LAST, HUB_LINE, T01, UA
 from weather_kr.text import by_comma, by_space, data_lines, text_of
 from weather_kr.values import f, temp, turn
+from weather_kr.tables import odd, table
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -78,12 +79,6 @@ def hub_text(path, params=None, tag="etc", cap=8_000_000):
 
 
 # ---------------------------------------------------------------- 글 읽기 도구
-def table(cols, rows, **extra): return {"cols": cols, "rows": rows, **{k: v for k, v in extra.items() if v not in ("", None)}}
-def odd(text, rows):
-    """자료 줄을 하나도 못 읽었을 때 응답 앞머리를 알림으로 (꼴이 바뀌었거나 그 시각의 자료가 아직 없을 때 원인을 볼 수 있게)"""
-    return "" if rows else "읽은 자료가 없습니다: " + " ".join(text.split())[:140]
-
-
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
 RE_KO = re.compile(r"[가-힣]")
 STN_SRC = {"SFC": ("/api/typ01/url/stn_inf.php", {"inf": "SFC", "stn": "", "help": "0"}), "AWS": ("/api/typ01/url/stn_inf.php", {"inf": "AWS", "stn": "", "help": "0"}),

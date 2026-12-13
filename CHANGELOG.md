@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1215 — 2026-12-14
+
+### Changed
+
+- Moved KMA observation tables to `weather_kr.tables`. Checked empty field omission and bounded diagnostics when there are no rows.
+
 ## 0.1.1214 — 2026-12-14
 
 ### Changed

@@ -194,3 +194,11 @@ class WeatherKrValuesTests(unittest.TestCase):
         self.assertIsNone(temp("-99"))
         self.assertIsNone(turn(None))
         self.assertEqual([turn(x) for x in (0,180,270)],[180,0,90])
+
+
+class WeatherKrTablesTests(unittest.TestCase):
+    def test_tables(self):
+        from weather_kr.tables import table,odd
+        self.assertEqual(table(["a"],[[1]],count=0,note=None,empty=""),{"cols":["a"],"rows":[[1]],"count":0})
+        self.assertEqual(odd("source",[[1]]),"")
+        self.assertLessEqual(len(odd("a"*500,[])),170)
