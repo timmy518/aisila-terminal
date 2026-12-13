@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.255 — 2026-12-13
+
+### Changed
+
+- Moved sentiment group and score styles to ui/terminal/sentiment/groups.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.254 — 2026-12-13
 
 ### Changed

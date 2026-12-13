@@ -13,6 +13,7 @@
     "terminal/quotes/rows.css",
     "terminal/heatmap/page.css",
     "terminal/macro/regions.css",
-    "terminal/macro/panels.css"
+    "terminal/macro/panels.css",
+    "terminal/sentiment/groups.css"
   ]
 }
