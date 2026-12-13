@@ -10,7 +10,6 @@ import hashlib
 import html
 import io
 import json
-import os
 import random
 import re
 import threading
@@ -27,11 +26,10 @@ from fastapi import APIRouter, HTTPException
 
 import secret_vault
 from markets.http import HEADERS, SESSION
-from markets.settings import DATA_DIR, settings
+from markets.settings import settings
 from markets.cache import Cache
 from research.symbols import RE_SYMBOL, clean_symbol
 from research.cache import STOCK_CACHE, stock_cached
-from options.values import _f
 from markets.hours import KST, _kr_hours, _us_hours, _us_regular
 from markets.universe import ALL_SYMBOLS
 from markets.quotes import QUOTES, SERIES
@@ -78,6 +76,7 @@ from social.platforms import BSKY, TG, TRUTH
 from social.catalog import FEEDS_SOCIAL
 from social.text import _social_text
 from social.bluesky import _bsky_handle, _bsky_text
+from social.identity import BSKY_DID, _bsky_did_keep
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -2061,12 +2060,6 @@ social_plat = lambda url: "tg" if url.startswith(TG) else "truth" if url.startsw
 # 재시작 때 1초 간격(실제 초당 2번)으로도 약 4분·500번 뒤 429 로 막혔다(오류 계정 215). 공개 API 는 다른 서버이고 계정 하나에 한 번이다.
 # 웹 RSS 와 같게: 답글 빼고(filter=posts_no_replies) 최근 30개, 다시 올린 글(reason)은 뺀다. 글 주소는 RSS 때와 같은 꼴(지금 이름 + 글 번호)이라 id·번역 기억이 그대로 맞는다.
 BSKY_API = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed"
-BSKY_DID_FILE = os.path.join(DATA_DIR, "bsky_did.json")  # 목록의 이름 -> did. 한 번 받은 계정은 did 로 부른다(이름을 바꿔도 끊기지 않게 — 소셜 창 제안)
-BSKY_DID, BSKY_DID_LOCK = {}, threading.Lock()
-try:
-    with open(BSKY_DID_FILE, encoding="utf-8") as _f: BSKY_DID.update(json.load(_f))
-except Exception:
-    pass
 # 계정 주인이 '로그인한 사람에게만 보이기'로 해 둔 계정(작성자 라벨 !no-unauthenticated — 웹 RSS 는 403 을 주던 31곳)은 그 뜻대로 글을 쓰지 않고 하루 뒤 다시 본다(설정을 바꿨을 수 있어 목록에서 빼지는 않는다)
 SOCIAL_NOAUTH_REST = 86400
 SOCIAL_BSKY_GONE_REST = 6 * 3600  # 공개 API 가 400(계정을 못 찾음)을 주면 쉬는 시간
@@ -2074,17 +2067,6 @@ SOCIAL_BSKY_GONE_REST = 6 * 3600  # 공개 API 가 400(계정을 못 찾음)을 
 
 class SocialNoAuth(Exception):
     pass
-
-
-def _bsky_did_keep(handle, did):
-    if not did or BSKY_DID.get(handle) == did: return
-    with BSKY_DID_LOCK:
-        BSKY_DID[handle] = did
-        try:
-            with open(BSKY_DID_FILE + ".tmp", "w", encoding="utf-8") as f: json.dump(BSKY_DID, f, ensure_ascii=False)
-            os.replace(BSKY_DID_FILE + ".tmp", BSKY_DID_FILE)
-        except Exception as e:
-            print("[market] 블루스카이 did 저장 실패:", e)
 
 
 def _social_posts(url, res):

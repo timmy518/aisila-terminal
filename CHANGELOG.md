@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.116 — 2026-12-13
+
+### Changed
+
+- Moved Bluesky identifier persistence to `social.identity`. Checked atomic ID storage and duplicate suppression.
+
 ## 0.1.115 — 2026-12-13
 
 ### Changed

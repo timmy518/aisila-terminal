@@ -40,3 +40,19 @@ class SocialBlueskyTests(unittest.TestCase):
         data = {"text": example, "facets": [{"features": [{"$type": "facet#link", "uri": uri}], "index": idx}],
                 "embed": {"$type": "app.bsky.embed.external", "external": {"uri": uri}}}
         self.assertEqual(_bsky_text(data), "가 " + uri)
+
+
+class SocialIdentityTests(unittest.TestCase):
+    def test_identity(self):
+        import tempfile, json
+        from unittest.mock import patch
+        from pathlib import Path
+        from social import identity as db
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(db.BSKY_DID, clear=True):
+            file = Path(tmp, "test.json")
+            with patch.object(db, "BSKY_DID_FILE", str(file)):
+                db._bsky_did_keep("test", "new")
+                self.assertEqual(json.loads(file.read_text(encoding="utf-8")), {"test": "new"})
+                with patch.object(db.os, "replace") as write:
+                    db._bsky_did_keep("test", "new")
+                    write.assert_not_called()
