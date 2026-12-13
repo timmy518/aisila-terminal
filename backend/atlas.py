@@ -73,6 +73,7 @@ from monitoring.topics.map import live_news
 from monitoring.topics.trends import trends
 from monitoring.topics.trend_map import live_trends
 from monitoring.topics.wiki import wiki_top
+from monitoring.topics.social import live_social
 router = APIRouter(prefix="/atlas")
 register_datasets()
 # ================================================================ 항공
@@ -628,18 +629,6 @@ def live_frontline(q):
     #                       "geometry": {"type": f["geometry"]["type"], "coordinates": trim(f["geometry"]["coordinates"])}})
     #     return {"type": "FeatureCollection", "features": feats, "ts": body.get("id")}
     # return cached("frontline", 3600, make)
-
-
-def live_social(q):
-    """누리소통망의 지금 화제 (Bluesky, Mastodon). 나라 구분이 없는 전체 목록."""
-    def make():
-        out = {"bluesky": [], "mastodon": []}
-        try: out["bluesky"] = [{"term": t.get("topic") or "", "link": "https://bsky.app" + (t.get("link") or "")} for t in fetch("https://public.api.bsky.app/xrpc/app.bsky.unspecced.getTrendingTopics", timeout=15).json().get("topics") or []]
-        except Exception: pass
-        try: out["mastodon"] = [{"term": "#" + t["name"], "link": t.get("url") or "", "uses": sum(int(h.get("uses") or 0) for h in (t.get("history") or [])[:2])} for t in fetch("https://mastodon.social/api/v1/trends/tags?limit=15", timeout=15).json()]
-        except Exception: pass
-        return out
-    return cached("social", 900, make)
 
 
 WB_IND = [("NY.GDP.MKTP.CD", "GDP", "usd"), ("NY.GDP.MKTP.KD.ZG", "성장률", "%"), ("NY.GDP.PCAP.CD", "1인당 GDP", "usd"), ("FP.CPI.TOTL.ZG", "물가상승률", "%"), ("SL.UEM.TOTL.ZS", "실업률", "%"),

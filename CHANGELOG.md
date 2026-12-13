@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.763 — 2026-12-13
+
+### Changed
+
+- Moved social topic summaries to `monitoring.topics.social`. Checked isolated provider failures and two-period counts.
+
 ## 0.1.762 — 2026-12-13
 
 ### Changed

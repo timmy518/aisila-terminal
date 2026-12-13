@@ -927,3 +927,15 @@ class MonitoringTopicsWikiTests(unittest.TestCase):
         with patch.object(w, "cached", side_effect=lambda k, ttl, fn: fn()), patch.object(w, "fetch") as read:
             read.return_value.json.return_value = {"items": [{"articles": [{"article": a} for a in ["Main_Page", "File:demo", "Example_One"]]}]}
             self.assertEqual(w.wiki_top("XX"), [{"title": "Example One", "project": "", "views": 0}])
+
+
+class MonitoringTopicsSocialTests(unittest.TestCase):
+    def test_social(self):
+        from monitoring.topics import social as s
+        from unittest.mock import patch, Mock
+        post = Mock()
+        post.json.return_value = [{"name": "example", "history": [{"uses": n} for n in (2, 3, 4)]}]
+        with patch.object(s, "cached", side_effect=lambda k, ttl, fn: fn()), patch.object(s, "fetch", side_effect=[ValueError(), post]):
+            out = s.live_social({})
+            self.assertFalse(out["bluesky"])
+            self.assertEqual(out["mastodon"][0]["uses"], 5)
