@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.861 — 2026-12-13
+
+### Fixed
+
+- Give variance its own identifier. Existing var expressions retain their original meaning with either formula set. Checked all 171 registrations and both name lookups.
+
 ## 0.1.860 — 2026-12-13
 
 ### Changed

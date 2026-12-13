@@ -20,11 +20,14 @@ const lab = vm.createContext({});
 vm.runInContext(files['lab_formula.js'], lab, {timeout: 2500});
 const formula = lab.LabFormula;
 assert.equal(formula.FUNCS.length, 99);
+assert.equal(formula.BY_NAME.get('var'), formula.BY_NAME.get('variance'));
+assert.equal(formula.BY_NAME.get('var'), formula.BY_NAME.get('분산'));
 assert.equal(formula.run('2+3*4', {}), 14);
 assert.equal(formula.stats.mean([1, 2, 3]), 2);
 assert.throws(() => formula.parse('1+('));
 vm.runInContext(files['lab_formula2.js'], lab, {timeout: 2500});
 assert.equal(formula.FUNCS.length, 171);
+require('./formulas.js')(formula);
 assert.ok(Math.abs(lab.LabFormula2.normsf(0) - 0.5) < 0.00001);
 
 
