@@ -463,3 +463,34 @@ class NewsArchiveLinksTests(unittest.TestCase):
         from news_archive.links import real_link
         self.assertEqual(real_link("sample"),"sample")
         self.assertIsNone(real_link("news.google.com/invalid"))
+
+
+class NewsArchivePackingTests(unittest.TestCase):
+    def test_packing(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "packing.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        import gzip,tarfile
+        from news_archive import packing as p
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        with TemporaryDirectory() as root,patch.object(p.time,"time",return_value=86400),patch("builtins.print"):
+            base=Path(root)/p.RAW_DIR
+            for day in ("1970-01-01","1970-01-02"):
+                temp=base/"임시"/day
+                temp.mkdir(parents=True)
+                (temp/"test.html.gz").write_bytes(gzip.compress(b"test"))
+            p.pack_raw(root)
+            packed = base/"1970"/"1970-01"/"1970-01-01.tar.xz"
+            with tarfile.open(packed,"r:xz") as tar:
+                self.assertEqual(tar.extractfile("test.html").read(),b"test")
+            self.assertTrue((base/"임시"/"1970-01-02"/"test.html.gz").exists())
+            self.assertFalse((base/"임시"/"1970-01-01").exists())

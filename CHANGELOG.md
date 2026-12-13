@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1144 — 2026-12-14
+
+### Changed
+
+- Moved daily archive packing to `news_archive.packing`. Checked previous-day packing and same-day retention in a temporary folder. Verified the published module remains inactive.
+
 ## 0.1.1143 — 2026-12-14
 
 ### Changed
