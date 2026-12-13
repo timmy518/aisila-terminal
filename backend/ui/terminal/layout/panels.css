@@ -1,0 +1,11 @@
+        .ticker { flex: none; overflow: hidden; white-space: nowrap; background: var(--bg-panel); border-bottom: 1px solid var(--border-dim); }
+        .ticker-track { display: inline-block; padding: 5px 0; animation: marquee 150s linear infinite; }
+        .ticker:hover .ticker-track { animation-play-state: paused; }
+        .tk { margin: 0 14px; } .tk b { color: var(--text-accent); font-weight: normal; margin-right: 6px; } .tk i { font-style: normal; color: var(--text-bright); } .tk span { margin-left: 6px; }
+        @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        #pages { flex: 1; min-height: 0; position: relative; }
+        .page { position: absolute; inset: 0; display: none; }
+        .page.active { display: block; }
+        #page-market.active { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 6px; padding: 6px; }
+        #page-cashflow iframe { width: 100%; height: 100%; border: 0; background: #000; display: block; }

@@ -7,17 +7,7 @@
     <style>
 /* @include terminal/base/theme.css */
 /* @include terminal/layout/navigation.css */
-        .ticker { flex: none; overflow: hidden; white-space: nowrap; background: var(--bg-panel); border-bottom: 1px solid var(--border-dim); }
-        .ticker-track { display: inline-block; padding: 5px 0; animation: marquee 150s linear infinite; }
-        .ticker:hover .ticker-track { animation-play-state: paused; }
-        .tk { margin: 0 14px; } .tk b { color: var(--text-accent); font-weight: normal; margin-right: 6px; } .tk i { font-style: normal; color: var(--text-bright); } .tk span { margin-left: 6px; }
-        @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-        #pages { flex: 1; min-height: 0; position: relative; }
-        .page { position: absolute; inset: 0; display: none; }
-        .page.active { display: block; }
-        #page-market.active { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 6px; padding: 6px; }
-        #page-cashflow iframe { width: 100%; height: 100%; border: 0; background: #000; display: block; }
+/* @include terminal/layout/panels.css */
         /* 분석 탭(10-28 사용자 "리서치랑 매크로 그리고 랩 탭을 분석이라는 하나의 탭의 하위탭으로 … 전쟁이라는 하위탭을 신설"): 하위 탭 줄은 #pages 맨 위 하나를 네 페이지가 같이 쓴다 (랩은 화면 파일이 칸을 통째로 다시 그려서 페이지 안에 둘 수 없다) */
         #ana-tabs { display: none; position: absolute; top: 6px; left: 6px; right: 6px; height: 24px; align-items: center; gap: 2px; padding: 0 6px; background: var(--bg-panel); border: 1px solid var(--border-dim); }
         #pages.ana > #ana-tabs { display: flex; } #pages.ana > .page { top: 30px; }

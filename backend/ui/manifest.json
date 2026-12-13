@@ -2,6 +2,7 @@
   "terminal.html": [
     "terminal/entry.html",
     "terminal/base/theme.css",
-    "terminal/layout/navigation.css"
+    "terminal/layout/navigation.css",
+    "terminal/layout/panels.css"
   ]
 }
