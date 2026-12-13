@@ -62,3 +62,12 @@ class WeatherKrClockTests(unittest.TestCase):
         self.assertEqual(c.utc_now(0,60).minute,0)
         self.assertEqual(len(c.ymd(c.kst_now())),12)
         self.assertRegex(c.today(),r"^\d{4}-\d{2}-\d{2}$")
+
+
+class WeatherKrQuotaPolicyTests(unittest.TestCase):
+    def test_quota_policy(self):
+        from weather_kr.quota_policy import LIMIT,STOP,LAB,PER_MINUTE
+        for key in ("calls","bytes"):
+            self.assertLess(LAB[key],STOP[key])
+            self.assertLess(STOP[key],LIMIT[key])
+        self.assertLess(LAB["minute"],PER_MINUTE)

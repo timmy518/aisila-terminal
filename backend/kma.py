@@ -31,6 +31,7 @@ from weather_kr.paths import CATALOG_FILE, STN_FILE, USAGE_FILE
 from weather_kr.errors import KmaError
 from weather_kr.hooks import attach, cached, conf
 from weather_kr.clock import KST, epoch, kst_now, today, utc_now, ymd
+from weather_kr.quota_policy import LAB, LIMIT, PER_MINUTE, STOP
 
 router = APIRouter(prefix="/kma")
 HUB = "https://apihub.kma.go.kr"
@@ -40,10 +41,6 @@ HTTP = requests.Session()
 
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
 # ---------------------------------------------------------------- 1. 호출 예산
-LIMIT = {"calls": 20000, "bytes": 5 * 1024 ** 3}            # 기상청이 정한 하루 한도
-STOP = {"calls": 18000, "bytes": int(4.5 * 1024 ** 3)}      # 여기서 스스로 멈춘다
-LAB = {"calls": 4000, "bytes": int(1.5 * 1024 ** 3), "minute": 20}  # 자료실 몫 (레이어가 쓸 몫을 남긴다)
-PER_MINUTE = 90                                             # 전체 분당 상한 (잘못 짠 화면이 몰아 부르는 것을 막는다)
 USE = {"day": "", "calls": 0, "bytes": 0, "lab_calls": 0, "lab_bytes": 0, "by": {}, "refused": 0, "last_error": ""}
 USE_LOCK, RECENT, RECENT_LAB, SAVED = threading.Lock(), deque(), deque(), {"at": 0.0}
 

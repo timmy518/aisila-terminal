@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1206 — 2026-12-14
+
+### Changed
+
+- Moved KMA request limits to `weather_kr.quota_policy`. Checked that catalog and global cutoffs reserve capacity within the configured limits.
+
 ## 0.1.1205 — 2026-12-14
 
 ### Changed
