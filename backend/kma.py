@@ -64,6 +64,7 @@ from weather_kr.tsunami.times import tsu_current, tsu_when
 from weather_kr.tsunami.levels import TSU_CAT, TSU_KO, tsu_level
 from weather_kr.tsunami.coast import tsu_places
 from weather_kr.tsunami.refresh import tsu_run
+from weather_kr.tsunami.map_bounds import TSU_BOX, TSU_COAST
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -88,8 +89,6 @@ router.include_router(weather_kr_catalog_route)
 router.include_router(weather_kr_item_route)
 
 # ---------------------------------------------------------------- 6. 지진해일 특보·정보 (기상청 공식 발표)
-TSU_BOX = (117.0, 28.0, 139.5, 43.5)  # 대한민국 탭 지도가 갈 수 있는 범위(atlas.js REGIONS) — 진앙이 이 밖이면 자동 확대·알림 자리로 쓰지 않는다
-TSU_COAST = (128.3, 34.4, 131.0, 38.7)  # 경보·주의보인데 해안 구역을 못 찾았을 때 볼 곳 — 한국 동해안·남동 해안 (알림 띠 자동 확대의 바탕 범위와 같다)
 TSU_COLS = ["lon", "lat", "name", "b", "kind", "what", "area", "msg", "loc", "mag", "eq", "ts", "text", "state"]
 
 

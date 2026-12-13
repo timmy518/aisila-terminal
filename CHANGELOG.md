@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1276 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami map extent to `weather_kr.tsunami.map_bounds`. Verified containment of the coastal fallback extent within the map.
+
 ## 0.1.1275 — 2026-12-14
 
 ### Changed

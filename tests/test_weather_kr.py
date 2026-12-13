@@ -914,3 +914,12 @@ class WeatherKrTsunamiRefreshTests(unittest.TestCase):
             self.assertIn("ValueError",TSU["error"])
             self.assertNotIn("private",TSU["error"])
             msg.assert_called_once()
+
+
+class WeatherKrTsunamiMapBoundsTests(unittest.TestCase):
+    def test_map_bounds(self):
+        from weather_kr.tsunami import map_bounds as m
+        for lo,hi in ((0,2),(1,3)):
+            self.assertLessEqual(m.TSU_BOX[lo],m.TSU_COAST[lo])
+            self.assertLess(m.TSU_COAST[lo],m.TSU_COAST[hi])
+            self.assertLessEqual(m.TSU_COAST[hi],m.TSU_BOX[hi])
