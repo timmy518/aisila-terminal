@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.757 — 2026-12-13
+
+### Changed
+
+- Moved headline place matching to `monitoring.locations.match`. Verified position deduplication and the two-place limit.
+
 ## 0.1.756 — 2026-12-13
 
 ### Changed

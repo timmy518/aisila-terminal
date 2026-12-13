@@ -862,3 +862,12 @@ class MonitoringLocationsGazetteerTests(unittest.TestCase):
             self.assertNotIn("Tiny", idx["en"])
             self.assertEqual(idx["re_en"].search("Example Test news").group(1), "Example Test")
             self.assertEqual(idx["re_ko"].search("가상도시 소식").group(1), "가상도시")
+
+
+class MonitoringLocationsMatchTests(unittest.TestCase):
+    def test_match(self):
+        from monitoring.locations.match import locate
+        import re
+        index = {"en": {"A": (1, 1), "B": (1, 1), "C": (2, 2), "D": (3, 3)}, "re_en": re.compile("([A-D])")}
+        self.assertEqual(locate("ABCD", "en", index), [(1, 1), (2, 2)])
+        self.assertEqual(locate("", "en", index), [])
