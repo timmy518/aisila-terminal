@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.836 — 2026-12-13
+
+### Changed
+
+- Extract chart event registration. Verified one set of handlers across redraws and zoom changes.
+
 ## 0.1.835 — 2026-12-13
 
 ### Changed

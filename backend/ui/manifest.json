@@ -158,6 +158,7 @@
     "terminal/charts/plots/surface.js",
     "terminal/charts/plots/zoom.js",
     "terminal/charts/plots/tooltip.js",
+    "terminal/charts/plots/interaction.js",
     "terminal/charts/plot.js",
     "terminal/search/symbols.js",
     "terminal/base/values.js",
