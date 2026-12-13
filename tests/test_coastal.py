@@ -419,3 +419,15 @@ class CoastalKoreaLayerTests(unittest.TestCase):
             self.assertEqual(len(row),len(data["cols"]))
             self.assertEqual(row[2],"+2")
             self.assertEqual(row[-1],"평소")
+
+
+class CoastalKrTideTests(unittest.TestCase):
+    def test_kr_tide(self):
+        from coastal import smoothing,residuals
+        from coastal.korea import snapshot,selection,layer
+        import kr_tide as m
+        self.assertIs(m.med3,smoothing.med3)
+        self.assertIs(m.residual,residuals.residual)
+        self.assertIs(m.suspect,selection.suspect)
+        self.assertIs(m.state,snapshot.state)
+        self.assertIs(m.LAYERS,layer.LAYERS)

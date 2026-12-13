@@ -15,15 +15,27 @@
   2026-11-02 (사용자 "파도가 단순하게 거칠뿐인것도 쓰나미로 잡는거같어"): 쓰나미 근거(규모·거리 기준의 지진 — 미국 태평양 쓰나미경보센터 첫 판단 단계 ·
   공식 쓰나미 정보)가 있을 때만 '쓰나미 의심 후보'(over). 근거가 없으면 '조위 이상'(anom) — 풍랑·부진동으로도 이만큼 커진다. 알림도 over 만 센다.
   관측소 80km 안 풍랑·강풍 특보는 표시만(기준은 그대로). 규칙과 값은 tsunami_gate.py.
-화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다)."""
+화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다).
 
-
+관측소별 자료 처리와 지도 표시는 coastal.korea에서 관리한다.
+"""
+from coastal.description import how
+from coastal.korea.layer import LAYERS
+from coastal.korea.selection import suspect
+from coastal.korea.snapshot import state
 from coastal.paths import SETTINGS_FILE
 from coastal.policy import FACTOR, RUN_MIN
-from coastal.smoothing import med3
 from coastal.residuals import residual
-from coastal.description import how
-from coastal.korea.snapshot import state
-from coastal.korea.selection import suspect
-from coastal.korea.layer import LAYERS
+from coastal.smoothing import med3
 
+__all__ = [
+    "FACTOR",
+    "LAYERS",
+    "RUN_MIN",
+    "SETTINGS_FILE",
+    "how",
+    "med3",
+    "residual",
+    "state",
+    "suspect",
+]

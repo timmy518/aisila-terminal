@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1351 — 2026-12-14
+
+### Changed
+
+- Kept compatibility exports for Korean tide monitoring. Verified shared calculations, layer handlers and the alert interface.
+
 ## 0.1.1350 — 2026-12-14
 
 ### Changed
