@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.716 — 2026-12-13
+
+### Changed
+
+- Moved US traffic camera records to monitoring.cameras.usa. Verified region, coordinate order and media type using a synthetic response.
+
 ## 0.1.715 — 2026-12-13
 
 ### Changed

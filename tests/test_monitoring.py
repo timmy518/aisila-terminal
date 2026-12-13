@@ -299,3 +299,15 @@ class MonitoringCamerasCatalogTests(unittest.TestCase):
             data = build_cams()
             self.assertEqual(len(data["errors"]), 7)
             self.assertEqual([row[-1] for row in data["rows"]], ["GB"])
+
+
+class MonitoringCamerasUsaTests(unittest.TestCase):
+    def test_usa(self):
+        from monitoring.cameras import usa as provider
+        from unittest.mock import patch
+        rows = []
+        with patch.object(provider, "fetch") as query:
+            query.return_value.json.return_value = {'sample': {'A': [{'latitude': 2, 'longitude': 1, 'url': 'sample', 'format': 'M3U8'}]}}
+            provider.usa(rows)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0][:2], rows[0][3], rows[0][-1]), ([1, 2], "hls", "US"))

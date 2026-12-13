@@ -1,4 +1,5 @@
 """교통 카메라 자료 조립."""
+from monitoring.cameras.usa import usa
 import re
 
 from monitoring.http import BROWSER, fetch
@@ -10,11 +11,6 @@ def build_cams():
     def source(name, fn):
         try: before = len(rows); fn(); print(f"[atlas] 카메라 {name}: {len(rows) - before}대")
         except Exception as e: errors.append(f"{name} {type(e).__name__}")
-    def usa():
-        for state, areas in fetch("https://raw.githubusercontent.com/AidanWelch/OpenTrafficCamMap/master/cameras/USA.json", timeout=120).json().items():
-            for cams in areas.values():
-                for c in cams:
-                    if c.get("latitude") and c.get("url"): rows.append([round(float(c["longitude"]), 4), round(float(c["latitude"]), 4), c.get("description") or "", "hls" if c.get("format") == "M3U8" else "img", c["url"], f"미국 {state}", "US"])
     def london():
         for c in fetch("https://api.tfl.gov.uk/Place/Type/JamCam", timeout=60).json():
             extra = {p["key"]: p["value"] for p in c.get("additionalProperties") or []}
@@ -46,6 +42,6 @@ def build_cams():
             get = lambda tag: (re.search(rf"<(?:\w+:)?{tag}>([^<]+)<", m.group(0)) or [None, ""])[1].strip()
             if get("latitude") and get("deviceUrl"):
                 rows.append([round(float(get("longitude")), 4), round(float(get("latitude")), 4), " ".join(x for x in (get("roadName"), get("roadDestination")) if x) or "DGT", "img", get("deviceUrl"), "스페인 교통총국", "ES"])
-    for name, fn in (("미국", usa), ("런던", london), ("핀란드", finland), ("홍콩", hongkong), ("뉴질랜드", newzealand), ("아이슬란드", iceland), ("캐나다 BC", canada_bc), ("스페인", spain)): source(name, fn)
+    for name, fn in (("미국", lambda: usa(rows)), ("런던", london), ("핀란드", finland), ("홍콩", hongkong), ("뉴질랜드", newzealand), ("아이슬란드", iceland), ("캐나다 BC", canada_bc), ("스페인", spain)): source(name, fn)
     if not rows: raise RuntimeError("카메라 목록을 하나도 받지 못함: " + ", ".join(errors))
     return table(["lon", "lat", "name", "kind", "url", "src", "iso"], rows, errors=errors)
