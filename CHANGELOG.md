@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1138 — 2026-12-14
+
+### Changed
+
+- Moved archive image reduction to `news_archive.reduce`. Verified preservation of input if conversion is disabled or decoding fails. Verified the published module remains inactive.
+
 ## 0.1.1137 — 2026-12-14
 
 ### Changed
