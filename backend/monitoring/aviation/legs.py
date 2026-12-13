@@ -1,4 +1,5 @@
 """항공 이력 구간 조립."""
+from monitoring.aviation.history_points import ordered_points
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -14,10 +15,7 @@ def past_legs(hexid):
     """지난 엿새 동안의 비행을 하나씩 나눈 목록 (새것부터). 각 항목: 출발·도착 공항 부호, 시작·끝 시각, 편명, 지나간 길."""
     def make():
         with ThreadPoolExecutor(max_workers=3) as pool: days = list(pool.map(lambda back: _trace_day(hexid, back), range(6)))
-        points, seen = [], set()
-        for p in sorted((p for day in days for p in day), key=lambda p: p[0]):
-            if int(p[0]) not in seen:
-                seen.add(int(p[0])); points.append(p)
+        points = ordered_points(days)
         legs, cur = [], []
         for p in points:
             if cur and (p[4] & 2 or p[0] - cur[-1][0] > 1800):  # 항적 파일의 '새 구간' 표시이거나 30분 넘게 끊겼으면 다른 비행

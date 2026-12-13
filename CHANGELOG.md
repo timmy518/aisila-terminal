@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1607 — 2026-12-14
+
+### Changed
+
+- Moved flight history time ordering to monitoring.aviation.history_points. Verified chronological ordering and retention of the first observation within each second.
+
 ## 0.1.1606 — 2026-12-14
 
 ### Changed

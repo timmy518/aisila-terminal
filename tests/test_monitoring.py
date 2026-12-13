@@ -1644,3 +1644,10 @@ class MonitoringAviationLegSummariesTests(unittest.TestCase):
             self.assertEqual(m.leg_summaries("123abc"),{"flights":[{"start":1},{"start":2}]})
             query.assert_called_once_with("123abc")
             self.assertIn("path",legs[0])
+
+
+class MonitoringAviationHistoryPointsTests(unittest.TestCase):
+    def test_history_points(self):
+        from monitoring.aviation.history_points import ordered_points
+        self.assertEqual(ordered_points([[(2,"B"),(1.8,"skip")],[],[(1.1,"first"),(3,"C")]]),[(1.1,"first"),(2,"B"),(3,"C")])
+        self.assertEqual(ordered_points([]),[])
