@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.28 — 2026-12-13
+
+### Changed
+
+- Moved option cache expiry to `options.cache`. Checked the next provider release, missing entries and minimum TTL.
+
 ## 0.1.27 — 2026-12-13
 
 ### Changed

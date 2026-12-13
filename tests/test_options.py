@@ -213,3 +213,17 @@ class OptionsServiceTests(unittest.TestCase):
             self.assertEqual([row["state"] for row in data["tried"]], ["skip", "ok"])
             self.assertEqual(data["expiries"][0]["calls"][0][5], 0)
             occ.assert_not_called()
+
+
+class OptionsCacheTests(unittest.TestCase):
+    def test_cache(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from options.cache import _opt_ttl, STOCK_CACHE
+        with patch.dict(STOCK_CACHE, {}, clear=True):
+            self.assertEqual(_opt_ttl("X"), 60)
+            item = SimpleNamespace(data={"next": 500}, ts=200)
+            STOCK_CACHE[("옵션", "X")] = item
+            self.assertEqual(_opt_ttl("X"), 300)
+            item.data["next"] = 199
+            self.assertEqual(_opt_ttl("X"), 60)

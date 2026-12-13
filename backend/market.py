@@ -39,6 +39,7 @@ from options.quota import OPT_SRC
 from markets.hours import KST, _kr_hours, _us_hours, _us_regular
 from options.fallback import _opt_order
 from options.service import load_stock_options
+from options.cache import _opt_ttl
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -5282,13 +5283,6 @@ def get_stock_intraday(sym: str):
     sym = research_symbol(sym)
     ttl = (lambda: 60 if _kr_hours() else 900) if RE_KR_TICKER.fullmatch(sym) else live_ttl
     return stock_cached("장중거래량", sym, load_stock_intraday, ttl)
-
-
-def _opt_ttl(sym):
-    """옵션 체인 기억 시간: 받은 자료가 알려 준 '다음 자료가 나오는 때'까지 (MarketData 무료 = 다음 거래일 9:30:01 ET · Alpaca 장중 = 15분)"""
-    c = STOCK_CACHE.get(("옵션", sym))
-    nxt = (c.data or {}).get("next") if c else None
-    return max(60, nxt - c.ts) if nxt and c.ts else 60
 
 
 @router.get("/stock/{sym}/options")
