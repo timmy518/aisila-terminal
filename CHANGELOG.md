@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1216 — 2026-12-14
+
+### Changed
+
+- Moved KMA hub requests to `weather_kr.hub`. Checked streaming limits, accounting and redaction in text and errors using synthetic responses.
+
 ## 0.1.1215 — 2026-12-14
 
 ### Changed

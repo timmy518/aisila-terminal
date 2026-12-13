@@ -202,3 +202,28 @@ class WeatherKrTablesTests(unittest.TestCase):
         self.assertEqual(table(["a"],[[1]],count=0,note=None,empty=""),{"cols":["a"],"rows":[[1]],"count":0})
         self.assertEqual(odd("source",[[1]]),"")
         self.assertLessEqual(len(odd("a"*500,[])),170)
+
+
+class WeatherKrHubTests(unittest.TestCase):
+    def test_hub(self):
+        from weather_kr import hub as m
+        from unittest.mock import patch,Mock
+        from secrets import token_hex
+        value=token_hex(16)
+        response=Mock(status_code=200,headers={"Content-Type":"text/plain"})
+        response.iter_content.return_value=[b"12",b"34",b"56"]
+        with patch.object(m,"HTTP") as client,patch.object(m,"book") as book,patch.object(m,"spent") as spent, \
+             patch.object(m,"HUB_LAST",{"at":0}),patch.object(m,"HUB_GAP",0),patch.object(m,"USE",{}), \
+             patch.object(m,"conf",return_value=value):
+            client.get.return_value=response
+            self.assertEqual(m.hub("/sample",tag="test",cap=3),(b"123","text/plain",True))
+            book.assert_called_once_with("test",False)
+            spent.assert_called_once_with("test",4,False)
+            response.close.assert_called_once()
+            response.iter_content.return_value=[value.encode()]
+            self.assertEqual(m.hub_text("/sample"),"…")
+            response.status_code=503
+            with self.assertRaises(m.KmaError) as err:
+                m.hub("/sample")
+            self.assertFalse(value in str(err.exception) or value in m.USE["last_error"])
+            self.assertFalse(m.HUB_LINE.locked())
