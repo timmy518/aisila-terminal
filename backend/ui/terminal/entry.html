@@ -144,11 +144,7 @@
 /* @include terminal/perpetual/events.js */
 /* @include terminal/charts/plot.js */
 /* @include terminal/search/symbols.js */
-    const usd = (v, dp = 2) => v == null ? '–' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
-    const big = (v) => v == null ? '–' : Math.abs(v) >= 1e12 ? `${(v / 1e12).toFixed(2)}T` : Math.abs(v) >= 1e9 ? `${(v / 1e9).toFixed(2)}B` : Math.abs(v) >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : Math.abs(v) >= 1e4 ? `${(v / 1e3).toFixed(1)}K` : Math.round(v).toLocaleString('en-US');
-    const pctText = (v, dp = 2) => v == null || !isFinite(v) ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(dp)}%`;
-    const tone = (v) => v > 0 ? 'up' : v < 0 ? 'down' : 'flat';
-    const kvCell = (label, value, cls, extra) => `<div><small>${label}</small><b class="${cls || ''}">${value}</b>${extra || ''}</div>`;
+/* @include terminal/base/values.js */
 
     // ---- 옵션 체인 (서버가 준 줄: [행사가, 매수호가, 매도호가, 최근가, 거래량, 미결제, IV, 델타, 감마, 세타, 베가])
     // 출처 (12-08): CBOE 가 막혀 서버가 MarketData.app → Alpaca → Tradytics 를 차례로 부르고, 빈 칸은 OCC 미결제약정·블랙-숄즈로 채운다 (market.load_stock_options).
