@@ -640,3 +640,21 @@ class MonitoringLocationsSearchTests(unittest.TestCase):
             info, = s.live_search({"q": "x" * 80})["rows"]
             self.assertEqual(info, {"name": "A", "note": "B", "lon": 1, "lat": 2, "kind": "city"})
             self.assertEqual(request.call_args.kwargs["params"]["q"], "x" * 60)
+
+
+class MonitoringAccessSettingsTests(unittest.TestCase):
+    def test_settings(self):
+        from monitoring.access import settings as s
+        from fastapi import HTTPException
+        from unittest.mock import patch
+        name = next(iter(s.KEYS))
+        with patch.object(s.secret_vault, "set_secret") as write, patch.dict(s.MEM, {"settings": "previous"}):
+            for bad in [{"name": "missing"}, {"name": name, "value": "x y"}, {"name": name, "value": "x" * 513}]:
+                with self.assertRaises(HTTPException) as error:
+                    s.put_key(bad)
+                self.assertEqual(error.exception.status_code, 400)
+            write.assert_not_called()
+            self.assertEqual(s.put_key({"name": name, "value": " sample "}), {"ok": True, "name": name, "set": True})
+            write.assert_called_once_with(name, "sample")
+            self.assertNotIn("settings", s.MEM)
+            self.assertFalse(s.put_key({"name": name, "value": ""})["set"])

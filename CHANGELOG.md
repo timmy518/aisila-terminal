@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.742 — 2026-12-13
+
+### Changed
+
+- Moved the atlas settings endpoint to `monitoring.access.settings`. Checked field validation and response redaction with a mock vault.
+
 ## 0.1.741 — 2026-12-13
 
 ### Changed

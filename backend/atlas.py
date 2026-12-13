@@ -7,6 +7,7 @@
 새 출처를 더하려면 함수를 하나 만들어 LIVE나 SETS에 한 줄 넣고, atlas_layers.json에 레이어를 한 줄 적는다.
 열쇠가 필요한 출처는 data/settings.json에서 읽는다(KEYS). 열쇠가 비어 있으면 그 출처만 건너뛴다.
 점 자료는 {"cols": [...], "rows": [[...]]} 모양으로 내보낸다. 앞의 두 칸은 언제나 경도, 위도."""
+from monitoring.access.settings import router as access_settings
 from monitoring.traffic.usage import router as traffic_usage
 from monitoring.datasets.registry import register_datasets
 from credential_tags import _key_tag
@@ -29,7 +30,7 @@ from urllib.parse import quote, urlparse
 from xml.etree import ElementTree as ET
 
 import requests
-from fastapi import APIRouter, Body, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 
 import kma as kma_hub  # 기상청 API허브: 호출 예산, 대한민국 탭의 기상청 레이어, 자료실 (kma.py)
@@ -40,7 +41,6 @@ import jp_tsunami  # 일본 쓰나미: 기상청 경보·주의보·예보 구�
 import quake_alerts  # 한국·일본 지진 알림(다른 창에서도) · 한국 탭 일본 기상청 진원 비교 · 일본 지진의 한국 영향 (quake_alerts.py, 2026-10-27)
 import kr_tide  # 한국 해안 조위계(국립해양조사원 1분 조위) — 쓰나미 의심 감지 (kr_tide.py, 2026-10-27)
 import ioc_tide  # 동아시아 해안 조위계(IOC 해수면 감시 1분 자료, 일본·러시아·부산·사이판 39곳) — 쓰나미 의심 감지 (ioc_tide.py, 2026-10-27)
-import secret_vault
 from transport.websocket import WebSocket
 from monitoring.cache import ERRORS, MEM, cached
 from monitoring.config import conf
@@ -57,14 +57,10 @@ from monitoring.cameras.korea import live_cams_kr
 from monitoring.cameras.windy import live_cams_windy
 from monitoring.weather.current import live_weather
 from monitoring.locations.search import live_search
+from monitoring.access.settings import KEYS
 router = APIRouter(prefix="/atlas")
 register_datasets()
 from monitoring.paths import ASSET_DIR, SET_DIR
-# 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
-KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 항공 1~2분 간격", "opensky_client_secret": "전 세계 항공 1~2분 간격",
-        "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
-        "kma_key": "한국 기상특보 (기상청 API허브)", "seoul_key": "서울 돌발 정보 (서울 열린데이터광장 TOPIS)", "vworld_key": "대한민국 지도 (브이월드)",
-        "ioc_slsmf_key": "쓰나미 감시 — 동아시아 해안 조위계 (IOC 해수면 감시 · 2026-10-27 연결, ioc_tide.py)"}
 # ================================================================ 항공
 AC_COLS = ["lon", "lat", "track", "alt", "gs", "cs", "hex", "type", "reg", "mil", "squawk", "ground", "sanc", "age"]  # age: 그 위치가 몇 초 전의 것인지
 SANC_SEEN = {}  # 제재 목록에 있는 등록번호로 지금 날고 있는 항공기: 식별번호 -> (본 시각, 줄, 목록의 내용)
@@ -974,25 +970,7 @@ def get_live(name: str, request: Request):
         raise HTTPException(status_code=502, detail=f"{name}: 받지 못했습니다 ({type(e).__name__})")
 
 
-SET_LOCK = threading.Lock()
-RE_KEY_VALUE = re.compile(r"^[!-~]{0,512}$")  # 보이는 아스키만 (띄어쓰기·줄바꿈 없음)
-
-
-@router.post("/keys")
-def put_key(body: dict = Body(default={})):
-    """관제 화면의 '열쇠 넣기' (2026-10-27 사용자 "그거 열쇠넣는줄 만들어줘봐"): KEYS 에 있는 이름만 data/settings.json 에 쓴다.
-    사이트 전체 로그인 뒤에만 닿는다(auth.py · 쿠키 SameSite=Lax 라 다른 사이트에서 몰래 보낸 요청엔 로그인이 실리지 않는다). 넣은 값은 되돌려 주지 않는다. 빈 값 = 지우기"""
-    name, value = str(body.get("name") or ""), str(body.get("value") or "").strip()
-    if name not in KEYS: raise HTTPException(status_code=400, detail="모르는 열쇠 이름입니다")
-    if not RE_KEY_VALUE.match(value): raise HTTPException(status_code=400, detail="열쇠 모양이 이상합니다 (띄어쓰기·한글 없이, 512자 안)")
-    with SET_LOCK:
-        try:
-            secret_vault.set_secret(name, value)
-        except secret_vault.VaultError as e:
-            raise HTTPException(status_code=503, detail=str(e))
-        MEM.pop("settings", None)
-    return {"ok": True, "name": name, "set": bool(value)}
-
+router.include_router(access_settings)
 
 @router.get("/set/{name}")
 def get_set(name: str):
