@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.575 — 2026-12-13
+
+### Changed
+
+- Moved photo and profile details to ui/atlas/profile.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.574 — 2026-12-13
 
 ### Changed

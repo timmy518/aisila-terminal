@@ -321,6 +321,7 @@
     "atlas/actions.js",
     "atlas/cameras.js",
     "atlas/flights.js",
-    "atlas/history.js"
+    "atlas/history.js",
+    "atlas/profile.js"
   ]
 }
