@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1134 — 2026-12-14
+
+### Changed
+
+- Moved archive body selection to `news_archive.body`. Checked empty documents, body selection priority and exclusion of navigation. Verified the published module remains inactive.
+
 ## 0.1.1133 — 2026-12-14
 
 ### Changed

@@ -248,3 +248,25 @@ class NewsArchiveInnerTests(unittest.TestCase):
         import json
         self.assertEqual(_inner_text(json.dumps({"articleInnerTextContent":'a\n"b"'},separators=(",",":"))),["a",'"b"'])
         self.assertEqual(_inner_text(r'{"articleInnerTextContent":"bad\q"}'),[])
+
+
+class NewsArchiveBodyTests(unittest.TestCase):
+    def test_body(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "body.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.body import body_lines
+        self.assertEqual(body_lines(b"<html></html>"),([],"본문 없음"))
+        line="검증을 위한 문장입니다. "*6
+        raw='<meta charset="utf-8"><nav>탐색</nav><div id="articleBody">'+line+'</div>'
+        lines,how=body_lines(raw.encode())
+        self.assertEqual(lines,[line.strip()])
+        self.assertIn("#articleBody",how)
