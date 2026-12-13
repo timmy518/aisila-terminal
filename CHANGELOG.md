@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.90 — 2026-12-13
+
+### Changed
+
+- Moved monthly calendar refresh to `events.refresh`. Checked weekday scheduling, month rollover and the busy flag.
+
 ## 0.1.89 — 2026-12-13
 
 ### Changed

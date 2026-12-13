@@ -158,3 +158,22 @@ class EventsMergeTests(unittest.TestCase):
         extra = [{"date": "2026-01-02", "sym": "BRK.B"}, {"date": "2026-01-01", "sym": "OTHER"}]
         self.assertEqual(_with_extra(original, extra), [extra[1], original[0]])
         self.assertEqual(len(original), 1)
+
+
+class EventsRefreshTests(unittest.TestCase):
+    def test_refresh(self):
+        from events import refresh as r
+        from datetime import datetime, timezone, date
+        from contextlib import ExitStack
+        from unittest.mock import patch
+        with ExitStack() as stack:
+            stack.enter_context(patch.dict(r.CAL, econ={}, earn={}, div={}, busy=True))
+            clock = stack.enter_context(patch.object(r, "datetime"))
+            clock.now.return_value = datetime(2026, 1, 30, tzinfo=timezone.utc)
+            for fn in ("_earn_day", "_div_day", "_econ_day", "_splits", "_refresh_extra"):
+                stack.enter_context(patch.object(r, fn, return_value=[]))
+            r._refresh_calendar()
+            self.assertFalse(r.CAL["busy"])
+            self.assertTrue(all(d.weekday() < 5 for d in r.CAL["earn"]))
+            self.assertIn(date(2026, 2, 2), r.CAL["econ"])
+            self.assertIn(date(2026, 1, 1), r.CAL["div"])
