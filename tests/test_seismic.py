@@ -254,3 +254,17 @@ class SeismicMonitorColorsTests(unittest.TestCase):
         self.assertEqual(scale(10,0,0),0)
         self.assertAlmostEqual(scale(255,0,0),0.890229)
         self.assertGreater(scale(255,255,0),scale(0,0,255))
+
+
+class SeismicMonitorPixelsTests(unittest.TestCase):
+    def test_pixels(self):
+        if not _monitor_code(self, "pixels"):
+            return
+        from seismic.monitor.pixels import read_image
+        from PIL import Image
+        import io
+        with io.BytesIO() as buf,Image.new("RGBA",(2,1)) as pic:
+            pic.putpixel((0,0),(255,0,0,255))
+            pic.save(buf,"PNG")
+            lst=[[0]*6+[x,0] for x in (0,1,2,-1)]
+            self.assertEqual(read_image(buf.getvalue(),lst),[5.9,None,None,None])

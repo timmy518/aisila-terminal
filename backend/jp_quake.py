@@ -7,7 +7,6 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
-# import io
 # import math
 # import re
 # import time
@@ -27,7 +26,7 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.distance import km
 # from seismic.monitor.thresholds import APART_KM, EVENT_HOLD, FLOOR, MIN_PTS, RISE, SHOW_FROM
 # from seismic.monitor.stations import PTS, points
-# from seismic.monitor.colors import scale
+# from seismic.monitor.pixels import read_image
 
 # router = APIRouter(prefix="/jp/quake")
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
@@ -39,22 +38,6 @@ LAYERS = {"jp_jma": layer_jma}
 
 
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
-# def read_image(body, lst):
-#     from PIL import Image  # 실시간 진도를 쓸 때만
-#     im = Image.open(io.BytesIO(body)).convert("RGBA")
-#     w, h = im.size
-#     px = im.load()
-#     out = []
-#     for p in lst:
-#         x, y = p[6], p[7]
-#         if 0 <= x < w and 0 <= y < h:
-#             r, g, b, a = px[x, y]
-#             out.append(round(scale(r, g, b) * 10 - 3, 2) if a == 255 else None)
-#         else:
-#             out.append(None)
-#     return out
-
-
 # def detect(t, vals):
 #     """흔들리는 관측점과 흔들림 감지 (머리말의 규칙). → (흔들림 | None, 흔들리는 관측점 번호들)"""
 #     lst, near = PTS["list"], PTS["near"]

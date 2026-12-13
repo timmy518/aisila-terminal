@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1416 — 2026-12-14
+
+### Changed
+
+- Moved station image sampling to `seismic.monitor.pixels`. Checked transparent pixels, out-of-bounds stations and rounding with a generated image.
+
 ## 0.1.1415 — 2026-12-14
 
 ### Changed
