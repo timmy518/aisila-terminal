@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.600 — 2026-12-13
+
+### Changed
+
+- Moved earthquake report handling to ui/atlas_quake/reports.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.599 — 2026-12-13
 
 ### Changed
