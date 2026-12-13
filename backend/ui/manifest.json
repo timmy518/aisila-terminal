@@ -316,6 +316,7 @@
     "lab_formula/rolling.js",
     "lab_formula/correlation.js",
     "lab_formula/linear.js",
+    "lab_formula/polynomial.js",
     "lab_formula/trend.js",
     "lab_formula/operators.js",
     "lab_formula/evaluator.js"

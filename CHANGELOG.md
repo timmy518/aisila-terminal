@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.869 — 2026-12-13
+
+### Changed
+
+- Extract polynomial trend and residual formulas. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.868 — 2026-12-13
 
 ### Changed
