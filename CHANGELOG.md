@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1299 — 2026-12-14
+
+### Changed
+
+- Moved traffic feed errors to `traffic_kr.feed_errors`. Checked compatibility with the existing map layers.
+
 ## 0.1.1298 — 2026-12-14
 
 ### Changed

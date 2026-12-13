@@ -18,16 +18,13 @@ import requests
 
 import its_quota
 import secret_vault
+from traffic_kr.feed_errors import FeedError
 
 URL = "https://openapi.its.go.kr:9443/"
 HTTP = requests.Session()
 KST = timezone(timedelta(hours=9))
 MEM, LOCKS, GUARD = {}, {}, threading.Lock()
 ERRORS = {}  # API별 마지막 오류 (상태 화면용 — 열쇠·주소가 없는 글)
-
-
-class FeedError(RuntimeError):
-    """보여도 되는 오류 글 (열쇠·주소가 들어 있지 않다)"""
 
 
 def _items(body):

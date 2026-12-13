@@ -169,3 +169,11 @@ class TrafficKrItsQuotaTests(unittest.TestCase):
         self.assertIs(q.QuotaStop,errors.QuotaStop)
         self.assertIs(q.is_refusal,refusal.is_refusal)
         self.assertIs(q.refused,cooldown.refused)
+
+
+class TrafficKrFeedErrorsTests(unittest.TestCase):
+    def test_feed_errors(self):
+        from traffic_kr.feed_errors import FeedError
+        import its_feeds
+        self.assertIs(its_feeds.FeedError,FeedError)
+        self.assertTrue(issubclass(FeedError,RuntimeError))
