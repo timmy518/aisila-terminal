@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.297 — 2026-12-13
+
+### Changed
+
+- Moved the trade feed loop to ui/terminal/streams/trades.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.296 — 2026-12-13
 
 ### Changed
