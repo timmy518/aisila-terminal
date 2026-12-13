@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.73 — 2026-12-13
+
+### Changed
+
+- Moved market diagnosis scoring to `macro.diagnosis`. Checked grade boundaries and diagnostics with partial data.
+
 ## 0.1.72 — 2026-12-13
 
 ### Changed

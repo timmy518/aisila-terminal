@@ -164,3 +164,15 @@ class MacroRecessionTests(unittest.TestCase):
         data = {"a": [("x", 5)], "b": [("x", 2)], "c": [("x", 100), ("y", 110)]}
         with patch.object(r, "RECESSION_SIGNS", signals), patch.object(r, "fred_series", return_value=data):
             self.assertEqual([x["state"] for x in r.load_recession()], ["alert", "warn", "ok"])
+
+
+class MacroDiagnosisTests(unittest.TestCase):
+    def test_diagnosis(self):
+        from macro.diagnosis import _grade, _diagnose
+        self.assertEqual(_grade(3, [1, 2, 3, 4]), 4)
+        self.assertIsNone(_diagnose(None, None, None, None, "d1"))
+        breadth = {"total": 4, "adv": 3, "dec": 1, "above20": 25}
+        for period, label in [("d1", "강세"), ("d20", "약세")]:
+            row = _diagnose(None, None, breadth, None, period)
+            self.assertEqual(row["label"], label)
+            self.assertEqual(len(row["parts"]), 1)
