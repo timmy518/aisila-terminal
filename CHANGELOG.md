@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1222 — 2026-12-14
+
+### Changed
+
+- Moved KMA synoptic station parsing to `weather_kr.observations.asos`. Checked direction, visibility, cloud units and omission of missing stations.
+
 ## 0.1.1221 — 2026-12-14
 
 ### Changed

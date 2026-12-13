@@ -288,3 +288,17 @@ class WeatherKrObservationsAwsTests(unittest.TestCase):
         self.assertEqual(result["miss"],1)
         self.assertEqual(row[3:8],[-7.5,50,6,10,190])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsAsosTests(unittest.TestCase):
+    def test_asos(self):
+        from weather_kr.observations import asos as m
+        fields=["202501011200","1","7","6"]+["1"]*42
+        fields[-14]="2000"
+        fields[-21]="5"
+        result=m.parse_asos(" ".join(fields)+"\nshort",{"1":[128,36,"sample"]})
+        row,=result["rows"]
+        self.assertEqual(row[7:9],[70,250])
+        self.assertEqual(row[13:15],[20,5])
+        self.assertEqual(m.parse_asos(" ".join(fields),{})["rows"],[])
+        self.assertEqual(len(row),len(result["cols"]))
