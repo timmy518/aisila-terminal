@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.231 — 2026-12-13
+
+### Changed
+
+- Moved Naver exchange quotes to cashflow.naver_fx. Checked formatted quotes and fallback after empty or invalid data.
+
 ## 0.1.230 — 2026-12-13
 
 ### Changed

@@ -1,3 +1,4 @@
+from cashflow.naver_fx import naver_rate
 from cashflow.simulator import simulate
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -32,13 +33,8 @@ def _polygon_key() -> str:
     return secret_vault.get_secret("POLYGON_API_KEY")
 
 def get_usd_krw_rate() -> float:
-    # finance.naver.com 화면은 새 주소(Npay 증권)로 넘어가 값을 읽을 수 없게 됐다. 같은 하나은행 고시 환율을 네이버 증권 API에서 받는다
-    try:
-        res = get_robust_session().get("https://api.stock.naver.com/marketindex/exchange/FX_USDKRW", timeout=5).json()
-        rate = float(res["exchangeInfo"]["closePrice"].replace(',', ''))
-        if rate > 0: return rate
-    except: pass
-
+    rate = naver_rate()
+    if rate > 0: return rate
     rate = yahoo_price_and_dividend("KRW=X")[0]
     if rate > 0: return rate
 

@@ -150,3 +150,13 @@ class CashflowNaverDividendsTests(unittest.TestCase):
                 {"totalInfos": [{"code": "dividend", "value": "1,250원"}], "etfKeyIndicator": {"dividendYieldTtm": "2.1%"}}, {}]
             self.assertEqual(n.naver_dividend("000001"), (1250, 2.1))
             self.assertEqual(n.naver_dividend("000002"), (0, 0))
+
+
+class CashflowNaverFxTests(unittest.TestCase):
+    def test_naver_fx(self):
+        from cashflow import naver_fx as f
+        from unittest.mock import patch
+        with patch.object(f, "get_robust_session") as factory:
+            factory.return_value.get.return_value.json.side_effect = [
+                {"exchangeInfo": {"closePrice": "1,325.04"}}, {"exchangeInfo": {"closePrice": "0"}}, {}]
+            self.assertEqual([f.naver_rate() for _ in range(3)], [1325.04, 0, 0])
