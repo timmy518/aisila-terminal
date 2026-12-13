@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.806 — 2026-12-13
+
+### Changed
+
+- Extract live price and percentage display. Verified price changes across intraday candle boundaries.
+
 ## 0.1.805 — 2026-12-13
 
 ### Changed

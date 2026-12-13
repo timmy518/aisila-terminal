@@ -16,12 +16,7 @@
             stops.push(bindLiveCanvas(head, body, chart));
             let bars = [], prevClose = null, gmt = 0;  // bars: { raw(초), open, high, low, close, vol }
             const dayOf = (x) => Math.floor((x.raw + gmt) / 86400);  // 거래소 날짜
-            const paintHead = () => {
-                const last = bars[bars.length - 1]; if (!last) return;
-                const base = prevClose || (bars.length > 1 ? bars[bars.length - 2].close : last.open), pct = base ? (last.close / base - 1) * 100 : 0, dp = last.close >= 1 ? 2 : 5;
-                head.querySelector('.rt-px').textContent = last.close.toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
-                const chg = head.querySelector('.rt-chg'); chg.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`; chg.className = 'rt-chg ' + (pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat');
-            };
+            const paintHead = () => paintLivePrice(head, bars, prevClose);
             const shape = (x) => ({ timestamp: x.raw * 1000, open: x.open, high: x.high, low: x.low, close: x.close, volume: x.vol });
             const paintLast = () => { chart.updateData(shape(bars[bars.length - 1])); paintHead(); };
             const setAll = (rows) => {
