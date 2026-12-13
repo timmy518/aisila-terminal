@@ -117,3 +117,19 @@ class KmapMembershipCacheTests(unittest.TestCase):
             m._refresh_cons("k200")
             self.assertEqual(Path(m.CONS_FILE).exists(), enabled)
             self.assertEqual(m.cons_of("k200"), read.return_value if enabled else None)
+
+
+class KmapSelectionTests(unittest.TestCase):
+    def test_selection(self):
+        from kmap import selection as s
+        from unittest.mock import patch
+        import main
+        data = {"sectors": {"x": dict(name="S", cap=15)}, "universe": {"KOSPI": {"A":"A","B":"B","D":"D"}, "KOSDAQ": {"C":"C"}},
+                "members": {"A": dict(cap=5, d0=["x"], d1=[])}, "extra_caps": {"B":10,"C":20}}
+        with patch.dict(s.SECT, data=data), patch.dict(s.CONS, error={}, busy=set()):
+            self.assertEqual([v["sym"] for v in s.pick("k200")], ["B", "A"])
+            actual = {"codes": {"A":"A","C":"C"}}
+            row, = s.pick("k200", actual)
+            self.assertEqual((row["sym"], row["sector"]), ("A", "S"))
+            self.assertEqual(s._basis("k200", actual, [row])["listed"], 2)
+            self.assertEqual("게시본" in s._basis("k200", None, [])["why"], len(main.app.routes) == 81)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1005 — 2026-12-13
+
+### Changed
+
+- Moved index selection and representative sectors to `kmap.selection`. Checked market capitalization order, exchange boundaries and the public approximation label.
+
 ## 0.1.1004 — 2026-12-13
 
 ### Changed
