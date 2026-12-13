@@ -41,6 +41,7 @@
     "terminal/settings/preferences.js",
     "terminal/base/request.js",
     "terminal/base/filters.js",
-    "terminal/layout/clock.js"
+    "terminal/layout/clock.js",
+    "terminal/layout/pages.js"
   ]
 }

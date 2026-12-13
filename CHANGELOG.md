@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.283 — 2026-12-13
+
+### Changed
+
+- Moved terminal page selection to ui/terminal/layout/pages.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.282 — 2026-12-13
 
 ### Changed
