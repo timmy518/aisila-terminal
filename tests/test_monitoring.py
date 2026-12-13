@@ -1267,3 +1267,16 @@ class MonitoringTopicsArchivesTests(unittest.TestCase):
             read.return_value.content = file.getvalue()
             a._gd_file("example")
             self.assertEqual(a.GD["events"], {})
+
+
+class MonitoringTopicsUpdatesTests(unittest.TestCase):
+    def test_updates(self):
+        from monitoring.topics import updates as u
+        from unittest.mock import patch
+        with patch.dict(u.GD, events={}, files=set(), thread=1, seen=0), patch.object(u.time, "time", return_value=10000), \
+             patch.object(u.threading, "Thread") as worker:
+            u._gd_run()
+            self.assertIsNone(u.GD["thread"])
+            self.assertEqual(u.live_conflict({})["rows"], [])
+            self.assertTrue(u.live_conflict({})["loading"])
+            worker.return_value.start.assert_called_once()

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.792 — 2026-12-13
+
+### Changed
+
+- Moved the GDELT refresh cycle to `monitoring.topics.updates`. Tested idle cleanup and reuse of the existing update worker.
+
 ## 0.1.791 — 2026-12-13
 
 ### Changed

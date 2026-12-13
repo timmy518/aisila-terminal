@@ -18,10 +18,8 @@ from monitoring.datasets.registry import register_datasets
 import csv
 import io
 import os
-import re
 import threading
 import time
-from datetime import datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, Request
 
@@ -73,7 +71,8 @@ from monitoring.maritime.layers import live_ships
 from monitoring.maritime.details import live_ship
 from monitoring.maritime.catalog import live_dark, live_sanctioned
 from monitoring.maritime.ports import live_hot_ports
-from monitoring.topics.archives import GD, _gd_file
+from monitoring.topics.archives import GD
+from monitoring.topics.updates import live_conflict
 router = APIRouter(prefix="/atlas")
 register_datasets()
 def live_gpsjam(q):
@@ -88,34 +87,6 @@ def live_gpsjam(q):
     #         if good + bad >= 3 and bad / (good + bad) >= 0.02: rows.append([r["hex"], good, bad])
     #     return {"day": day, "cols": ["h3", "good", "bad"], "rows": rows}
     # return cached("gpsjam", 6 * 3600, make)
-
-
-def _gd_run():
-    while time.time() - GD["seen"] < 900:
-        try:
-            newest = re.search(r"(\d{14})\.export", fetch("http://data.gdeltproject.org/gdeltv2/lastupdate.txt", timeout=20).text).group(1)
-            at = datetime.strptime(newest, "%Y%m%d%H%M%S")
-            for back in range(16):  # 처음에는 지난 4시간치를 채우고, 그 뒤로는 새 파일만
-                name = (at - timedelta(minutes=15 * back)).strftime("%Y%m%d%H%M%S")
-                if name in GD["files"]: continue
-                try: _gd_file(name); GD["files"].add(name)
-                except Exception: pass
-            GD["last"], limit = newest, time.time() - 86400
-            for key in [k for k, e in list(GD["events"].items()) if e[4] < limit]: GD["events"].pop(key, None)
-            ERRORS.pop("conflict", None)
-        except Exception as e: ERRORS["conflict"] = f"{time.strftime('%H:%M')} {type(e).__name__}: {str(e)[:100]}"
-        time.sleep(300)
-    GD["thread"] = None
-
-
-def live_conflict(q):
-    """세계 언론에 잡힌 충돌·시위 (GDELT). 보는 동안 15분마다 새 파일을 더해 최대 24시간치를 쥐고 있는다."""
-    GD["seen"] = time.time()
-    if not GD["thread"]:
-        GD["thread"] = threading.Thread(target=_gd_run, daemon=True)
-        GD["thread"].start()
-    rows = sorted(GD["events"].values(), key=lambda e: -e[4])[:6000]
-    return table(["lon", "lat", "name", "kind", "ts", "link", "place", "who", "whom", "mentions"], rows, loading=not GD["files"], newest=GD["last"])
 
 
 def live_ucdp(q):
