@@ -471,3 +471,12 @@ class BrokerProbeTests(unittest.TestCase):
             failed = p.test()
             self.assertEqual([failed[k] for k in ("ok","step","code","hint")],[False,"stage","code","tip"])
             self.assertEqual(prices.call_count,2)
+
+
+class BrokerMountTests(unittest.TestCase):
+    def test_mount(self):
+        import toss
+        from broker import client, config, errors, response, subscriptions, workers
+        for name,mod in [("get",client),("conf",config),("TossError",errors),("iso_ms",response),("kr_live_codes",subscriptions),("register_workers",workers)]:
+            self.assertIs(getattr(toss,name),getattr(mod,name))
+        self.assertEqual([r.path for r in toss.router.routes], ["/api/mkt/toss/"+s for s in ["keys","status","test"]])

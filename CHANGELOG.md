@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1060 — 2026-12-14
+
+### Changed
+
+- Kept the broker entry point focused on route registration and the interface for maps, research and worker startup. Verified endpoint order and function identity.
+
 ## 0.1.1059 — 2026-12-14
 
 ### Changed

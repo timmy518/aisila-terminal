@@ -1,59 +1,23 @@
-"""토스증권 Open API — 2026-10-27 사용자: "토스증권 api발급했어 국내와 해외 모든 시세가 조회된다하니 알아보고 각 실시간 시세라인에 추가할수있는지도 검토해봐",
-"키는 니가 api넣는칸을 따로 만들어줘 그럼 넣을게", "초당10초의 호출제한이 있다는말이 있는데 그것도 확인해서 맞게 설계해봐".
+"""토스증권 시세 전용 API와 작업 등록.
 
-열쇠 넣는 칸 + 연결 시험 + 호출 한도 지키기 (10-27 05시), 그리고 시세 줄 두 갈래 (10-27 사용자 "그렇게 해서 진행해"):
-  ① 국내 종목 실시간 체결 — 웹소켓 trade:kr 로 체결마다 받아 시세 합류 줄(streaming.trades._emit, 출처 't')에. 화면이 보는 국내 종목(streaming.trades._watched — 시장 탭 국내 체결 테이프 40종목·차트·리서치 탭)을 먼저, 남는 자리에 지도 탭 한국 지도(kr_map.live_syms). 네이버 2초 조회는 그대로 둔다(예비).
-     11-06(사용자 「토스쪽에서 받는값으로 실시간갱신」 → 한도 확인 뒤 「진행해」): 지도 탭 한국 지도를 보는 동안엔 남는 자리에 지도 종목도(시가총액 큰 순, kr_map.live_syms).
-     지도 때문에만 받는 종목의 체결은 kr_map.push(지도 전용 줄 /api/mkt/kmap/ticks)로 — 시세 합류 줄·다른 화면·market 수집(네이버 2초 등)에는 영향 없음.
-  ② 미국 — 데이마켓(한국 낮, Yahoo·구글에 값이 없음)에는 늘, 프리·정규·애프터에는 Yahoo가 끊겼을 때만 토스로 채워 yahoo_relay 의 같은 자리에 넣는다.
-아끼기 (10-27 사용자 "토스 api도 한도가있는만큼 로직상 아낄수있는부분은 아낄수있게 설계해둬 · 미국본장이나 코인같은경우는 대체안이 존재하긴하잖아 ·
-그렇지만 그 대체안이랑 같이써도 호출한도가 충분하면 같이써도 무방하긴해"):
-  - 대체안이 없는 곳에만 늘 쓴다: 국내 종목 체결(네이버는 2초 조회뿐) · 미국 데이마켓. 미국 프리·정규·애프터는 Yahoo(NAS 대신 받기)·Finnhub·구글이 있으니
-    Yahoo가 받는 동안엔 토스를 부르지 않는다. Yahoo가 끊기면 구글(5초)보다 먼저 토스를 쓰되, 현재가 묶음을 한도의 절반 넘게 쓰고 있으면 구글에 맡긴다. 코인은 토스에 없다.
-  - 호출 한도는 REST 에만 걸린다 → 실시간 값은 웹소켓(한도 밖: 계정당 2연결 × 100종목)으로 먼저 받는다. 국내 1연결, 미국 1연결.
-    미국은 차트·시장 목록 > 테이프 40 > 지도 큰 칸 순으로 100종목을 웹소켓에, 나머지만 현재가 조회(200종목씩)로 3초마다 — 지도 503이면 3초에 두 번(초당 0.7번, 한도 15의 5%).
-  - 같은 묶음을 한도의 절반 넘게 쓰고 있으면(최근 10초) 조회 간격을 두 배로. 장 운영 시간은 6시간마다(또는 알던 구간이 다 지나면)만 묻는다.
-  - 화면이 안 보면(1분) 아무것도 부르지 않고, 웹소켓은 1분 비면 닫는다.
-  POST /api/mkt/toss/keys {"name": "toss_client_id" | "toss_client_secret", "value": "…"} → data/settings.json 에 쓴다. 값은 되돌려 주지 않는다. 빈 값 = 지우기
-  GET  /api/mkt/toss/status → 열쇠가 들어갔는지 · 토큰 상태 · 묶음별 한도(문서 값 · 응답 머리로 본 값 · 지금 쓰는 간격) · 호출·429 수 · 마지막 오류 (열쇠·토큰 값은 내보내지 않는다)
-  POST /api/mkt/toss/test → 토큰을 받고 현재가(005930 삼성전자 · AAPL)와 미국 장 운영 시간(데이마켓 포함)을 한 번씩 물어 결과를 준다
-
-문서(https://openapi.tossinvest.com/openapi-docs/ overview.md · faq.md · latest/openapi.json, 2026-10-27 읽음)에서 지켜야 할 것:
-  - 토큰은 클라이언트당 1개만 산다. 새로 받으면 앞의 것이 바로 죽는다(401 token-revoked) → 토큰은 이 서버만 받는다.
-    PC나 다른 프로그램에서 같은 열쇠로 토큰을 받으면 서로 죽인다. refresh token 은 없고, 끝나기 전에 같은 주소로 다시 받는다.
-  - 허용 IP: 토스증권 WTS 설정 > Open API > 허용 IP 관리에 NAS의 공인 IP(PC와 같다)를 등록해야 한다. 아니면 403 ip-not-allowed (토큰 받기는 access_denied).
-  - 호출 한도는 '클라이언트 × API 묶음'마다 초당 횟수다 (묶음 하나에 초당 10회가 아니다 — 묶음마다 다르다, 아래 DOC_LIMIT).
-    예고 없이 바뀔 수 있고 지금 값은 응답 머리 X-RateLimit-Limit 로 온다 → 묶음마다 '응답 머리 값(아직 못 봤으면 문서 값)'의 80% 빠르기로 고르게 띄워 부른다.
-    X-RateLimit-Remaining 이 1 이하로 내려오면 X-RateLimit-Reset 초만큼 더 쉰다. 429 를 받으면 Retry-After(없으면 1·2·4·8…30초 + 흔들기)만큼 그 묶음을 통째로 멈춘다.
-  - 웹소켓(실시간 체결·호가)은 계정당 동시 연결 2개 · 연결당 구독 100건 · 선언 초당 5회 · 180초 안에 텍스트 PING(60초 권장). 연결 중 토큰이 끝나도 끊기지 않는다.
-    이 모듈은 하나만 쓴다(①). 다른 하나는 남겨 둔다 — 넘치면 가장 오래된 연결이 밀려난다.
-  - 미국 종목 이름은 토스가 점을 쓴다(BRK.B — Yahoo는 BRK-B). 없는 종목은 오류 없이 빠진다 (10-27 실측).
-  - 이 모듈은 시세·종목·장 운영 시간 같은 조회(GET)만 부른다. 계좌·주문·조건주문은 부르지 않는다(ALLOWED 밖은 막는다).
-  - 데이터 이용 정책(faq): 투자자 본인의 매매 목적에 한해 이용, 비상업이어도 제3자 배포 금지 → 사이트 전체 로그인 뒤에서만 보인다(혼자 쓰는 터미널)."""
-from broker.probe import router as broker_probe
-from broker.diagnostics import router as broker_diagnostics
-from broker.settings import router as broker_settings
-
+HTTP 요청은 broker.client를 통해 한도와 허용 경로를 확인한다.
+인증 설정은 보관함에서 읽고, 시세 수집은 서버 시작 시에만 등록한다.
+"""
 from fastapi import APIRouter
 
-from broker.config import conf
-from broker.errors import TossError
-from broker.response import iso_ms
-from broker.tokens import token
 from broker.client import get
-from broker.channels import DECL, KR_ROUTE, STREAMS, SUBS
-from broker.socket import WS
-from broker.subscriptions import kr_live_codes, us_wanted
-from broker.us_order import us_priority
-from broker.stream import stream_loop
+from broker.config import conf
+from broker.diagnostics import router as diagnostics
+from broker.errors import TossError
+from broker.probe import router as probe
+from broker.response import iso_ms
+from broker.settings import router as settings
+from broker.subscriptions import kr_live_codes
 from broker.workers import register_workers
 
+__all__ = ["TossError", "conf", "get", "iso_ms", "kr_live_codes", "register_workers", "router"]
+
 router = APIRouter(prefix="/api/mkt/toss")
-# ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
-# ---------------------------------------------------------------- ② 미국 — 데이마켓엔 늘, 프리·정규·애프터엔 Yahoo가 끊겼을 때만
-router.include_router(broker_settings)
-
-router.include_router(broker_diagnostics)
-
-router.include_router(broker_probe)
-
+router.include_router(settings)
+router.include_router(diagnostics)
+router.include_router(probe)
