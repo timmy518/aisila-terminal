@@ -177,6 +177,7 @@
     "terminal/perpetual/liquidations.js",
     "terminal/perpetual/instruments_view.js",
     "terminal/perpetual/list.js",
+    "terminal/perpetual/depth.js",
     "terminal/perpetual/orderbook.js",
     "terminal/perpetual/events.js",
     "terminal/charts/plots/range.js",
