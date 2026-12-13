@@ -23,11 +23,7 @@
         let {svg, axis} = plotAxes(o, {n, w, W, H, ranges, xAt, yAt, padL, padR});
         svg += plotBars(o, step, ranges, xAt, yAt);
         svg += plotLines(o, xAt, yAt);
-        (o.marks || []).forEach((m) => {
-            if (m.x == null || !isFinite(m.x)) return;
-            const x = xOf(m.x);
-            svg += `<line x1="${x}" x2="${x}" y1="${padT}" y2="${padT + h}" stroke="${m.color || '#888'}" stroke-dasharray="3 3"/><text x="${x}" y="${padT - 4}" text-anchor="middle" style="fill:${m.color || '#aaa'}">${esc(m.label)}</text>`;
-        });
+        svg += plotMarkers(o, xOf, padT, h);
         // 칸이 많아 그림이 칸보다 넓으면 옆으로 스크롤한다. 왼쪽 축 숫자는 넘겨도 제자리에 남게 따로 얹는다
         el.style.overflowX = wide ? 'auto' : ''; el.style.overflowY = wide ? 'hidden' : '';
         el.innerHTML = wide ? `<div style="position:relative;width:${W}px;height:${H}px"><svg width="${padL}" height="${H}" style="position:sticky;left:0;z-index:1;background:var(--bg-panel)">${axis}`
