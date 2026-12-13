@@ -573,3 +573,13 @@ class CoastalIocBaselineTests(unittest.TestCase):
             m.STATE["base"]=None
             self.assertEqual(m.baseline(items)["tried"],["a","b"])
             self.assertEqual(fetch.call_count,2)
+
+
+class CoastalIocEmptyTests(unittest.TestCase):
+    def test_ioc_empty(self):
+        from coastal.ioc import baseline as m
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp,patch.object(m,"DIR",tmp),patch.object(m,"STATE",{"base":None}),patch.object(m,"series") as source:
+            self.assertEqual(m.baseline([]).get("p999",{}),{})
+            source.assert_not_called()

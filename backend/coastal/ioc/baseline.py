@@ -20,7 +20,7 @@ def baseline(items):
         except (OSError, ValueError): b = None
     today = bool(b) and b.get("day") == utcday()
     todo = [st for st in items if not today or st["code"] not in b.get("tried", [])]  # 오늘 이미 잰 곳은 건너뛴다 (새로 생긴 관측소만)
-    if not todo: return b
+    if not todo: return b or {}
     out = {"day": utcday(), "p999": dict((b or {}).get("p999", {})), "tried": list(b.get("tried", [])) if today else [], "how": "지난 이틀 1분 해수면 · 3점 중앙값 · [t-105,t-15] 2차식 → 15분 어긋남 최대의 상위 0.1%"}
     for st in todo:
         out["tried"].append(st["code"])

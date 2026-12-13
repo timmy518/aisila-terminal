@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1364 — 2026-12-14
+
+### Fixed
+
+- Handled an empty IOC station list before the first baseline exists. Verified that no observation requests are made.
+
 ## 0.1.1363 — 2026-12-14
 
 ### Changed
