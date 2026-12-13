@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.164 — 2026-12-13
+
+### Changed
+
+- Moved analyst consensus selection to `research.analyst`. Checked US consensus fallback and the Korean source path.
+
 ## 0.1.163 — 2026-12-13
 
 ### Changed

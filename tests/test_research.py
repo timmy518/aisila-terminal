@@ -141,3 +141,16 @@ class ResearchTipranksSiteTests(unittest.TestCase):
             with self.assertRaises(LookupError):
                 t.load_tipranks_site("ABC")
             self.assertEqual(get.call_count, int(len(main.app.routes) == 86))
+
+
+class ResearchAnalystTests(unittest.TestCase):
+    def test_analyst(self):
+        from research import analyst as a
+        from unittest.mock import patch
+        nq = {"consensusOverview": {"buy": 2, "hold": 1, "sell": 1, "priceTarget": 123}}
+        with patch.object(a, "yahoo_summary", return_value={}), patch.object(a, "load_tipranks_site", side_effect=LookupError), \
+             patch.object(a, "nasdaq_api", return_value=nq) as requested:
+            self.assertEqual(a.load_stock_analyst("123456.KQ")["source"], "yahoo")
+            requested.assert_not_called()
+            data = a.load_stock_analyst("ABC")
+            self.assertEqual((data["source"], data["count"], data["mean"], data["score"]), ("nasdaq", 4, 123, 2.5))
