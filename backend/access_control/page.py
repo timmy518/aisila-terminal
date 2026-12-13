@@ -3,6 +3,7 @@ from pathlib import Path
 
 DIRECTORY = Path(__file__).with_name("forms")
 PARTS = (
+    "theme.css",
 )
 
 

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1175 — 2026-12-14
+
+### Changed
+
+- Moved account page styles to access_control/forms/theme.css. Checked the rendered login and account page against its original bytes.
+
 ## 0.1.1174 — 2026-12-14
 
 ### Changed
