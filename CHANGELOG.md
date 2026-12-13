@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1070 — 2026-12-14
+
+### Changed
+
+- Moved lab catalog loading to `series_lab.catalog`. Checked the installed catalog and fresh reads for subsequent requests.
+
 ## 0.1.1069 — 2026-12-14
 
 ### Changed

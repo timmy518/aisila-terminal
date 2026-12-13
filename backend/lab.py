@@ -3,10 +3,7 @@
 자료 하나의 이름은 "소스:코드"다. 예) yahoo:^KS11, fred:GS10, dbn:BIS/WS_CBPOL/M.KR, wb:KR/NY.GDP.MKTP.KD.ZG
 새 소스를 추가하려면 src_○○(code) 함수를 만들어 SOURCES에 넣는다. 함수는 series(...)가 만든 dict를 돌려주면 된다.
 자주 쓰는 자료의 목록은 lab_catalog.json에 있고 요청마다 다시 읽으므로, 목록에 항목을 더하는 것은 서버를 다시 켜지 않아도 된다."""
-from app_paths import BASE
 from ui.static import asset_response
-import json
-import os
 import re
 import threading
 import time
@@ -16,6 +13,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from series_lab.request import BROWSER, RE_KEY
 from series_lab.providers import SOURCES
+from series_lab.catalog import catalog
 
 router = APIRouter(prefix="/lab")
 
@@ -38,10 +36,6 @@ def load_series(key):
         CACHE[key] = (time.time(), data)
         for old in sorted(CACHE, key=lambda k: CACHE[k][0])[:-120]: del CACHE[old]  # 많이 쌓이면 오래된 것부터 버린다
         return data
-
-
-def catalog():
-    with open(os.path.join(BASE, "lab_catalog.json"), "r", encoding="utf-8") as f: return json.load(f)
 
 
 @router.get("/series")

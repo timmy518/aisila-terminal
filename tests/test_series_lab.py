@@ -114,3 +114,14 @@ class SeriesLabProvidersTests(unittest.TestCase):
         self.assertEqual([t for _,t in SOURCES.values()],[1800,21600,43200,86400,21600])
         for name,(loader,_) in SOURCES.items():
             self.assertEqual(loader.__name__,"src_"+name)
+
+
+class SeriesLabCatalogTests(unittest.TestCase):
+    def test_catalog(self):
+        from series_lab.catalog import catalog
+        one = catalog()
+        other = catalog()
+        self.assertIsNot(one,other)
+        self.assertTrue(one["groups"])
+        self.assertEqual(one,other)
+        self.assertTrue(all("key" in i and "name" in i for g in one["groups"] for i in g["items"]))
