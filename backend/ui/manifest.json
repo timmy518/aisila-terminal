@@ -301,6 +301,7 @@
     "lab/inputs.js",
     "lab/evaluate.js",
     "lab/items.js",
+    "lab/catalog_view.js",
     "lab/catalog.js",
     "lab/paste.js",
     "lab/actions.js",
