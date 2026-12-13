@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1139 — 2026-12-14
+
+### Changed
+
+- Moved archive lead media to news_archive.cover. Checked absent media and escaped failure messages. Verified the published module stays inactive.
+
 ## 0.1.1138 — 2026-12-14
 
 ### Changed

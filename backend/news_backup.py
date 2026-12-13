@@ -24,6 +24,7 @@ def start(get_items, settings):
 # 안전 장치: 백업 폴더에 '_백업 안내.txt'가 있어야만 쓴다 (엉뚱한 폴더가 이어졌을 때 거기에 쌓지 않으려고).
 # 받는 속도: 기사마다 한 번, 같은 서버는 3초에 한 번 이하 (한 서버를 같이 쓰는 사이트들은 한데 묶어 센다). 막는 사이트는 30분 쉬고(계속 막으면 두 배씩, 길어도 12시간) 그 기사는 목록에만 남긴다 (우회하지 않는다).
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
+# from news_archive.cover import cover
 # from news_archive import pictures
 # import base64
 # import csv
@@ -35,7 +36,7 @@ def start(get_items, settings):
 # import shutil
 # import tarfile
 # import time
-# from urllib.parse import urljoin, urlparse
+# from urllib.parse import urlparse
 
 # import requests
 # from news_archive.clock import KST, clock_of, day_of, folder_of
@@ -43,11 +44,8 @@ def start(get_items, settings):
 # from news_archive.state import HOST_BLOCKS, HOST_FAILS, HOST_NEXT, HOST_REST, STATE
 # from news_archive.hosts import server_of
 # from news_archive.download import fetch
-# from news_archive.markup import _soup
 # from news_archive.body import body_lines
 # from news_archive.template import PAGE, esc
-# from news_archive.inline import image_uri
-# from news_archive.reduce import shrink
 
 # MARKER = "_백업 안내.txt"
 # RAW_DIR, INDEX = "_원문 묶음", "_목록.csv"
@@ -56,15 +54,7 @@ def start(get_items, settings):
 
 # def make_page(item, raw, final_url, photo_px=1440):
 #     """본문과 대표 사진 한 장을 넣은 HTML 한 파일. 돌려주는 것: (내용, 본문 줄 수, 추린 방법)"""
-#     soup = _soup(raw)
-#     og, photo = soup.find("meta", property="og:image"), ""
-#     if og and og.get("content"):
-#         try:
-#             body, kind, _ = fetch(urljoin(final_url, og["content"].strip()), final_url, 12_000_000 if pictures.Image and photo_px else 4_000_000)  # 줄여 담을 수 있으면 큰 원본도 받는다
-#             small, kind = shrink(body, kind, photo_px)
-#             mark = ' data-reduced="' + str(photo_px) + '"' if len(small) < len(body) else ""  # 줄여 담은 사진이라는 표시 (다시 줄이지 않게)
-#             if len(small) > 500: photo = '<img src="' + image_uri(small, kind) + '" alt=""' + mark + '>'
-#         except Exception as e: photo = "<p class=note>대표 사진을 받지 못했습니다 (" + esc(e) + ")</p>"
+#     photo = cover(raw, final_url, photo_px)
 #     lines, how = body_lines(raw)
 #     body_html = "".join("<p>" + esc(line) + "</p>" for line in lines) or "<p class=note>본문 없이 제목만 올라온 기사입니다 (속보 등).</p>"
 #     fill = {"__TITLE__": esc(item["title"]), "__SRC__": esc(item["src"]), "__WHEN__": clock_of(item["ts"]), "__PHOTO__": photo, "__BODY__": body_html, "__LINK__": esc(final_url),

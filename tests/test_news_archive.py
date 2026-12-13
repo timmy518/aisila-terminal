@@ -354,3 +354,26 @@ class NewsArchiveReduceTests(unittest.TestCase):
         with patch.object(r.pictures,"Image") as lib:
             lib.open.side_effect=ValueError()
             self.assertEqual(r.shrink(*sample,100),sample)
+
+
+class NewsArchiveCoverTests(unittest.TestCase):
+    def test_cover(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "cover.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import cover as c
+        from unittest.mock import patch
+        with patch.object(c,"fetch",side_effect=OSError("<test>")) as load:
+            self.assertEqual(c.cover(b"<p>none</p>","sample",0),"")
+            load.assert_not_called()
+            out=c.cover(b'<meta property="og:image" content="picture">',"sample",0)
+            self.assertIn("&lt;test&gt;",out)
+            self.assertNotIn("<test>",out)
