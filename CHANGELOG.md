@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.88 — 2026-12-13
+
+### Changed
+
+- Moved supplemental calendar refresh to `events.supplement`. Verified no requests during cooldown or with missing credentials.
+
 ## 0.1.87 — 2026-12-13
 
 ### Changed

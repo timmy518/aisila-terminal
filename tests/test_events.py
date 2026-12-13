@@ -134,3 +134,18 @@ class EventsSplitsTests(unittest.TestCase):
         with patch.object(s, "_massive", return_value=[row, row, dict(row, ticker="BB", adjustment_type="other")]):
             item, = s._massive_splits(day, day, {"AA": "name", "BB": "other"})
             self.assertEqual(item["ratio"], "1:10")
+
+
+class EventsSupplementTests(unittest.TestCase):
+    def test_supplement(self):
+        from events import supplement as s
+        from unittest.mock import patch
+        with patch.dict(s.CAL_EXTRA, tried=0, ts=0, calls=0), patch.object(s, "_div_watched") as watched, \
+             patch.object(s.secret_vault, "has_secret", return_value=False) as ready:
+            s._refresh_extra(None, None)
+            self.assertFalse(s._extra_status(5)["key_set"])
+            ready.return_value = True
+            s.CAL_EXTRA["ts"] = s.time.time()
+            s._refresh_extra(None, None)
+            watched.assert_not_called()
+            self.assertEqual(s.CAL_EXTRA["calls"], 0)
