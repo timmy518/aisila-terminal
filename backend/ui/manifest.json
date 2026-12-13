@@ -221,6 +221,7 @@
     "cashflow/fields.js",
     "cashflow/simulation/currency.js",
     "cashflow/simulation/stocks.js",
+    "cashflow/simulation/savings.js",
     "cashflow/calculate.js",
     "cashflow/chart.js",
     "cashflow/tax.js",

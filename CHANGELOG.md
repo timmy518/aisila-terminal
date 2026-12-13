@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.840 — 2026-12-13
+
+### Changed
+
+- Extract deposit and bond form inputs. Verified payment frequency, compounding and rate conversion.
+
 ## 0.1.839 — 2026-12-13
 
 ### Changed
