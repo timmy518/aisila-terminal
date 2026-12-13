@@ -298,3 +298,19 @@ class TrafficKrIncidentCodesTests(unittest.TestCase):
         self.assertTrue(m.RE_TEST.search("테 스 트"))
         self.assertTrue(m.RE_TEST.search("TEST"))
         self.assertEqual(m.LANES_KO["4"],"전면 통제")
+
+
+class TrafficKrDisastersTests(unittest.TestCase):
+    def test_disasters(self):
+        from traffic_kr import disasters as m
+        from traffic_kr.tables import INCIDENT_COLS
+        from unittest.mock import patch
+        item={"eventType":"D03","locationInfo":"127 36","startDate":"202501011200","status":"1","lanesBlockType":"4","message":"도로 통제"}
+        items=[item,dict(item,status="3"),dict(item,locationInfo=""),dict(item,message="test"),
+               dict(item,endDate="202501011230"),dict(item,startDate="202501011240",eventType="D04")]
+        with patch.object(m,"get",return_value=items) as source:
+            rows=m.disaster_rows(m.stamp("202501011300"))
+            self.assertEqual([r[3] for r in rows],["하천범람","침수"])
+            self.assertEqual(rows[0][6],"전면 통제")
+            self.assertTrue(all(len(r)==len(INCIDENT_COLS) for r in rows))
+            self.assertEqual(source.call_args.args[2]["startDate"],"20241225")

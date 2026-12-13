@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1310 — 2026-12-14
+
+### Changed
+
+- Moved traffic disaster reports to `traffic_kr.disasters`. Checked filtering of ended, test and unlocated reports and newest-first order.
+
 ## 0.1.1309 — 2026-12-14
 
 ### Changed
