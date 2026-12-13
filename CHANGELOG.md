@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1577 — 2026-12-14
+
+### Changed
+
+- Moved the rate component of market scores to macro.score_rate. Checked the four-meeting cap and both directions.
+
 ## 0.1.1576 — 2026-12-14
 
 ### Changed

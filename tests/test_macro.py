@@ -168,7 +168,8 @@ class MacroRecessionTests(unittest.TestCase):
 
 class MacroDiagnosisTests(unittest.TestCase):
     def test_diagnosis(self):
-        from macro.diagnosis import _grade, _diagnose
+        from macro.diagnosis import _diagnose
+        from macro.grades import _grade
         self.assertEqual(_grade(3, [1, 2, 3, 4]), 4)
         self.assertIsNone(_diagnose(None, None, None, None, "d1"))
         breadth = {"total": 4, "adv": 3, "dec": 1, "above20": 25}
@@ -291,3 +292,14 @@ class MacroGradesTests(unittest.TestCase):
         from macro.grades import _grade, scaled
         self.assertEqual([_grade(v,[-3,-1,1,3]) for v in (-4,-3,-1,1,3)],[1,2,3,4,5])
         self.assertEqual(scaled(1/3,-3,0,3),[-1,0,1])
+
+
+class MacroScoreRateTests(unittest.TestCase):
+    def test_score_rate(self):
+        from macro.score_rate import rate_score
+
+        path=[{"before":4,"after":v} for v in [4,4,4,3.5,5]]
+        row=rate_score({"path":path})
+        self.assertEqual(row[:3],("rate","금리 전망",5))
+        self.assertIn("50bp",row[3])
+        self.assertEqual(rate_score({"path":[{"before":4,"after":4.5}]})[2],1)

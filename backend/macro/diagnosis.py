@@ -1,4 +1,5 @@
 """시장 진단 점수."""
+from macro.score_rate import rate_score
 from macro.grades import _grade
 
 def _diagnose(fomc, gauges, breadth, indicators, period):
@@ -8,11 +9,7 @@ def _diagnose(fomc, gauges, breadth, indicators, period):
     cuts = lambda *values: [v * k for v in values]
     parts = []
     if fomc:
-        path = fomc["path"][:4]
-        change = path[-1]["after"] - path[0]["before"]
-        direction = "거의 그대로일" if abs(change) < 0.125 else f"{abs(change) * 100:.0f}bp {'오를' if change > 0 else '내릴'}"
-        parts.append(("rate", "금리 전망", _grade(-change, [-0.375, -0.125, 0.125, 0.375]),
-                      f"선물 시장은 앞으로 회의 {len(path)}번 동안 기준금리가 {direction} 것으로 보고 있습니다."))
+        parts.append(rate_score(fomc))
     if gauges:
         r = {s: v[period] for s, v in gauges["ret"].items()}
         gap = r["QQQ"] - r["SPXT"]
