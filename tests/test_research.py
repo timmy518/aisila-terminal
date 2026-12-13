@@ -251,3 +251,19 @@ class ResearchFilingsTests(unittest.TestCase):
             self.assertEqual(result["source"], "nasdaq")
             self.assertEqual(result["rows"][0]["filed"], "2026-01-03")
             self.assertEqual(result["rows"][0]["link"], "")
+
+
+class ResearchDartTests(unittest.TestCase):
+    def test_dart(self):
+        from research import dart
+        from unittest.mock import patch
+        with patch.object(dart.secret_vault, "get_secret", return_value="") as key, patch.object(dart.requests, "get") as get:
+            with self.assertRaises(RuntimeError):
+                dart.dart_request("sample")
+            get.assert_not_called()
+            key.return_value = "example"
+            get.return_value.status_code = 302
+            with self.assertRaises(RuntimeError):
+                dart.dart_request("sample")
+            self.assertFalse(get.call_args.kwargs["allow_redirects"])
+            get.return_value.close.assert_called_once()

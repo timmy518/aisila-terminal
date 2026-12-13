@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.172 — 2026-12-13
+
+### Changed
+
+- Moved OpenDART requests to `research.dart`. Checked missing configuration, redirect handling and cleanup after errors.
+
 ## 0.1.171 — 2026-12-13
 
 ### Changed
