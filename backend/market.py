@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from news.status import feed_status
 from research.status import research_status
 from streaming.status import stream_status
 from translation.status import translation_status
@@ -50,9 +51,8 @@ from translation.engines import TR, _tr_configured
 from social.service import SOCIAL
 from news.sources.schedule import FAST, NORMAL, SLOW
 from news.sources.search import GN_AR, GN_JA, GN_KO, GN_Q_CRYPTO, GN_Q_KO_CRYPTO, GN_Q_KO_FLASH, GN_Q_KO_MARKET, GN_Q_MARKET, GN_Q_WORLD, GN_RU, GN_ZH_CN, GN_ZH_TW, gn_search
-from news.catalog import FEEDS, include_local_sources
-from news.feed import FEED_STATE
-from news.service import NEWS, NEWS_SCOPE
+from news.catalog import include_local_sources
+from news.service import NEWS
 from translation.continuous import _translate_always
 
 router = APIRouter(prefix="/api/mkt")
@@ -127,10 +127,7 @@ def get_status():
     status.update(stream_status(now))
     status.update(research_status(now))
     status["보안볼트"] = secret_vault.status()
-    status["피드"] = {"total": len(FEEDS), "with_items": sum(1 for s in FEED_STATE.values() if s["items"]),
-                    "filtered_out": sum(s.get("dropped", 0) for s in FEED_STATE.values()),  # 지금 피드에 있는 기사 중 아예 버린 수 (안내·홍보·외국어판)
-                    "news_tab_only": sum(1 for i in NEWS.data or [] if i.get("wide")), "market_tab": len(NEWS_SCOPE["core"]),  # '뉴스' 탭에만 나가는 기사 수(연예·스포츠, 국내 일반), 시장 탭 기사 수
-                    "failing": {url: s["error"] for url, s in FEED_STATE.items() if s["error"]}}
+    status.update(feed_status())
     return status
 
 

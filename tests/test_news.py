@@ -254,3 +254,16 @@ class NewsRoutesTests(unittest.TestCase):
             self.assertEqual(r.get_news()["items"], [])
             clock.return_value = 1000 + r.TR_HOLD
             self.assertEqual(r.get_news()["items"], [item])
+
+
+class NewsStatusTests(unittest.TestCase):
+    def test_status(self):
+        from news import status as s
+        from unittest.mock import patch
+        with patch.dict(s.FEED_STATE, {"a": {"items": [1], "error": None, "dropped": 3}, "b": {"items": [], "error": "HTTP 429"}}, clear=True), \
+             patch.object(s.NEWS, "data", [{"wide": True}, {}]), patch.dict(s.NEWS_SCOPE, core={1}):
+            data = s.feed_status()["피드"]
+            self.assertEqual((data["with_items"], data["filtered_out"]), (1, 3))
+            self.assertEqual(data["news_tab_only"], 1)
+            self.assertEqual(data["market_tab"], 1)
+            self.assertEqual(list(data["failing"].values()), ["HTTP 429"])

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.213 — 2026-12-13
+
+### Changed
+
+- Moved feed diagnostics to news.status. Checked failing feeds, rejected stories and visible totals.
+
 ## 0.1.212 — 2026-12-13
 
 ### Changed
