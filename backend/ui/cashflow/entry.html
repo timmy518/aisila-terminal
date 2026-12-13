@@ -6,20 +6,7 @@
     <title>AISiLa Terminal · 현금흐름</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        /* 색·글꼴·패널 모양은 terminal.html과 같은 값이다. 한쪽을 바꾸면 다른 쪽도 맞출 것 */
-        :root {
-            --bg-base: #000000; --bg-panel: #0a0a0a; --border-dim: #2a2a2a; --line: #151515;
-            --border-highlight: #ffb000; --text-main: #cccccc; --text-bright: #ffffff; --text-dim: #777777;
-            --text-accent: #ffb000; --text-up: #22dd66; --text-down: #ff4444; --text-blue: #00bfff; --btn-bg: #111111;
-            --text-warn: var(--text-down);
-        }
-        :root[data-theme="ice"] { --border-highlight: #5ad1ff; --text-accent: #5ad1ff; --text-blue: #ffb000; }
-
-        * { box-sizing: border-box; }
-        html { scrollbar-width: thin; scrollbar-color: #333 transparent; }
-        body { font-family: 'Consolas', 'Malgun Gothic', monospace; background: var(--bg-base); color: var(--text-main); margin: 0; font-size: 13px; }
-        button, input, select { font: inherit; }
-
+/* @include cashflow/theme.css */
         /* 머리줄: 이 화면만 따로 열었을 때 쓴다. 터미널 탭 안에서는 터미널의 머리줄이 있으므로 숨긴다 */
         .header { display: flex; align-items: center; gap: 14px; padding: 4px 10px; background: var(--text-accent); color: #000; }
         .header h1 { font-size: 13px; margin: 0; letter-spacing: 2px; white-space: nowrap; }

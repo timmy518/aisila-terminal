@@ -168,5 +168,9 @@
     "terminal/news/social.js",
     "terminal/news/social_controls.js",
     "terminal/startup/jobs.js"
+  ],
+  "index.html": [
+    "cashflow/entry.html",
+    "cashflow/theme.css"
   ]
 }

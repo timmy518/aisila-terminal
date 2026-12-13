@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.432 — 2026-12-13
+
+### Changed
+
+- Moved the cash flow theme to ui/cashflow/theme.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.431 — 2026-12-13
 
 ### Fixed
