@@ -144,3 +144,18 @@ class SocialServiceTests(unittest.TestCase):
              patch.object(s, "FEEDS_SOCIAL", [("a", "a", "en", "osint", 60)]), patch.object(s.SOCIAL_POOL, "submit") as submit:
             self.assertEqual(s.load_social(), [{"id": 1, "ts": 5}, {"id": 2, "ts": 3}])
             submit.assert_not_called()
+
+
+class SocialRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from social import routes as r
+        from unittest.mock import patch
+        item = {"grp": "info", "plat": "bsky", "title": "A", "src": "test", "lang": "en"}
+        with patch.object(r.SOCIAL, "get", return_value=[item, dict(item, title="B"), dict(item, plat="rss")]), \
+             patch.object(r, "_tr_configured", return_value=["apps-script"]), patch.object(r, "settings", return_value={}), \
+             patch.object(r, "translations_for", return_value={"A": "가"}) as translate, patch.object(r, "_tr_ready", return_value=[]):
+            result = r.get_social(grp="info", plat="bsky", tr=1)
+            self.assertEqual([row.get("ko") for row in result["items"]], ["가", None])
+            self.assertEqual(result["counts"]["matched"], 2)
+            self.assertEqual(result["counts"]["total"], 3)
+            translate.assert_called_once_with(["A"])

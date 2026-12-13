@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.152 — 2026-12-13
+
+### Changed
+
+- Moved the social feed endpoint to `social.routes`. Checked platform, group and visible translation limits.
+
 ## 0.1.151 — 2026-12-13
 
 ### Changed
