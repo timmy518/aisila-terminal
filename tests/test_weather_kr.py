@@ -538,3 +538,14 @@ class WeatherKrSourcesEnvironmentTests(unittest.TestCase):
             first,second=source.call_args_list
             self.assertEqual(set(first.args[1]),{"tm1","tm2"})
             self.assertTrue(second.args[1]["tm"].endswith("00"))
+
+
+class WeatherKrSourcesNorthTests(unittest.TestCase):
+    def test_north(self):
+        from weather_kr.sources import north as m
+        from unittest.mock import patch
+        from datetime import datetime
+        with patch.object(m,"hub_text",return_value="") as source,patch.object(m,"stations",return_value={}), \
+             patch.object(m,"kst_now",return_value=datetime(2025,1,1,11)):
+            m.make_nko()
+            self.assertEqual(source.call_args.args[1]["tm"],"202501010900")

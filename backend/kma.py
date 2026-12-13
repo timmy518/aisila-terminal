@@ -43,7 +43,7 @@ from weather_kr.observations.clouds import CLOUD_COLS
 from weather_kr.observations.road import ROAD_COLS
 from weather_kr.observations.dust import PM_COLS
 from weather_kr.observations.uv import UV_COLS
-from weather_kr.observations.north import NKO_COLS, parse_nko
+from weather_kr.observations.north import NKO_COLS
 from weather_kr.observations.sea import SEA_COLS, parse_sea
 from weather_kr.observations.ships import KSHIP_COLS, parse_kship
 from weather_kr.observations.gts_ships import GSHIP_COLS, parse_gts_ship
@@ -59,6 +59,7 @@ from weather_kr.sources.surface import make_asos, make_aws
 from weather_kr.sources.visibility import make_cloud, make_vis
 from weather_kr.sources.roads import make_road
 from weather_kr.sources.environment import make_pm10, make_uv
+from weather_kr.sources.north import make_nko
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -82,11 +83,6 @@ def make_eqk(): return parse_eqk(hub_text(T01 + "eqk_list.php", {"tm1": ymd(kst_
 def make_amos(): return parse_amos(hub_text(T01 + "amos.php", {"dtm": "3", "stn": "", "help": "0"}, "amos"), stations("AIR"))
 def make_amdar(): return parse_amdar(hub_text(T01 + "amdar_kma.php", {"tm1": ymd(utc_now(720, 60)), "tm2": ymd(utc_now(-60, 60)), "st": "", "help": "0"}, "amdar"))  # 정시로 끊어 묻는다: 12시간 앞 정시 ~ 다음 정시 (밤에는 뜨고 내리는 항공기가 없어 3시간으로는 비어 온다)
 def make_wpf(): return parse_wpf(hub_text(T01 + "kma_wpf.php", {"tm": ymd(utc_now(15, 60)), "stn": "0", "mode": "L", "help": "0"}, "wpf"), stations("WPF"))
-def make_nko():
-    t = kst_now(50, 60)
-    return parse_nko(hub_text(T01 + "nko_sfctm.php", {"tm": ymd(t.replace(hour=t.hour - t.hour % 3)), "stn": "", "help": "0"}, "nko"), stations("NKO"))
-
-
 def make_upper():
     """레윈존데는 하루 두 번(00·12 UTC) 띄운다. 가장 새 회차를 받고, 아직 안 들어왔으면 그 앞 회차를 받는다"""
     t = utc_now(150, 60)

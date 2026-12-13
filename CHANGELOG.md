@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1245 — 2026-12-14
+
+### Changed
+
+- Moved KMA North Korean surface observation requests to `weather_kr.sources.north`. Verified rounding to three-hour observation times.
+
 ## 0.1.1244 — 2026-12-14
 
 ### Changed
