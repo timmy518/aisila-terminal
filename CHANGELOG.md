@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.256 — 2026-12-13
+
+### Changed
+
+- Moved indicator and rate table styles to ui/terminal/macro/indicators.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.255 — 2026-12-13
 
 ### Changed
