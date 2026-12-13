@@ -20,18 +20,7 @@
         const seen = zs && wide ? [Math.max(0, Math.min(n - 1, Math.floor(zs.left / step))), Math.max(0, Math.min(n - 1, Math.ceil((zs.left + W0 - padL - padR) / step) - 1))] : [0, n - 1];
         const ranges = plotRanges(o, n, seen);
         const {xAt, yAt, xOf} = plotPositions(o, n, padL, padT, h, step, ranges);
-        const yFmt = o.yFmt || ((v) => v.toLocaleString('en-US', { maximumFractionDigits: 2 })), y2Fmt = o.y2Fmt || yFmt, xFmt = o.xFmt || String;
-        let svg = '', axis = '';
-        const tint = (side) => o.axisColor && o.axisColor[side] ? ` style="fill:${o.axisColor[side]}"` : '';
-        if (ranges.l) for (let k = 0; k <= 4; k++) {
-            const v = ranges.l[0] + (ranges.l[1] - ranges.l[0]) * k / 4, y = yAt(v, 'l'), label = `<text x="${padL - 5}" y="${y + 3}" text-anchor="end"${tint('l')}>${yFmt(v)}</text>`;
-            svg += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#222"/>${label}`;
-            axis += label;
-            if (ranges.r) svg += `<text x="${W - padR + 5}" y="${y + 3}"${tint('r')}>${y2Fmt(ranges.r[0] + (ranges.r[1] - ranges.r[0]) * k / 4)}</text>`;
-        }
-        if (ranges.l && ranges.l[0] < 0 && ranges.l[1] > 0) svg += `<line x1="${padL}" x2="${W - padR}" y1="${yAt(0, 'l')}" y2="${yAt(0, 'l')}" stroke="#555"/>`;
-        const every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(w / 62))));
-        for (let i = 0; i < n; i += every) svg += `<text x="${xAt(i)}" y="${H - 5}" text-anchor="middle">${xFmt(o.xs[i])}</text>`;
+        let {svg, axis} = plotAxes(o, {n, w, W, H, ranges, xAt, yAt, padL, padR});
         const bars = o.series.filter((s) => s.type === 'bar'), bw = Math.max(1, step * 0.82 / Math.max(1, bars.length));
         bars.forEach((s, b) => {
             const axis = s.axis || 'l';

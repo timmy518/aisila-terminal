@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.828 — 2026-12-13
+
+### Changed
+
+- Extract chart ticks and grid lines. Verified both scales and a fixed left axis when scrolling.
+
 ## 0.1.827 — 2026-12-13
 
 ### Changed
