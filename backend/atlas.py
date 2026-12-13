@@ -59,6 +59,7 @@ from monitoring.datasets.cables import build_cables, build_landing
 from monitoring.datasets.wikidata import sparql
 from monitoring.datasets.institutions import build_gov
 from monitoring.datasets.resources import build_resources
+from monitoring.datasets.embassies import build_embassies
 router = APIRouter(prefix="/atlas")
 from monitoring.paths import ASSET_DIR, SET_DIR
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
@@ -153,24 +154,6 @@ def build_cams():
     for name, fn in (("미국", usa), ("런던", london), ("핀란드", finland), ("홍콩", hongkong), ("뉴질랜드", newzealand), ("아이슬란드", iceland), ("캐나다 BC", canada_bc), ("스페인", spain)): source(name, fn)
     if not rows: raise RuntimeError("카메라 목록을 하나도 받지 못함: " + ", ".join(errors))
     return table(["lon", "lat", "name", "kind", "url", "src", "iso"], rows, errors=errors)
-
-
-def build_embassies():
-    """대사관 (OpenStreetMap). 이름은 한글이 있으면 한글."""
-    query, body = '[out:json][timeout:170];nwr["diplomatic"="embassy"];out center tags;', None
-    for host in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"):
-        try:
-            res = requests.post(host, data={"data": query}, headers=POLITE, timeout=200)
-            if res.status_code == 200:
-                body = res.json(); break
-        except Exception: continue
-    if not body: raise RuntimeError("OpenStreetMap 조회 서버가 응답하지 않음")
-    rows = []
-    for e in body.get("elements") or []:
-        tags, at = e.get("tags") or {}, e.get("center") or e
-        name = tags.get("name:ko") or tags.get("name") or tags.get("name:en")
-        if name and at.get("lat") is not None: rows.append([round(at["lon"], 4), round(at["lat"], 4), name, (tags.get("country") or "").upper(), (tags.get("target") or "").upper()])
-    return table(["lon", "lat", "name", "from", "in"], rows)
 
 
 SETS.update({"resources": (build_resources, 180), "embassies": (build_embassies, 90), "countries": (build_countries, 90), "countries_poly": (build_countries_poly, 365), "places": (build_places, 365), "airports": (build_airports, 60), "plants": (build_plants, 365),

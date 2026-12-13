@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.712 — 2026-12-13
+
+### Changed
+
+- Moved diplomatic mission records to `monitoring.datasets.embassies`. Checked provider fallback, localized names and country code normalization.
+
 ## 0.1.711 — 2026-12-13
 
 ### Changed

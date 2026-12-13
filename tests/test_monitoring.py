@@ -253,3 +253,14 @@ class MonitoringDatasetsResourcesTests(unittest.TestCase):
         with patch.object(r, "RES_KINDS", [("sample", "test")]), patch.object(r, "sparql", return_value=[item, item]), \
              patch("time.sleep"):
             self.assertEqual(len(r.build_resources()["rows"]), 1)
+
+
+class MonitoringDatasetsEmbassiesTests(unittest.TestCase):
+    def test_embassies(self):
+        from monitoring.datasets import embassies as e
+        from unittest.mock import Mock, patch
+        response = Mock(status_code=200)
+        response.json.return_value = {"elements": [{"tags": {"name": "example", "name:ko": "견본", "country": "zz", "target": "yy"},
+                                                   "center": {"lon": 1, "lat": 2}}, {}]}
+        with patch.object(e.requests, "post", side_effect=[OSError(), response]):
+            self.assertEqual(e.build_embassies()["rows"], [[1, 2, "견본", "ZZ", "YY"]])
