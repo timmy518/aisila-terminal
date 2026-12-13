@@ -156,3 +156,14 @@ class TranslationContinuousTests(unittest.TestCase):
             self.assertEqual(c.TR_ALWAYS["waiting"], 1)
             c._always_tick(seen, 500000 + c.TR_ALWAYS_WAIT)
             send.assert_called_once_with(["test"])
+
+
+class TranslationRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from translation import routes as r
+        from unittest.mock import patch
+        items = [{"lang": lang, "title": title} for lang, title in [("en", "a"), ("en", "a"), ("fr", "b"), ("ko", "c")]]
+        with patch.object(r.NEWS, "get", return_value=items), patch.object(r, "_tr_cache", return_value={"b": "비"}), \
+             patch.object(r, "settings", return_value={}), patch.object(r, "_tr_configured", return_value=[]):
+            self.assertEqual(r.translation_progress()["pending"], 1)
+            self.assertFalse(r.request_translation()["ok"])

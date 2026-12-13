@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.153 — 2026-12-13
+
+### Changed
+
+- Moved the translation control endpoints to `translation.routes`. Checked duplicates, Korean headlines and previously translated items.
+
 ## 0.1.152 — 2026-12-13
 
 ### Changed

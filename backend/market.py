@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from translation.routes import router as translation_routes
 from social.routes import router as social_routes
 from news.routes import router as news_routes
 from events.routes import router as events_routes
@@ -84,7 +85,7 @@ from news.sources.exceptions import GN_BLOCK
 from news.catalog import FEEDS, include_local_sources
 from news.feed import FEED_STATE
 from news.service import NEWS, NEWS_SCOPE
-from translation.dispatch import TR_CLAUDE_NO_SEC, _translate_pending
+from translation.dispatch import TR_CLAUDE_NO_SEC
 from translation.service import translations_for
 from translation.continuous import TR_ALWAYS, _translate_always
 
@@ -157,29 +158,7 @@ router.include_router(news_routes)
 
 router.include_router(social_routes)
 
-def _untranslated():
-    cache = _tr_cache()
-    return [t for t in dict.fromkeys(i["title"] for i in (NEWS.get() or []) if i["lang"] != "ko") if t not in cache]
-
-
-@router.post("/translate")
-def request_translation():
-    """자동 번역이 안 된 제목만 골라 지금 다시 번역한다. 쉬고 있던 엔진·모델도 깨워서 시도한다 (화면의 번역 버튼)."""
-    conf = settings()
-    if not _tr_configured(conf):
-        return {"ok": False, "message": "번역 엔진이 설정되지 않았습니다 (암호화 볼트)"}
-    todo = _untranslated()
-    if todo and not TR["busy"]:
-        TR["busy"] = True
-        TR["skip"].clear(); TR["model_skip"].clear()
-        threading.Thread(target=_translate_pending, args=(todo, len(todo)), daemon=True).start()
-    return {"ok": True, "busy": TR["busy"], "pending": len(todo)}
-
-
-@router.get("/translate")
-def translation_progress():
-    return {"busy": TR["busy"], "pending": len(_untranslated()), "errors": dict(TR["errors"]), "engine": TR["engine"]}
-
+router.include_router(translation_routes)
 
 @router.get("/status")
 def get_status():
