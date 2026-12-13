@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1059 — 2026-12-14
+
+### Changed
+
+- Moved the broker connection test endpoint to `broker.probe`. Checked response filtering and actionable errors with simulated prices and calendar data.
+
 ## 0.1.1058 — 2026-12-14
 
 ### Changed

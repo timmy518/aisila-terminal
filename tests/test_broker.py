@@ -456,3 +456,18 @@ class BrokerDiagnosticsTests(unittest.TestCase):
             self.assertTrue(all(v is True for v in result["keys"].values()))
             self.assertNotIn("opaque-fixture",str(result))
             self.assertNotIn("private-sample",str(result))
+
+
+class BrokerProbeTests(unittest.TestCase):
+    def test_probe(self):
+        from broker import probe as p
+        from unittest.mock import patch
+        with patch.object(p,"token",side_effect=[True,p.TossError("stage","code","msg","tip")]), \
+             patch.object(p,"get",side_effect=[[None,{"symbol":"A","lastPrice":2,"other":3}],{"today":{"date":"2026-01-01"}}]) as prices:
+            out = p.test()
+            self.assertTrue(out["ok"])
+            self.assertEqual(out["prices"],[{"symbol":"A","price":2,"currency":None,"at":None}])
+            self.assertEqual(out["us_today"]["date"],"2026-01-01")
+            failed = p.test()
+            self.assertEqual([failed[k] for k in ("ok","step","code","hint")],[False,"stage","code","tip"])
+            self.assertEqual(prices.call_count,2)

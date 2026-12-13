@@ -30,13 +30,12 @@
   - 미국 종목 이름은 토스가 점을 쓴다(BRK.B — Yahoo는 BRK-B). 없는 종목은 오류 없이 빠진다 (10-27 실측).
   - 이 모듈은 시세·종목·장 운영 시간 같은 조회(GET)만 부른다. 계좌·주문·조건주문은 부르지 않는다(ALLOWED 밖은 막는다).
   - 데이터 이용 정책(faq): 투자자 본인의 매매 목적에 한해 이용, 비상업이어도 제3자 배포 금지 → 사이트 전체 로그인 뒤에서만 보인다(혼자 쓰는 터미널)."""
+from broker.probe import router as broker_probe
 from broker.diagnostics import router as broker_diagnostics
 from broker.settings import router as broker_settings
 
 from fastapi import APIRouter
 
-from broker.limits import DOC_LIMIT
-from broker.quota import GROUPS
 from broker.config import conf
 from broker.errors import TossError
 from broker.response import iso_ms
@@ -56,19 +55,5 @@ router.include_router(broker_settings)
 
 router.include_router(broker_diagnostics)
 
-@router.post("/test")
-def test():
-    """연결 시험: 토큰 → 현재가(005930·AAPL) → 미국 장 운영 시간. 어느 단계에서 막혔는지와 할 일을 알려 준다"""
-    out = {"ok": False}
-    try:
-        token()
-        prices = get("/api/v1/prices", {"symbols": "005930,AAPL"}) or []
-        out["prices"] = [{"symbol": p.get("symbol"), "price": p.get("lastPrice"), "currency": p.get("currency"), "at": p.get("timestamp")} for p in prices if isinstance(p, dict)]
-        cal = get("/api/v1/market-calendar/US") or {}
-        today = cal.get("today") or {}
-        out["us_today"] = {"date": today.get("date"), **{k: today.get(k) for k in ("dayMarket", "preMarket", "regularMarket", "afterMarket")}}
-        out["ok"] = True
-    except TossError as e:
-        out.update(step=e.step, code=e.code, message=e.message, hint=e.tip)
-    out["limits"] = {name: {"doc": DOC_LIMIT.get(name), "seen": g["seen"] or None} for name, g in GROUPS.items()}
-    return out
+router.include_router(broker_probe)
+
