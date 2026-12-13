@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.560 — 2026-12-13
+
+### Changed
+
+- Moved grid and daylight overlays to ui/atlas/overlays.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.559 — 2026-12-13
 
 ### Changed
