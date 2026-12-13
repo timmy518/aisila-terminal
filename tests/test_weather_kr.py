@@ -332,3 +332,13 @@ class WeatherKrObservationsRoadTests(unittest.TestCase):
         row,=result["rows"]
         self.assertEqual(row[:8],[126,36,"관측소","노선",2,-1.5,-3,5])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsDustTests(unittest.TestCase):
+    def test_dust(self):
+        from weather_kr.observations import dust as m
+        result=m.parse_pm10("202501011200,1,32\n202501011100,1,50\n202501011300,1,-9\n202501011300,2,70",{"1":[126,36,"sample"]})
+        row,=result["rows"]
+        self.assertEqual(row[3],32)
+        self.assertEqual(result["miss"],1)
+        self.assertEqual(len(row),len(result["cols"]))

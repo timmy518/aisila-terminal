@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1226 — 2026-12-14
+
+### Changed
+
+- Moved KMA dust observation parsing to `weather_kr.observations.dust`. Checked latest valid readings and missing location counts.
+
 ## 0.1.1225 — 2026-12-14
 
 ### Changed
