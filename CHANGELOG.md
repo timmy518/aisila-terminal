@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1505 — 2026-12-14
+
+### Changed
+
+- Moved Alpaca chain assembly to options.providers.alpaca_chain. Checked contract root filtering, same-session volume and dated open interest.
+
 ## 0.1.1504 — 2026-12-14
 
 ### Changed

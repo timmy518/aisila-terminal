@@ -428,3 +428,19 @@ class OptionsProvidersAlpacaSpotTests(unittest.TestCase):
             self.assertEqual(fetch_spot("X",{},fetch),11)
             self.assertIsNone(fetch_spot("X",{},fetch))
             self.assertNotIn("sample",repr(log.call_args))
+
+
+class OptionsProvidersAlpacaChainTests(unittest.TestCase):
+    def test_alpaca_chain(self):
+        from options.providers.alpaca_chain import assemble_chain
+        from datetime import date
+        sym="X271217C00100000"
+        snap={"dailyBar":{"t":"2025-01-17T10:00:00","v":41},"greeks":{"delta":0.5}}
+        snaps={sym:snap,"Y271217C00100000":snap,"wrong":{}}
+        chain,days=assemble_chain(snaps,("X",),{sym:(11,"2025-01-16")},date(2025,1,17))
+        row,=chain.values()
+        self.assertEqual((row[0],row[4],row[5],row[7]),(100,41,11,0.5))
+        self.assertEqual(days,{"2025-01-16"})
+        chain,_=assemble_chain(snaps,("X",),{},date(2025,1,18))
+        row,=chain.values()
+        self.assertEqual((row[4],row[5]),(0,None))
