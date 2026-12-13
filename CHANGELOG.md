@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.50 — 2026-12-13
+
+### Changed
+
+- Moved US map constituents to `markets.constituents`. Verified minimum coverage and the official-only source in the public edition.
+
 ## 0.1.49 — 2026-12-13
 
 ### Changed

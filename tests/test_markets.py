@@ -132,3 +132,24 @@ class MarketsTickersTests(unittest.TestCase):
         from markets.tickers import ticker_key
         self.assertEqual({ticker_key(s) for s in ("brk.b", "BRK/B", "BRK-B", "BRKB")}, {"BRKB"})
         self.assertEqual(ticker_key("005930.KS"), "005930KS")
+
+
+class MarketsConstituentsTests(unittest.TestCase):
+    def test_constituents(self):
+        from markets import constituents as c
+        from unittest.mock import patch
+        with patch.object(c.SESSION, "get") as get, patch.object(c, "_xlsx_rows", return_value=[["Ticker", "Weight"]]):
+            get.return_value.text = '<table id="constituents"><tr></tr></table>'
+            with self.assertRaisesRegex(RuntimeError, "0개"):
+                c.load_constituents()
+            self.assertEqual(get.call_count, 2 if hasattr(c, "SP500_WIKI") else 1)
+            self.assertEqual(get.call_args_list[0].args[0], c.SPY_HOLDINGS)
+        tickers = [chr(65 + i // 26) + chr(65 + i % 26) for i in range(400)]
+        sectors = [["Ticker", "Weight", "Name", "Sector"]] + [[sym, "0.25", sym, "Financials"] for sym in tickers]
+        with patch.object(c.SESSION, "get") as get, patch.object(c, "_xlsx_rows", return_value=sectors):
+            body = "".join(f"<tr><td>{s}</td><td>{s}</td><td>Financials</td><td>Bank</td></tr>" for s in tickers)
+            get.return_value.text = '<table id="constituents"><tr></tr>' + body + '</table>'
+            rows = c.load_constituents()
+            self.assertEqual([r["sym"] for r in rows], tickers)
+            self.assertEqual(rows[0]["sector"], "금융")
+            self.assertEqual(sum(r["w"] for r in rows), 100)
