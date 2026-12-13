@@ -86,6 +86,7 @@
     "terminal/macro/markets.js",
     "terminal/macro/request.js",
     "terminal/charts/config.js",
-    "terminal/charts/aliases.js"
+    "terminal/charts/aliases.js",
+    "terminal/charts/exchanges.js"
   ]
 }

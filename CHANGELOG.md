@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.328 — 2026-12-13
+
+### Changed
+
+- Moved chart exchange and symbol definitions to ui/terminal/charts/exchanges.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.327 — 2026-12-13
 
 ### Changed
