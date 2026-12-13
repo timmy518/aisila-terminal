@@ -93,3 +93,24 @@ class TrafficKrLedgerTests(unittest.TestCase):
             m._roll()
             self.assertEqual(m.USE["calls"],0)
             self.assertFalse(m.USE["refused_api"])
+
+
+class TrafficKrDebitTests(unittest.TestCase):
+    def test_debit(self):
+        from traffic_kr import debit as m
+        from unittest.mock import patch
+        state={"refused_until":0,"refused_api":{},"calls":0,"stopped":{},"by":{},"days":{},"api":{},"api_h":{}}
+        with patch.object(m,"USE",state),patch.object(m,"_roll"),patch.object(m,"limit",return_value=100), \
+             patch.object(m,"used",side_effect=[98,99]),patch.object(m,"_save") as save, \
+             patch.object(m,"kst",return_value="2025-01-01"),patch.object(m,"_hour_key",return_value="010112"):
+            m.take("map","a")
+            self.assertEqual(state["api_h"],{"010112":{"a":1}})
+            self.assertEqual(state["by"],{"map":1})
+            with self.assertRaises(m.QuotaStop):
+                m.take("map","a")
+            self.assertIn("map:a",state["stopped"])
+            state["refused_until"]=m.time.time()+3600
+            with self.assertRaises(m.QuotaStop):
+                m.take("map","b")
+            self.assertEqual(state["calls"],1)
+            save.assert_called_once()

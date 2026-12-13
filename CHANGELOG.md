@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1294 — 2026-12-14
+
+### Changed
+
+- Moved traffic request accounting to `traffic_kr.debit`. Verified per-use and per-API counts and no extra increments during pauses or at the cutoff.
+
 ## 0.1.1293 — 2026-12-14
 
 ### Changed
