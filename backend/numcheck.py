@@ -3,35 +3,19 @@
   ① 원문의 값(10 이상)이 번역에 있어야 한다 (큰 단위가 붙은 값은 3% 안, 그 밖은 같은 값)
   ② 번역에만 있는 큰 값(100 이상)은 원문에 있어야 한다 (원문에 낱말로만 쓴 수를 번역이 지어낸 경우)
   check(src, ko, lang) → (맞음 여부, 사유)"""
-from translation_numbers.ranges import resolve_ranges
-from translation_numbers.tokens import number_tokens
-from translation_numbers.normalize import normalize_text
-from translation_numbers.cjk import cjk_values
 import re
 from translation_numbers.digits import digits
 from translation_numbers.indian import intl_units
 from translation_numbers.decimal import alts
 from translation_numbers.korean import ko_values
-from translation_numbers.scales import COMMA_DECIMAL, SCALE_ALL, SCALE_LANG, UNIT_EXTRA
+from translation_numbers.scales import COMMA_DECIMAL
 from translation_numbers.patterns import LINKS, NUM
 from translation_numbers.words import bare_scales
 from translation_numbers.currency import OTHER_CUR, WON_AMOUNT, WON_SRC
+from translation_numbers.source import src_values
 
 IMPERIAL = {"feet", "foot", "ft", "mile", "miles", "mph", "pound", "pounds", "lb", "lbs", "ounce", "ounces", "oz", "gallon", "gallons", "inch", "inches", "yard", "yards",
             "fahrenheit", "°f"}  # 번역이 미터법으로 바꿔 쓰는 단위 — 이 수는 견주지 않는다 ('mi'는 포르투갈어 백만이라 뺐다)
-def src_values(src, lang):
-    """원문의 수 → [(읽을 수 있는 값들, 큰 단위가 붙었나, 원래 글자)]"""
-    s = digits(src)
-    lang = (lang or "en").split("-")[0].lower()
-    cd = lang in COMMA_DECIMAL
-    table = {**SCALE_ALL, **SCALE_LANG.get(lang, {}), **UNIT_EXTRA}
-    if lang in ("zh", "ja"):  # 3兆2000億円 · 1.2万亿 · 23万人 · 3.7億円 · 2万5000人 · $35 billion
-        return cjk_values(s)
-    low = normalize_text(s, lang)
-    ents = number_tokens(low, cd, table)
-    return resolve_ranges(low, ents)
-
-
 def close(a, b, scaled):
     if a == b: return True
     return scaled and a > 0 and abs(a - b) / max(a, b) <= 0.03

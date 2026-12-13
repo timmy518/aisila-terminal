@@ -123,3 +123,13 @@ class TranslationNumbersRangesTests(unittest.TestCase):
             return resolve_ranges(s,number_tokens(s,False,table))
         self.assertEqual(parse("5-7 million")[0][0],[5,5000000])
         self.assertEqual(parse("3 million and 40 thousand"),[([3040000,3000000],True,"3")])
+
+
+class TranslationNumbersSourceTests(unittest.TestCase):
+    def test_source(self):
+        from translation_numbers.source import src_values
+        self.assertEqual(src_values("2 Billion","de-DE")[0][0],[2e12])
+        self.assertEqual(src_values("2 billion","en-US")[0][0],[2e9])
+        self.assertEqual(src_values("23,000","en")[0][0],[23000,23])
+        self.assertEqual(src_values("3 mil 100","pt")[0][0],[3100])
+        self.assertEqual(src_values("15億3000万","ja")[0][0],[1530000000])

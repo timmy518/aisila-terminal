@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1095 — 2026-12-14
+
+### Changed
+
+- Moved source number interpretation to `translation_numbers.source`. Checked regional scale overrides and ambiguous thousands.
+
 ## 0.1.1094 — 2026-12-14
 
 ### Changed
