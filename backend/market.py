@@ -61,9 +61,10 @@ from events.supplement import _extra_status
 from events.refresh import CAL
 from events.service import calendar_data
 from news.headlines import clean_title
-from news.scripts import RE_HANGUL, RE_OTHER_SCRIPT, foreign_script
+from news.scripts import RE_HANGUL, RE_OTHER_SCRIPT
 from news.topics import RE_CRYPTO, _classify
 from news.relevance import RE_SOFT_KEEP, hard_news
+from news.notices import _is_junk
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -2077,12 +2078,6 @@ GN_BLOCK = {"MarketBeat", "Simply Wall Street", "Stock Traders Daily", "The Motl
             "Bitget", "Robinhood", "Binance", "MEXC", "KuCoin", "Bybit", "OKX", "CoinEx", "Yellow.com", "finance.biggo.com", "Calgary Roughnecks", "네이버 프리미엄콘텐츠"}
 GN_RENAME = {"v.daum.net": "다음뉴스", "yonhapnewstv.co.kr": "연합뉴스TV", "n.news.naver.com": "네이버뉴스"}  # 출처가 주소로만 오는 경우
 
-# 기사 거르기는 두 단계다.
-# - 어느 화면에도 내보내지 않는 것(_is_junk): 일정·운세·날씨·부고 같은 안내성 기사, 상품 홍보성 기사, 국내 매체의 외국어판 기사
-# - 시장 탭에는 내보내지 않고 주제와 관계없이 다 보는 '뉴스' 탭에만 내보내는 것: 연예·스포츠 기사(분류 soft), 증시·분쟁·정치와 무관한 국내 기사(분류 general)
-RE_NOTICE = re.compile(r"[\[(<【]\s*(?:(?:오늘의\s*)?주요\s*일정|알림|부고|부음|인사|동정|게시판|(?:오늘|내일|주말|이번\s*주)\s*(?:의\s*)?날씨)\s*[\])>】]|오늘의\s*운세")
-RE_PROMO_LINK = re.compile(r"/(?:startup_story|sponsored|advertorial)/", re.I)  # 상품 홍보 구역 (조선일보 startup_story 등)
-RE_PROMO_TITLE = re.compile(r"특가|공동구매|타임세일|사은품")
 RE_PHOTO = re.compile(r"[\[(<]\s*(?:[A-Za-z]{0,3}포토[^\])>]{0,4}|사진|화보)\s*[\])>]")  # [포토], [사진], [MD포토] 같은 사진 설명 기사
 # 매체가 연예·스포츠 구역에 올린 기사 (주소의 구역 이름. star.mt.co.kr, biz.chosun.com/entertainment/, theguardian.com/sport/ 등)
 RE_SOFT_LINK = re.compile(r"/(?:entertainment|arts-entertainment|entertain|enter|ent|celebrity|celeb|showbiz|star|sports?|athletic|_sn)(?:[/_.]|$)", re.I)  # _sn: YTN의 스포츠 구역
@@ -2103,12 +2098,6 @@ RE_SPORT_TITLE = re.compile(r"프로야구|프로축구|프로농구|프로배�
 def _soft_section(label):
     parts = [p.strip().lower() for p in re.split(r"[/|,]", label)]  # '스포츠|스포츠일반', 'News/Entertainment', 'Asia ,Sport' 같은 묶음 표기
     return parts[0] in SOFT_SECTIONS or parts[-1] in SOFT_SECTIONS or bool(RE_SOFT_LABEL.search(label.strip()))
-
-
-def _is_junk(title, link, lang="ko"):
-    # 외국 문자 제목은 국내·영어 피드에 섞여 온 것만 버린다. 일본어·중국어·아랍어 등 그 언어 피드(10-26 추가)의 기사는 남긴다
-    return bool(RE_NOTICE.search(title) or RE_PROMO_LINK.search(link) or (lang in ("ko", "en") and foreign_script(title))
-                or (RE_PROMO_TITLE.search(title) and not hard_news(title)))
 
 
 def _is_soft(title, link, sections):

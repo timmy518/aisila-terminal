@@ -30,3 +30,11 @@ class NewsRelevanceTests(unittest.TestCase):
         self.assertTrue(hard_news("스포츠 기업 매출 발표"))
         self.assertTrue(hard_news("bitcoin"))
         self.assertFalse(hard_news("sample"))
+
+
+class NewsNoticesTests(unittest.TestCase):
+    def test_notices(self):
+        from news.notices import _is_junk
+        self.assertTrue(_is_junk("[부고] 성명", "/example", "ko"))
+        self.assertTrue(_is_junk("日本銀行", "", "en"))
+        self.assertFalse(_is_junk("日本銀行", "", "ja"))

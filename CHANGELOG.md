@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.97 — 2026-12-13
+
+### Changed
+
+- Moved notice and promotion filters to `news.notices`. Verified notice filtering and native-language feeds.
+
 ## 0.1.96 — 2026-12-13
 
 ### Changed
