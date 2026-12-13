@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1477 — 2026-12-14
+
+### Changed
+
+- Moved translation cooldown cleanup to translation.cooldowns. Verified the cleanup threshold and removal of expired titles only.
+
 ## 0.1.1476 — 2026-12-14
 
 ### Changed

@@ -1,4 +1,5 @@
 """뉴스·소셜 번역 순서."""
+from translation.cooldowns import prune_cooldowns
 from translation.fallback_batches import fallback_batches
 from translation.quality import check_translation
 from translation.results import translated_titles
@@ -80,8 +81,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
                     _tr_fail(name, e)
             for t in pending: giveup[t] = time.time() + 3600  # 쓸 수 있는 엔진을 다 거쳐도 안 된 제목은 한 시간 쉰다 (매 회차 같은 제목에 돈을 쓰지 않게)
             if not done: break
-        if len(giveup) > 5000:
-            for t in [t for t, until in giveup.items() if until <= now]: del giveup[t]
+        prune_cooldowns(giveup, now)
         if new:
             cache.update(new)
             _tr_save(new)

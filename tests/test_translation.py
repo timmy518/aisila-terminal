@@ -302,3 +302,15 @@ class TranslationFallbackBatchesTests(unittest.TestCase):
         self.assertEqual(fallback_batches(["gemini"],*args),[(None,["a","c","d"]),(None,["b"])])
         self.assertEqual(fallback_batches(["apps-script"],*args),[("fr",["a","c"]),("en",["d"]),("en",["b"])])
         self.assertEqual(fallback_batches([],[],split,{}),[])
+
+
+class TranslationCooldownsTests(unittest.TestCase):
+    def test_cooldowns(self):
+        from translation.cooldowns import prune_cooldowns
+        rows={i:i for i in range(5000)}
+        prune_cooldowns(rows,100)
+        self.assertEqual(len(rows),5000)
+        rows[5000]=5000
+        prune_cooldowns(rows,100)
+        self.assertEqual(len(rows),4900)
+        self.assertEqual(min(rows),101)
