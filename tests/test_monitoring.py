@@ -484,3 +484,15 @@ class MonitoringTrafficLayersTests(unittest.TestCase):
             l.live_incidents_kr({})
             l.live_roadworks_kr({})
             self.assertEqual([c.args for c in rows.call_args_list], [([1], True), ([1], False)])
+
+
+class MonitoringTrafficFeedsTests(unittest.TestCase):
+    def test_feeds(self):
+        from monitoring.traffic import feeds as f
+        from unittest.mock import patch, Mock
+        with patch.object(f, "conf", return_value=None) as conf:
+            self.assertEqual(f.live_disaster_kr({})["rows"], [])
+            self.assertEqual(f.live_hazmat_kr({})["need"], "its_kr_key")
+            conf.return_value = "dummy"
+            with self.assertRaisesRegex(RuntimeError, "offline"):
+                f._its_layer([], Mock(side_effect=f.its_feeds.FeedError("offline")))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.730 — 2026-12-13
+
+### Changed
+
+- Moved traffic safety notice layers to `monitoring.traffic.feeds`. Tested missing settings and provider errors.
+
 ## 0.1.729 — 2026-12-13
 
 ### Changed
