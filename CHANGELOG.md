@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.324 — 2026-12-13
+
+### Changed
+
+- Moved asset and sector comparisons to ui/terminal/macro/markets.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.323 — 2026-12-13
 
 ### Changed
