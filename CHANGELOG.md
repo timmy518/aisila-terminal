@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.175 — 2026-12-13
+
+### Changed
+
+- Moved OpenDART ownership changes to `research.ownership`. Checked missing and oversized ownership reports.
+
 ## 0.1.174 — 2026-12-13
 
 ### Changed

@@ -297,3 +297,15 @@ class ResearchDartFilingsTests(unittest.TestCase):
             self.assertEqual([r["receipt"] for r in data["rows"]], [row["rcept_no"]])
             self.assertEqual(request.call_args.kwargs["page_no"], 2)
             self.assertEqual(request.call_args.kwargs["pblntf_detail_ty"], "D002")
+
+
+class ResearchOwnershipTests(unittest.TestCase):
+    def test_ownership(self):
+        from research import ownership as o
+        from unittest.mock import patch
+        with patch.object(o, "dart_request") as request:
+            chunks = request.return_value.__enter__.return_value.iter_content
+            for content in (b"<result><status>014</status></result>", b"x" * (4 * 1024 * 1024 + 1)):
+                chunks.return_value = [content]
+                self.assertEqual(o.dart_ownership_changes("sample"), {"rows": []})
+            self.assertTrue(request.call_args.kwargs["stream"])
