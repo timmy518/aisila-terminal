@@ -1,4 +1,5 @@
 """선박 수신 기록."""
+from monitoring.maritime.static_data import apply_static
 import json
 import time
 from array import array
@@ -16,9 +17,7 @@ def _ais_take(text):
     kind = m.get("MessageType")
     p = body.get(kind) or {}
     if kind == "ShipStaticData":
-        size = p.get("Dimension") or {}
-        ship.update(type=p.get("Type") or 0, dest=(p.get("Destination") or "").strip(), name=(p.get("Name") or ship.get("name") or "").strip(), imo=p.get("ImoNumber") or 0, call=(p.get("CallSign") or "").strip(),
-                    length=(size.get("A") or 0) + (size.get("B") or 0), beam=(size.get("C") or 0) + (size.get("D") or 0), draught=p.get("MaximumStaticDraught") or 0)
+        apply_static(ship, p)
     elif kind == "StaticDataReport":  # 소형선(B급)의 이름과 선종
         a, b = p.get("ReportA") or {}, p.get("ReportB") or {}
         if (a.get("Name") or "").strip(): ship["name"] = a["Name"].strip()

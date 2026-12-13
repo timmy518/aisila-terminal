@@ -1513,3 +1513,13 @@ class MonitoringDatasetsCabinetTests(unittest.TestCase):
         for starts in ({},{"XX":"2025-01-03"},{"XX":"2025-01-02"}):
             append_terms(rows,land,best,starts,"예시",0.7)
         self.assertEqual(rows,[[10.7,20,"A","예시","Example","XX","A","","Q7"]])
+
+
+class MonitoringMaritimeStaticDataTests(unittest.TestCase):
+    def test_static_data(self):
+        from monitoring.maritime.static_data import apply_static
+        ship={"name":"Sample"}
+        apply_static(ship,{"Dimension":{"A":5,"B":10,"D":2},"CallSign":" EX ","Destination":" Test "})
+        self.assertEqual((ship["name"],ship["length"],ship["beam"],ship["call"],ship["dest"]),("Sample",15,2,"EX","Test"))
+        apply_static(ship,{"Name":" New ","MaximumStaticDraught":3})
+        self.assertEqual((ship["name"],ship["draught"]),("New",3))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1597 — 2026-12-14
+
+### Changed
+
+- Moved vessel static data to monitoring.maritime.static_data. Verified dimension sums, string trimming and preservation of an existing name.
+
 ## 0.1.1596 — 2026-12-14
 
 ### Changed
