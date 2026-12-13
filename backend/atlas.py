@@ -7,6 +7,7 @@
 새 출처를 더하려면 함수를 하나 만들어 LIVE나 SETS에 한 줄 넣고, atlas_layers.json에 레이어를 한 줄 적는다.
 열쇠가 필요한 출처는 data/settings.json에서 읽는다(KEYS). 열쇠가 비어 있으면 그 출처만 건너뛴다.
 점 자료는 {"cols": [...], "rows": [[...]]} 모양으로 내보낸다. 앞의 두 칸은 언제나 경도, 위도."""
+from monitoring.traffic.usage import router as traffic_usage
 from monitoring.datasets.registry import register_datasets
 from credential_tags import _key_tag
 from ui.static import asset_response
@@ -33,7 +34,6 @@ from fastapi.responses import Response
 
 import kma as kma_hub  # 기상청 API허브: 호출 예산, 대한민국 탭의 기상청 레이어, 자료실 (kma.py)
 import its_quota  # 국가교통정보센터 호출의 달 단위 셈과 멈춤 — 지도·길 찾기·CCTV 연구 수집이 열쇠 하나를 같이 쓴다 (its_quota.py, 2026-10-16 · API별 2026-10-17)
-import its_feeds  # 국가교통정보센터의 VMS·VSL·재난상황·위험물질 운송차량 사고·교통예측 (its_feeds.py, 2026-10-17 — 길 찾기도 같이 쓴다)
 
 import jp_quake  # 일본 기상청 지진 발표 (jp_quake.py, 2026-10-22)
 import jp_tsunami  # 일본 쓰나미: 기상청 경보·주의보·예보 구역 선 · NOAA DART 부표 (jp_tsunami.py, 2026-10-27)
@@ -932,12 +932,6 @@ def live_person(q):
     return cached(f"person:{ko}:{en}", 1200, make)
 
 
-@router.get("/its/usage")
-def get_its_usage():
-    """국가교통정보센터 이달 쓴 양 (API별 — 대한민국 탭의 레이어 목록 아래에 보인다)"""
-    return {**its_quota.status(), **its_feeds.status()}
-
-
 SEOUL_API = "http://openapi.seoul.go.kr:8088/"
 # 돌발 유형 코드 → 이름. 견본 응답(2026-10-12)에서 확인: A04 공사(구조개선공사·누수공사), A10 행사·통제([행사/통제] 축제 전면통제), A11 행사·안내(버스 임시우회). 나머지는 글의 낱말로 알아본다
 ACC_KO = {"A04": "공사", "A10": "행사·통제", "A11": "행사·통제"}
@@ -1126,6 +1120,8 @@ LIVE.update(ioc_tide.LAYERS)  # live/ioc_tide — 일본·대한민국 탭 '동�
 
 
 # ================================================================ 내보내기
+router.include_router(traffic_usage)
+
 @router.get("/live/{name}")
 def get_live(name: str, request: Request):
     if name not in LIVE: raise HTTPException(status_code=404, detail="없는 자료")

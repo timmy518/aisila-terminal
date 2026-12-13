@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.731 — 2026-12-13
+
+### Changed
+
+- Moved traffic usage reporting to `monitoring.traffic.usage`. Verified the combined quota and feed response.
+
 ## 0.1.730 — 2026-12-13
 
 ### Changed

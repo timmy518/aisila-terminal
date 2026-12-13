@@ -496,3 +496,11 @@ class MonitoringTrafficFeedsTests(unittest.TestCase):
             conf.return_value = "dummy"
             with self.assertRaisesRegex(RuntimeError, "offline"):
                 f._its_layer([], Mock(side_effect=f.its_feeds.FeedError("offline")))
+
+
+class MonitoringTrafficUsageTests(unittest.TestCase):
+    def test_usage(self):
+        from monitoring.traffic import usage as u
+        from unittest.mock import patch
+        with patch.object(u.its_feeds, "status", return_value={"feed": 2}), patch.object(u.its_quota, "status", return_value={"left": 4}):
+            self.assertEqual(u.get_its_usage(), {"left": 4, "feed": 2})
