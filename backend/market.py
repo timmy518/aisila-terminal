@@ -59,10 +59,10 @@ from events.weekly import CALENDAR
 from events.economy import _econ_day
 from events.earnings import EARNINGS_MIN_CAP, _earn_day
 from events.watchlist import WATCH_ETFS, _div_watched
-from events.dates import _iso_day
 from events.nasdaq_actions import _div_day, _splits
-from events.massive import CAL_EXTRA, _massive
+from events.massive import CAL_EXTRA
 from events.dividends import _massive_divs
+from events.splits import _massive_splits
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -83,18 +83,6 @@ router = APIRouter(prefix="/api/mkt")
 # 날짜별로 받아 쌓는 저장소. 지난 날짜는 한 번만 받고 앞으로의 날짜만 주기적으로 다시 받는다.
 # 처음 채울 때 요청이 100번 넘게 나가므로 뒤에서 받고, 화면에는 그때까지 받은 것을 먼저 준다
 CAL = {"econ": {}, "earn": {}, "div": {}, "splits": [], "ts": 0.0, "busy": False}
-def _massive_splits(first, last, watched):
-    """기간 안 액면분할·병합 → 달력 줄 [{date, sym, name, ratio}] (나스닥 _splits 와 같은 꼴, ratio 는 '새 주식:옛 주식' 예 8:1). 주식 배당은 뺀다."""
-    rows = {}
-    for it in _massive("/stocks/v1/splits", {"execution_date.gte": first.isoformat(), "execution_date.lte": last.isoformat(), "limit": 5000}):
-        key, day = ticker_key(it.get("ticker") or ""), _iso_day(it.get("execution_date"))
-        if key not in watched or not day or it.get("adjustment_type") not in ("forward_split", "reverse_split"): continue
-        try: ratio = f"{float(it['split_to']):g}:{float(it['split_from']):g}"
-        except (KeyError, TypeError, ValueError): continue
-        rows.setdefault((day, key), {"date": day, "sym": it["ticker"], "name": watched[key], "ratio": ratio})
-    return sorted(rows.values(), key=lambda r: (r["date"], r["sym"]))
-
-
 def _refresh_extra(first, last):
     """Massive 배당·분할을 CAL_EXTRA 에 받아 둔다. 달력이 돌 때(6시간마다) 불리지만 실제로 받는 것은 12시간에 한 번(실패하면 1시간 뒤부터).
     무료(Stocks Basic) 한도가 분당 5번이고 main.py 현금흐름 계산이 같은 열쇠를 쓰므로 배당 1번·분할 1번을 15초 띄워 부른다. 못 받은 쪽은 전에 받은 것을 그대로 둔다."""

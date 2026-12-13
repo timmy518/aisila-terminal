@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.87 — 2026-12-13
+
+### Changed
+
+- Moved Massive split normalization to `events.splits`. Checked reverse ratios, duplicate rows and non-split adjustments.
+
 ## 0.1.86 — 2026-12-13
 
 ### Changed

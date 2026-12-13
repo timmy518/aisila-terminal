@@ -122,3 +122,15 @@ class EventsDividendsTests(unittest.TestCase):
             request.return_value = []
             with self.assertRaises(RuntimeError):
                 d._massive_divs(day, day, {})
+
+
+class EventsSplitsTests(unittest.TestCase):
+    def test_splits(self):
+        from datetime import date
+        from events import splits as s
+        from unittest.mock import patch
+        day = date(2026, 1, 1)
+        row = dict(ticker="AA", execution_date=day.isoformat(), split_to=1, split_from=10, adjustment_type="reverse_split")
+        with patch.object(s, "_massive", return_value=[row, row, dict(row, ticker="BB", adjustment_type="other")]):
+            item, = s._massive_splits(day, day, {"AA": "name", "BB": "other"})
+            self.assertEqual(item["ratio"], "1:10")
