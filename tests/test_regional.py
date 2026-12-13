@@ -337,3 +337,16 @@ class RegionalIntradayQuotesTests(unittest.TestCase):
             symbols = quote.call_args.args[0]
             self.assertEqual(len(symbols), len(set(symbols)))
             self.assertNotIn("JPY=X", symbols)
+
+
+class RegionalIntradayMarketTests(unittest.TestCase):
+    def test_market(self):
+        from regional.intraday import market as m
+        from unittest.mock import patch
+        with patch.object(m, "in_session", return_value=True), patch.object(m.time, "time", return_value=1000):
+            row = m.live_row("fx", {"at": 880, "price": 2}, 2, "fx")
+            self.assertIn("지연 2분", row["name"])
+            self.assertTrue(row["live"])
+        with patch.object(m, "live_now", return_value={}), patch("builtins.print"):
+            result = m.live_market("jp", {"px": {"^N225": [(1, 30000)]}})
+            self.assertEqual(result["rows"][0]["value"], "30,000.00")

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.654 — 2026-12-13
+
+### Changed
+
+- Moved regional intraday index panels to `regional.intraday.market`. Checked delayed quote labels and fallback to closing prices.
+
 ## 0.1.653 — 2026-12-13
 
 ### Changed
