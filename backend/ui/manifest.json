@@ -229,5 +229,9 @@
     "lab/comparison.js",
     "lab/compare_panel.js",
     "lab/start.js"
+  ],
+  "lab_chart.js": [
+    "lab_chart/entry.js",
+    "lab_chart/format.js"
   ]
 }

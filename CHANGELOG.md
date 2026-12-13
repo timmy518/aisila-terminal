@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.497 — 2026-12-13
+
+### Changed
+
+- Moved lab chart axis labels to ui/lab_chart/format.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.496 — 2026-12-13
 
 ### Changed

@@ -12,22 +12,7 @@
 // 조작: 마우스 휠로 가로 확대·축소, 끌어서 이동, 두 번 누르면 전체 보기. 세로축은 보이는 구간에 맞춰진다.
 (function (root) {
     'use strict';
-    const PAD = { top: 4, bottom: 20, gap: 6 }, AXIS_W = 58, AXIS_W2 = 50, AXIS_W2_MIN = 34, FONT = '11px "D2Coding", "Consolas", monospace';
-    // 축 이름: 'l'·'r'(쪽의 1번째), 'l2'·'r2'…(몇 번째든 — 10-28 사용자 "그거 사용자 의향에 따라 더늘어나게": 쪽마다 4개 상한을 없앴다)
-    const axisOf = (s) => { const a = String(s.axis || 'l'); return /^[lr]\d*$/.test(a) ? (a.slice(1) === '1' ? a[0] : a) : 'l'; };
-    const sideOf = (a) => a[0], slotOf = (a) => Number(a.slice(1) || 1);
-    const axisName = (a) => (sideOf(a) === 'r' ? '오른쪽' : '왼쪽') + (slotOf(a) > 1 ? ' ' + slotOf(a) : '');
-    const byAxis = (a, b) => slotOf(a) - slotOf(b) || (sideOf(a) === sideOf(b) ? 0 : sideOf(a) === 'l' ? -1 : 1);
-    const css = (name, fallback) => (getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback);
-    const finite = (v) => typeof v === 'number' && isFinite(v);
-    const dayText = (d) => new Date(d * 86400000).toISOString().slice(0, 10);
-    function fmt(v, span) {  // 축과 풍선에 쓰는 숫자 표기
-        if (!finite(v)) return '–';
-        const a = Math.abs(v);
-        if (a >= 1e12) return (v / 1e12).toFixed(2) + 'T'; if (a >= 1e9) return (v / 1e9).toFixed(2) + 'B'; if (a >= 1e6) return (v / 1e6).toFixed(2) + 'M';
-        const s = span == null ? a : Math.abs(span), digits = s >= 1000 ? 0 : s >= 20 ? 1 : s >= 1 ? 2 : s >= 0.05 ? 3 : 4;
-        return v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-    }
+/* @include lab_chart/format.js */
     function niceTicks(lo, hi, count) {
         const raw = (hi - lo) / Math.max(1, count), mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag, step = (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * mag, out = [];
         for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
