@@ -337,6 +337,7 @@
     "lab_formula2/performance.js",
     "lab_formula2/wilder.js",
     "lab_formula2/macd.js",
+    "lab_formula2/bands.js",
     "lab_formula2/technical.js",
     "lab_formula2/bonds.js"
   ],
