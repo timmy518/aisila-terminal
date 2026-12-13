@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.249 — 2026-12-13
+
+### Changed
+
+- Moved sentiment row styles to ui/terminal/sentiment/rows.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.248 — 2026-12-13
 
 ### Changed

@@ -1,0 +1,6 @@
+        .fg-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 110px; gap: 8px; align-items: center; }
+        .fg-bar { position: relative; height: 8px; background: linear-gradient(90deg, #d33 0%, #d83 25%, #888 50%, #8c4 75%, #2c6 100%); }
+        .fg-bar i { position: absolute; top: -3px; width: 3px; height: 14px; background: #fff; transform: translateX(-50%); }
+        .fg-row .val { text-align: right; color: var(--text-bright); white-space: nowrap; }
+        .fg-note { color: var(--text-dim); font-size: 11px; }
+
