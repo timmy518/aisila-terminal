@@ -35,3 +35,16 @@ class ClaudeTranslationScriptsTests(unittest.TestCase):
         self.assertFalse(ok("한글","한글",False))
         self.assertFalse(ok("source","한국어 text",True))
         self.assertTrue(ok("source","한국어 text",False))
+
+
+class ClaudeTranslationNumbersTests(unittest.TestCase):
+    def test_numbers(self):
+        from claude_translation import numbers as n
+        from unittest.mock import patch
+        self.assertEqual(n.prep("1 crore"),"10 million")
+        self.assertFalse(n.nums_ok("2 million","2억","en"))
+        self.assertTrue(n.nums_why("2 million","2억","en"))
+        with patch.object(n,"numcheck",None):
+            self.assertEqual(n.prep("1 crore"),"1 crore")
+            self.assertTrue(n.nums_ok("2 million","2억",None))
+            self.assertEqual(n.nums_why("a","b","en"),"")

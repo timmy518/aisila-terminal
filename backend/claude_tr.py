@@ -38,6 +38,7 @@ import secret_vault
 from claude_translation.files import USAGE_FILE, stopped
 from claude_translation.models import HAIKU, HAIKU_BATCH_REDO, HAIKU_LANGS, PRICE, SONNET, SONNET_LANGS
 from claude_translation.scripts import ok
+from claude_translation.numbers import nums_ok, nums_why, prep
 
 API_URL = "https://api.anthropic.com/v1/messages"
 HAIKU_EXTRA = (" Write every person, team, place and organization name in Hangul the way Korean media do (e.g. Emmanuel Macron=에마뉘엘 마크롱, "
@@ -58,13 +59,6 @@ LOCK = threading.Lock()
 U = {"month": "", "usd": 0.0, "models": {}, "retries": 0, "to_next": 0, "refusals": 0, "num_haiku": 0, "num_sonnet": 0, "num_left": 0, "batch_redo": 0,
      "sonnet_lang": 0, "sonnet_failed": 0, "last_error": "", "loaded": False}  # sonnet_lang: 허용 밖 언어라 Sonnet 으로 보낸 제목 · sonnet_failed: Sonnet 도 검사·거절로 못 해 다음 엔진으로 (12-03)
 COUNTERS = ("month", "usd", "models", "retries", "to_next", "refusals", "num_haiku", "num_sonnet", "num_left", "batch_redo", "sonnet_lang", "sonnet_failed")
-try:
-    import numcheck  # 숫자 맞춰 보기 (언어별 큰 수 단위, 10-27 사용자 "숫자단위는 맞춰봐야할거같은데 … 오만나라가 지들나라언어로")
-except Exception as e:
-    numcheck = None
-    print(f"[claude_tr] numcheck 불러오기 실패: {e}")
-
-
 def _load():
     if U["loaded"]: return
     U["loaded"] = True
@@ -96,28 +90,6 @@ def note(kind, src, out, why=""):
     with LOCK:
         RECENT.append({"at": time.strftime("%H:%M:%S"), "kind": kind, "title": str(src)[:120], "out": str(out or "")[:120], "why": str(why)[:100]})
         del RECENT[:-30]
-
-
-def nums_why(src, out, lang):
-    """숫자가 안 맞는 까닭 (맞으면 빈 글)"""
-    if numcheck is None or not isinstance(out, str): return ""
-    try: good, why = numcheck.check(src, out, lang or "en")
-    except Exception: return ""
-    return "" if good else why
-
-
-def nums_ok(src, out, lang):
-    """숫자 맞춰 보기 (numcheck.py — 언어별 큰 수 단위). 검사기를 못 불러왔으면 통과"""
-    if numcheck is None: return True
-    try: return numcheck.check(src, out, lang or "en")[0]
-    except Exception: return True  # 검사기 오류로 번역을 버리지 않는다
-
-
-def prep(title):
-    """모델에 보낼 글: 인도식 단위(crore·lakh)를 billion·million 으로 바꿔서 (numcheck.intl_units, 10-28). 캐시 열쇠·검사는 원래 제목으로"""
-    if numcheck is None: return title
-    try: return numcheck.intl_units(title)
-    except Exception: return title
 
 
 def _ask(model, system, titles, key, careful=False):

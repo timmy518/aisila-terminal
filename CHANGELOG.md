@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1104 — 2026-12-14
+
+### Changed
+
+- Moved the translation number adapter to `claude_translation.numbers`. Checked number validation, input conversion and graceful handling of an unavailable checker.
+
 ## 0.1.1103 — 2026-12-14
 
 ### Changed
