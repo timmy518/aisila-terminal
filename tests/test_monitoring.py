@@ -1559,3 +1559,20 @@ class MonitoringMaritimePositionTests(unittest.TestCase):
         self.assertEqual(ship,{})
         self.assertTrue(apply_position(ship,{"latitude":12.123456,"longitude":4,"ShipName":"X"},{"Name":" Other ","Cog":360,"Sog":100},"ExtendedClassBPositionReport"))
         self.assertEqual([ship[x] for x in ("name","lat","lon","sog","cog")],["Other",12.1235,4,99,0])
+
+
+class MonitoringMaritimeCoordinatesTests(unittest.TestCase):
+    def test_coordinates(self):
+        from monitoring.maritime import records as m
+        from unittest.mock import patch
+        import json
+        with patch.dict(m.AIS,ships={},count=0):
+            def take(**point):
+                m._ais_take(json.dumps({"MessageType":"PositionReport","MetaData":{"MMSI":1,**point}}))
+            for invalid in (None,False,"?",200,[],float("nan")):
+                take(latitude=1,longitude=invalid)
+                take(latitude=invalid,longitude=1)
+            take(latitude=1)
+            self.assertEqual(m.AIS["count"],0)
+            take(latitude=1,longitude=2)
+            self.assertEqual((m.AIS["count"],m.AIS["ships"][1]["lon"]),(1,2))

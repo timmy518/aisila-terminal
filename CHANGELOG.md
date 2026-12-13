@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1601 — 2026-12-14
+
+### Fixed
+
+- Ignored invalid or absent coordinates without interrupting the stream. Tested the next valid update after missing, malformed, out-of-range and NaN entries.
+
 ## 0.1.1600 — 2026-12-14
 
 ### Changed
