@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.637 — 2026-12-13
+
+### Changed
+
+- Moved Korean rate series to `regional.korea.yields`. Checked the shared date range, policy rate and reuse.
+
 ## 0.1.636 — 2026-12-13
 
 ### Changed

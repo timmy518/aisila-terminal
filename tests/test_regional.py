@@ -130,3 +130,16 @@ class RegionalKoreaEcosTests(unittest.TestCase):
             with self.assertRaises(RuntimeError) as error:
                 e.ecos("sample")
             self.assertNotIn("example", str(error.exception))
+
+
+class RegionalKoreaYieldsTests(unittest.TestCase):
+    def test_yields(self):
+        from regional.korea import yields as y
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(y, "ecos_series", return_value=[("date", 3)]) as query:
+            rates = y.kr_rates()
+            self.assertIs(y.kr_rates(), rates)
+            self.assertEqual(set(rates), {"기준", *[n for _, n in y.KR_RATES]})
+            self.assertEqual(query.call_count, len(y.KR_RATES) + 1)
+            self.assertEqual(len({call.args[-2:] for call in query.call_args_list}), 1)
