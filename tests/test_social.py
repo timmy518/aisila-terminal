@@ -302,3 +302,11 @@ class SocialTruthPostsTests(unittest.TestCase):
         res=Mock()
         res.json.return_value=[dict(reblog={"url":"original","content":"<b>text</b>"},url="repost",created_at="now"),dict(media_attachments=[{}],url="photo")]
         self.assertEqual(truth_posts(res),[("↻ text","repost","now"),("(사진·영상)","photo","")])
+
+
+class SocialXmlPostsTests(unittest.TestCase):
+    def test_xml_posts(self):
+        from social.xml_posts import xml_posts
+        self.assertEqual(xml_posts(b"<rss><item><title>A</title><link>B</link><pubDate>C</pubDate></item></rss>"),[("A","B","C")])
+        body=b'<feed xmlns="test"><entry><summary>text</summary><link href="abc"/><updated>date</updated></entry></feed>'
+        self.assertEqual(xml_posts(body),[("text","abc","date")])

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1547 — 2026-12-14
+
+### Changed
+
+- Moved social RSS and Atom parsing to social.xml_posts. Verified RSS and namespaced Atom content, links and dates.
+
 ## 0.1.1546 — 2026-12-14
 
 ### Changed

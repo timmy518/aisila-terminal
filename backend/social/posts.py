@@ -1,9 +1,8 @@
 """소셜 게시물 형식 변환."""
+from social.xml_posts import xml_posts
 from social.truth_posts import truth_posts
 from social.bsky_posts import bluesky_posts
-import html
 import re
-import xml.etree.ElementTree as ET
 
 from social.platforms import BSKY, TG, TRUTH
 from social.text import _social_text
@@ -28,11 +27,4 @@ def _social_posts(url, res):
 #         return out
     if url.startswith(TRUTH):
         return truth_posts(res)
-    out = []
-    for node in ET.fromstring(res.content).iter():
-        if node.tag.split("}")[-1] not in ("item", "entry"): continue
-        f = {}
-        for c in node: f.setdefault(c.tag.split("}")[-1], (c.text or "").strip() or c.get("href", ""))
-        text = _social_text(f.get("title")) or _social_text(f.get("description") or f.get("content") or f.get("summary"))
-        out.append((text, html.unescape(f.get("link", "")), f.get("pubDate") or f.get("published") or f.get("updated") or ""))
-    return out
+    return xml_posts(res.content)
