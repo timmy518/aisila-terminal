@@ -1,0 +1,17 @@
+/* 가운데: 지도 */
+.at-main { position: relative; min-width: 0; min-height: 0; border: 1px solid var(--border-dim); background: #000; }
+#at-map { position: absolute; inset: 0; }
+.at-top { position: absolute; top: 6px; left: 6px; z-index: 3; width: min(300px, 46%); }
+#at-q { width: 100%; background: rgba(0, 0, 0, .8); border: 1px solid var(--border-dim); color: var(--text-bright); font: inherit; font-size: 12px; padding: 3px 6px; outline: none; }
+#at-q:focus { border-color: var(--text-accent); }
+#at-found { background: rgba(0, 0, 0, .92); border: 1px solid var(--border-dim); border-top: 0; max-height: 280px; overflow-y: auto; font-size: 12px; }
+#at-found > div { padding: 3px 6px; border-bottom: 1px solid var(--line); cursor: pointer; } #at-found > div:hover { background: #1b1b1b; } #at-found b { color: var(--text-bright); font-weight: normal; }
+.at-tools { position: absolute; top: 6px; right: 6px; z-index: 3; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 3px; max-width: 52%; }
+.at-foot { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 3; display: flex; gap: 12px; padding: 1px 8px; background: rgba(0, 0, 0, .7); color: var(--text-dim); font-size: 11px; white-space: nowrap; pointer-events: none; }
+#at-msg { color: var(--text-accent); }
+#at-wx { background: rgba(0, 0, 0, .8); border: 1px solid var(--border-dim); color: var(--text-bright); font: inherit; font-size: 11px; padding: 0 2px; outline: none; }
+#at-wx-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .4s; }
+#at-wx-frame.boat { filter: invert(1) hue-rotate(180deg); mix-blend-mode: screen; }
+.at-shots { display: flex; gap: 3px; padding: 4px 8px; overflow-x: auto; } .at-shots img { height: 92px; display: block; } .at-feed.on { background: #1b1b1b; }
+#at-ns-box { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #000; } #at-ns-box[hidden], #at-wx-frame[hidden] { display: none; }
+.at-ns-bar { flex: none; display: flex; flex-wrap: wrap; gap: 3px; padding: 4px 6px; border-bottom: 1px solid var(--border-dim); } #at-ns-frame { flex: 1; width: 100%; border: 0; }

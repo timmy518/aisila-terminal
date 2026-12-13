@@ -278,6 +278,7 @@
   "atlas_assets/atlas.css": [
     "atlas/entry.css",
     "atlas/regions.css",
-    "atlas/layers.css"
+    "atlas/layers.css",
+    "atlas/map.css"
   ]
 }

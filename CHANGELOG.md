@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.535 — 2026-12-13
+
+### Changed
+
+- Moved atlas map styles to ui/atlas/map.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.534 — 2026-12-13
 
 ### Changed
