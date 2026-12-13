@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1050 — 2026-12-14
+
+### Changed
+
+- Moved Korean trade volume accumulation to broker.kr_trade. Checked volume aggregation and the most recent trade time and price.
+
 ## 0.1.1049 — 2026-12-14
 
 ### Changed

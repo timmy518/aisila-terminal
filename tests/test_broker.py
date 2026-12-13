@@ -318,3 +318,15 @@ class BrokerKrBufferTests(unittest.TestCase):
             b.kr_flush(force=True)
             self.assertEqual(send.call_args.args[0], [("A",1,2,3,"t")])
             self.assertFalse(b.KR_PEND)
+
+
+class BrokerKrTradeTests(unittest.TestCase):
+    def test_kr_trade(self):
+        from broker import kr_trade as k
+        from unittest.mock import patch
+        with patch.dict(k.KR_SENT,A=10), patch.dict(k.KR_PEND,clear=True), patch.object(k.time,"time",side_effect=[10.5,11]), patch.object(k,"_send_kr") as send:
+            self.assertTrue(k.accumulate("A",10,1,5))
+            send.assert_not_called()
+            self.assertTrue(k.accumulate("A",20,2,4))
+            send.assert_called_once_with([("A",20,2,9,"t")])
+            self.assertFalse(k.KR_PEND)
