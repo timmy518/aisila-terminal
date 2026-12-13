@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.510 — 2026-12-13
+
+### Changed
+
+- Moved lab statistical primitives to ui/lab_formula/statistics.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.509 — 2026-12-13
 
 ### Changed
