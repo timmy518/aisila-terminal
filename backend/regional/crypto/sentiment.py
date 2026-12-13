@@ -1,5 +1,6 @@
 """디지털 자산 심리 세부 지표."""
-import math
+from regional.crypto.prices import mean, year
+from regional.crypto.prices import momentum, volatility, volume
 import time
 from datetime import datetime, timezone
 
@@ -25,27 +26,14 @@ def crypto_sentiment():
             return
         if score is not None: parts.append({"name": name, "note": note, "score": score, "rating": next(label for top, label in FG_BANDS if score < top)})
 
-    mean = lambda v: sum(v) / len(v)
-    year = lambda series: series[-365:]
     btc = binance_daily("BTCUSDT")
     close, vol = [c for c, _ in btc], [v for _, v in btc]
 
-    def momentum():
-        m = [close[i] / mean(close[i - 124:i + 1]) - 1 for i in range(124, len(close))]
-        return rank(m[-1], year(m))
-    add("가격 모멘텀", "비트코인 가격이 125일 평균보다 얼마나 위에 있나 (지난 1년 가운데 지금 위치)", momentum)
+    add("가격 모멘텀", "비트코인 가격이 125일 평균보다 얼마나 위에 있나 (지난 1년 가운데 지금 위치)", lambda: momentum(close))
 
-    def volume():
-        x = [mean(vol[i - 6:i + 1]) / mean(vol[i - 89:i + 1]) * (close[i] / close[i - 7] - 1) for i in range(89, len(close))]
-        return rank(x[-1], year(x))
-    add("거래량", "최근 7일 거래대금이 90일 평균의 몇 배인가에 그 7일의 등락을 곱한 것. 오르면서 거래가 터지면 탐욕, 내리면서 터지면 공포", volume)
+    add("거래량", "최근 7일 거래대금이 90일 평균의 몇 배인가에 그 7일의 등락을 곱한 것. 오르면서 거래가 터지면 탐욕, 내리면서 터지면 공포", lambda: volume(close, vol))
 
-    def volatility():
-        r = [math.log(close[i] / close[i - 1]) for i in range(1, len(close))]
-        sd = lambda v: (sum((x - mean(v)) ** 2 for x in v) / (len(v) - 1)) ** 0.5
-        rv = [sd(r[i - 29:i + 1]) for i in range(29, len(r))]
-        return rank(rv[-1], year(rv), invert=True)
-    add("변동성", "비트코인의 최근 30일 실현 변동성. 지난 1년과 견줘 높을수록 공포", volatility)
+    add("변동성", "비트코인의 최근 30일 실현 변동성. 지난 1년과 견줘 높을수록 공포", lambda: volatility(close))
 
     def crowding():
         alts = [[c for c, _ in binance_daily(sym)] for sym in ("ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT")]

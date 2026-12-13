@@ -652,3 +652,13 @@ class RegionalCryptoSentimentTests(unittest.TestCase):
         with patch.dict(MEMO, clear=True), patch.object(HTTP, "get", side_effect=get), patch("builtins.print"):
             parts = crypto_sentiment()
             self.assertEqual([r["score"] for r in parts], [100, 100, 0, 0])
+
+
+class RegionalCryptoPricesTests(unittest.TestCase):
+    def test_prices(self):
+        from regional.crypto.prices import momentum, volume, volatility, year
+        prices = [100] * 250
+        self.assertEqual(momentum(prices), 100)
+        self.assertEqual(volume(prices, [1] * 250), 100)
+        self.assertEqual(volatility(prices), 0)
+        self.assertEqual(year(list(range(400)))[0], 35)

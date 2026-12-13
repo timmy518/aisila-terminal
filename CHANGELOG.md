@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.679 — 2026-12-13
+
+### Changed
+
+- Moved price, volume and volatility scores to regional.crypto.prices. Checked flat histories and the rolling one-year window.
+
 ## 0.1.678 — 2026-12-13
 
 ### Changed
