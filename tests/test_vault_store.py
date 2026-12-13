@@ -61,3 +61,17 @@ class VaultStoreErrorsTests(unittest.TestCase):
             for value in ("sample","sample","","sample"):
                 e._record_error(value)
             self.assertEqual(output.call_count,2)
+
+
+class VaultStoreKeysTests(unittest.TestCase):
+    def test_keys(self):
+        from vault_store import keys as k
+        from secret_vault import VaultError
+        import os,base64
+        value=os.urandom(32)
+        for data in (value,value.hex().encode(),b"hex:"+value.hex().encode(),base64.b64encode(value),b"base64:"+base64.b64encode(value)):
+            self.assertTrue(k._parse_master_key(data)==value)
+        self.assertEqual(len(k._key_fingerprint(value)),16)
+        for data in (b"?",b"hex:ff",b"base64:AA=="):
+            with self.assertRaises(VaultError):
+                k._parse_master_key(data)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.417 — 2026-12-13
+
+### Changed
+
+- Moved vault master key decoding to `vault_store.keys`. Checked raw, hex and base64 representations with ephemeral random bytes and rejected invalid lengths.
+
 ## 0.1.416 — 2026-12-13
 
 ### Changed
