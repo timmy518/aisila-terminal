@@ -88,6 +88,7 @@ from news.service import NEWS, NEWS_SCOPE
 from translation.dispatch import TR_CLAUDE_NO_SEC
 from translation.service import translations_for
 from translation.continuous import TR_ALWAYS, _translate_always
+from markets.instruments import RE_KR_TICKER, RE_US_TICKER
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -1000,8 +1001,6 @@ def get_stock_news(sym: str):
 # 조회는 그 시장이 열려 있고 보는 화면이 있을 때만 돈다 (마지막 요청 뒤 1분이면 멈춘다. Finnhub 연결은 5분 뒤)
 FH = {"thread": None, "seen": 0.0, "state": "열쇠 없음", "seq": 0, "trades": [], "want": {}, "count": 0, "bad": "", "waiting": 0, "key": ("", 0.0)}
 FH_COND = threading.Condition()
-RE_US_TICKER = re.compile(r"^[A-Z]{1,5}(-[A-Z])?$")
-RE_KR_TICKER = re.compile(r"^\d{6}\.(KS|KQ)$")
 # 마지막 가격으로 치지 않는 체결의 조건 번호 (Finnhub 문서의 체결 조건표): 평균가·현금·파생 연동·순서 밖 보고·익일·가격 변동·이전 기준가·매도자 조건·취소·정정·사후 보고·조건부.
 # 이런 것은 지금 시세와 동떨어진 값으로 찍혀 봉에 가짜 꼬리를 만든다
 FH_CODES, FH_RECENT = {}, {}  # 체결 조건 번호 -> 받은 수 (상태에서 본다) / 종목 -> 최근 체결가 15개

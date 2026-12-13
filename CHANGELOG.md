@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.154 — 2026-12-13
+
+### Changed
+
+- Moved live ticker patterns to `markets.instruments`. Checked US share classes and Korean exchange suffixes.
+
 ## 0.1.153 — 2026-12-13
 
 ### Changed

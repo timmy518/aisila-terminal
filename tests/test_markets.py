@@ -263,3 +263,12 @@ class MarketsRoutesTests(unittest.TestCase):
             self.assertEqual(routes.get_quotes()["groups"][0]["rows"][0]["spark"], [2])
         with patch.object(routes.TAPE_KR, "get", return_value=None):
             self.assertIsNone(routes.get_tape("kr")["open_today"])
+
+
+class MarketsInstrumentsTests(unittest.TestCase):
+    def test_instruments(self):
+        from markets.instruments import RE_KR_TICKER, RE_US_TICKER
+        self.assertTrue(RE_US_TICKER.fullmatch("BRK-B"))
+        self.assertIsNone(RE_US_TICKER.fullmatch("BRK.B"))
+        self.assertTrue(RE_KR_TICKER.fullmatch("005930.KS"))
+        self.assertIsNone(RE_KR_TICKER.fullmatch("12345.KQ"))
