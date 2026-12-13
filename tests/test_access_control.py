@@ -304,3 +304,21 @@ class AccessControlMailSettingsTests(unittest.TestCase):
             self.assertTrue(store.call_args.args==("auth.mail_pass",value))
             self.assertFalse(value in str(save.call_args.args))
             self.assertFalse(value in result.body.decode())
+
+
+class AccessControlSetupTests(unittest.TestCase):
+    def test_setup(self):
+        from access_control import setup as m
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from secrets import token_hex
+        with TemporaryDirectory() as tmp,patch.object(m,"CODE_FILE",str(Path(tmp)/"setup")),patch.object(m,"who",return_value="test"), \
+             patch.object(m,"blocked",return_value=0),patch.object(m,"state",side_effect=[{},{"user":{"id":"sample"}}]), \
+             patch.object(m,"set_user") as save,patch.object(m,"give_cookie",return_value=True):
+            code=token_hex(4)
+            Path(m.CODE_FILE).write_text(code,encoding="utf-8")
+            self.assertTrue(m.auth_setup(object(),{"id":"sample","pw":token_hex(8),"code":code}))
+            self.assertFalse(Path(m.CODE_FILE).exists())
+            self.assertEqual(m.auth_setup(object(),{}).status_code,409)
+            save.assert_called_once()

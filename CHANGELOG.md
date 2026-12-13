@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1192 — 2026-12-14
+
+### Changed
+
+- Moved initial account registration to access_control.setup. Checked initial registration in a temporary folder, setup file removal and refusal of duplicate setup.
+
 ## 0.1.1191 — 2026-12-14
 
 ### Changed
