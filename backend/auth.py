@@ -31,14 +31,7 @@ from access_control.bootstrap import state
 from access_control.passwords import check_new, digest, same
 from access_control.user import set_user
 from access_control.session import session_of, sign
-
-def logged(request):
-    s = state()
-    token = request.headers.get("x-api-token")
-    tok = _api_token()
-    if token and tok and same(token, tok): return True
-    return bool(s.get("user")) and session_of(s, request.cookies.get(COOKIE)) is not None
-
+from access_control.identity import logged
 
 def who(request):
     """잠금의 기준이 되는 주소. X-Forwarded-For의 앞쪽은 방문자가 지어 보낼 수 있으므로, 우리 쪽 문지기(역방향 프록시)가 덧붙인 마지막 값을 쓴다"""

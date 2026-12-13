@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1166 — 2026-12-14
+
+### Changed
+
+- Moved authenticated request checks to `access_control.identity`. Checked authorization order for API, session and anonymous requests.
+
 ## 0.1.1165 — 2026-12-14
 
 ### Changed

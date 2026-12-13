@@ -121,3 +121,21 @@ class AccessControlSessionTests(unittest.TestCase):
             self.assertIsNone(s.session_of({"user":dict(account["user"],ver="second")},signed))
             now.return_value=200
             self.assertIsNone(s.session_of(account,signed))
+
+
+class AccessControlIdentityTests(unittest.TestCase):
+    def test_identity(self):
+        from access_control import identity as i
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from secrets import token_hex
+        value=token_hex(12)
+        req=SimpleNamespace(headers={},cookies={})
+        with patch.object(i,"state",return_value={"user":{"id":"test"}}),patch.object(i,"_api_token",return_value=value),patch.object(i,"session_of",return_value=None) as check:
+            self.assertFalse(i.logged(req))
+            check.return_value={"id":"test"}
+            self.assertTrue(i.logged(req))
+            req.headers["x-api-token"]=value
+            check.reset_mock()
+            self.assertTrue(i.logged(req))
+            check.assert_not_called()
