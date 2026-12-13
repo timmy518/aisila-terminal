@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from research.ratings import router as research_ratings
 from translation.routes import router as translation_routes
 from social.routes import router as social_routes
 from news.routes import router as news_routes
@@ -94,7 +95,7 @@ from research.korean import research_symbol
 from research.nasdaq import nasdaq_api, nasdaq_symbol
 from research.summary import load_stock_summary
 from research.insiders import load_stock_insider
-from research.tipranks import TIPRANKS, TIPRANKS_TTL, tipranks_key, tipranks_tool
+from research.tipranks import TIPRANKS, tipranks_key
 from research.tipranks_site import TR_SITE
 from research.analyst import load_stock_analyst
 
@@ -214,42 +215,6 @@ FINRA_DAYS, FINRA_LOCK = {}, threading.Lock()  # 'YYYYMMDD' -> 그날 파일 내
 STOCK_POOL = ThreadPoolExecutor(max_workers=12)
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 live_ttl = lambda: 60 if map_ttl() == 120 else 900  # 장중에는 1분, 장이 닫혀 있으면 15분
-
-
-@router.get("/tipranks")
-def tipranks_status():
-    """열쇠가 있는지와 이번 달 호출 현황. 이 조회는 한도에 들지 않는다"""
-    key, now = tipranks_key(), time.time()
-    if not key: return {"enabled": False}
-    if now - TIPRANKS["usage_ts"] > 60:
-        TIPRANKS["usage_ts"] = now
-        try: TIPRANKS["usage"], TIPRANKS["error"] = tipranks_tool("get_my_usage", {}, key), None
-        except Exception as e: TIPRANKS["error"] = f"{type(e).__name__}: {e}"[:200]
-    return {"enabled": True, "usage": TIPRANKS["usage"], "error": TIPRANKS["error"]}
-
-
-@router.get("/stock/{sym}/tipranks")
-def get_tipranks_ratings(sym: str):
-    """이미 받아 둔 목록만 돌려준다 (TipRanks를 부르지 않는다)"""
-    hit = TIPRANKS["cache"].get(clean_symbol(sym))
-    if hit and time.time() - hit["ts"] < TIPRANKS_TTL: return {"rows": hit["rows"], "ts": hit["ts"]}
-    return {"rows": None}
-
-
-@router.post("/stock/{sym}/tipranks")
-def fetch_tipranks_ratings(sym: str):
-    """화면의 버튼. 받아 둔 것이 없을 때만 TipRanks를 1회 부른다"""
-    sym, key = clean_symbol(sym), tipranks_key()
-    if not key: raise HTTPException(status_code=400, detail="TipRanks 열쇠가 설정되지 않았습니다 (data/settings.json의 tipranks_api_key)")
-    with TIPRANKS["lock"]:  # 버튼을 연달아 눌러도 한 번만 부른다
-        hit = TIPRANKS["cache"].get(sym)
-        if not hit or time.time() - hit["ts"] >= TIPRANKS_TTL:
-            try: rows = tipranks_tool("get_recent_analyst_ratings", {"ticker": nasdaq_symbol(sym)}, key)
-            except Exception as e: raise HTTPException(status_code=502, detail=str(e)[:200])
-            hit = TIPRANKS["cache"][sym] = {"rows": rows if isinstance(rows, list) else [], "ts": int(time.time())}
-            TIPRANKS["usage_ts"] = 0.0  # 남은 횟수를 다시 읽게 한다
-            for old in [s for s, h in TIPRANKS["cache"].items() if time.time() - h["ts"] >= TIPRANKS_TTL]: del TIPRANKS["cache"][old]
-    return {"rows": hit["rows"], "ts": hit["ts"]}
 
 
 # ---- SEC EDGAR 직접 조회 (공시의 1순위 경로)
@@ -620,6 +585,8 @@ SEARCH_CACHE = {}
 RE_ANY_SYMBOL = re.compile(r"^[A-Z0-9^=.\-]{1,24}$")
 SEARCH_TYPES = ("EQUITY", "ETF", "INDEX", "FUTURE", "CURRENCY", "CRYPTOCURRENCY", "MUTUALFUND")
 
+
+router.include_router(research_ratings)
 
 @router.get("/search")
 def search_symbols(q: str = "", scope: str = ""):

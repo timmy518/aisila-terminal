@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.165 — 2026-12-13
+
+### Changed
+
+- Moved the ratings endpoints to `research.ratings`. Checked missing keys and reuse of paid results.
+
 ## 0.1.164 — 2026-12-13
 
 ### Changed

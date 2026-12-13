@@ -154,3 +154,22 @@ class ResearchAnalystTests(unittest.TestCase):
             requested.assert_not_called()
             data = a.load_stock_analyst("ABC")
             self.assertEqual((data["source"], data["count"], data["mean"], data["score"]), ("nasdaq", 4, 123, 2.5))
+
+
+class ResearchRatingsTests(unittest.TestCase):
+    def test_ratings(self):
+        from research import ratings as r
+        from unittest.mock import patch
+        from fastapi import HTTPException
+        with patch.object(r, "tipranks_key", return_value="") as key, patch.object(r, "tipranks_tool", return_value=[1]) as request, \
+             patch.dict(r.TIPRANKS, cache={}):
+            self.assertEqual(r.tipranks_status(), {"enabled": False})
+            with self.assertRaises(HTTPException):
+                r.fetch_tipranks_ratings("ABC")
+            self.assertEqual(r.get_tipranks_ratings("ABC"), {"rows": None})
+            request.assert_not_called()
+            key.return_value = "example"
+            first = r.fetch_tipranks_ratings("abc")
+            self.assertEqual(r.fetch_tipranks_ratings("ABC"), first)
+            self.assertEqual(r.get_tipranks_ratings("ABC"), first)
+            request.assert_called_once()
