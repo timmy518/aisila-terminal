@@ -40,6 +40,7 @@ from claude_translation.numbers import nums_ok, nums_why, prep
 from claude_translation.state import LOCK, U
 from claude_translation.restore import _load
 from claude_translation.accounting import _count
+from claude_translation.history import RECENT, note
 
 API_URL = "https://api.anthropic.com/v1/messages"
 HAIKU_EXTRA = (" Write every person, team, place and organization name in Hangul the way Korean media do (e.g. Emmanuel Macron=에마뉘엘 마크롱, "
@@ -56,15 +57,6 @@ HAIKU_EXTRA = (" Write every person, team, place and organization name in Hangul
                "Translate common nouns, job titles and ordinary words as words, not as names (e.g. German Bauer=농민, French maire=시장, Spanish juez=판사); "
                "transliterate only real proper names. When a word has several meanings, choose the one that fits a news headline.")
 SCHEMA = {"type": "object", "properties": {"translations": {"type": "array", "items": {"type": "string"}}}, "required": ["translations"], "additionalProperties": False}
-RECENT = []  # 최근에 걸린 것 30개 (서버 상태 화면에서 본다 — 무엇이 Sonnet·다음 엔진으로 갔는지)
-
-
-def note(kind, src, out, why=""):
-    with LOCK:
-        RECENT.append({"at": time.strftime("%H:%M:%S"), "kind": kind, "title": str(src)[:120], "out": str(out or "")[:120], "why": str(why)[:100]})
-        del RECENT[:-30]
-
-
 def _ask(model, system, titles, key, careful=False):
     """한 번 부르기 → 번역 목록(개수가 다르거나 거절이면 None). careful: Sonnet 이 생각을 켜고 다시 (숫자가 안 맞을 때)"""
     if stopped(): raise RuntimeError("Claude 사용 중지 (data/claude_off.json)")  # Claude API 를 부르는 곳은 여기 하나 — 스위치가 켜져 있으면 요청을 보내지 않는다 (12-12)

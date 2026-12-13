@@ -86,3 +86,14 @@ class ClaudeTranslationAccountingTests(unittest.TestCase):
             self.assertEqual(saved["models"][m.HAIKU]["titles"],3)
             self.assertEqual(set(saved),set(a.COUNTERS))
             self.assertFalse(Path(a.USAGE_FILE+".tmp").exists())
+
+
+class ClaudeTranslationHistoryTests(unittest.TestCase):
+    def test_history(self):
+        from claude_translation import history as h
+        from unittest.mock import patch
+        with patch.object(h,"RECENT",[]):
+            for i in range(32):
+                h.note(str(i),"x"*121,"y"*122,"z"*130)
+            self.assertEqual((len(h.RECENT),h.RECENT[0]["kind"]),(30,"2"))
+            self.assertEqual([len(h.RECENT[-1][k]) for k in ("title","out","why")],[120,120,100])

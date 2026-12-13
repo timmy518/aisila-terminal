@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1108 — 2026-12-14
+
+### Changed
+
+- Moved translation diagnostic history to `claude_translation.history`. Checked history size and truncation of titles and reasons.
+
 ## 0.1.1107 — 2026-12-14
 
 ### Changed
