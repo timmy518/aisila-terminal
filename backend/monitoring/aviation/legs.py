@@ -1,4 +1,5 @@
 """항공 이력 구간 조립."""
+from monitoring.aviation.history_join import join_intervals
 from monitoring.aviation.history_altitude import low
 from monitoring.aviation.history_intervals import split_intervals
 from monitoring.aviation.history_points import ordered_points
@@ -19,12 +20,7 @@ def past_legs(hexid):
         with ThreadPoolExecutor(max_workers=3) as pool: days = list(pool.map(lambda back: _trace_day(hexid, back), range(6)))
         points = ordered_points(days)
         legs = split_intervals(points)
-        name = lambda leg: next((p[5] for p in leg if p[5]), "")
-        joined = []  # 수신소가 없는 구간에서 끊긴 조각들은 한 비행으로 잇는다: 앞 조각이 높은 데서 끝나고 뒤 조각이 높은 데서 시작하며 편명이 같을 때
-        for leg in legs:
-            prev = joined[-1] if joined else None
-            if prev and not low(prev[-1]) and not low(leg[0]) and leg[0][0] - prev[-1][0] < 14 * 3600 and (not name(prev) or not name(leg) or name(prev) == name(leg)): prev.extend(leg)
-            else: joined.append(list(leg))
+        joined = join_intervals(legs)
         out, now = [], time.time()
         for leg in joined:
             air = [p for p in leg if p[3] != "ground"]

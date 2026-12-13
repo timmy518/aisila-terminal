@@ -1666,3 +1666,12 @@ class MonitoringAviationHistoryAltitudeTests(unittest.TestCase):
         from monitoring.aviation.history_altitude import low
         for v,result in [("ground",True),(5999,True),(6000,False),("unknown",False),(None,False)]:
             self.assertEqual(low((0,0,0,v)),result)
+
+
+class MonitoringAviationHistoryJoinTests(unittest.TestCase):
+    def test_history_join(self):
+        from monitoring.aviation.history_join import join_intervals
+        a,b,c,d=[(n,1,2,alt,0,label) for n,alt,label in [(1,6500,"A"),(2,6500,"A"),(3,6500,"B"),(4,"ground","B")]]
+        legs=[[a],[b],[c],[d]]
+        self.assertEqual(join_intervals(legs),[[a,b],[c],[d]])
+        self.assertEqual(legs,[[a],[b],[c],[d]])

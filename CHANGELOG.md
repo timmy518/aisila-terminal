@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1610 — 2026-12-14
+
+### Changed
+
+- Moved flight history interval merging to monitoring.aviation.history_join. Checked matching and different flight numbers, ground stops and input preservation.
+
 ## 0.1.1609 — 2026-12-14
 
 ### Changed
