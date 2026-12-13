@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.41 — 2026-12-13
+
+### Changed
+
+- Moved KMA warning retrieval to `monitoring.warnings`. Removed the final reverse import from tide analysis. Verified combined earthquake and weather observations and zero import cycles.
+
 ## 0.1.40 — 2026-12-13
 
 ### Changed

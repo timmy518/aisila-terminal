@@ -7,8 +7,8 @@
 근거 ② 지진 — 미국 태평양 쓰나미경보센터(PTWC) 첫 판단 단계. 깊이 100km 미만 지진이 일어난 뒤 24시간 동안:
      규모 6.5~7.0 → 관측소 100km 안 · 7.1~7.5 → 300km 안 · 7.6~7.8 → 1,000km 안 · 7.9 이상 → 거리 상관없이.
      진앙이 바다인지는 따지지 않는다(2024 노토 지진은 진앙이 반도 끝 땅 위였어도 쓰나미를 냈다). 깊이를 모르면(기상청 목록) 얕다고 본다.
-     자료: USGS 지난 하루 지진(atlas.live_quakes — 5분 보관) + 기상청 지진 목록 7일(quake_alerts.kma_quakes — 국외 포함, 규모는 기상청 값).
-날씨: 관측소 80km 안에 풍랑·강풍 특보 구역(atlas.live_kma_warn — 특보 구역 이름의 대략 자리)이 있으면 이름을 붙인다.
+     자료: USGS 지난 하루 지진(monitoring.usgs.live_quakes — 5분 보관) + 기상청 지진 목록 7일(monitoring.kr_quakes.kma_quakes — 국외 포함, 규모는 기상청 값).
+날씨: 관측소 80km 안에 풍랑·강풍 특보 구역(monitoring.warnings.live_kma_warn — 특보 구역 이름의 대략 자리)이 있으면 이름을 붙인다.
      표시만 하고 기준은 올리지 않는다 — 폭풍 중에 진짜 쓰나미가 와도 놓치지 않게.
 근거가 없으면 조위계는 '기준 넘음'을 「조위 이상 — 쓰나미 근거 없음(풍랑·부진동 가능)」(state anom)으로 두고 알림을 내지 않는다.
 다른 모듈은 _sources()·_official() 안에서만 불러온다 — 이 파일을 불러올 때는 표준 모듈만 쓰므로 불러오는 차례가 꼬이지 않는다."""
@@ -21,7 +21,7 @@ DEPTH_MAX = 100.0       # km — 이만큼이거나 더 깊은 지진은 근거�
 WINDOW_S = 24 * 3600    # 지진 뒤 이 시간 동안만 근거
 WX_KM = 80.0            # 풍랑·강풍 특보 구역까지 (사용자 선택)
 WX_KINDS = ("풍랑", "강풍")
-EVERY_S = 60            # 근거 자료를 다시 모으는 간격(초) — 받는 쪽(atlas·quake_alerts)이 따로 5분·1분 보관한다
+EVERY_S = 60            # 근거 자료를 다시 모으는 간격(초) — 받는 쪽(관제 자료 공급 모듈)이 따로 5분·1분 보관한다
 RULE = ("쓰나미 근거: 공식 쓰나미 정보(한국 기상청 지진해일 경보·주의보·정보가 먼저 — 발표 뒤 24시간, 해제되면 끝 · 없으면 일본 기상청 예보 이상) 또는 깊이 100km 미만 지진 뒤 24시간 — "
         "규모 6.5~7.0은 관측소 100km 안 · 7.1~7.5는 300km · "
         "7.6~7.8은 1,000km · 7.9 이상은 거리 상관없이(미국 태평양 쓰나미경보센터 첫 판단 단계). 근거가 없으면 조위 이상만 표시하고 알림을 내지 않는다 · "
@@ -71,8 +71,8 @@ def _sources():
         if err: errs.append("기상청 지진 목록: " + err)
     except Exception as e: errs.append("기상청 지진 목록: " + type(e).__name__)
     try:
-        import atlas
-        t = atlas.live_kma_warn({})
+        from monitoring.warnings import live_kma_warn
+        t = live_kma_warn({})
         cols = t.get("cols") or []
         for r in t.get("rows") or []:
             d = dict(zip(cols, r))

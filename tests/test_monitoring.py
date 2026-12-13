@@ -92,3 +92,22 @@ class MonitoringWarningRecordsTests(unittest.TestCase):
         self.assertEqual(pick(records[0], "area"), "A")
         self.assertEqual(stamp_kst("197001010901"), 60)
         self.assertEqual(stamp_kst("invalid"), 0)
+
+
+class MonitoringWarningsTests(unittest.TestCase):
+    def test_warnings(self):
+        import tsunami_gate
+        from monitoring import warnings, usgs, kr_quakes
+        from unittest.mock import patch
+        event = {"cols": ["lat", "lon", "mag"], "rows": [[3, 4, 7]]}
+        notice = {"cols": ["lat", "lon", "kind"], "rows": [[3, 4, "강풍"], [3, 4, "호우"]]}
+        with patch.object(usgs, "live_quakes", return_value=event), \
+             patch.object(kr_quakes, "kma_quakes", return_value=([], "")), \
+             patch.object(warnings, "live_kma_warn", return_value=notice), \
+             patch.object(tsunami_gate, "_official", return_value=""):
+            quakes, weather, _, errors = tsunami_gate._sources()
+            self.assertEqual(errors, [])
+            self.assertEqual(quakes[0]["mag"], 7)
+            self.assertEqual([item["name"] for item in weather], ["강풍"])
+        with patch.object(warnings, "conf", return_value=""):
+            self.assertEqual(warnings.live_kma_warn({})["rows"], [])
