@@ -115,6 +115,7 @@
     "terminal/tape/fallback.js",
     "terminal/tape/header.js",
     "terminal/tape/crypto.js",
-    "terminal/perpetual/instruments.js"
+    "terminal/perpetual/instruments.js",
+    "terminal/perpetual/format.js"
   ]
 }

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.357 — 2026-12-13
+
+### Changed
+
+- Moved perpetual quote formatting to ui/terminal/perpetual/format.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.356 — 2026-12-13
 
 ### Changed
