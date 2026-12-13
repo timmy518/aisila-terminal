@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1501 — 2026-12-14
+
+### Changed
+
+- Moved Alpaca response handling to `options.providers.alpaca_client`. Checked authorization, unsupported instruments, throttling and response type validation.
+
 ## 0.1.1500 — 2026-12-14
 
 ### Changed

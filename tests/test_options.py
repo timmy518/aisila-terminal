@@ -118,7 +118,7 @@ class OptionsProvidersMarketdataTests(unittest.TestCase):
 class OptionsProvidersAlpacaTests(unittest.TestCase):
     def test_alpaca(self):
         from unittest.mock import Mock, patch
-        from options.providers import alpaca as ap
+        from options.providers import alpaca as ap, alpaca_client
 
         symbol = "X271217C00100000"
         pages = [
@@ -134,7 +134,7 @@ class OptionsProvidersAlpacaTests(unittest.TestCase):
             self.assertEqual(get.call_args_list[1].args[1]["page_token"], "second")
             self.assertEqual(result["spot"], 102)
             self.assertEqual(next(iter(result["chain"].values()))[5], 8)
-        with patch.object(ap.SESSION, "get", return_value=Mock(status_code=429)), \
+        with patch.object(alpaca_client.SESSION, "get", return_value=Mock(status_code=429)), \
              patch.object(ap.time, "time", return_value=120), patch.dict(ap.OPT_SRC["alpaca"]):
             with self.assertRaises(RuntimeError):
                 ap._alpaca_get("unused", {}, {})
@@ -374,3 +374,19 @@ class OptionsSuccessTests(unittest.TestCase):
             state["pause"]=100
             m.track_success("marketdata","X",{})
             self.assertEqual(state["error"],"")
+
+
+class OptionsProvidersAlpacaClientTests(unittest.TestCase):
+    def test_alpaca_client(self):
+        from options.providers import alpaca_client as m
+        from unittest.mock import patch,Mock
+        with patch.dict(m.OPT_SRC["alpaca"],calls=0,pause=0) as state,patch.object(m.time,"time",return_value=100),patch.object(m.SESSION,"get") as get:
+            for status in (401,403,404,422):
+                get.return_value=Mock(status_code=status)
+                with self.assertRaises(m.OptSkip if status in (404,422) else RuntimeError):
+                    m._alpaca_get("test",{}, {})
+            self.assertEqual(state["pause"],1900)
+            get.return_value=Mock(status_code=200)
+            get.return_value.json.return_value=[1]
+            self.assertEqual(m._alpaca_get("test",{},{}),{})
+            self.assertEqual(state["calls"],5)
