@@ -32,11 +32,12 @@ from kmap.selection import _basis, pick
 from kmap.naver import naver_quotes
 from kmap.history import yahoo_daily
 from kmap.quote_cache import HIST, QUOTES, _cached, _fresh_if_changed
-from kmap.state import LIVE, LIVE_LOCK, REST_EVERY, TICKS, TICK_COND, TICK_GATHER, TICK_MAX, TOSS_LAST
+from kmap.state import LIVE, LIVE_LOCK, TICKS, TICK_COND, TICK_GATHER, TICK_MAX, TOSS_LAST
 from kmap.viewers import _receiving, _viewing, live_syms
 from kmap.ticks import push
 from kmap.workers import _rest_thread_locked, _start_rest
 from kmap.watch import _note_view
+from kmap.coverage import _live_info
 
 router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 업종 (토스 섹터, 하루 한 번)
@@ -45,14 +46,6 @@ router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 가격 (네이버 실시간) · 일봉 (Yahoo)
 
 # ---------------------------------------------------------------- 실시간 (11-06)
-def _live_info(stocks):
-    """화면 상태 줄·점검용: 이 종목들 가운데 토스 실시간 연결로 받는 수 · 현재가 조회 상태 · 지도 전용 줄을 받는 화면이 있나"""
-    try: ws = toss.kr_live_codes()
-    except Exception: ws = set()
-    return {"ws": sum(1 for s in stocks if s["sym"] in ws), "rest": LIVE["state"], "rest_syms": LIVE["rest_syms"], "every": REST_EVERY,
-            "polls": LIVE["polls"], "fails": LIVE["fails"], "error": LIVE["error"], "receiving": _receiving()}
-
-
 @router.get("/kmap")
 def get_kmap(idx: str = "k200"):
     """한국 지도 자료. rows: sym(종목코드)·name·sector·ind·cands(업종 후보: 대분류·중분류·종목 수·시가총액 합)·w(지도 종목 시가총액 합 안 비중 %)·cap·price·d1·d5·d20

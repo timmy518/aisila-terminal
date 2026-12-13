@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1017 — 2026-12-13
+
+### Changed
+
+- Moved map quote coverage to `kmap.coverage`. Checked subscription coverage with and without a live connection.
+
 ## 0.1.1016 — 2026-12-13
 
 ### Changed

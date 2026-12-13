@@ -278,3 +278,13 @@ class KmapWatchTests(unittest.TestCase):
             launch.assert_called_once_with(1)
             self.assertEqual(w.LIVE["syms"], {"k200":[(4,"000001.KS")]})
             self.assertIn("k200", w.LIVE["views"])
+
+
+class KmapCoverageTests(unittest.TestCase):
+    def test_coverage(self):
+        from kmap import coverage as c
+        from unittest.mock import patch
+        with patch.object(c.toss, "kr_live_codes", side_effect=[{"A","C"},ValueError()]):
+            stocks = [{"sym":"A"},{"sym":"B"}]
+            self.assertEqual(c._live_info(stocks)["ws"],1)
+            self.assertEqual(c._live_info(stocks)["ws"],0)
