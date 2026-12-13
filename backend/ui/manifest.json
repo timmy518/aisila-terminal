@@ -209,6 +209,7 @@
     "lab/data.js",
     "lab/axes.js",
     "lab/panes.js",
-    "lab/inputs.js"
+    "lab/inputs.js",
+    "lab/evaluate.js"
   ]
 }
