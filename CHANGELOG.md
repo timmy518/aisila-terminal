@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.71 — 2026-12-13
+
+### Changed
+
+- Replaced the lazy market router import with direct dependencies on FRED, sentiment and cache modules.
+
 ## 0.1.70 — 2026-12-13
 
 ### Changed

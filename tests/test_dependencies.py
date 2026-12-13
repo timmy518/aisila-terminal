@@ -58,3 +58,6 @@ class DependencyTests(unittest.TestCase):
         self.assertEqual(cyclic_modules(import_graph(root, False)), set())
         self.assertEqual(cyclic_modules(import_graph(root, True)), set())
 
+    def test_region_providers(self):
+        root = Path(main.__file__).parent
+        self.assertNotIn("market", import_graph(root, True)["regions"])

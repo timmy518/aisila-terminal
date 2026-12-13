@@ -14,6 +14,9 @@
 한국·유럽·홍콩의 변동성 지수(VKOSPI는 KRX가 로그인을 요구, VSTOXX·VHSI는 Yahoo에 없음), 닛케이 VI(닛케이가 자료의 재배포를 금한다고 적어 둠).
 변동성 지수가 없는 곳은 지수의 최근 20일 실현 변동성을 대신 보여 준다.
 """
+from macro.fred import fred_series
+from macro.sentiment import FEARGREED
+from markets.cache import Cache
 import csv
 import io
 import json
@@ -37,10 +40,6 @@ HTTP.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Ap
 KST = timezone(timedelta(hours=9))
 
 
-def M():
-    """market.py의 것(Cache, yahoo_spark, fred_series, settings, FEARGREED)을 쓴다. market.py가 이 파일을 끝에서 불러오므로 여기서는 쓸 때 가져온다"""
-    import market
-    return market
 
 
 def get(url, timeout=12, **kw):
@@ -597,7 +596,7 @@ def jp_cards(ctx):
         #     try: items.append(card(name, em_points(em("RPT_ECONOMICVALUE_JPAN", flt=f'(INDICATOR_ID="{code}")'), "VALUE"), (lambda v: f"{v:.1f}") if code == "EMG00005117" else pct(digits), tip))
         #     except Exception as e: print(f"[regions] 일본 {name} 실패: {type(e).__name__}")
         try:
-            assets = M().fred_series(["JPNASSETS"], (datetime.now(timezone.utc) - timedelta(days=1500)).strftime("%Y-%m-%d"))["JPNASSETS"]
+            assets = fred_series(["JPNASSETS"], (datetime.now(timezone.utc) - timedelta(days=1500)).strftime("%Y-%m-%d"))["JPNASSETS"]
             items.append(card("일본은행 자산", [(d[:7], v) for d, v in assets], lambda v: f"{v / 1e4:,.0f}조 엔", "일본은행 총자산 (FRED JPNASSETS)"))
         except Exception as e: print(f"[regions] 일본은행 자산 실패: {type(e).__name__}")
         return [x for x in items if x]
@@ -718,7 +717,7 @@ def eu_cards(ctx):
             except Exception as e: print(f"[regions] 유럽 {name} 실패: {type(e).__name__}")
         add("예금금리", lambda: card("예금금리 (정책금리)", thin(next(iter(ecb("FM/D.U2.EUR.4F.KR.DFR.LEV", 400).values())), 20), "{:.2f}%".format, "유럽중앙은행 예금금리(DFR)", prev=False))
         def hicp():
-            idx = M().fred_series(["CP0000EZ19M086NEST"], (datetime.now(timezone.utc) - timedelta(days=1500)).strftime("%Y-%m-%d"))["CP0000EZ19M086NEST"]
+            idx = fred_series(["CP0000EZ19M086NEST"], (datetime.now(timezone.utc) - timedelta(days=1500)).strftime("%Y-%m-%d"))["CP0000EZ19M086NEST"]
             return card("소비자물가 상승률", yoy([(d[:7].replace("-", ""), v) for d, v in idx]), "{:.1f}%".format, "유로존 HICP, 전년 같은 달 대비 (FRED의 지수로 계산)")
         add("물가", hicp)
         add("실업률", lambda: card("실업률", eurostat("une_rt_m", "geo=EA21&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT&lastTimePeriod=36"), "{:.1f}%".format, "유로존, 계절조정 (Eurostat)"))
@@ -852,7 +851,7 @@ def crypto_sentiment():
 
 
 def crypto_gauge(ctx):
-    fg = (M().FEARGREED.get() or {}).get("crypto")
+    fg = (FEARGREED.get() or {}).get("crypto")
     if not fg: raise RuntimeError("공포·탐욕 지수를 받지 못함")
     try: parts = memo("crypto_sentiment", 1800, crypto_sentiment)
     except Exception as e:
@@ -1123,7 +1122,7 @@ def get_region_live(name: str):
 @router.get("/{name}")
 def get_region(name: str):
     if name not in REGIONS: raise HTTPException(status_code=404, detail="없는 지역입니다")
-    cache = CACHES.get(name) or CACHES.setdefault(name, M().Cache("매크로 " + REGIONS[name]["name"], lambda: build(name), 300))
+    cache = CACHES.get(name) or CACHES.setdefault(name, Cache("매크로 " + REGIONS[name]["name"], lambda: build(name), 300))
     data = cache.get()
     if not data: raise HTTPException(status_code=503, detail="자료를 받지 못했습니다" + (f" ({cache.error})" if cache.error else ""))
     return data
