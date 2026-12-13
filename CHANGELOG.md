@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.356 — 2026-12-13
+
+### Changed
+
+- Moved perpetual instrument state to ui/terminal/perpetual/instruments.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.355 — 2026-12-13
 
 ### Changed
