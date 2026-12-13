@@ -905,3 +905,21 @@ class RegionalSnapshotsTests(unittest.TestCase):
             s.snapshot("kr")
             self.assertEqual(cache.call_count, 2)
             self.assertEqual(set(s.CACHES), {"jp", "kr"})
+
+
+class RegionalLiveTests(unittest.TestCase):
+    def test_live(self):
+        from regional import live as l
+        from unittest.mock import patch, Mock
+        for name, active, ttl in [("kr", True, 3), ("jp", True, 5), ("eu", False, 30)]:
+            request = Mock(return_value={"open": active})
+            with patch.dict(l.LIVE, clear=False), patch.dict(l.LAST_CTX, {name: {}}), \
+                 patch.dict(l.LIVE_FN, {name: request}), patch.object(l.time, "time", return_value=500) as now:
+                l.LIVE.pop(name, None)
+                l.live_data(name, None)
+                now.return_value = 500 + ttl - 0.01
+                l.live_data(name, None)
+                request.assert_called_once()
+                now.return_value = 500 + ttl
+                l.live_data(name, None)
+                self.assertEqual(request.call_count, 2)

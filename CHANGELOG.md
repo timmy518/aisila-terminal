@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.698 — 2026-12-13
+
+### Changed
+
+- Moved regional intraday caching to regional.live. Verified three and five second active windows and the 30-second idle window.
+
 ## 0.1.697 — 2026-12-13
 
 ### Changed
