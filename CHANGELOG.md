@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.917 — 2026-12-13
+
+### Changed
+
+- Extract atlas selection and zone overlays. Verified initialization in both regional and world views.
+
 ## 0.1.916 — 2026-12-13
 
 ### Changed

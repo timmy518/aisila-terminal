@@ -394,6 +394,7 @@
     "atlas/start.js",
     "atlas/setup/map.js",
     "atlas/setup/base.js",
+    "atlas/setup/overlays.js",
     "atlas/layout.js",
     "atlas/region_controls.js",
     "atlas/quake.js",
