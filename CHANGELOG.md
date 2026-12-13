@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1506 — 2026-12-14
+
+### Changed
+
+- Moved MarketData array decoding to `options.providers.marketdata_rows`. Checked short arrays, unrelated underlyings and the latest timestamp.
+
 ## 0.1.1505 — 2026-12-14
 
 ### Changed

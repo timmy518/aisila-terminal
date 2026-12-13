@@ -7,11 +7,11 @@ from urllib.parse import quote
 import secret_vault
 from markets.hours import KST
 from markets.http import SESSION
-from options.contracts import _opt_parse_occ_symbol
 from options.quota import OPT_SRC, _md_budget
 from options.sessions import _md_session
 from options.trading_days import _us_step
-from options.values import OptSkip, _f, _i
+from options.values import OptSkip
+from options.providers.marketdata_rows import _md_parse
 
 def _opt_marketdata(code, roots):
     tok = secret_vault.get_secret("marketdata_token")
@@ -57,20 +57,3 @@ def _opt_marketdata(code, roots):
     raise RuntimeError("열린 날짜를 찾지 못함")
 
 
-def _md_parse(body, roots):
-    """MarketData.app 체인(칸마다 배열) → {계약 열쇠: 11칸(빈 값은 None)} · 기초자산 값 · 자료 시각"""
-    syms = body.get("optionSymbol") or []
-
-    def at(k, i):
-        v = body.get(k)
-        return v[i] if isinstance(v, list) and i < len(v) else None
-    chain, spot, when = {}, None, None
-    for i, osym in enumerate(syms):
-        key = _opt_parse_occ_symbol(osym)
-        if not key or key[0] not in roots: continue
-        chain[key] = [key[3], _f(at("bid", i)) or 0.0, _f(at("ask", i)) or 0.0, _f(at("last", i)) or 0.0, _i(at("volume", i)), _i(at("openInterest", i)),
-                      _f(at("iv", i)), _f(at("delta", i)), _f(at("gamma", i)), _f(at("theta", i)), _f(at("vega", i))]
-        spot = spot or _f(at("underlyingPrice", i))
-        u = _f(at("updated", i))
-        if u and (when is None or u > when): when = u
-    return {"chain": chain, "spot": spot, "when": when}

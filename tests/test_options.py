@@ -444,3 +444,15 @@ class OptionsProvidersAlpacaChainTests(unittest.TestCase):
         chain,_=assemble_chain(snaps,("X",),{},date(2025,1,18))
         row,=chain.values()
         self.assertEqual((row[4],row[5]),(0,None))
+
+
+class OptionsProvidersMarketdataRowsTests(unittest.TestCase):
+    def test_marketdata_rows(self):
+        from options.providers.marketdata_rows import _md_parse
+        body={"optionSymbol":["X271217C00100000","Y271217C00100000","X271217P00100000"],"bid":[1],"underlyingPrice":[100],"updated":[10,200,20],"openInterest":[0],"volume":1}
+        out=_md_parse(body,("X",))
+        a,b=out["chain"].values()
+        self.assertEqual((out["when"],out["spot"]),(20,100))
+        self.assertEqual((a[1],b[1],a[5],b[5]),(1,0,0,None))
+        self.assertIsNone(a[4])
+        self.assertEqual(_md_parse({},("X",))["chain"],{})
