@@ -152,6 +152,7 @@
     "terminal/news/translate.js",
     "terminal/news/market.js",
     "terminal/news/request.js",
+    "terminal/news/categories.js",
     "terminal/news/all.js",
     "terminal/news/archive.js",
     "terminal/tape/us.js",
