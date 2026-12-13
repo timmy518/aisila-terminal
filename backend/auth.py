@@ -18,7 +18,6 @@ import os
 import re
 import secrets
 import smtplib
-import threading
 import time
 from email.message import EmailMessage
 
@@ -28,9 +27,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 import secret_vault
 from access_control.paths import AUTH_FILE, CODE_FILE, DATA_DIR, SETTINGS_FILE
 from access_control.policy import COOKIE, DAYS, ITER, RE_HOST, RE_ID, RE_MAIL, SMTP_OF
+from access_control.state import FAILS, LOCK, MAILS, RESET, TESTS
 
-LOCK = threading.Lock()
-FAILS, MAILS, TESTS, RESET = {}, [], [], {}  # 틀린 로그인: 주소 -> [시각…] · 보낸 확인 메일의 시각들 · 보낸 시험 메일의 시각들 · 지금 살아 있는 재설정 코드
 SEEN = {"stamp": None, "text": "{}"}  # auth.json을 요청마다 다시 읽지 않게 (바뀐 때만)
 
 

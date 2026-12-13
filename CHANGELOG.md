@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1159 — 2026-12-14
+
+### Changed
+
+- Moved account request state to `access_control.state`. Checked independent login, recovery and test-mail state.
+
 ## 0.1.1158 — 2026-12-14
 
 ### Changed

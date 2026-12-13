@@ -19,3 +19,11 @@ class AccessControlPolicyTests(unittest.TestCase):
         self.assertFalse(p.RE_HOST.fullmatch("bad host"))
         self.assertEqual(p.DAYS,365)
         self.assertIn("/login",p.OPEN)
+
+
+class AccessControlStateTests(unittest.TestCase):
+    def test_state(self):
+        from access_control import state as s
+        self.assertIsNot(s.FAILS,s.RESET)
+        self.assertIsNot(s.MAILS,s.TESTS)
+        self.assertEqual(len({id(v) for v in (s.FAILS,s.RESET,s.MAILS,s.TESTS)}),4)
