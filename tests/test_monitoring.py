@@ -412,3 +412,22 @@ class MonitoringDatasetsRegistryTests(unittest.TestCase):
             self.assertEqual(SETS["sanctions"][1], 7)
             for item in ("cables", "landing"):
                 self.assertEqual(item in SETS, len(main.app.routes) == 86)
+
+
+class MonitoringTrafficNationalTests(unittest.TestCase):
+    def test_national(self):
+        from monitoring.traffic import national as n
+        from unittest.mock import patch
+        with patch.object(n.its_quota, "take") as take, patch.object(n.requests, "get") as get:
+            get.return_value.status_code = 200
+            self.assertIs(n.its("sample", "dummy", start=4), get.return_value)
+            take.assert_called_once_with("map", "sample")
+            self.assertEqual(get.call_args.kwargs["params"]["start"], 4)
+            get.side_effect = RuntimeError("private")
+            with self.assertRaises(RuntimeError) as failure:
+                n.its("sample", "dummy")
+            self.assertNotIn("private", str(failure.exception))
+            take.side_effect = n.its_quota.QuotaStop("stop")
+            with self.assertRaises(n.its_quota.QuotaStop):
+                n.its("sample", "dummy")
+            self.assertEqual(get.call_count, 2)

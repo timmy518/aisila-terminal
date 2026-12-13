@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.725 — 2026-12-13
+
+### Changed
+
+- Moved national traffic data requests to `monitoring.traffic.national`. Checked quota reservation and sanitized network failures.
+
 ## 0.1.724 — 2026-12-13
 
 ### Changed
