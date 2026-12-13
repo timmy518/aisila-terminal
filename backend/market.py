@@ -43,6 +43,7 @@ from options.providers.marketdata import _opt_marketdata
 from options.providers.alpaca import _opt_alpaca
 from options.providers.tradytics import _opt_tradytics
 from options.providers.occ import _opt_occ
+from options.providers.spot import _opt_spot
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -5180,18 +5181,6 @@ def load_stock_intraday(sym):
 
 
 OPT_ORDER = ("marketdata", "alpaca", "tradytics")  # 기본 차례: 사용자가 고른 MarketData.app → 하루 한도 없는 Alpaca → 하루 50번뿐인 Tradytics (OCC 는 늘 마지막에 미결제약정만)
-def _opt_spot(sym, code):
-    """기초자산 값이 출처에 없을 때(OCC 만일 때 등) — Yahoo 일봉 차트의 마지막 값. 지수는 ^SPX 처럼"""
-    for name in dict.fromkeys((["^" + code] if code in OPT_ROOTS else []) + [sym]):
-        try:
-            res = SESSION.get("https://query1.finance.yahoo.com/v8/finance/chart/" + quote(name), params={"range": "5d", "interval": "1d"}, timeout=15)
-            if res.status_code != 200: continue
-            v = _f(res.json()["chart"]["result"][0]["meta"].get("regularMarketPrice"))
-            if v: return v
-        except Exception as e: print("[market] 옵션 기초자산 값 실패 " + name + ": " + _opt_err(e))
-    return None
-
-
 OPT_FETCH = {"marketdata": _opt_marketdata, "alpaca": _opt_alpaca, "tradytics": _opt_tradytics}
 
 

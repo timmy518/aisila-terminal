@@ -174,3 +174,16 @@ class OptionsProvidersOccTests(unittest.TestCase):
                                    ("X", "2027-01-05", "P", 101.25): 0})
             with self.assertRaises(occ.OptSkip):
                 occ._opt_occ("Z", ("Z",))
+
+
+class OptionsProvidersSpotTests(unittest.TestCase):
+    def test_spot(self):
+        from unittest.mock import Mock, patch
+        from options.providers import spot
+
+        good = Mock(status_code=200)
+        good.json.return_value = {"chart": {"result": [{"meta": {"regularMarketPrice": 88}}]}}
+        with patch.object(spot.SESSION, "get", side_effect=[Mock(status_code=404), good]) as get:
+            self.assertEqual(spot._opt_spot("SPX", "SPX"), 88)
+            self.assertEqual(get.call_count, 2)
+            self.assertTrue(get.call_args_list[0].args[0].endswith("%5ESPX"))

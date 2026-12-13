@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.25 — 2026-12-13
+
+### Changed
+
+- Moved the option spot price fallback to `options.providers.spot`. Checked index symbol priority and a failed first lookup.
+
 ## 0.1.24 — 2026-12-13
 
 ### Changed
