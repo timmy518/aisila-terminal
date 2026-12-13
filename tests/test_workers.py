@@ -54,3 +54,25 @@ class WorkersTranslationTests(unittest.TestCase):
             stop.wait.assert_called_with(c.TR_ALWAYS_EVERY)
             self.assertEqual(tick.call_count, 2)
             self.assertIs(tick.call_args_list[0].args[0], tick.call_args_list[1].args[0])
+
+
+class WorkersBackupTests(unittest.TestCase):
+    def test_backup(self):
+        import market_jobs as jobs
+        import main
+        from unittest.mock import Mock
+        group, stop = Mock(), Mock()
+        jobs.register(group)
+        labels = {c.args[0] for c in group.add.call_args_list}
+        if len(main.app.routes) == 81:
+            self.assertIsNone(jobs.backup)
+            self.assertNotIn("news-backup", labels)
+        else:
+            self.assertIn("news-backup", labels)
+            from unittest.mock import patch
+            load = Mock()
+            stop.is_set.side_effect = [False, True]
+            with patch.dict(jobs.backup.STATE):
+                jobs.backup.run(stop, load, lambda: {"news_backup": False})
+            stop.wait.assert_called_once_with(30)
+            load.assert_not_called()

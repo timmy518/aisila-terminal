@@ -38,7 +38,6 @@ def start(get_items, settings):
 # import shutil
 # import socket
 # import tarfile
-# import threading
 # import time
 # from urllib.parse import urljoin, urlparse
 
@@ -406,19 +405,19 @@ def start(get_items, settings):
 
 # # ---------------------------------------------------------------- 돌리기
 
-# def run(get_items, settings):
+# def run(stop, get_items, settings):
 #     seen, queue, packed_day, today, tried_pillow = {}, [], "", "", False
-#     while True:
+#     while not stop.is_set():
 #         try:
 #             conf = settings() or {}
 #             root = str(conf.get("news_backup_dir") or "/news_backup")
 #             STATE["dir"] = root
-#             if conf.get("news_backup") is False: STATE["state"] = "꺼 둠 (news_backup: false)"; time.sleep(30); continue
-#             if not os.path.isdir(root): STATE["state"] = "백업 폴더가 이어져 있지 않음 (docker-compose의 볼륨)"; time.sleep(60); continue
-#             if not os.path.exists(os.path.join(root, MARKER)): STATE["state"] = f"이 폴더에 '{MARKER}'가 없어 쓰지 않음 (엉뚱한 폴더가 이어진 것일 수 있음)"; time.sleep(60); continue
+#             if conf.get("news_backup") is False: STATE["state"] = "꺼 둠 (news_backup: false)"; stop.wait(30); continue
+#             if not os.path.isdir(root): STATE["state"] = "백업 폴더가 이어져 있지 않음 (docker-compose의 볼륨)"; stop.wait(60); continue
+#             if not os.path.exists(os.path.join(root, MARKER)): STATE["state"] = f"이 폴더에 '{MARKER}'가 없어 쓰지 않음 (엉뚱한 폴더가 이어진 것일 수 있음)"; stop.wait(60); continue
 #             free = shutil.disk_usage(root).free / 1e9
 #             STATE["free_gb"] = round(free)
-#             if free < float(conf.get("news_backup_min_free_gb") or 20): STATE["state"] = f"남은 공간 {free:.0f}GB — 멈춤"; time.sleep(120); continue
+#             if free < float(conf.get("news_backup_min_free_gb") or 20): STATE["state"] = f"남은 공간 {free:.0f}GB — 멈춤"; stop.wait(120); continue
 #             now = time.time()
 #             day = day_of(now)
 #             if day != today:  # 날이 바뀌면 그날의 셈을 새로 한다
@@ -443,10 +442,10 @@ def start(get_items, settings):
 #                 load_pillow(install=True)
 #             STATE["photo"] = "받은 그대로 (news_backup_photo_px: 0)" if not photo_px else f"가로 {photo_px}px까지 줄여 담음" + (f" ({PIL_NOTE})" if PIL_NOTE else "") if Image else "받은 그대로 — 사진을 줄이는 Pillow가 컨테이너에 없음: " + PIL_NOTE
 #             STATE["state"], STATE["error"] = "받는 중" if queue else "새 기사를 기다리는 중", ""
-#             while queue and time.time() < until:  # 20초 동안: 지금 받아도 되는 사이트의 기사를 앞에서부터
+#             while queue and not stop.is_set() and time.time() < until:  # 20초 동안: 지금 받아도 되는 사이트의 기사를 앞에서부터
 #                 t = time.time()
 #                 pick = next((i for i, it in enumerate(queue[:300]) if it.get("_after", 0) <= t and HOST_NEXT.get(server_of(urlparse(it["link"]).netloc), 0) <= t), None)
-#                 if pick is None: time.sleep(0.5); continue
+#                 if pick is None: stop.wait(0.5); continue
 #                 item = queue.pop(pick)
 #                 host = urlparse(item["link"]).netloc
 #                 if HOST_REST.get(host, 0) > t:  # 쉬는 중인 사이트의 기사는 받지 않고 목록에만 적는다
@@ -459,15 +458,11 @@ def start(get_items, settings):
 #                 if save_item(root, item, keep_raw, photo_px) is None: queue.append(item)  # 다시 해 볼 것
 #             STATE["queue"] = len(queue)
 #             STATE["resting"] = {h: round((at - time.time()) / 60) for h, at in HOST_REST.items() if at > time.time()}
-#             if keep_raw and packed_day != day and time.gmtime(now + KST).tm_hour >= 1 and not queue:  # 새벽 1시 뒤, 밀린 것이 없을 때 어제 치를 묶는다
+#             if not stop.is_set() and keep_raw and packed_day != day and time.gmtime(now + KST).tm_hour >= 1 and not queue:  # 새벽 1시 뒤, 밀린 것이 없을 때 어제 치를 묶는다
 #                 packed_day = day
 #                 pack_raw(root)
 #         except Exception as e:
 #             STATE["error"] = f"{type(e).__name__}: {str(e)[:120]}"
 #             print(f"[news_backup] 실패: {STATE['error']}")
-#             time.sleep(30)
-#         time.sleep(5 if queue else 20)
-
-
-# def start(get_items, settings):
-#     threading.Thread(target=run, args=(get_items, settings), daemon=True).start()
+#             stop.wait(30)
+#         stop.wait(5 if queue else 20)

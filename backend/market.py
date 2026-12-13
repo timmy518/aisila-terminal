@@ -141,7 +141,7 @@ def get_status():
     status["상시번역"] = {"enabled": bool(conf.get("translate_always")), "last_run_sec": round(now - TR_ALWAYS["last"]) if TR_ALWAYS["last"] else None,
                       "waiting": TR_ALWAYS["waiting"], "batches_sent": TR_ALWAYS["sent"]}  # 켜고 끄기: data/settings.json의 translate_always
     status["점수기록"] = {"file": SCORE_FILE, "rows": len(score_history())}
-    backup = globals().get("news_backup")
+    from market_jobs import backup
     status["뉴스백업"] = {k: (round(v, 1) if isinstance(v, float) else v) for k, v in backup.STATE.items()} if backup else "게시본에서 원문 수집 중지"  # 국내 뉴스 백업 (news_backup.py). today 뒤의 수는 오늘 치
     status["실시간시세"] = {"last_request_sec": round(now - FH["seen"]) if FH["seen"] else None, "queued": FH["seq"],  # 여러 출처의 새 값을 모아 화면에 넘기는 줄 (/trades)
                        "finnhub": {"key_set": secret_vault.has_secret("finnhub_key"), "state": FH["state"], "received": FH["count"], "dropped": FH.get("dropped", 0), "connected": bool(FH["thread"]), "symbols": len(_fh_wanted()),
@@ -181,13 +181,5 @@ router.include_router(research_headlines)
 router.include_router(streaming_routes)
 
 router.include_router(streaming_candles)
-
-# # 국내 뉴스 백업은 news_backup.py에 따로 있다. 백업 폴더가 컨테이너에 이어져 있을 때만 돈다 (docker-compose의 볼륨, 기본 /news_backup)
-# try:
-#     import news_backup
-#     news_backup.start(lambda: NEWS.get(), settings)
-# except Exception as e:
-#     news_backup = None
-#     print(f"[market] 뉴스 백업을 켜지 못함: {type(e).__name__}: {e}")
 
 # 랩 탭과 지역 매크로·관제의 경로 등록은 app_routes에서 담당한다.

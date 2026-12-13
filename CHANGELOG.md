@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.207 — 2026-12-13
+
+### Changed
+
+- Made news backup waits interruptible. Verified the public build does not register the backup job.
+
 ## 0.1.206 — 2026-12-13
 
 ### Changed
