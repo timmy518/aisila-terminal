@@ -193,3 +193,18 @@ class ClaudeTranslationRetryNoteTests(unittest.TestCase):
             self.assertEqual(record.call_args_list[0].args[3],"글자 검사")
             self.assertIn("other",record.call_args.args[0])
             self.assertTrue(record.call_args.args[3])
+
+
+class ClaudeTranslationRetryNumbersTests(unittest.TestCase):
+    def test_retry_numbers(self):
+        from claude_translation import retry_numbers as r
+        from unittest.mock import patch
+        out = ["소식 2000"]
+        failure = OSError()
+        with patch.dict(r.U,num_sonnet=0,num_left=0),patch.object(r,"note"),patch.object(r,"_ask",side_effect=[["소식 1000"],failure]) as call:
+            args = (["1000"],[0],{},"p","fixture",out,None)
+            self.assertIsNone(r.retry_numbers(*args))
+            self.assertEqual(out,["소식 1000"])
+            self.assertTrue(call.call_args.kwargs["careful"])
+            self.assertIs(r.retry_numbers(*args),failure)
+            self.assertEqual((out,r.U["num_sonnet"],r.U["num_left"]),(["소식 1000"],2,1))

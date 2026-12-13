@@ -28,6 +28,7 @@ market.py 의 번역 엔진 줄(TR_ENGINES) 맨 앞에서 불린다. Claude API 
   - 임시방편: 다른 창이 피드를 계속 더하는 중이라 언어 배정은 settings.json 으로 재시작 없이 바꾼다 —
     claude_mode ("haiku" 기본 · "haiku_gemini" = 10-28 옛 방식 · "mixed" = ②) · claude_haiku_langs (Haiku 를 쓸 언어 목록, 없으면 HAIKU_LANGS) · claude_sonnet_langs (② 에서 늘 Sonnet, 없으면 SONNET_LANGS) · claude_sonnet_market (② 에서 시장 탭을 Sonnet 으로, 기본 true) · claude_month_usd (이달 상한 달러, 0·없음 = 상한 없음)
   - 요청은 requests 로 직접 (사용자 선택 "하이쿠 리퀘스트 방식", anthropic-version 2026-10-21 — temperature 등은 보내지 않는다). 쓴 토큰과 어림 비용은 data/claude_usage.json (달마다)."""
+from claude_translation.retry_numbers import retry_numbers
 from claude_translation.retry_note import record_retry
 from claude_translation.batch import review_batch
 import time
@@ -93,17 +94,7 @@ def translate(titles, conf, lang_of, market_titles, base_prompt, fails=None):
             elif got: note("Sonnet→다음 엔진", titles[i], t, "글자 검사")
             else: note("Sonnet→다음 엔진", titles[i], "", "거절·오류·개수 다름")
         if again:
-            with LOCK: U["num_sonnet"] += len(again)
-            try: got2 = _ask(SONNET, base_prompt, [titles[i] for i in again], key, careful=True)
-            except Exception as e: got2, error = None, e
-            for n, i in enumerate(again):
-                t = got2[n] if got2 else None
-                if ok(titles[i], t, strict=False) and nums_ok(titles[i], t, lang_of.get(titles[i])):
-                    note("Sonnet 숫자 재번역 → 맞음", titles[i], t)
-                    out[i] = t.strip()
-                else:
-                    with LOCK: U["num_left"] += 1  # 두 번 다 숫자가 안 맞음 — 첫 Sonnet 번역을 그대로 쓴다 (검사기가 못 읽는 꼴일 수 있음)
-                    note("Sonnet 숫자 두 번 다 안 맞음 → 첫 번역 씀", titles[i], out[i], nums_why(titles[i], out[i], lang_of.get(titles[i])))
+            error = retry_numbers(titles, again, lang_of, base_prompt, key, out, error)
     elif error is not None and not any(out): raise error
     missing = sum(1 for x in out if x is None)
     with LOCK:
@@ -191,17 +182,7 @@ def _translate_haiku_sonnet(titles, conf, lang_of, base_prompt, key, fails=None)
                     with LOCK: U["sonnet_failed"] += 1
                     note("Sonnet→다음 엔진", titles[i], t, "글자 검사" if got else "거절·응답 깨짐·개수 다름")
             if again:
-                with LOCK: U["num_sonnet"] += len(again)
-                try: got2 = _ask(SONNET, base_prompt, [titles[i] for i in again], key, careful=True)
-                except Exception as e: got2, error = None, e
-                for n, i in enumerate(again):
-                    t = got2[n] if got2 else None
-                    if ok(titles[i], t, strict=False) and nums_ok(titles[i], t, lang_of.get(titles[i])):
-                        note("Sonnet 숫자 재번역 → 맞음", titles[i], t)
-                        out[i] = t.strip()
-                    else:
-                        with LOCK: U["num_left"] += 1  # 두 번 다 숫자가 안 맞음 — 첫 Sonnet 번역을 그대로 쓴다
-                        note("Sonnet 숫자 두 번 다 안 맞음 → 첫 번역 씀", titles[i], out[i], nums_why(titles[i], out[i], lang_of.get(titles[i])))
+                error = retry_numbers(titles, again, lang_of, base_prompt, key, out, error)
     err = herr if herr is not None else error
     if err is not None:
         with LOCK: U["last_error"] = f"{time.strftime('%H:%M:%S')} {err}"

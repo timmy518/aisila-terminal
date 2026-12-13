@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1116 — 2026-12-14
+
+### Changed
+
+- Shared number correction across two modes. Checked successful replacements and retention of the initial output and errors on failure.
+
 ## 0.1.1115 — 2026-12-14
 
 ### Changed
