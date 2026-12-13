@@ -19,3 +19,20 @@ class WeatherKrErrorsTests(unittest.TestCase):
         import kma
         self.assertIs(kma.KmaError,KmaError)
         self.assertIsInstance(KmaError("test"),RuntimeError)
+
+
+class WeatherKrFallbackTests(unittest.TestCase):
+    def test_fallback(self):
+        from weather_kr import fallback as m
+        from unittest.mock import patch, Mock
+        with patch.object(m,"_MEM",{}),patch.object(m.secret_vault,"is_secret_key",return_value=True), \
+             patch.object(m.secret_vault,"get_secret",return_value="example") as lookup:
+            self.assertEqual(m._conf("example"),"example")
+            lookup.assert_called_once_with("example")
+            make=Mock(side_effect=[42,OSError(),OSError()])
+            self.assertEqual(m._cached("sample",10,make),42)
+            self.assertEqual(m._cached("sample",10,make),42)
+            m._MEM["sample"]=(0,42)
+            self.assertEqual(m._cached("sample",10,make),42)
+            with self.assertRaises(OSError):
+                m._cached("new",10,make)

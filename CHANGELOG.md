@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1203 — 2026-12-14
+
+### Changed
+
+- Moved standalone KMA configuration and caching to `weather_kr.fallback`. Verified secret lookup, reuse after refresh failure and propagation on a first failed request.
+
 ## 0.1.1202 — 2026-12-14
 
 ### Changed

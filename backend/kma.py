@@ -27,9 +27,9 @@ import requests
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 
-import secret_vault
-from weather_kr.paths import CATALOG_FILE, SETTINGS_FILE, STN_FILE, USAGE_FILE
+from weather_kr.paths import CATALOG_FILE, STN_FILE, USAGE_FILE
 from weather_kr.errors import KmaError
+from weather_kr.fallback import _cached, _conf
 
 router = APIRouter(prefix="/kma")
 HUB = "https://apihub.kma.go.kr"
@@ -39,33 +39,6 @@ HTTP = requests.Session()
 
 
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
-_MEM = {}
-
-
-def _conf(name):
-    if secret_vault.is_secret_key(name):
-        return secret_vault.get_secret(name)
-    hit = _MEM.get("settings")
-    if not hit or time.time() - hit[0] > 10:
-        try:
-            with open(SETTINGS_FILE, "r", encoding="utf-8") as f: hit = (time.time(), json.load(f))
-        except Exception: hit = (time.time(), {})
-        _MEM["settings"] = hit
-    return str(hit[1].get(name) or "").strip()
-
-
-def _cached(key, ttl, make):
-    hit, now = _MEM.get(key), time.time()
-    if hit and now - hit[0] < ttl: return hit[1]
-    try: value = make()
-    except Exception:
-        if not hit: raise
-        _MEM[key] = (now - ttl + min(60, ttl), hit[1])
-        return hit[1]
-    _MEM[key] = (now, value)
-    return value
-
-
 HOOK = {"conf": _conf, "cached": _cached}
 def attach(conf=None, cached=None):
     if conf: HOOK["conf"] = conf
