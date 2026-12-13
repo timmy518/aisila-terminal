@@ -223,6 +223,7 @@
     "lab/selections.js",
     "lab/saved.js",
     "lab/views.js",
-    "lab/display.js"
+    "lab/display.js",
+    "lab/periods.js"
   ]
 }
