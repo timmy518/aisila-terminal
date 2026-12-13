@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1042 — 2026-12-14
+
+### Changed
+
+- Moved US quote calendar refresh to `broker.calendar`. Checked sorted windows, refresh cooldown and retention after failure.
+
 ## 0.1.1041 — 2026-12-14
 
 ### Changed

@@ -218,3 +218,22 @@ class BrokerUsStateTests(unittest.TestCase):
         self.assertTrue(u.RE_US.fullmatch("ABC-A"))
         self.assertFalse(u.RE_US.fullmatch("ABC.A"))
         self.assertEqual(u.US_BATCH,200)
+
+
+class BrokerCalendarTests(unittest.TestCase):
+    def test_calendar(self):
+        from broker import calendar as c
+        from unittest.mock import patch
+        def day(n):
+            return {"regularMarket":{"startTime":f"2026-01-0{n}T10:00:00Z", "endTime":f"2026-01-0{n}T20:00:00Z"}}
+        cal = {"today":day(1), "previousBusinessDay":day(3), "nextBusinessDay":day(2)}
+        with patch.dict(c.SESS,cal_at=0,windows=[]), patch.object(c.time,"time",return_value=1000) as clock, \
+             patch.object(c,"get",side_effect=[cal,c.TossError("test","stub","offline")]) as request:
+            windows = c.sessions()
+            self.assertEqual(len(windows),3)
+            self.assertEqual(windows,sorted(windows))
+            self.assertIs(c.sessions(),windows)
+            request.assert_called_once()
+            clock.return_value += 22000
+            self.assertIs(c.sessions(),windows)
+            self.assertIn("offline",c.SESS["error"])

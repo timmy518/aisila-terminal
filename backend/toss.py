@@ -53,6 +53,7 @@ from broker.channels import CHANNEL, DECL, KR_ROUTE, RE_KR, STREAM, STREAMS, SUB
 from broker.socket import WS
 from broker.subscriptions import kr_live_codes, us_wanted
 from broker.us_state import HOURS, RE_US, SESS, SESSION_KO, US, US_BATCH, US_REST_EVERY
+from broker.calendar import sessions
 
 router = APIRouter(prefix="/api/mkt/toss")
 # ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
@@ -209,24 +210,6 @@ def stream_loop(stop, kind="kr"):
 
 
 # ---------------------------------------------------------------- ② 미국 — 데이마켓엔 늘, 프리·정규·애프터엔 Yahoo가 끊겼을 때만
-def sessions():
-    """토스 미국 장 운영 시간 — 6시간마다, 또는 알던 구간이 다 지났을 때만 다시 묻는다 (실패하면 1분 뒤)"""
-    now, wins = time.time(), SESS["windows"]
-    stale = not wins or now - SESS["cal_at"] > 6 * 3600 or now > max(b for _, b, _ in wins) - 60
-    if stale and now - SESS["cal_at"] > 60:
-        SESS["cal_at"] = now
-        try:
-            cal, out = get("/api/v1/market-calendar/US") or {}, []
-            for k in ("previousBusinessDay", "today", "nextBusinessDay"):
-                for name in HOURS:
-                    s = (cal.get(k) or {}).get(name) or {}
-                    a, b = iso_ms(s.get("startTime")), iso_ms(s.get("endTime"))
-                    if a and b: out.append((a / 1000, b / 1000, name))
-            SESS["windows"], SESS["error"] = sorted(out), ""
-        except TossError as e: SESS["error"] = stamp(e)
-    return SESS["windows"]
-
-
 def session_of(ts=None):
     t = ts or time.time()
     return next((name for a, b, name in SESS["windows"] if a <= t < b), None)
