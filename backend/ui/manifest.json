@@ -296,6 +296,7 @@
     "atlas/quake.js",
     "atlas/weather_library.js",
     "atlas/traffic.js",
-    "atlas/region_switch.js"
+    "atlas/region_switch.js",
+    "atlas/icons.js"
   ]
 }
