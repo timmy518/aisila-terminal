@@ -32,7 +32,6 @@ import json
 import time
 
 import requests
-import secret_vault
 from claude_translation.files import stopped
 from claude_translation.models import HAIKU, HAIKU_BATCH_REDO, HAIKU_LANGS, SONNET, SONNET_LANGS
 from claude_translation.scripts import ok
@@ -42,6 +41,7 @@ from claude_translation.restore import _load
 from claude_translation.accounting import _count
 from claude_translation.history import RECENT, note
 from claude_translation.modes import MODE_NOW, MODE_TEXT, _haiku_langs, mode, route
+from claude_translation.budget import _check_cap
 
 API_URL = "https://api.anthropic.com/v1/messages"
 HAIKU_EXTRA = (" Write every person, team, place and organization name in Hangul the way Korean media do (e.g. Emmanuel Macron=에마뉘엘 마크롱, "
@@ -75,17 +75,6 @@ def _ask(model, system, titles, key, careful=False):
     try: out = json.loads("".join(b.get("text", "") for b in d.get("content", []) if b.get("type") == "text"))["translations"]
     except (ValueError, KeyError, TypeError): return None
     return out if isinstance(out, list) and len(out) == len(titles) else None
-
-
-def _check_cap(conf):
-    if stopped(): raise RuntimeError("Claude 사용 중지 (data/claude_off.json)")  # 12-12
-    key = secret_vault.get_secret("claude_api_key")
-    if not key: raise RuntimeError("열쇠 없음")
-    cap = float(conf.get("claude_month_usd") or 0)
-    with LOCK:
-        _load()
-        if cap > 0 and U["month"] == time.strftime("%Y-%m") and U["usd"] >= cap: raise RuntimeError(f"이달 상한 ${cap:g} 도달")
-    return key
 
 
 def translate(titles, conf, lang_of, market_titles, base_prompt, fails=None):

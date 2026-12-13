@@ -110,3 +110,18 @@ class ClaudeTranslationModesTests(unittest.TestCase):
             self.assertEqual(m.route(titles,conf,{"a":"en","b":"fr"}),(["a","c","a"],["b"]))
             self.assertEqual(m.route(titles,{},{"a":"en","b":"fr"}),(titles,[]))
             self.assertEqual(m._haiku_langs({"claude_haiku_langs":[]}),set())
+
+
+class ClaudeTranslationBudgetTests(unittest.TestCase):
+    def test_budget(self):
+        from claude_translation import budget as b
+        from unittest.mock import patch
+        with patch.object(b.secret_vault,"get_secret") as lookup:
+            with self.assertRaises(RuntimeError):
+                b._check_cap({})
+            lookup.assert_not_called()
+            with patch.object(b,"stopped",return_value=False),patch.dict(b.U,loaded=True,usd=1,month="2026-01"),patch.object(b.time,"strftime",return_value="2026-01"):
+                lookup.return_value = "sample"
+                with self.assertRaises(RuntimeError):
+                    b._check_cap({"claude_month_usd":1})
+                self.assertEqual(b._check_cap({"claude_month_usd":2}),"sample")

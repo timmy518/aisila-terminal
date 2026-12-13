@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1110 — 2026-12-14
+
+### Changed
+
+- Moved translation budget checks to `claude_translation.budget`. Checked that the stop flag precedes secret lookup and the monthly limit is enforced.
+
 ## 0.1.1109 — 2026-12-14
 
 ### Changed
