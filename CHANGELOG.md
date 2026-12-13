@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.503 — 2026-12-13
+
+### Changed
+
+- Moved the lab chart renderer to ui/lab_chart/draw.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.502 — 2026-12-13
 
 ### Changed

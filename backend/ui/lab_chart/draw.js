@@ -1,0 +1,80 @@
+    P.draw = function () {
+        const c = this.canvas, w = this.el.clientWidth, h = this.el.clientHeight, dpr = window.devicePixelRatio || 1;
+        if (w < 40 || h < 40) return;
+        if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+        const g = c.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, w, h);
+        g.font = FONT; g.textBaseline = 'middle';
+        const dim = css('--text-dim', '#888'), line = '#222', bright = css('--text-bright', '#ddd'), accent = css('--text-accent', '#ffb000');
+        if (!this.count()) { g.fillStyle = dim; g.textAlign = 'center'; g.fillText('왼쪽에서 자료를 추가하면 여기에 그려집니다', w / 2, h / 2); return; }
+        const pr = this.plotRect(), rects = this.layout(), [v0, v1] = this.view, xAt = (p) => pr.x + (p - v0) / (v1 - v0) * pr.w, unit = pr.w / (v1 - v0);
+        this.rects = rects.map((r, i) => ({ ...r, pane: this.spec.panes[i] }));
+        // 가로 눈금
+        const ticks = this.xTicks(pr.w);
+        g.textAlign = 'center'; g.fillStyle = dim;
+        ticks.forEach((t) => { const x = xAt(t.pos); if (x >= pr.x - 1 && x <= pr.x + pr.w + 1) g.fillText(t.label, x, h - PAD.bottom / 2); });
+        this.spec.panes.forEach((pane, n) => {
+            const r = rects[n], axes = pane._axes && pane._axes.length ? pane._axes : ['l'], ranges = {}, ys = {};
+            axes.forEach((a) => { ranges[a] = this.yRange(pane, a); });
+            const yOf = (a) => { const q = ranges[a]; if (!q) return () => NaN; return q.log ? (v) => (v > 0 ? r.y + r.h - (Math.log10(v) - Math.log10(q.lo)) / (Math.log10(q.hi) - Math.log10(q.lo)) * r.h : NaN) : (v) => r.y + r.h - (v - q.lo) / (q.hi - q.lo) * r.h; };
+            axes.forEach((a) => { ys[a] = yOf(a); });
+            pane._ranges = ranges; pane._ys = ys;
+            g.strokeStyle = '#2c2c2c'; g.lineWidth = 1; g.strokeRect(pr.x + 0.5, r.y + 0.5, pr.w - 1, r.h - 1);
+            // 세로 눈금: 축마다 한 줄 (같은 쪽 2번째 축부터는 바깥으로). 가로 눈금선은 첫 축 것만.
+            // 축이 둘 이상이면 눈금 글자를 그 축 자료의 색으로 (축에 자료가 여럿이면 첫 자료 색) — 어느 축이 어느 자료 것인지 바로 보이게
+            const many = axes.length > 1, gridAxis = axes.find((a) => ranges[a]);
+            axes.forEach((a) => {
+                const q = ranges[a]; if (!q) return;
+                const list = q.log ? logTicks(q.lo, q.hi) : niceTicks(q.lo, q.hi, Math.max(2, Math.floor(r.h / 44)));
+                const side = sideOf(a), off = this.slotOffset((pane._slot && pane._slot[a]) || 1), tx = side === 'l' ? pr.x - 5 - off : pr.x + pr.w + 5 + off;
+                const owner = pane.series.find((s) => axisOf(s) === a), col = many && owner ? owner.color : dim;
+                g.textAlign = side === 'l' ? 'right' : 'left'; g.fillStyle = col;
+                if (off) { g.strokeStyle = col; g.globalAlpha = 0.5; const ex = side === 'l' ? pr.x - off - 1 : pr.x + pr.w + off + 1; g.beginPath(); g.moveTo(Math.round(ex) + 0.5, r.y); g.lineTo(Math.round(ex) + 0.5, r.y + r.h); g.stroke(); g.globalAlpha = 1; }  // 바깥 축의 경계선
+                list.forEach((v) => { const y = ys[a](v); if (y < r.y + 5 || y > r.y + r.h - 5) return; if (a === gridAxis) { g.strokeStyle = line; g.beginPath(); g.moveTo(pr.x, Math.round(y) + 0.5); g.lineTo(pr.x + pr.w, Math.round(y) + 0.5); g.stroke(); } g.fillStyle = col; g.fillText(fmt(v, q.hi - q.lo), tx, y); });
+                if (q.log) { g.fillStyle = accent; g.fillText('로그', tx, r.y + 8); }
+            });
+            ticks.forEach((t) => { const x = Math.round(xAt(t.pos)) + 0.5; if (x > pr.x && x < pr.x + pr.w) { g.strokeStyle = '#191919'; g.beginPath(); g.moveTo(x, r.y); g.lineTo(x, r.y + r.h); g.stroke(); } });
+            g.save(); g.beginPath(); g.rect(pr.x, r.y, pr.w, r.h); g.clip();
+            const bars = pane.series.filter((s) => s.type === 'bar');
+            pane.series.forEach((s) => {
+                const y = ys[axisOf(s)], a = Math.max(0, lowerBound(s._pos, v0) - 1), b = Math.min(s._pos.length, lowerBound(s._pos, v1) + 2);
+                g.strokeStyle = g.fillStyle = s.color; g.lineWidth = s.width || 1.5;
+                const bw = Math.max(1, unit * s._gap * 0.72);
+                if (s.type === 'candle' && s.o && s.h && s.l) {
+                    const up = css('--text-up', '#22dd66'), down = css('--text-down', '#ff4444');
+                    for (let k = a; k < b; k++) { const i = s._idx[k], x = xAt(s._pos[k]), col = s.y[i] >= s.o[i] ? up : down; g.strokeStyle = g.fillStyle = col; g.lineWidth = 1;
+                        g.beginPath(); g.moveTo(Math.round(x) + 0.5, y(s.h[i])); g.lineTo(Math.round(x) + 0.5, y(s.l[i])); g.stroke();
+                        if (bw >= 3) { const top = y(Math.max(s.o[i], s.y[i])), bot = y(Math.min(s.o[i], s.y[i])); g.fillRect(Math.round(x - bw / 2), top, Math.max(1, Math.round(bw)), Math.max(1, bot - top)); } }
+                } else if (s.type === 'bar') {
+                    const q = ranges[axisOf(s)], base = y(q.log ? q.lo : Math.max(q.lo, Math.min(0, q.hi))), each = bw / bars.length, off = bars.indexOf(s) * each - bw / 2;
+                    for (let k = a; k < b; k++) { const yy = y(s.y[s._idx[k]]); if (finite(yy)) g.fillRect(xAt(s._pos[k]) + off, Math.min(yy, base), Math.max(1, each - (each > 3 ? 1 : 0)), Math.max(1, Math.abs(base - yy))); }
+                } else if (s.type === 'dots') {
+                    for (let k = a; k < b; k++) { const yy = y(s.y[s._idx[k]]); if (finite(yy)) { g.beginPath(); g.arc(xAt(s._pos[k]), yy, 2.2, 0, 6.2832); g.fill(); } }
+                } else {
+                    g.beginPath(); let pen = false, firstX = 0, lastX = 0, prevY = 0;
+                    for (let k = a; k < b; k++) { const x = xAt(s._pos[k]), yy = y(s.y[s._idx[k]]); if (!finite(yy)) continue; if (!pen) { g.moveTo(x, yy); firstX = x; pen = true; } else { if (s.type === 'step') g.lineTo(x, prevY); g.lineTo(x, yy); } lastX = x; prevY = yy; }
+                    g.stroke();
+                    if (s.type === 'area' && pen) { g.lineTo(lastX, r.y + r.h); g.lineTo(firstX, r.y + r.h); g.closePath(); g.globalAlpha = 0.14; g.fill(); g.globalAlpha = 1; }
+                }
+            });
+            // 표시선 (기준일, 사건 날짜 등)
+            this.spec.marks.forEach((m) => { const p = this.spec.xMode === 'date' ? lowerBound(this.xs, m.x) : m.x, x = Math.round(xAt(p)) + 0.5; g.strokeStyle = m.color || accent; g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(x, r.y); g.lineTo(x, r.y + r.h); g.stroke(); g.setLineDash([]);
+                if (n === 0 && m.label) { g.fillStyle = m.color || accent; g.textAlign = x > pr.x + pr.w - 90 ? 'right' : 'left'; g.fillText(m.label, x + (g.textAlign === 'right' ? -4 : 4), r.y + r.h - 9 - 13 * (m.row || 0)); } });  // 범례(위쪽)와 겹치지 않게 아래쪽에 적는다
+            g.restore();
+            // 범례: 칸 왼쪽 위에 이름을 색으로 적는다
+            let lx = pr.x + 6, ly = r.y + 10; g.textAlign = 'left';
+            pane.series.forEach((s) => { const text = s.name + (axisOf(s) !== 'l' ? ` (${axisName(axisOf(s))})` : ''), tw = g.measureText(text).width; if (lx + tw > pr.x + pr.w - 6 && lx > pr.x + 6) { lx = pr.x + 6; ly += 14; } g.fillStyle = s.color; g.fillText(text, lx, ly); lx += tw + 14; });
+        });
+        // 십자선
+        if (this.hover && !this.drag && this.hover.x >= pr.x && this.hover.x <= pr.x + pr.w) {
+            const p = this.snap(v0 + (this.hover.x - pr.x) / pr.w * (v1 - v0)), x = Math.round(xAt(p)) + 0.5;
+            g.strokeStyle = '#666'; g.lineWidth = 1; g.setLineDash([2, 3]);
+            g.beginPath(); g.moveTo(x, PAD.top); g.lineTo(x, h - PAD.bottom); g.stroke();
+            const r = rects.find((q) => this.hover.y >= q.y && this.hover.y <= q.y + q.h);
+            if (r) { g.beginPath(); g.moveTo(pr.x, Math.round(this.hover.y) + 0.5); g.lineTo(pr.x + pr.w, Math.round(this.hover.y) + 0.5); g.stroke(); }
+            g.setLineDash([]);
+            const label = this.xLabel(p), tw = g.measureText(label).width + 10, bx = Math.max(pr.x, Math.min(pr.x + pr.w - tw, x - tw / 2));
+            g.fillStyle = bright; g.fillRect(bx, h - PAD.bottom + 1, tw, PAD.bottom - 2); g.fillStyle = '#000'; g.textAlign = 'center'; g.fillText(label, bx + tw / 2, h - PAD.bottom / 2);
+        }
+    };
