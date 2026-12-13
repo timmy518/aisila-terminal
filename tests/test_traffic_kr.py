@@ -314,3 +314,16 @@ class TrafficKrDisastersTests(unittest.TestCase):
             self.assertEqual(rows[0][6],"전면 통제")
             self.assertTrue(all(len(r)==len(INCIDENT_COLS) for r in rows))
             self.assertEqual(source.call_args.args[2]["startDate"],"20241225")
+
+
+class TrafficKrTransportIncidentsTests(unittest.TestCase):
+    def test_transport_incidents(self):
+        from traffic_kr import transport_incidents as m
+        from traffic_kr.tables import INCIDENT_COLS
+        from unittest.mock import patch
+        item={"xcrdnt":"127","ycrdnt":"36","acdntOccrrncDt":"202501011200","acdntAt":"Y","sntcManageNo":"example"}
+        items=[item,dict(item,acdntEndAt="Y"),dict(item,acdntOccrrncDt="202412291200"),dict(item,xcrdnt="")]
+        with patch.object(m,"get",return_value=items):
+            row,=m.hazmat_rows(m.stamp("202501011300"))
+            self.assertEqual(len(row),len(INCIDENT_COLS))
+            self.assertEqual(row[5],"처리 중")

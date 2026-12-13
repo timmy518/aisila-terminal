@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1311 — 2026-12-14
+
+### Changed
+
+- Moved transport incident reports to `traffic_kr.transport_incidents`. Verified current incident display and exclusion of closed, stale or unlocated records.
+
 ## 0.1.1310 — 2026-12-14
 
 ### Changed
