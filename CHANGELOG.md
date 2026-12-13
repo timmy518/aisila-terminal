@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.797 — 2026-12-13
+
+### Changed
+
+- Moved the map status endpoint to `monitoring.access.status`. Checked usage counters, dataset age and restricted status fields.
+
 ## 0.1.796 — 2026-12-13
 
 ### Changed

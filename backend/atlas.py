@@ -7,6 +7,7 @@
 새 출처를 더하려면 함수를 하나 만들어 LIVE나 SETS에 한 줄 넣고, atlas_layers.json에 레이어를 한 줄 적는다.
 열쇠가 필요한 출처는 data/settings.json에서 읽는다(KEYS). 열쇠가 비어 있으면 그 출처만 건너뛴다.
 점 자료는 {"cols": [...], "rows": [[...]]} 모양으로 내보낸다. 앞의 두 칸은 언제나 경도, 위도."""
+from monitoring.access.status import router as access_status
 from monitoring.access.live import router as access_live
 from monitoring.access.static import router as access_static
 from monitoring.access.tiles import router as access_tiles
@@ -16,27 +17,19 @@ from monitoring.datasets.routes import router as datasets_routes
 from monitoring.access.settings import router as access_settings
 from monitoring.traffic.usage import router as traffic_usage
 from monitoring.datasets.registry import register_datasets
-import os
 import threading
-import time
 
 from fastapi import APIRouter
 
 import kma as kma_hub  # 기상청 API허브: 호출 예산, 대한민국 탭의 기상청 레이어, 자료실 (kma.py)
-import its_quota  # 국가교통정보센터 호출의 달 단위 셈과 멈춤 — 지도·길 찾기·CCTV 연구 수집이 열쇠 하나를 같이 쓴다 (its_quota.py, 2026-10-16 · API별 2026-10-17)
 
 import jp_quake  # 일본 기상청 지진 발표 (jp_quake.py, 2026-10-22)
 import jp_tsunami  # 일본 쓰나미: 기상청 경보·주의보·예보 구역 선 · NOAA DART 부표 (jp_tsunami.py, 2026-10-27)
 import quake_alerts  # 한국·일본 지진 알림(다른 창에서도) · 한국 탭 일본 기상청 진원 비교 · 일본 지진의 한국 영향 (quake_alerts.py, 2026-10-27)
 import kr_tide  # 한국 해안 조위계(국립해양조사원 1분 조위) — 쓰나미 의심 감지 (kr_tide.py, 2026-10-27)
 import ioc_tide  # 동아시아 해안 조위계(IOC 해수면 감시 1분 자료, 일본·러시아·부산·사이판 39곳) — 쓰나미 의심 감지 (ioc_tide.py, 2026-10-27)
-from monitoring.cache import ERRORS, MEM, cached
+from monitoring.cache import cached
 from monitoring.config import conf
-from monitoring.datasets.storage import SETS, set_path
-from monitoring.access.settings import KEYS
-from monitoring.aviation.pacing import OPENSKY
-from monitoring.maritime.records import AIS
-from monitoring.topics.archives import GD
 from monitoring.registry import LIVE
 from monitoring.access.live import LIVE
 router = APIRouter(prefix="/atlas")
@@ -66,16 +59,7 @@ router.include_router(datasets_routes)
 
 router.include_router(access_layers)
 
-@router.get("/status")
-def get_status():
-    """출처별 상태: 열쇠가 들어갔는지, 받다가 난 오류, 받아 둔 정적 자료의 나이. 값 자체는 내보내지 않는다."""
-    now = time.time()
-    sets = {name: (f"{(now - os.path.getmtime(set_path(name))) / 86400:.1f}일 전" if os.path.exists(set_path(name)) else "없음") for name in SETS}
-    return {"keys": {name: {"set": bool(conf(name)), "for": what} for name, what in KEYS.items()}, "errors": ERRORS, "sets": sets,
-            "ships": {"stream": AIS["state"], "known": len(AIS["ships"]), "messages": AIS["count"]}, "conflict": {"events": len(GD["events"]), "files": len(GD["files"]), "newest": GD["last"]}, "cached": len(MEM), "opensky_left": OPENSKY["left"],
-            "its": its_quota.status(),
-            "kma": {k: v for k, v in kma_hub.usage().items() if k in ("day", "calls", "bytes", "lab_calls", "refused", "stopped", "last_error")}}
-
+router.include_router(access_status)
 
 router.include_router(cameras_routes)
 

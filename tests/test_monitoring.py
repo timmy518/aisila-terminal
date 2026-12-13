@@ -1338,3 +1338,17 @@ class MonitoringAccessLiveTests(unittest.TestCase):
                 with self.assertRaises(HTTPException) as result:
                     a.get_live(name, req)
                 self.assertEqual(result.exception.status_code, code)
+
+
+class MonitoringAccessStatusTests(unittest.TestCase):
+    def test_status(self):
+        from monitoring.access import status as s
+        from unittest.mock import patch
+        import json
+        with patch.object(s, "conf", return_value="placeholder-value"), patch.object(s, "SETS", {"example": (None, 1)}), \
+             patch.object(s, "set_path", return_value="nonexistent"), patch.object(s.its_quota, "status", return_value={}), \
+             patch.object(s.kma_hub, "usage", return_value={"day": "sample", "unknown": "placeholder-value"}):
+            result = s.get_status()
+            self.assertEqual(result["sets"], {"example": "없음"})
+            self.assertEqual(result["kma"], {"day": "sample"})
+            self.assertNotIn("placeholder-value", json.dumps(result))
