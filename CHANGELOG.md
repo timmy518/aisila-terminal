@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.947 — 2026-12-13
+
+### Changed
+
+- Extract chart futures and perpetual contract switches. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.946 — 2026-12-13
 
 ### Changed
