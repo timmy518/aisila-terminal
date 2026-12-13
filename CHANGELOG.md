@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.579 — 2026-12-13
+
+### Changed
+
+- Moved KMA browser settings to ui/atlas_kma/catalog.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.578 — 2026-12-13
 
 ### Changed

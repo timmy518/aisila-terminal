@@ -326,5 +326,9 @@
     "atlas/country.js",
     "atlas/news.js",
     "atlas/media.js"
+  ],
+  "atlas_assets/atlas_kma.js": [
+    "atlas_kma/entry.js",
+    "atlas_kma/catalog.js"
   ]
 }

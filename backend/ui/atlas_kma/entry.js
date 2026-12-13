@@ -3,14 +3,7 @@
 // atlas.js가 처음 열 때 불러온다. terminal.html의 esc, getJSON을 같이 쓴다.
 const AtlasKma = (() => {
     'use strict';
-    const API = '/api/mkt/atlas/kma/';
-    const KIND = { text: '표', json: '표', xml: '글', image: '그림', imgurl: '그림', file: '파일' };
-    let box = null, items = null, cur = null, pick = { cat: '', q: '' }, onClose = null, onUse = null;
-    const $ = (sel) => box.querySelector(sel);
-    const num = (v) => Number(v).toLocaleString('en-US');
-    const useText = (u) => `오늘 ${num(u.calls)} / ${num(u.limit.calls)}건 · ${(u.bytes / 1048576).toFixed(1)}MB / ${Math.round(u.limit.bytes / 1073741824)}GB · 자료실 ${num(u.lab_calls)} / ${num(u.lab.calls)}건 (1분 ${u.lab.minute}건까지)` + (u.stopped ? ' · 한도 보호로 멈춤' : '');
-    function use(u) { if (!u) return; const b = $('.use'); if (b) b.textContent = useText(u); if (onUse) onUse(u); }
-
+/* @include atlas_kma/catalog.js */
     function open(root, close, usage) {
         onClose = close; onUse = usage;
         if (box === root && items) return;  // 이미 차려 둔 화면: 보던 그대로
