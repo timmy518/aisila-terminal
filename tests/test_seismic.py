@@ -634,3 +634,18 @@ class SeismicAlertsKoreanTsunamiTests(unittest.TestCase):
             self.assertEqual(m.kr_tsunami_items(3000)[0]["ts"],3000)
             get.return_value=dict(sample,level=2,current=False)
             self.assertEqual(m.kr_tsunami_items(3000),[])
+
+
+class SeismicAlertsKoreanQuakesTests(unittest.TestCase):
+    def test_korean_quakes(self):
+        from seismic.alerts import korean_quakes as m
+        from unittest.mock import patch
+        a=[128,36,"지역",3.5,"","국내","",100]
+        rows=[a,a[:3]+[3.49]+a[4:],a[:2]+["해역"]+a[3:],a[:2]+["해역",4.0]+a[4:],
+              a[:4]+["","국외"]+a[6:],a[:4]+["진도 2","국외"]+a[6:],a[:7]+[None]]
+        with patch.object(m,"kma_quakes",return_value=(rows,"")):
+            items=m.kr_items(1900)
+            self.assertEqual([i["kind"] for i in items],["kr","kr","kr_foreign"])
+            self.assertIn("바다",items[1]["title"])
+            self.assertIn("진도 2",items[2]["body"])
+            self.assertEqual(m.kr_items(1901),[])

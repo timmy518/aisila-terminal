@@ -24,31 +24,16 @@ import ioc_tide
 import kr_tide
 import tsunami_gate  # 조위계 쓰나미 근거 — 지진·공식 정보 (2026-11-02)
 from monitoring.kr_quakes import kma_quakes
-from seismic.alerts.criteria import JP_SHINDO, KR_LAND, KR_SEA, RECENT_S, RE_SEA
+from seismic.alerts.criteria import JP_SHINDO, RECENT_S
 # from seismic.monitor.alerts import append_early
 from seismic.alerts.rules import RULES
 from seismic.alerts.korean_tsunami import kr_tsunami_items
+from seismic.alerts.korean_quakes import kr_items
 
 router = APIRouter(prefix="/quake")
 def km(a, b):  # (위도, 경도)
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
     return 6371 * 2 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
-
-
-def kr_items(now):
-    rows, _ = kma_quakes(); out = []
-    for lon, lat, name, mag, inten, kind, rem, ts in rows:
-        if ts is None or now - ts > RECENT_S or mag is None: continue
-        if kind == "국내":
-            sea = bool(RE_SEA.search(name or ""))
-            if mag < (KR_SEA if sea else KR_LAND): continue
-            lvl = 3 if mag >= 5.0 else 2
-            out.append({"id": f"kr:{ts}:{name}", "kind": "kr", "level": lvl, "region": "kr", "lat": lat, "lon": lon, "ts": ts,
-                        "title": f"한국 지진 규모 {mag:g}" + (" (바다)" if sea else ""), "body": f"{name}" + ((f" · {inten}" if "진도" in inten else f" · 진도 {inten}") if inten else "") + " · 기상청 발표"})
-        elif inten:  # 국외 지진인데 국내 진도를 적어 낸 것
-            out.append({"id": f"krx:{ts}:{name}", "kind": "kr_foreign", "level": 2, "region": "kr", "lat": lat, "lon": lon, "ts": ts,
-                        "title": f"국외 지진 규모 {mag:g} — 국내 영향", "body": f"{name} · 국내 {inten} · 기상청 국외 지진 정보"})
-    return out
 
 
 def jp_items(now):

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1442 — 2026-12-14
+
+### Changed
+
+- Moved Korean earthquake notifications to `seismic.alerts.korean_quakes`. Checked boundary magnitudes on land and at sea, domestic effects of foreign events and age limits.
+
 ## 0.1.1441 — 2026-12-14
 
 ### Changed
