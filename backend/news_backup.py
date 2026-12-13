@@ -24,10 +24,9 @@ def start(get_items, settings):
 # 안전 장치: 백업 폴더에 '_백업 안내.txt'가 있어야만 쓴다 (엉뚱한 폴더가 이어졌을 때 거기에 쌓지 않으려고).
 # 받는 속도: 기사마다 한 번, 같은 서버는 3초에 한 번 이하 (한 서버를 같이 쓰는 사이트들은 한데 묶어 센다). 막는 사이트는 30분 쉬고(계속 막으면 두 배씩, 길어도 12시간) 그 기사는 목록에만 남긴다 (우회하지 않는다).
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
+# from news_archive.raw import stage_raw
 # from news_archive import pictures
-# import gzip
 # import os
-# import re
 # import shutil
 # import time
 # from urllib.parse import urlparse
@@ -39,7 +38,7 @@ def start(get_items, settings):
 # from news_archive.hosts import server_of
 # from news_archive.download import fetch
 # from news_archive.document import make_page
-# from news_archive.names import MARKER, RAW_DIR
+# from news_archive.names import MARKER
 # from news_archive.index import index_add, index_rows
 # from news_archive.links import real_link
 # from news_archive.packing import pack_raw
@@ -68,9 +67,7 @@ def start(get_items, settings):
 #             size = len(page)
 #             STATE["out_mb"] += size / 1e6
 #             if keep_raw:
-#                 stage = os.path.join(root, RAW_DIR, "임시", time.strftime("%Y-%m-%d", time.gmtime(int(item["ts"]) + KST)))
-#                 os.makedirs(stage, exist_ok=True)
-#                 with gzip.open(os.path.join(stage, re.sub(r"[^0-9A-Za-z가-힣]+", "_", str(item["src"])) + "__" + str(item["id"]) + ".html.gz"), "wb") as f: f.write(raw)
+#                 stage_raw(root, item, raw)
 #             result = "저장" if n_lines else "저장 (본문 없이 제목만)"
 #             STATE["saved"] += 1; STATE["total_saved"] += 1
 #             STATE["last"], STATE["last_at"] = name[:80], time.time()

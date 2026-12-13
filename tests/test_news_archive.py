@@ -494,3 +494,25 @@ class NewsArchivePackingTests(unittest.TestCase):
                 self.assertEqual(tar.extractfile("test.html").read(),b"test")
             self.assertTrue((base/"임시"/"1970-01-02"/"test.html.gz").exists())
             self.assertFalse((base/"임시"/"1970-01-01").exists())
+
+
+class NewsArchiveRawTests(unittest.TestCase):
+    def test_raw(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "raw.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.raw import stage_raw,RAW_DIR
+        from tempfile import TemporaryDirectory
+        import gzip
+        with TemporaryDirectory() as root:
+            stage_raw(root,dict(src="A/B",ts=0,id="test"),b"sample")
+            path=Path(root)/RAW_DIR/"임시"/"1970-01-01"/"A_B__test.html.gz"
+            self.assertEqual(gzip.decompress(path.read_bytes()),b"sample")

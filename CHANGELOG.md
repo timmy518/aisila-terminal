@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1145 — 2026-12-14
+
+### Changed
+
+- Moved archive staging to news_archive.raw. Checked date partitioning, name normalization and gzip round trip. Checked that the published implementation stays disabled.
+
 ## 0.1.1144 — 2026-12-14
 
 ### Changed
