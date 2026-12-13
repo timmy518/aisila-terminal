@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.388 — 2026-12-13
+
+### Changed
+
+- Moved research display state to ui/terminal/research/state.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.387 — 2026-12-13
 
 ### Changed
