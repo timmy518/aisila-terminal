@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1434 — 2026-12-14
+
+### Changed
+
+- Moved early report map attributes to seismic.monitor.attributes. Checked translated intensity, final reports and training markers.
+
 ## 0.1.1433 — 2026-12-14
 
 ### Changed

@@ -515,3 +515,12 @@ class SeismicMonitorVelocityTests(unittest.TestCase):
             return
         from seismic.monitor.velocity import VP,VS
         self.assertEqual((VP,VS),(6.0,3.5))
+
+
+class SeismicMonitorAttributesTests(unittest.TestCase):
+    def test_attributes(self):
+        if not _monitor_code(self, "attributes"):
+            return
+        from seismic.monitor.attributes import attributes
+        params=attributes(dict(origin_time="20250101000000",calcintensity="6強",report_num="2",is_final="true",is_training="true",alertflg="警報"))
+        self.assertEqual((params["num"],params["shindo"],params["alert"]),("제2보 · 최종","6강","경보 · 훈련"))

@@ -7,6 +7,7 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
+# from seismic.monitor.attributes import attributes
 # from seismic.monitor.status_route import router as monitor_status_route
 # from seismic.monitor.static_route import router as monitor_static_route
 # from seismic.monitor.image_route import router as monitor_image_route
@@ -16,7 +17,6 @@ LAYERS = {"jp_jma": layer_jma}
 # import re
 
 # from fastapi import APIRouter
-# from seismic.labels import SHINDO_KO
 # from seismic.reports import layer_jma
 # from seismic.monitor.times import parse
 # from seismic.monitor.clock import now_t
@@ -51,9 +51,7 @@ LAYERS = {"jp_jma": layer_jma}
 #         return empty
 #     if not 0 <= sec <= 300: return empty
 #     depth = float(re.sub(r"[^\d.]", "", e.get("depth") or "") or 10)
-#     props = {"name": e.get("region_name") or "", "mag": e.get("magunitude") or "", "depth": e.get("depth") or "", "shindo": SHINDO_KO.get((e.get("calcintensity") or "").replace("弱", "-").replace("強", "+"), e.get("calcintensity") or ""),
-#              "num": f"제{e.get('report_num') or ''}보" + (" · 최종" if e.get("is_final") == "true" else ""), "alert": ("경보" if e.get("alertflg") == "警報" else "예보") + (" · 훈련" if e.get("is_training") == "true" else ""),
-#              "ts": int(parse(e["origin_time"]).timestamp())}
+#     props = attributes(e)
 #     feats = []
 #     for kind, v in (("S", VS), ("P", VP)):
 #         r2 = (v * sec) ** 2 - depth ** 2
