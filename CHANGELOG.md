@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1172 — 2026-12-14
+
+### Changed
+
+- Moved account email diagnostics to `access_control.mail_errors`. Checked display masking and mail provider error guidance.
+
 ## 0.1.1171 — 2026-12-14
 
 ### Changed

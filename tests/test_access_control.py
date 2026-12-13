@@ -194,3 +194,13 @@ class AccessControlMailConfigTests(unittest.TestCase):
             self.assertEqual((cfg["to"],cfg["host"],cfg["port"]),("sample@example.com","example.com",465))
             get.assert_called_once_with("auth.mail_pass")
             fallback.assert_not_called()
+
+
+class AccessControlMailErrorsTests(unittest.TestCase):
+    def test_mail_errors(self):
+        from access_control import mail_errors as m
+        from smtplib import SMTPAuthenticationError
+        self.assertEqual(m.masked("sample@example.com"),"sa****@example.com")
+        self.assertEqual(m.masked("no-address"),"")
+        message=m.refused({"host":"smtp.gmail.com"},SMTPAuthenticationError(534,b"sign-in rejected"))
+        self.assertIn("앱 비밀번호",message)
