@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1390 — 2026-12-14
+
+### Changed
+
+- Moved DART buoy configuration to `coastal.buoys.stations`. Checked station count, geographic values and the existing age cutoff.
+
 ## 0.1.1389 — 2026-12-14
 
 ### Changed

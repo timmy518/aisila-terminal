@@ -924,3 +924,13 @@ class CoastalJapanLayerTests(unittest.TestCase):
             self.assertEqual(features[-1]["geometry"]["coordinates"],areas[code]["label"])
             self.assertEqual(features[-1]["properties"]["b"],"1m")
             self.assertEqual(len(features[-1]["properties"]),10 if len(main.app.routes)==86 else 9)
+
+
+class CoastalBuoysStationsTests(unittest.TestCase):
+    def test_stations(self):
+        from coastal.buoys.stations import DART,STALE_H
+        self.assertEqual(len(DART),12)
+        self.assertEqual(STALE_H,6)
+        for code,(lat,lon,name) in DART.items():
+            self.assertTrue(code.isdigit() and name)
+            self.assertTrue(-180<=lon<=180 and -90<=lat<=90)
