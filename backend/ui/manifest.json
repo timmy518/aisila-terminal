@@ -110,6 +110,7 @@
     "terminal/tape/us.js",
     "terminal/tape/korea.js",
     "terminal/tape/session.js",
-    "terminal/tape/rotation.js"
+    "terminal/tape/rotation.js",
+    "terminal/tape/korean_data.js"
   ]
 }

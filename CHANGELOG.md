@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.352 — 2026-12-13
+
+### Changed
+
+- Moved Korean tape updates to ui/terminal/tape/korean_data.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.351 — 2026-12-13
 
 ### Changed
