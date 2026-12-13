@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.506 — 2026-12-13
+
+### Changed
+
+- Moved the formula tokenizer to ui/lab_formula/tokenize.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.505 — 2026-12-13
 
 ### Changed

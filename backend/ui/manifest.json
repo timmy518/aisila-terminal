@@ -241,5 +241,9 @@
     "lab_chart/draw.js",
     "lab_chart/labels.js",
     "lab_chart/hover.js"
+  ],
+  "lab_formula.js": [
+    "lab_formula/entry.js",
+    "lab_formula/tokenize.js"
   ]
 }
