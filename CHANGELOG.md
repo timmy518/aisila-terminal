@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.714 — 2026-12-13
+
+### Changed
+
+- Moved sanctions catalog parsing to `monitoring.datasets.sanctions`. Checked the empty result shape and partial source failure with synthetic responses.
+
 ## 0.1.713 — 2026-12-13
 
 ### Changed

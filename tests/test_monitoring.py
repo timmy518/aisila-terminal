@@ -274,3 +274,12 @@ class MonitoringDatasetsPeopleTests(unittest.TestCase):
             result = p.build_people()
             self.assertEqual(len(result["cols"]), 9)
             self.assertEqual(result["rows"], [])
+
+
+class MonitoringDatasetsSanctionsTests(unittest.TestCase):
+    def test_sanctions(self):
+        from monitoring.datasets import sanctions as s
+        from unittest.mock import patch
+        with patch.object(s, "fetch") as read, patch.object(s.requests, "get", side_effect=OSError()), patch("builtins.print"):
+            read.return_value.content = b"type,risk,caption\nOTHER,,Sample"
+            self.assertEqual(s.build_sanctions(), {"imo": {}, "reg": {}, "mmsi": {}})
