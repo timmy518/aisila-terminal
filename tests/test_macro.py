@@ -103,3 +103,18 @@ class MacroGaugesTests(unittest.TestCase):
             prices["SPY"]["close"].pop()
             with self.assertRaises(RuntimeError):
                 g.load_gauges()
+
+
+class MacroAssetsTests(unittest.TestCase):
+    def test_assets(self):
+        from macro import assets as a
+        from unittest.mock import patch
+        from datetime import datetime, timezone
+        year = datetime.now(timezone.utc).year
+        ts = [datetime(year - 1, 12, 30, tzinfo=timezone.utc).timestamp()] + [datetime(year, 1, 2, tzinfo=timezone.utc).timestamp()] * 24
+        data = {"X": {"close": [80] + [100] * 24, "timestamp": ts}, "V": {"close": [15, 14], "timestamp": ts}}
+        with patch.object(a, "ASSET_CLASSES", [("X", "test")]), patch.object(a, "VOL_GAUGES", [("V", "v", "n")]), \
+             patch.object(a, "yahoo_spark", return_value=data):
+            result = a.load_assets()
+            self.assertEqual(result["assets"][0]["ytd"], 25)
+            self.assertEqual(result["vol"][0]["chg"], -1)

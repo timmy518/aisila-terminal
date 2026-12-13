@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.67 — 2026-12-13
+
+### Changed
+
+- Moved asset returns and volatility to `macro.assets`. Verified the year-end close and daily volatility change.
+
 ## 0.1.66 — 2026-12-13
 
 ### Changed
