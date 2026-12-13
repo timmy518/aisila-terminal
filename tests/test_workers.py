@@ -41,3 +41,16 @@ class WorkersWarmupTests(unittest.TestCase):
         self.assertEqual(rows["market-warmup"], (jobs.warm, jobs.NAMES.get, jobs.calendar_data, jobs.NEWS.get))
         jobs.warm(stop, lambda: calls.append(1), stop.set, lambda: calls.append(2))
         self.assertEqual(calls, [1])
+
+
+class WorkersTranslationTests(unittest.TestCase):
+    def test_translation(self):
+        from translation import continuous as c
+        from unittest.mock import Mock, patch
+        stop = Mock()
+        stop.wait.side_effect = [False, False, True]
+        with patch.object(c, "_always_tick") as tick:
+            c._translate_always(stop)
+            stop.wait.assert_called_with(c.TR_ALWAYS_EVERY)
+            self.assertEqual(tick.call_count, 2)
+            self.assertIs(tick.call_args_list[0].args[0], tick.call_args_list[1].args[0])

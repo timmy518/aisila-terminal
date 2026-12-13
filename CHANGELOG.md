@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.206 — 2026-12-13
+
+### Changed
+
+- Bound the continuous translator to the application lifespan. Checked queue identity across cycles and prompt shutdown.
+
 ## 0.1.205 — 2026-12-13
 
 ### Changed

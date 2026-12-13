@@ -4,6 +4,7 @@ from markets.names import NAMES
 from macro.daily import _record_daily
 from news.service import NEWS
 from social.service import SOCIAL
+from translation.continuous import _translate_always
 
 
 def warm(stop, *loaders):
@@ -17,3 +18,4 @@ def register(workers):
     workers.add("social-warmup", warm, SOCIAL.get)
     workers.add("market-warmup", warm, NAMES.get, calendar_data, NEWS.get)
     workers.add("daily-score", _record_daily)
+    workers.add("continuous-translation", _translate_always)

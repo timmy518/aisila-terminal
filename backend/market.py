@@ -112,7 +112,7 @@ router.include_router(macro_routes)
 
 
 
-threading.Thread(target=_translate_always, daemon=True).start()
+
 
 
 router.include_router(news_routes)

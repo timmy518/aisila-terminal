@@ -45,9 +45,8 @@ def _always_tick(seen, now):
         TR_ALWAYS["sent"] += 1
 
 
-def _translate_always():
+def _translate_always(stop):
     seen = {}
-    while True:
-        time.sleep(TR_ALWAYS_EVERY)
+    while not stop.wait(TR_ALWAYS_EVERY):
         try: _always_tick(seen, time.time())
         except Exception as e: print(f"[market] 상시 번역 실패: {type(e).__name__}")
