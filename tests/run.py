@@ -1,6 +1,5 @@
 """Run with python -B tests/run.py. Only import app code in a disposable directory."""
 import os
-import json
 from pathlib import Path
 import shutil
 import socket
@@ -14,18 +13,33 @@ HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / "backend"
 
 
-def source_files():
-    replaced = set(json.loads((SOURCE / "ui/manifest.json").read_bytes()))
-    for folder, dirs, files in os.walk(SOURCE):
-        dirs[:] = [name for name in dirs if name not in {
-            "vendor", "data", "__pycache__", "atlas_data", "@eaDir", ".git"
-        }]
+CATALOGS = {
+    "atlas_assets/atlas_layers.json", "kma_catalog.json", "lab_catalog.json", "ui/manifest.json",
+    "atlas_data/jp_tsunami/areas.json", "atlas_data/jp_tsunami/areas_nied.json",
+    "atlas_data/jp_quake/points.json",
+}
+
+
+def source_files(base=SOURCE):
+    """Build a test instance from current modules and declared, static inputs."""
+    # Only literal, root-relative exclusions describe files kept for a previous container.
+    retired = {line[1:] for line in (base / ".dockerignore").read_text(encoding="utf-8").splitlines()
+               if line.startswith("/") and not line.endswith("/")}
+    skip = {"vendor", "data", "__pycache__", "atlas_data", "@eaDir", "venv", "node_modules"}
+    for folder, dirs, files in os.walk(base):
+        dirs[:] = [d for d in dirs if d not in skip and not d.startswith(".")
+                   and not (Path(folder) / d).is_symlink()]
         for name in files:
             path = Path(folder) / name
-            if path.relative_to(SOURCE).as_posix() not in replaced:
+            key = path.relative_to(base).as_posix()
+            if key in retired or name.startswith(".") or path.is_symlink():
+                continue
+            if path.suffix == ".py" or (key.startswith(("ui/", "access_control/forms/")) and path.suffix in {".js", ".css", ".html"}):
                 yield path
-    for item in ("jp_tsunami/areas.json", "jp_tsunami/areas_nied.json", "jp_quake/points.json"):
-        yield SOURCE / "atlas_data" / item
+    for key in sorted(CATALOGS):
+        path = base / key
+        if path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(base.resolve()):
+            yield path
 
 
 def isolated_app(root):

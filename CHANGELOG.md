@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.618 — 2026-12-13
+
+### Fixed
+
+- Keep retired modules and incidental JSON caches out of the test copy. Verified that the current UI sources and required catalogs are still included.
+
 ## 0.1.617 — 2026-12-13
 
 ### Changed
