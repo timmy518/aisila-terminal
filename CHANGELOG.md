@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.812 — 2026-12-13
+
+### Changed
+
+- Extract per-chart candle state. Verified independent chart state and delayed volume that must not overwrite a newer price.
+
 ## 0.1.811 — 2026-12-13
 
 ### Changed

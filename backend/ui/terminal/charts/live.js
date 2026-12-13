@@ -8,29 +8,12 @@
         (async () => {
             await loadKlc();
             if (dead) return;
-            const intraday = tf !== 'D' && tf !== 'W';
             chart = klinecharts.init(body, { styles: 'dark', locale: 'ko-KR', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Seoul' });
             applyLiveStyles(chart);
             entry = liveIndicatorControls(chart, maParams, opts);
             liveCharts.add(entry);
             stops.push(bindLiveCanvas(head, body, chart));
-            let bars = [], prevClose = null, gmt = 0;  // bars: { raw(초), open, high, low, close, vol }
-            const paintHead = () => paintLivePrice(head, bars, prevClose);
-            const shape = (x) => ({ timestamp: x.raw * 1000, open: x.open, high: x.high, low: x.low, close: x.close, volume: x.vol });
-            const paintLast = () => { chart.updateData(shape(bars[bars.length - 1])); paintHead(); };
-            const setAll = (rows) => {
-                bars = rows.map(([t, o, h, l, c, v]) => ({ raw: t, open: o, high: h, low: l, close: c, vol: v }));
-                if (bars.length) chart.setPriceVolumePrecision(bars[bars.length - 1].close >= 1 ? 2 : 5, 0);
-                chart.applyNewData(bars.map(shape));
-                prevClose = previousLiveClose(bars, intraday, gmt);
-                paintHead();
-            };
-            const onPrice = (price, ms, added) => {
-                const change = mergeLiveTick(bars, tf, gmt, price, ms, added);
-                if (!change) return;
-                if (change.rollover) prevClose = change.close;
-                paintLast();
-            };
+            const {setAll, onPrice, addVolume, reconcile, exchange} = liveSeries(chart, head, tf);
             const nameBox = head.querySelector('b'), tries = [feed].concat(feed.alts || []);
             let hunted = false;
             for (let k = 0; k < tries.length; k++) {
@@ -60,7 +43,7 @@
                         if (!rows || !rows.length) throw new Error(`${venue} 404`);
                         setAll(rows);
                         const live = feed;
-                        const {onBar, onDeal} = cryptoBarHandlers(bars, paintLast);
+                        const {onBar, onDeal} = exchange();
                         let attempt = 0;
                         const open = () => {
                             if (dead) return;
@@ -92,13 +75,12 @@
                     } else {
                         const sym = feed.sym, data = await getJSON(`/api/mkt/candles?sym=${encodeURIComponent(sym)}&tf=${tf}`);
                         if (dead) return;
-                        gmt = data.gmtoffset || 0;
                         const title = `${sym} ${data.name && data.name !== sym ? data.name : ''}`.trim();
                         let late = data.delay != null ? data.delay : /=F$/.test(sym) || sym === 'DX-Y.NYB' ? 10 : sym === '^VIX' ? 15 : 0;  // 몇 분 늦게 오는 값인지 (0: 실시간). 서버가 재 준 값, 옛 서버면 부류로 짐작
                         const showName = () => { nameBox.innerHTML = esc(title) + (late ? ' <i class="rt-late" title="무료 출처가 이 종목의 값을 늦게 줍니다 (실시간 출처 없음)">(지연)</i>' : ''); };
                         const idle = () => say(late ? `Yahoo · 약 ${late}분 지연` : '틱을 기다리는 중', false);
                         showName();
-                        setAll(data.rows);
+                        setAll(data.rows, data.gmtoffset || 0);
                         if (data.tf && data.tf !== tf) { say('Yahoo · 이 종목은 일봉만 있습니다', false); return; }  // 분봉이 없는 종목(거래가 뜸한 옵션·펀드): 서버가 일봉을 대신 준 것. 틱을 붙이지 않는다
                         let lastVol = 0, volAt = 0, lastAt = 0, yahooTicks = 0;
                         const seen = {};  // 출처 -> 이 차트에 값을 준 마지막 때
@@ -107,7 +89,7 @@
                             let added = 0;
                             if (tick.vol > 0) { if (lastVol > 0 && tick.vol > lastVol) added = tick.vol - lastVol; lastVol = tick.vol; volAt = Date.now(); }
                             else if (tick.size > 0 && Date.now() - volAt > 600000) added = tick.size;
-                            if (tick.stale) { const last = bars[bars.length - 1]; if (added && last) { last.vol += added; paintLast(); } return; }  // 가격은 이미 더 새로운 값을 받았다
+                            if (tick.stale) { addVolume(added); return; }
                             lastAt = seen[tick.src || 'y'] = Date.now();
                             onPrice(tick.price, tick.time > 1e12 ? tick.time : Date.now(), added);
                             // 늦게 오는 값인지 다시 잰다: 실시간 출처(구글·네이버·체결)가 값을 주면 실시간. Yahoo 틱은 그 시각이 얼마나 지났는지로 (붙자마자 오는 첫 틱은 지난 체결이라 재지 않는다)
@@ -124,8 +106,7 @@
                             try {
                                 const fresh = await getJSON(`/api/mkt/candles?sym=${encodeURIComponent(sym)}&tf=${tf}`);
                                 if (dead) return;
-                                updateRecentBars(bars, fresh.rows, bar => chart.updateData(shape(bar)));
-                                paintHead();
+                                reconcile(fresh.rows);
                                 if (fresh.delay != null && fresh.delay !== late) { late = fresh.delay; showName(); }
                                 if (Date.now() - lastAt > 90000) idle();
                             } catch (err) { /* 다음 차례에 다시 */ }
