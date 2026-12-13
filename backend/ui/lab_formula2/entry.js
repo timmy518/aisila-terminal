@@ -5,6 +5,7 @@
 /* @include lab_formula2/returns.js */
 /* @include lab_formula2/distributions.js */
 /* @include lab_formula2/tests.js */
+/* @include lab_formula2/autocorrelation.js */
 /* @include lab_formula2/stationarity.js */
 /* @include lab_formula2/filters.js */
 /* @include lab_formula2/autoregression.js */
