@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.880 — 2026-12-13
+
+### Changed
+
+- Extract autoregressive estimation and prediction. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.879 — 2026-12-13
 
 ### Changed
