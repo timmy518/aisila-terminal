@@ -229,3 +229,22 @@ class NewsArchiveNextDataTests(unittest.TestCase):
         page = '<script id="__NEXT_DATA__">'+json.dumps(obj)+'</script>'
         self.assertEqual(_next_data(_soup(page.encode())),["one"])
         self.assertEqual(_next_data(_soup(b"<p>none</p>")),[])
+
+
+class NewsArchiveInnerTests(unittest.TestCase):
+    def test_inner(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "inner.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.inner import _inner_text
+        import json
+        self.assertEqual(_inner_text(json.dumps({"articleInnerTextContent":'a\n"b"'},separators=(",",":"))),["a",'"b"'])
+        self.assertEqual(_inner_text(r'{"articleInnerTextContent":"bad\q"}'),[])

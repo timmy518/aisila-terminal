@@ -31,7 +31,6 @@ def start(get_items, settings):
 # import sys
 # import gzip
 # import io
-# import json
 # import lzma
 # import os
 # import re
@@ -52,6 +51,7 @@ def start(get_items, settings):
 # from news_archive.schema import _described
 # from news_archive.fusion import _fusion
 # from news_archive.next_data import _next_data
+# from news_archive.inner import _inner_text
 
 # # 사진을 줄여 담는 데 Pillow를 쓴다. 컨테이너 이미지에 없으면 이 폴더의 vendor에 받아 둔 것을 쓰고, 그것도 없으면 서버가 한 번 받아 둔다
 # # (PyPI의 Pillow 10.4.0, 약 5MB. 이미지를 다시 빌드하지 않아도 재시작만으로 켜지게 하려는 것). 끝내 못 구하면 사진을 받은 그대로 담는다
@@ -96,13 +96,6 @@ def start(get_items, settings):
 #               "#cont_newstext", "#article-end-body", "#newsView", ".article_detail_area .news_content", ".body_wrap .content", ".art-main .body", "#article-content .wsw",
 #               ".articleBody",  # 서울신문 연예(en.seoul.co.kr)
 #               ".news-article"]  # 2026-10-11: TV리포트 (BBC 코리아는 틀 이름이 바뀌는 사이트라 '문장이 많은 덩어리'로 받는다)
-# def _inner_text(html):
-#     """JTBC처럼 본문 글을 화면 그리는 자료의 articleInnerTextContent에 넣어 두는 쪽"""
-#     found = re.search(r'"articleInnerTextContent":"((?:[^"\\]|\\.)*)"', html)
-#     try: return json.loads('"' + found.group(1) + '"').split("\n") if found else []
-#     except ValueError: return []
-
-
 # def body_lines(raw):
 #     """본문만 추린다. 돌려주는 것: (줄들, 추린 방법).
 #     차례: 문단이 나뉜 기사 설명 자료 → 언론사들이 흔히 쓰는 본문 틀 → 스크립트 자료 안의 본문 → 문단이 안 나뉜 기사 설명 자료 → 문장이 많고 링크가 적은 덩어리"""

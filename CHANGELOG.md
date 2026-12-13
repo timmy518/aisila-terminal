@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1133 — 2026-12-14
+
+### Changed
+
+- Moved archive inline paragraphs to `news_archive.inner`. Checked escaped quotes, line breaks and malformed escapes. Verified the published module remains inactive.
+
 ## 0.1.1132 — 2026-12-14
 
 ### Changed
