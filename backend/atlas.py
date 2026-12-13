@@ -53,6 +53,7 @@ from monitoring.bounds import bbox
 from monitoring.datasets.storage import SETS, ensure_set, read_set, set_path
 from monitoring.traffic.national import its
 from monitoring.traffic.events import its_events
+from monitoring.traffic.messages import event_text
 router = APIRouter(prefix="/atlas")
 register_datasets()
 from monitoring.paths import ASSET_DIR, SET_DIR
@@ -931,29 +932,12 @@ def live_person(q):
 
 
 INCIDENT_COLS = ["lon", "lat", "name", "kind", "road", "dir", "lanes", "detail", "ts", "until"]
-RE_EVENT_TAG = re.compile(r"^<([^<>]{1,10})>::")  # 지자체가 올리는 글은 '<공사>::도로::어디부터::어디까지::차로::내용' 꼴이다
 RE_ACCIDENT_WORD = re.compile(r"사고|추돌|충돌|전복|전도|화재|고장|낙하물|견인")
 RE_ROAD_REQUEST = re.compile(r"국민참여단|포트홀|보도블록|맨홀|보수|요청|바랍니다|해\s*주세요|제보|민원")  # 도로를 고쳐 달라는 시민 신고
-RE_LANES_HEAD = re.compile(r"^\(([^()]*(?:차로|갓길)[^()]*)\)")  # 도로공사의 글은 '(2,3차로) 승용차 관련 사고 처리중'처럼 차로로 시작한다
 # 도로공사가 '기타'로 올리는 안내를 가른다: 차단(임시폐쇄·장기차단·통행 제한), 공사(작업), 휴게소 안내(화장실·주유소 이용불가)
 RE_ETC_CLOSED = re.compile(r"폐쇄|차단|통제|통행\s*제한|진입\s*금지|우회")
 RE_ETC_WORK = re.compile(r"공사|작업|보수|정비")
 RE_ETC_SERVICE = re.compile(r"화장실|주유소|충전소|휴게소|영업|이용\s*불가|점검")
-
-
-def event_text(text, road):
-    """돌발 글을 읽기 좋게: (꼬리표, 글에 적힌 도로, 차로, 글). 지자체 꼴('<공사>::도로::어디부터::어디까지::차로::내용')이 아니면 꼬리표와 도로는 빈 글"""
-    m = RE_EVENT_TAG.match(text)
-    if not m:
-        head = RE_LANES_HEAD.match(text)
-        return "", "", head.group(1).strip() if head else "", text
-    parts = [p.strip() for p in text[m.end():].split("::")]
-    if len(parts) < 4: return m.group(1), "", "", " ".join(p for p in parts if p)
-    name, start, end, lanes, notes = parts[0], parts[1], parts[2], parts[3], [p for p in parts[4:] if p]
-    span = start if start == end or not end else f"{start} → {end}" if start else end
-    if span == name: span = ""
-    if name and span and name != road and road not in ("", "기타"): span = f"{name} {span}"  # 글에 적힌 도로가 다르면 그것도 보여 준다
-    return m.group(1), name, lanes, " · ".join(x for x in (span, *notes) if x)
 
 
 def incident_rows(items, accidents, now=None):

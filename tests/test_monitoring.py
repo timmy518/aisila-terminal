@@ -445,3 +445,12 @@ class MonitoringTrafficEventsTests(unittest.TestCase):
             send.return_value.json.side_effect = ValueError()
             send.return_value.content = b"<items><item><name>test</name></item></items>"
             self.assertEqual(e.its_events("dummy"), rows)
+
+
+class MonitoringTrafficMessagesTests(unittest.TestCase):
+    def test_messages(self):
+        from monitoring.traffic.messages import event_text
+        self.assertEqual(event_text("알림", "도로"), ("", "", "", "알림"))
+        self.assertEqual(event_text("<작업>::도로::가::나::2차로::안내", "도로"),
+                         ("작업", "도로", "2차로", "가 → 나 · 안내"))
+        self.assertEqual(event_text("<작업>::가::나", ""), ("작업", "", "", "가 나"))

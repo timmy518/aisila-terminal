@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.727 — 2026-12-13
+
+### Changed
+
+- Moved road incident descriptions to `monitoring.traffic.messages`. Tested structured, partial and unstructured advisories.
+
 ## 0.1.726 — 2026-12-13
 
 ### Changed
