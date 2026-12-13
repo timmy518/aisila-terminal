@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1470 — 2026-12-14
+
+### Changed
+
+- Moved local title handling to translation.local_titles. Checked local Korean titles, numeric text, links and mixed-language entries.
+
 ## 0.1.1469 — 2026-12-14
 
 ### Changed

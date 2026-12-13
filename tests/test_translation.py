@@ -113,6 +113,7 @@ class TranslationAppsScriptTests(unittest.TestCase):
 class TranslationDispatchTests(unittest.TestCase):
     def test_dispatch(self):
         from translation import dispatch as d
+        from translation.links import TR_LINK_KO
         from unittest.mock import patch
         link = "https" + "://example.org"
         with patch.object(d, "settings", return_value={}), patch.object(d, "_tr_cache", return_value={}), \
@@ -121,7 +122,7 @@ class TranslationDispatchTests(unittest.TestCase):
              patch.dict(d.TR, errors={}, busy=True, giveup={}, claude_no={}, stats={}), patch.object(d.SOCIAL, "data", [{"title": "Test", "lang": "fr"}]):
             d._translate_pending(["Test", "Test", "123", "한글", link])
             translate.assert_called_once_with(["Test"], "example", "fr")
-            self.assertEqual(save.call_args.args[0], {"Test": "결과", "123": "123", "한글": "한글", link: d.TR_LINK_KO})
+            self.assertEqual(save.call_args.args[0], {"Test": "결과", "123": "123", "한글": "한글", link: TR_LINK_KO})
             self.assertFalse(d.TR["busy"])
             self.assertEqual(d.TR["errors"], {})
 
@@ -216,3 +217,13 @@ class TranslationTokensTests(unittest.TestCase):
         from translation.tokens import TR_NOWORDS
         value="one @sample #topic www.example.org/path two"
         self.assertEqual(TR_NOWORDS.sub("",value).split(),["one","two"])
+
+
+class TranslationLocalTitlesTests(unittest.TestCase):
+    def test_local_titles(self):
+        from translation.local_titles import keep_local
+        from translation.links import TR_LINK_KO
+        link="https"+"://example.org"
+        out={}
+        self.assertEqual(keep_local(["한국어","123","@sample #tag",link,"see "+link,"뉴스 Test"],out),["see "+link,"뉴스 Test"])
+        self.assertEqual(out,{"한국어":"한국어","123":"123","@sample #tag":"@sample #tag",link:TR_LINK_KO})

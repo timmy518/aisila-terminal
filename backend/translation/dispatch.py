@@ -1,7 +1,7 @@
 """뉴스·소셜 번역 순서."""
+from translation.local_titles import keep_local
 from translation.queue import pending_titles
 from translation.rejections import active_rejections
-import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -15,10 +15,8 @@ from translation.cache import _tr_cache, _tr_save
 from translation.claude import claude_tr
 from translation.engines import TR, _haiku_only, _tr_fail, _tr_ok, _tr_ready
 from translation.gemini import GEMINI_MODELS, _translate_gemini
-from translation.links import TR_LINK_KO, _link_only
 from translation.prompts import TR_PROMPT, TR_PROMPT_SOCIAL
 from translation.retry_policy import TR_CLAUDE_NO_MAX, TR_CLAUDE_PAR
-from translation.tokens import TR_NOWORDS
 
 def _translate_pending(titles, limit=TR_PER_PASS):
     """번역 한 회차. 10-28 사용자 "소넷을 안쓰고 하이쿠단독에 어려운언어만 제미나이로":
@@ -34,13 +32,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
         only = _haiku_only(conf)
         no = active_rejections(now)
         todo = pending_titles(titles, cache, giveup, no, only, now, limit)
-        for t in todo:  # 번역할 낱말이 없는 글은 엔진에 보내지 않는다 (엔진마다 검사에 걸려 돈만 쓰고 매 회차 다시 부르는 일이 없게)
-            letters = re.findall(r"[^\W\d_]", TR_NOWORDS.sub(" ", t))
-            if _link_only(t): new[t] = TR_LINK_KO  # 링크만 올린 글 → '(링크)' (10-28 사용자)
-            elif not letters: new[t] = t  # 이모지·숫자·@·#뿐
-            elif all("가" <= c <= "힣" or "ㄱ" <= c <= "ㅣ" for c in letters): new[t] = t  # 이미 한국어 ('(사진·영상)' 등)
-        todo = [t for t in todo if t not in new]
-        # 원문 언어 (뉴스 목록에 없는 제목 — 종목 뉴스 등 — 은 영어로 본다). 캐시를 다시 읽지 않게 이미 모아 둔 목록만 본다
+        todo = keep_local(todo, new)
         soc = SOCIAL  # 소셜 글(10-27)도 언어를 알아야 Apps Script가 원문 언어를 맞게 받는다
         lang_of = {i["title"]: i["lang"] for i in list(NEWS_ALL["items"] or NEWS.data or []) + list(soc.data or [])}
         market_titles = {i["title"] for i in (NEWS.data or []) if i.get("id") in NEWS_SCOPE["core"]}  # 시장 탭 기사 (claude_mode "mixed" 일 때만 Sonnet 으로)
