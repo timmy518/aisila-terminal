@@ -311,6 +311,7 @@
     "lab_formula/normalization.js",
     "lab_formula/arithmetic.js",
     "lab_formula/editing.js",
+    "lab_formula/frequency.js",
     "lab_formula/transforms.js",
     "lab_formula/rolling.js",
     "lab_formula/correlation.js",
