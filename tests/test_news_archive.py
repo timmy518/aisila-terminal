@@ -676,3 +676,25 @@ class NewsArchiveRestoreTests(unittest.TestCase):
             self.assertEqual(r.STATE["saved"],1)
             r.restore_seen("folder",86400,seen)
             self.assertEqual(read.call_count,3)
+
+
+class NewsArchiveQueueTests(unittest.TestCase):
+    def test_queue(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "queue.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.queue import enqueue
+        seen={"old":0}
+        queue=[{"id":n} for n in range(4000)]
+        items=[{"id":"old","lang":"ko"},{"id":"a","lang":"en"},{"id":"b","lang":"ko"}]
+        enqueue(lambda:items+items,10,seen,queue)
+        self.assertEqual(seen,{"old":0,"b":10})
+        self.assertEqual((len(queue),queue[0]["id"],queue[-1]["id"]),(4000,1,"b"))

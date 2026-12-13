@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1152 — 2026-12-14
+
+### Changed
+
+- Moved the archive queue to news_archive.queue. Checked language filtering, deduplication and a 4000-item queue bound. Checked that the published implementation stays disabled.
+
 ## 0.1.1151 — 2026-12-14
 
 ### Changed

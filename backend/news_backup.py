@@ -24,6 +24,7 @@ def start(get_items, settings):
 # 안전 장치: 백업 폴더에 '_백업 안내.txt'가 있어야만 쓴다 (엉뚱한 폴더가 이어졌을 때 거기에 쌓지 않으려고).
 # 받는 속도: 기사마다 한 번, 같은 서버는 3초에 한 번 이하 (한 서버를 같이 쓰는 사이트들은 한데 묶어 센다). 막는 사이트는 30분 쉬고(계속 막으면 두 배씩, 길어도 12시간) 그 기사는 목록에만 남긴다 (우회하지 않는다).
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
+# from news_archive.queue import enqueue
 # from news_archive.restore import restore_seen
 # from news_archive.rotation import rotate
 # from news_archive.location import ready_folder
@@ -57,11 +58,7 @@ def start(get_items, settings):
 #             day = day_of(now)
 #             today = rotate(today, day, now, seen)
 #             restore_seen(root, now, seen)
-#             for item in get_items() or []:
-#                 if item.get("lang") != "ko" or item["id"] in seen: continue
-#                 seen[item["id"]] = now
-#                 queue.append(item)
-#             if len(queue) > 4000: del queue[:len(queue) - 4000]  # 너무 밀리면 오래된 것부터 버린다
+#             enqueue(get_items, now, seen, queue)
 #             keep_raw, until = conf.get("news_backup_raw") is not False, now + 20
 #             try: photo_px = max(0, int(conf.get("news_backup_photo_px", 1440)))
 #             except (TypeError, ValueError): photo_px = 1440
