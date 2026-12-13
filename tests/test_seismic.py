@@ -815,3 +815,17 @@ class SeismicAlertsForeignTests(unittest.TestCase):
         self.assertEqual(attach_impact(body,[k[:7]+[801],[131]+k[1:],k[:5]+["국내"]+k[6:]])[1][0][-1],"")
         self.assertEqual(body["cols"],["sample"])
         self.assertEqual(len(row),5)
+
+
+class SeismicAlertsJapanMapTests(unittest.TestCase):
+    def test_japan_map(self):
+        from seismic.alerts import japan_map as m
+        from unittest.mock import patch
+        import quake_alerts
+        self.assertIs(quake_alerts.LAYERS["jp_jma"],m.layer_jp_jma_kr)
+        self.assertEqual(set(quake_alerts.LAYERS),{"jp_jma","kr_quake_jma"})
+        self.assertEqual([r.path for r in quake_alerts.router.routes],["/quake/alerts","/quake/kr_impact"])
+        row=[139,35,5,"sample",500]
+        body={"cols":["test"],"rows":[row],"every":60}
+        with patch.object(m.jp_quake,"layer_jma",return_value=body),patch.object(m,"kma_quakes",side_effect=ValueError()):
+            self.assertEqual(m.layer_jp_jma_kr({}),{"cols":["test","kr"],"rows":[row+[""]],"every":60})

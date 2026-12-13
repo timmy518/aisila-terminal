@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1456 — 2026-12-14
+
+### Changed
+
+- Moved Japanese earthquakes with domestic impact to `seismic.alerts.japan_map`. Checked fallback when Korean data is unavailable and registration of both routes and layers.
+
 ## 0.1.1455 — 2026-12-14
 
 ### Changed

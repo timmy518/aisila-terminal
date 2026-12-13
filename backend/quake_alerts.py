@@ -13,30 +13,15 @@
   GET /quake/kr_impact → 기상청 국외 지진 정보(7일) — 일본 지진 카드의 '한국 영향'
   레이어 live/kr_quake_jma — 한반도 주변 지진 가운데 일본 기상청도 발표한 것: 일본 기상청 진원(표지) ↔ 한국 기상청 진원(선), 규모·일본 진도 비교
   레이어 live/jp_jma 덮어쓰기 — 일본 지진마다 한국 기상청 국외 지진 정보(국내 영향)를 'kr' 칸에 붙인다"""
-from seismic.alerts.foreign import attach_impact
-from seismic.alerts.impact import router as alerts_impact
-from seismic.alerts.feed import router as alerts_feed
-
 from fastapi import APIRouter
 
-import jp_quake
-from monitoring.kr_quakes import kma_quakes
+from seismic.alerts.feed import router as alerts_feed
+from seismic.alerts.impact import router as alerts_impact
+from seismic.alerts.japan_map import layer_jp_jma_kr
 from seismic.alerts.korean_map import layer_kr_jma
 
 router = APIRouter(prefix="/quake")
 router.include_router(alerts_feed)
-
-# ---------------------------------------------------------------- 한반도 주변: 일본 기상청 진원 ↔ 한국 기상청 진원
-def layer_jp_jma_kr(q):
-    """레이어 '기상청 지진 정보 (일본)'에 한국 기상청 국외 지진 정보(국내 영향)를 'kr' 칸으로 붙인다"""
-    body = jp_quake.layer_jma(q)
-    try: krows, _ = kma_quakes()
-    except Exception: krows = []
-    cols, rows = attach_impact(body, krows)
-    return dict(body, cols=cols, rows=rows)
-
-
-LAYERS = {"kr_quake_jma": layer_kr_jma, "jp_jma": layer_jp_jma_kr}
-
 router.include_router(alerts_impact)
 
+LAYERS = {"kr_quake_jma": layer_kr_jma, "jp_jma": layer_jp_jma_kr}
