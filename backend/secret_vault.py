@@ -12,7 +12,6 @@ import hashlib
 import json
 import os
 import threading
-from datetime import datetime, timedelta, timezone
 
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -23,12 +22,8 @@ from vault_store.names import (
     SETTINGS_SECRET_KEYS,
     is_secret_key,
 )
+from vault_store.format import ALGORITHM, KEY_BYTES, NONCE_BYTES, VERSION, VaultError, _aad, _now_iso
 
-VERSION = 1
-ALGORITHM = "AES-256-GCM"
-NONCE_BYTES = 12
-KEY_BYTES = 32
-KST = timezone(timedelta(hours=9))
 BASE = os.path.dirname(os.path.abspath(__file__))
 CONTAINER_MASTER_PATH = "/run/secrets/aisila_master.key"
 
@@ -36,14 +31,6 @@ _LOCK = threading.RLock()
 _KEY_CACHE = {"path": "", "stamp": None, "key": None, "key_id": ""}
 _VAULT_CACHE = {"path": "", "stamp": None, "doc": None}
 _LAST_ERROR = ""
-
-
-class VaultError(RuntimeError):
-    """암호화 저장소 접근·복호화 실패 (비밀값이나 파일 원문을 담지 않는다)."""
-
-
-def _now_iso():
-    return datetime.now(KST).isoformat(timespec="seconds")
 
 
 def data_dir():
@@ -67,10 +54,6 @@ def master_key_path():
     repo_root = os.path.dirname(BASE)
     parent = os.path.dirname(repo_root)
     return os.path.join(parent, "aisila-secrets", "master.key")
-
-
-def _aad(name):
-    return ("aisila-vault:v" + str(VERSION) + ":" + str(name)).encode("utf-8")
 
 
 def _key_fingerprint(key_bytes):

@@ -10,3 +10,15 @@ class VaultStoreNamesTests(unittest.TestCase):
         self.assertTrue(all(v.is_secret_key(k) for k in n.ALL_SECRET_KEYS))
         self.assertFalse(v.is_secret_key("theme"))
         self.assertTrue(v.is_secret_key("auth.secret"))
+
+
+class VaultStoreFormatTests(unittest.TestCase):
+    def test_format(self):
+        import secret_vault as v
+        from vault_store import format as f
+        from datetime import datetime,timedelta
+        self.assertIs(v.VaultError,f.VaultError)
+        self.assertEqual((f.VERSION,f.ALGORITHM,f.KEY_BYTES,f.NONCE_BYTES),(1,"AES-256-GCM",32,12))
+        self.assertNotEqual(f._aad("first"),f._aad("second"))
+        self.assertEqual(f._aad("first"),b"aisila-vault:v1:first")
+        self.assertEqual(datetime.fromisoformat(f._now_iso()).utcoffset(),timedelta(hours=9))

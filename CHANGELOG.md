@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.413 — 2026-12-13
+
+### Changed
+
+- Moved vault format constants to `vault_store.format`. Checked format compatibility, associated data, timestamp offsets and exception identity.
+
 ## 0.1.412 — 2026-12-13
 
 ### Changed
