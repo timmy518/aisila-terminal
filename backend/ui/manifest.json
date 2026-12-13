@@ -340,6 +340,7 @@
     "atlas_alert/entry.js",
     "atlas_alert/state.js",
     "atlas_alert/style.js",
-    "atlas_alert/permission.js"
+    "atlas_alert/permission.js",
+    "atlas_alert/display.js"
   ]
 }
