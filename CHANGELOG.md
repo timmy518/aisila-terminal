@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.960 — 2026-12-13
+
+### Changed
+
+- Extract option flow rendering. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.959 — 2026-12-13
 
 ### Changed

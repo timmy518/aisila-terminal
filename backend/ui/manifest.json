@@ -208,6 +208,7 @@
     "terminal/options/skew.js",
     "terminal/options/volatility.js",
     "terminal/options/greeks.js",
+    "terminal/options/flow.js",
     "terminal/options/chain.js",
     "terminal/options/strategies.js",
     "terminal/options/simulation/day.js",
