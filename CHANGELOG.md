@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.220 — 2026-12-13
+
+### Fixed
+
+- Validate the stock market before any quote request. Unsupported markets now return 422 instead of failing during calculation or reusing the preceding row.
+
 ## 0.1.219 — 2026-12-13
 
 ### Changed
