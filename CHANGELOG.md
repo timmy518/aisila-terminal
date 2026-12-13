@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1333 — 2026-12-14
+
+### Changed
+
+- Moved tide status formatting to `coastal.description`. Verified source-specific labels and the order of appended evidence, weather and errors.
+
 ## 0.1.1332 — 2026-12-14
 
 ### Changed

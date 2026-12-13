@@ -199,3 +199,11 @@ class CoastalResidualsTests(unittest.TestCase):
         for value in output[:-1]:
             self.assertAlmostEqual(value,0,places=6)
         self.assertAlmostEqual(output[-1],8.5,places=6)
+
+
+class CoastalDescriptionTests(unittest.TestCase):
+    def test_description(self):
+        from coastal.description import how
+        sample=dict(state="normal",basis="a",wx="b",error="c")
+        self.assertEqual(how(sample,{"normal":"sample"}),"sample · 근거: a · 특보: b · c")
+        self.assertEqual(how({"state":"normal"}),"평소")
