@@ -303,3 +303,12 @@ class MacroScoreRateTests(unittest.TestCase):
         self.assertEqual(row[:3],("rate","금리 전망",5))
         self.assertIn("50bp",row[3])
         self.assertEqual(rate_score({"path":[{"before":4,"after":4.5}]})[2],1)
+
+
+class MacroScoreTechTests(unittest.TestCase):
+    def test_score_tech(self):
+        from macro.score_tech import tech_score
+
+        self.assertEqual(tech_score({"QQQ":5,"SPXT":2},1)[2],4)
+        self.assertIn("크지",tech_score({"QQQ":5,"SPXT":2},1)[3])
+        self.assertEqual(tech_score({"QQQ":5,"SPXT":2},1/3)[2],5)

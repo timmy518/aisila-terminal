@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1578 — 2026-12-14
+
+### Changed
+
+- Moved the technology component of market scores to macro.score_tech. Compared short and long periods and text at the concentration cutoff.
+
 ## 0.1.1577 — 2026-12-14
 
 ### Changed

@@ -1,4 +1,5 @@
 """시장 진단 점수."""
+from macro.score_tech import tech_score
 from macro.score_rate import rate_score
 from macro.grades import _grade
 
@@ -12,10 +13,7 @@ def _diagnose(fomc, gauges, breadth, indicators, period):
         parts.append(rate_score(fomc))
     if gauges:
         r = {s: v[period] for s, v in gauges["ret"].items()}
-        gap = r["QQQ"] - r["SPXT"]
-        note = "상승이 기술주에 쏠려 있습니다." if gap > 3 * k else "비기술주가 더 강합니다." if gap < -3 * k else "쏠림은 크지 않습니다."
-        parts.append(("tech", "기술 쏠림", _grade(r["SPXT"], cuts(-3, -1, 1, 3)),
-                      f"기술주(QQQ) {r['QQQ']:+.1f}%, 비기술주(SPXT) {r['SPXT']:+.1f}%. {note}"))
+        parts.append(tech_score(r, k))
         gap = r["XLY"] - r["XLP"]
         note = "위험을 감수하는 쪽으로 기울어 있습니다." if gap > k else "방어적인 쪽으로 기울어 있습니다." if gap < -k else "뚜렷한 쏠림이 없습니다."
         parts.append(("consumer", "소비 방향", _grade(gap, cuts(-3, -1, 1, 3)),
