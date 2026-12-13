@@ -3,14 +3,13 @@
 자료 하나의 이름은 "소스:코드"다. 예) yahoo:^KS11, fred:GS10, dbn:BIS/WS_CBPOL/M.KR, wb:KR/NY.GDP.MKTP.KD.ZG
 새 소스를 추가하려면 src_○○(code) 함수를 만들어 SOURCES에 넣는다. 함수는 series(...)가 만든 dict를 돌려주면 된다.
 자주 쓰는 자료의 목록은 lab_catalog.json에 있고 요청마다 다시 읽으므로, 목록에 항목을 더하는 것은 서버를 다시 켜지 않아도 된다."""
+from series_lab.dataset_api import router as series_lab_dataset_api
 from series_lab.search_api import router as series_lab_search_api
 from series_lab.catalog_api import router as series_lab_catalog_api
 from series_lab.observations_api import router as series_lab_observations_api
 from ui.static import asset_response
-import re
 
-import requests
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from fastapi.responses import Response
 
 router = APIRouter(prefix="/lab")
@@ -21,14 +20,7 @@ router.include_router(series_lab_catalog_api)
 
 router.include_router(series_lab_search_api)
 
-@router.get("/dataset")
-def dataset(code: str, q: str = ""):
-    """DBnomics 자료집 안의 계열 목록 (검색에서 자료집을 고른 뒤 계열을 고를 때)."""
-    if not re.match(r"^[\w.@-]+/[\w.@-]+$", code): raise HTTPException(status_code=400, detail="자료집 코드는 제공처/자료집 꼴입니다")
-    res = requests.get(f"https://api.db.nomics.world/v22/series/{code}", params={"q": q.strip()[:60], "limit": 40, "observations": 0}, timeout=30)
-    docs = ((res.json().get("series") or {}).get("docs") or []) if res.status_code == 200 else []
-    return {"rows": [{"key": f"dbn:{code}/{d.get('series_code')}", "name": d.get("series_name") or d.get("series_code"), "note": d.get("@frequency") or ""} for d in docs]}
-
+router.include_router(series_lab_dataset_api)
 
 @router.get("/file/{name}")
 def lab_file(name: str):

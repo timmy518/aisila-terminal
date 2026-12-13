@@ -224,3 +224,18 @@ class SeriesLabSearchApiTests(unittest.TestCase):
             self.assertEqual(s.search("  "+"a"*80), {"rows":[1,2]})
             syms.assert_called_once_with("a"*60)
             datasets.assert_called_once_with("a"*60)
+
+
+class SeriesLabDatasetApiTests(unittest.TestCase):
+    def test_dataset_api(self):
+        from series_lab import dataset_api as d
+        from fastapi import HTTPException
+        from unittest.mock import patch
+        with patch.object(d.requests,"get") as call:
+            with self.assertRaises(HTTPException):
+                d.dataset("x/y/z")
+            call.assert_not_called()
+            call.return_value.status_code=200
+            call.return_value.json.return_value={"series":{"docs":[{"series_code":"A","@frequency":"M"}]}}
+            self.assertEqual(d.dataset("X/Y","x"*80), {"rows":[{"key":"dbn:X/Y/A","name":"A","note":"M"}]})
+            self.assertEqual(call.call_args.kwargs["params"]["q"], "x"*60)
