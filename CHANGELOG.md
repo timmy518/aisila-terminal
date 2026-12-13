@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1045 — 2026-12-14
+
+### Changed
+
+- Moved US supplemental prices to `broker.us_prices`. Checked share class conversion, deduplication and missing symbol totals.
+
 ## 0.1.1044 — 2026-12-14
 
 ### Changed

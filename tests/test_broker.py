@@ -255,3 +255,15 @@ class BrokerUsOrderTests(unittest.TestCase):
         from unittest.mock import patch
         with patch.object(MAP,"data",[{"sym":s,"w":w} for s,w in zip("CAB",[4,1,4])]), patch.object(tape_symbols,"TAPE_STOCKS",["D"]):
             self.assertEqual(us_priority(list("ABCED")),list("EDBCA"))
+
+
+class BrokerUsPricesTests(unittest.TestCase):
+    def test_us_prices(self):
+        from broker import us_prices as p
+        from unittest.mock import patch
+        res = [{"symbol":"ABC.A","timestamp":"2026-01-01T00:00:00Z","lastPrice":12}]
+        with patch.object(p, "get",return_value=res) as request, patch.dict(p.US,last={}), patch.object(p, "hours_of",return_value=1):
+            self.assertEqual(p.us_rest(["ABC-A","D"]), [("ABC-A",12,1,1767225600000)])
+            self.assertEqual(request.call_args.args[1], {"symbols":"ABC.A,D"})
+            self.assertEqual(p.US["missing"],1)
+            self.assertEqual(p.us_rest(["ABC-A"]), [])
