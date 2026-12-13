@@ -31,6 +31,7 @@ from vault_store.initialize import init_master_key
 from vault_store.read import get_secret, has_secret
 from vault_store.write import delete_secret, set_many, set_secret
 from vault_store.inspect_values import all_secret_values, list_names
+from vault_store.summary import status
 
 def rotate_master_key():
     """새 마스터키를 만들고 모든 항목을 새 Nonce로 재암호화해 원자적으로 교체한다."""
@@ -84,37 +85,3 @@ def rotate_master_key():
         return old_kid, new_kid, len(plain_map)
 
 
-def status():
-    """외부·상태 API에 안전하게 내보낼 수 있는 요약 정보(비밀값·호스트 경로 미포함)."""
-    vpath = vault_path()
-    mpath = master_key_path()
-    v_exists = os.path.isfile(vpath)
-    m_exists = os.path.isfile(mpath)
-    try:
-        with _LOCK:
-            _, kid = _load_master_key()
-            doc = _load_vault_doc()
-            if doc is not None and doc.get("key_id") and doc.get("key_id") != kid:
-                raise VaultError("마스터키 지문(key_id)이 암호화 파일과 일치하지 않습니다")
-            count = len(doc["keys"]) if doc else 0
-            return {
-                "ok": True,
-                "alg": ALGORITHM,
-                "vault_exists": v_exists,
-                "master_exists": m_exists,
-                "key_id": kid,
-                "count": count,
-                "updated_at": (doc or {}).get("updated_at") or "",
-                "error": "",
-            }
-    except VaultError as e:
-        return {
-            "ok": False,
-            "alg": ALGORITHM,
-            "vault_exists": v_exists,
-            "master_exists": m_exists,
-            "key_id": "",
-            "count": 0,
-            "updated_at": "",
-            "error": str(e),
-        }

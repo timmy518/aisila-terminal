@@ -273,3 +273,30 @@ class VaultStoreInspectValuesTests(unittest.TestCase):
                 v.set_many(fixture)
                 self.assertEqual(scan.list_names(),["a","z"])
                 self.assertEqual(scan.all_secret_values(),fixture)
+
+
+class VaultStoreSummaryTests(unittest.TestCase):
+    def test_summary(self):
+        import secret_vault as v
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import os
+        with TemporaryDirectory() as tmp:
+            master = Path(tmp)/"scratch.key"
+            store = Path(tmp)/"scratch.json"
+            with patch.dict(os.environ,AISILA_MASTER_KEY_FILE=str(master),AISILA_VAULT_FILE=str(store)):
+                self.assertEqual(Path(v.master_key_path()),master)
+                self.assertEqual(Path(v.vault_path()),store)
+                v.clear_cache()
+                self.addCleanup(v.clear_cache)
+                from vault_store.summary import status
+                self.assertFalse(status()["ok"])
+                kid = v.init_master_key()
+                v.set_secret("sample","synthetic-string")
+                report=status()
+                self.assertTrue(report["ok"])
+                self.assertEqual(report["key_id"],kid)
+                self.assertEqual(report["count"],1)
+                self.assertNotIn("synthetic-string",str(report))
+                self.assertFalse({"keys","ct","n"} & report.keys())

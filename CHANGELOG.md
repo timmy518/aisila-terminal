@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.426 — 2026-12-13
+
+### Changed
+
+- Moved vault status reporting to `vault_store.summary`. Checked missing key errors, item count and omission of stored values from status.
+
 ## 0.1.425 — 2026-12-13
 
 ### Changed
