@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.467 — 2026-12-13
+
+### Changed
+
+- Moved lab layout and controls to ui/lab/controls.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.466 — 2026-12-13
 
 ### Fixed

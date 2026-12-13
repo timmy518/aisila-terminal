@@ -1,0 +1,13 @@
+#page-lab.active { display: grid; grid-template-columns: 300px minmax(0, 1fr) 330px; gap: 6px; padding: 6px; }
+#page-lab .panel { min-width: 0; }
+.lab-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px 6px; border-bottom: 1px solid var(--border-dim); min-height: 24px; }
+.lab-bar .sp { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.lab-bar label, .lab-form label { color: var(--text-dim); font-size: 11px; }
+#page-lab input[type="text"], #page-lab input[type="number"], #page-lab input[type="date"], #page-lab select, #page-lab textarea {
+    background: #0a0a0a; border: 1px solid var(--border-dim); color: var(--text-bright); font: inherit; font-size: 11px; padding: 1px 4px; outline: none; min-width: 0; }
+#page-lab input:focus, #page-lab select:focus, #page-lab textarea:focus { border-color: var(--text-accent); }
+#page-lab select { padding: 0 2px; } #page-lab textarea { width: 100%; resize: vertical; min-height: 44px; }
+#page-lab button.act { background: var(--text-accent); color: #000; border: 0; font-size: 11px; padding: 2px 10px; cursor: pointer; }
+#page-lab button.act:disabled { opacity: .4; cursor: default; }
+#page-lab .empty { padding: 14px 10px; color: var(--text-dim); font-size: 12px; line-height: 1.6; }
+
