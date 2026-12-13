@@ -108,6 +108,7 @@
     "terminal/charts/perpetuals.js",
     "terminal/charts/aliases.js",
     "terminal/charts/index_names.js",
+    "terminal/charts/economic_names.js",
     "terminal/charts/exchanges.js",
     "terminal/charts/sources.js",
     "terminal/charts/search.js",
