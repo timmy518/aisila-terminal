@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.486 — 2026-12-13
+
+### Changed
+
+- Moved lab result tables to ui/lab/results.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.485 — 2026-12-13
 
 ### Changed
