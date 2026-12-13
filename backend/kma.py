@@ -29,16 +29,13 @@ from fastapi.responses import Response
 
 import secret_vault
 from weather_kr.paths import CATALOG_FILE, SETTINGS_FILE, STN_FILE, USAGE_FILE
+from weather_kr.errors import KmaError
 
 router = APIRouter(prefix="/kma")
 HUB = "https://apihub.kma.go.kr"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
 KST = timezone(timedelta(hours=9))
 HTTP = requests.Session()
-
-
-class KmaError(RuntimeError):
-    """사용자에게 보여도 되는 오류 글 (열쇠·주소가 들어 있지 않다)"""
 
 
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)

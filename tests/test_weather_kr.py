@@ -11,3 +11,11 @@ class WeatherKrPathsTests(unittest.TestCase):
         self.assertEqual(Path(m.STN_FILE).parent,Path(BASE)/"atlas_data")
         self.assertEqual(Path(m.CATALOG_FILE).parent,Path(BASE))
         self.assertTrue(Path(m.CATALOG_FILE).is_file())
+
+
+class WeatherKrErrorsTests(unittest.TestCase):
+    def test_errors(self):
+        from weather_kr.errors import KmaError
+        import kma
+        self.assertIs(kma.KmaError,KmaError)
+        self.assertIsInstance(KmaError("test"),RuntimeError)
