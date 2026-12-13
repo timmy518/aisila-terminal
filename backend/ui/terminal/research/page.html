@@ -1,0 +1,44 @@
+    <section class="page" id="page-research">
+        <div class="rs-top">
+            <div class="sym-search"><input type="text" id="rs-q" placeholder="종목코드 또는 이름 (005930, 삼성전자, AAPL)" autocomplete="off" spellcheck="false" aria-label="종목 검색"><div class="sym-suggest" id="rs-suggest" hidden></div></div>
+            <span id="rs-recent"></span>
+        </div>
+        <div class="rs-head" id="rs-head"><div class="empty">종목을 불러오는 중...</div></div>
+        <div class="rs-body">
+            <div class="col">
+                <div class="panel"><div class="panel-title">차트 <span class="sub">실시간 · 일봉 · 이동평균 20·60·120일</span></div><div id="rs-chart"></div></div>
+                <div class="panel">
+                    <div class="panel-title">장중 거래량 <span class="sub" id="rs-vol-sub"></span></div>
+                    <div class="plot" id="rs-vol"></div>
+                    <div class="legend"><span><i style="background:var(--text-accent)"></i>누적 거래량</span><span><i style="background:#888"></i>20거래일 같은 시각 평균</span><span><i style="background:var(--text-blue)"></i>주가 (오른쪽)</span></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-title">뉴스 · 공시 <span class="sub" id="rs-feed-sub"></span><span class="right" id="rs-feed-mode"></span></div>
+                    <div class="rs-list" id="rs-feed"><div class="empty">불러오는 중...</div></div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="panel">
+                    <div class="panel-title">목표가 <span class="sub" id="rs-target-sub">애널리스트 컨센서스</span></div>
+                    <div id="rs-target"><div class="empty">불러오는 중...</div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-title">옵션 <span class="sub" id="rs-opt-sub"></span><span class="right"><button type="button" class="chip" id="rs-opt-more">옵션 자세히 ↗</button></span></div>
+                    <div id="rs-opt"><div class="empty">불러오는 중...</div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-title">종목 정보 <span class="sub" id="rs-info-sub"></span></div>
+                    <div id="rs-info"><div class="empty">불러오는 중...</div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-title">공매도 <span class="sub" id="rs-short-sub"></span></div>
+                    <div id="rs-short"><div class="empty">불러오는 중...</div></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-title">내부자 거래 <span class="sub" id="rs-insider-sub"></span></div>
+                    <div class="rs-list" id="rs-insider"><div class="empty">불러오는 중...</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
