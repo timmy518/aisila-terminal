@@ -21,6 +21,7 @@
 /* @include lab_formula/registry.js */
 /* @include lab_formula/descriptive.js */
 /* @include lab_formula/changes.js */
+/* @include lab_formula/reference.js */
 /* @include lab_formula/transforms.js */
 /* @include lab_formula/rolling.js */
 /* @include lab_formula/correlation.js */
