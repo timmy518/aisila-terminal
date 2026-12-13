@@ -8,6 +8,7 @@
 /* @include lab_formula2/stationarity.js */
 /* @include lab_formula2/filters.js */
 /* @include lab_formula2/autoregression.js */
+/* @include lab_formula2/seasonal.js */
 /* @include lab_formula2/forecast.js */
 /* @include lab_formula2/annual.js */
 /* @include lab_formula2/ratios.js */

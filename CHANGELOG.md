@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.881 — 2026-12-13
+
+### Changed
+
+- Extract seasonal factors and adjustment. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.880 — 2026-12-13
 
 ### Changed
