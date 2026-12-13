@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.521 — 2026-12-13
+
+### Changed
+
+- Moved regression and trend formulas to ui/lab_formula/trend.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.520 — 2026-12-13
 
 ### Changed

@@ -23,28 +23,7 @@
 /* @include lab_formula/transforms.js */
 /* @include lab_formula/rolling.js */
 /* @include lab_formula/correlation.js */
-    const C5 = '회귀·추세';
-    const regress = (y, xs) => { const cols = [y.v].concat(xs.map((x) => alignTo(y, x))), keep = y.v.map((_, i) => i).filter((i) => cols.every((c) => ok(c[i]))); return { r: ols(keep.map((i) => cols[0][i]), cols.slice(1).map((c) => keep.map((i) => c[i]))), keep }; };
-    def('slope', '기울기', C5, '자료 하나면 한 칸당 변화(시간에 대한 직선 기울기), 둘이면 첫째를 둘째로 회귀한 기울기', ['s:자료', 's:설명변수?'], 'num', (y, x) => (x ? regress(y, [x]).r.beta[1] : slopeOf(vals(y))));
-    def('intercept', '절편', C5, '회귀 직선의 절편', ['s:자료', 's:설명변수?'], 'num', (y, x) => (x ? regress(y, [x]).r.beta[0] : ols(vals(y), [vals(y).map((_, i) => i)]).beta[0]));
-    def('r2', '결정계수', C5, '직선이 설명하는 비율 (0~1)', ['s:자료', 's:설명변수?'], 'num', (y, x) => (x ? regress(y, [x]).r.r2 : ols(vals(y), [vals(y).map((_, i) => i)]).r2));
-    def('linreg', '선형회귀', C5, '첫 자료를 나머지 자료들로 회귀한 결과 표 (계수, 표준오차, t값, 유의확률)', ['s:대상', 's*:설명변수들'], 'table', (y, ...xs) => {
-        const { r } = regress(y, xs), names = ['절편'].concat(xs.map((x, i) => x.name || `설명변수${i + 1}`));
-        return table(['항', '계수', '표준오차', 't값', '유의확률'], names.map((n, i) => [n, r.beta[i], r.se[i], r.t[i], r.p[i]]).concat([['결정계수', r.r2, '', '', ''], ['관측 수', r.n, '', '', '']]), '선형회귀'); });
-    def('trend', '추세선', C5, '시간에 대해 맞춘 직선', ['s:자료'], 'series', (s) => { const idx = s.v.map((_, i) => i).filter((i) => ok(s.v[i])), r = ols(idx.map((i) => s.v[i]), [idx.map((_, k) => k)]), out = s.v.map(() => NaN); idx.forEach((i, k) => { out[i] = r.fit[k]; }); return mk(s.t, out, s); });
-    def('polyfit', '다항계수', C5, '시간(0,1,2…)에 대한 다항식 계수 표. 차수 2면 a + b·t + c·t²', ['s:자료', 'n:차수=2'], 'table', (s, deg) => { const a = vals(s), r = ols(a, polyX(a.length, Math.round(deg))); return table(['항', '계수'], r.beta.map((b, i) => [i === 0 ? '상수' : `t^${i}`, b]).concat([['결정계수', r.r2]]), '다항식 맞춤'); });
-    def('polytrend', '다항추세', C5, '시간에 대해 맞춘 다항식 곡선', ['s:자료', 'n:차수=2'], 'series', (s, deg) => { const idx = s.v.map((_, i) => i).filter((i) => ok(s.v[i])), r = ols(idx.map((i) => s.v[i]), polyX(idx.length, Math.round(deg))), out = s.v.map(() => NaN); idx.forEach((i, k) => { out[i] = r.fit[k]; }); return mk(s.t, out, s); });
-    def('resid', '잔차', C5, '회귀 직선에서 벗어난 값 (첫 자료 − 둘째 자료로 설명되는 부분)', ['s:대상', 's:설명변수'], 'series', (y, x) => { const { r, keep } = regress(y, [x]), out = y.v.map(() => NaN); keep.forEach((i, k) => { out[i] = r.resid[k]; }); return mk(y.t, out, y); });
-    def('detrend', '추세제거', C5, '직선 추세를 뺀 값', ['s:자료'], 'series', (s) => { const idx = s.v.map((_, i) => i).filter((i) => ok(s.v[i])), r = ols(idx.map((i) => s.v[i]), [idx.map((_, k) => k)]), out = s.v.map(() => NaN); idx.forEach((i, k) => { out[i] = r.resid[k]; }); return mk(s.t, out, s); });
-    def('accel', '가속도', C5, '2차 곡선을 맞췄을 때 기울기가 한 칸마다 늘어나는 양 (2c)', ['s:자료'], 'num', (s) => { const a = vals(s); return 2 * ols(a, polyX(a.length, 2)).beta[2]; });
-    def('wslope', '가중기울기', C5, '가중치를 준 직선 기울기 (한 칸당 변화)', ['s:자료', 's:가중치'], 'num', (s, w) => { const [y, ws] = pairs(s, w); return slopeOf(y, null, ws); });
-    def('wcorr', '가중상관', C5, '가중치를 준 피어슨 상관계수', ['s:자료1', 's:자료2', 's:가중치'], 'num', (a, b, w) => { const bv = alignTo(a, b), wv = alignTo(a, w), x = [], y = [], ws = []; a.v.forEach((v, i) => { if (ok(v) && ok(bv[i]) && ok(wv[i])) { x.push(v); y.push(bv[i]); ws.push(wv[i]); } }); return pearson(x, y, ws); });
-    def('theilsen', '강건기울기', C5, '이상값에 덜 흔들리는 기울기 (모든 두 점 기울기의 중앙값)', ['s:자료'], 'num', (s) => { const a = vals(s); if (a.length > 1500) throw new Error('강건기울기는 1,500칸까지만 계산합니다'); const sl = []; for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) sl.push((a[j] - a[i]) / (j - i)); return quantile(sl, 0.5); });
-    def('reachslope', '기울기도달시점', C5, '지금의 가속이 이어질 때, 평균 기울기가 목표 기울기에 닿기까지 남은 칸 수', ['s:자료', 'n:목표기울기'], 'num', (s, target) => { const a = vals(s), b = slopeOf(a), acc = 2 * ols(a, polyX(a.length, 2)).beta[2]; return (target - b) / acc; });
-    def('reachlevel', '수준도달시점', C5, '맞춘 추세(차수 1 직선, 2 곡선)를 연장할 때, 값이 목표 수준에 닿기까지 남은 칸 수 (닿지 않으면 빈값)', ['s:자료', 'n:목표값', 'n:차수=1'], 'num', (s, target, deg) => {
-        const a = vals(s), r = ols(a, polyX(a.length, Math.round(deg) === 2 ? 2 : 1)), t0 = a.length - 1, [c0, c1, c2] = [r.beta[0] - target, r.beta[1], r.beta[2] || 0];
-        const roots = c2 ? (c1 * c1 - 4 * c2 * c0 >= 0 ? [(-c1 + Math.sqrt(c1 * c1 - 4 * c2 * c0)) / (2 * c2), (-c1 - Math.sqrt(c1 * c1 - 4 * c2 * c0)) / (2 * c2)] : []) : [-c0 / c1];
-        const ahead = roots.map((t) => t - t0).filter((h) => h >= 0).sort((p, q) => p - q); return ahead.length ? ahead[0] : NaN; });
+/* @include lab_formula/trend.js */
 
     // ---------------------------------------------------------------- 식 계산
     const OPS = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => (b !== 0 ? a / b : NaN), '%': (a, b) => a % b, '^': Math.pow,
