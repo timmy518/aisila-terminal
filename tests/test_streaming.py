@@ -44,3 +44,20 @@ class StreamingFinnhubSymbolsTests(unittest.TestCase):
             self.assertEqual(len(selected), 50)
             self.assertIn("ZZY", selected)
             self.assertNotIn("ZZA", selected)
+
+
+class StreamingFinnhubTests(unittest.TestCase):
+    def test_finnhub(self):
+        from streaming import finnhub as f
+        from unittest.mock import patch
+        import json
+        trade = {"type": "trade", "data": [{"s": "ABC.B", "p": 100, "t": 7, "v": 3, "c": [1]}]}
+        with patch.dict(f.FH, seen=900, count=0, state="", thread="test"), patch.dict(f.FH_CODES, clear=True), \
+             patch.object(f.time, "time", return_value=1000), patch.object(f, "_fh_key", side_effect=["fake", "fake", "", ""]), \
+             patch("transport.websocket.WebSocket") as ws, patch.object(f, "_emit") as emit, patch.object(f, "_fh_ok", return_value=True):
+            ws.return_value.recv.return_value = json.dumps(trade)
+            f._fh_run("fake")
+            emit.assert_called_once_with([("ABC-B", 100, 7, 3, "f")])
+            self.assertEqual(f.FH_CODES, {"1": 1})
+            ws.return_value.close.assert_called_once()
+            self.assertIsNone(f.FH["thread"])
