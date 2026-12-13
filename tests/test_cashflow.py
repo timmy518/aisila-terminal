@@ -160,3 +160,13 @@ class CashflowNaverFxTests(unittest.TestCase):
             factory.return_value.get.return_value.json.side_effect = [
                 {"exchangeInfo": {"closePrice": "1,325.04"}}, {"exchangeInfo": {"closePrice": "0"}}, {}]
             self.assertEqual([f.naver_rate() for _ in range(3)], [1325.04, 0, 0])
+
+
+class CashflowNaverPriceTests(unittest.TestCase):
+    def test_naver_price(self):
+        from cashflow.naver_price import naver_price
+        from unittest.mock import Mock
+        session = Mock()
+        session.get.return_value.json.side_effect = [{"datas": [{"closePrice": "12,300"}]}, {}]
+        self.assertEqual(naver_price(session, "000001"), 12300)
+        self.assertEqual(naver_price(session, "000001"), 0)

@@ -1,3 +1,4 @@
+from cashflow.naver_price import naver_price
 from cashflow.naver_fx import naver_rate
 from cashflow.simulator import simulate
 from fastapi import FastAPI, HTTPException
@@ -109,12 +110,7 @@ def get_stock_data_kr(ticker: str) -> tuple:
     if not ticker_digits: return price, div
     session = get_robust_session()
 
-    try:
-        url = f"https://polling.finance.naver.com/api/realtime/domestic/stock/{ticker_digits}"
-        res = session.get(url, timeout=5).json()
-        price = float(res['datas'][0]['closePrice'].replace(',', ''))
-    except: pass
-
+    price = naver_price(session, ticker_digits)
 #     if price == 0.0:
 #         try:
 #             res = session.get(f"https://finance.naver.com/item/main.naver?code={ticker_digits}", timeout=5)

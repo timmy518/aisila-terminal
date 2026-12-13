@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.232 — 2026-12-13
+
+### Changed
+
+- Moved Naver domestic cashflow prices to cashflow.naver_price. Checked a formatted price and fallback on missing results.
+
 ## 0.1.231 — 2026-12-13
 
 ### Changed
