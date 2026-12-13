@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.406 — 2026-12-13
+
+### Changed
+
+- Moved social feed rendering and loading to ui/terminal/news/social.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.405 — 2026-12-13
 
 ### Changed
