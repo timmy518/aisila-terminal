@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.779 — 2026-12-13
+
+### Changed
+
+- Moved flight detail assembly to `monitoring.aviation.details`. Verified the fallback to cached data for missing optional attributes.
+
 ## 0.1.778 — 2026-12-13
 
 ### Changed

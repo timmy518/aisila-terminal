@@ -1119,3 +1119,12 @@ class MonitoringAviationLegsTests(unittest.TestCase):
                 l.live_track({})
             self.assertEqual(l.live_track({"hex": "a", "time": 5}), {"track": [1]})
             self.assertEqual(l.live_track({"hex": "a", "time": 6}), {"track": []})
+
+
+class MonitoringAviationDetailsTests(unittest.TestCase):
+    def test_details(self):
+        from monitoring.aviation import details as d
+        from unittest.mock import patch
+        with patch.object(d, "cached", return_value={"fixture": 1}) as memo:
+            self.assertEqual(d.live_flight({}), {"fixture": 1})
+            self.assertEqual(memo.call_count, 1)
