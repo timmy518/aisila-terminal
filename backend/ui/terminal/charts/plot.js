@@ -5,19 +5,11 @@
     // o = { xs, series: [{ ys, type: 'line' | 'bar', color, axis: 'r'(오른쪽 축), dash, name, width, dots }], xFmt, yFmt, y2Fmt, marks: [{ x, label, color }], zero,
     //       minStep(x 한 칸의 최소 너비. 칸이 많아 다 안 들어가면 옆으로 스크롤된다), focus(처음에 가운데로 오게 할 x 값), axisColor: { l, r }(축 숫자 색) }
     //       zoom(확대 상태를 기억할 이름. 주면 처음에는 전체가 한 화면에 들어오고, 마우스 휠로 가로 확대·축소, 끌어서 좌우 이동, 두 번 누르면 처음으로)
-    const PLOT_ZOOM = new Map();  // zoom 이름 -> { sig(어떤 자료의 확대 상태인지), z(배율, 1 = 전체), left(옆으로 넘긴 위치) }
     function plot(el, o) {
         el._plot = o;
         const W0 = el.clientWidth, H = el.clientHeight, n = o.xs.length;
         if (W0 < 80 || H < 60 || !n) { el.innerHTML = n ? '' : '<div class="empty">표시할 자료가 없습니다</div>'; return; }
-        const right = o.series.some((s) => s.axis === 'r'), padL = 48, padR = right ? 50 : 10, padT = 14, padB = 18;
-        const sig = `${n}|${o.xs[0]}|${o.xs[n - 1]}`;
-        let zs = o.zoom ? PLOT_ZOOM.get(o.zoom) : null;
-        if (o.zoom && (!zs || zs.sig !== sig)) PLOT_ZOOM.set(o.zoom, zs = { sig, z: 1, left: 0 });  // 범위나 만기를 바꾸면 처음(전체)부터
-        const W = Math.max(W0, Math.ceil(padL + padR + n * (o.minStep || 0)), zs ? Math.round(padL + padR + (W0 - padL - padR) * zs.z) : 0), wide = W > W0, w = W - padL - padR, h = H - padT - padB;
-        const step = w / n;
-        // 확대해서 일부만 보일 때는 세로축을 지금 보이는 구간의 값에 맞춘다 (끝쪽 행사가를 확대하면 작은 값도 크게 보이게)
-        const seen = zs && wide ? [Math.max(0, Math.min(n - 1, Math.floor(zs.left / step))), Math.max(0, Math.min(n - 1, Math.ceil((zs.left + W0 - padL - padR) / step) - 1))] : [0, n - 1];
+        const {padL, padR, padT, sig, zs, W, wide, w, h, step, seen} = plotLayout(o, W0, H, n);
         const ranges = plotRanges(o, n, seen);
         const {xAt, yAt, xOf} = plotPositions(o, n, padL, padT, h, step, ranges);
         let {svg, axis} = plotAxes(o, {n, w, W, H, ranges, xAt, yAt, padL, padR});

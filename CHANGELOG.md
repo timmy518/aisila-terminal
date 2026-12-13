@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.832 — 2026-12-13
+
+### Changed
+
+- Extract chart viewport geometry. Checked scrolling, zoom state and axis offsets.
+
 ## 0.1.831 — 2026-12-13
 
 ### Changed
