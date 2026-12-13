@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.37 — 2026-12-13
+
+### Changed
+
+- Moved shared earthquake query state to `monitoring.quake_cache`. Checked the independent earthquake list state.
+
 ## 0.1.36 — 2026-12-13
 
 ### Changed

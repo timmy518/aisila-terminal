@@ -15,7 +15,6 @@
   레이어 live/jp_jma 덮어쓰기 — 일본 지진마다 한국 기상청 국외 지진 정보(국내 영향)를 'kr' 칸에 붙인다"""
 import math
 import re
-import threading
 import time
 
 from fastapi import APIRouter
@@ -26,6 +25,7 @@ import kma
 import ioc_tide
 import kr_tide
 import tsunami_gate  # 조위계 쓰나미 근거 — 지진·공식 정보 (2026-11-02)
+from monitoring.quake_cache import C, LOCK
 
 router = APIRouter(prefix="/quake")
 KR_LAND, KR_SEA = 3.5, 4.0  # 기상청 지진속보(재난문자) 기준 규모: 육지 · 바다
@@ -38,8 +38,6 @@ RULES = [f"한국(기상청 재난문자 기준): 육지 규모 {KR_LAND} 이상
          f"한국 해안 조위(국립해양조사원 18곳): 관측소마다 평소 흔들림(상위 0.1%)의 {kr_tide.FACTOR}배를 {kr_tide.RUN_MIN}분 넘게 넘는 곳이 2곳 이상 — 공식 쓰나미 정보가 있으면 1곳",
          f"동아시아 해안 조위(IOC 해수면 감시 — 일본·러시아·부산·사이판): 같은 규칙 ({ioc_tide.FACTOR}배 · {ioc_tide.RUN_MIN}분 · 2곳, 공식 정보가 있으면 1곳)",
          "조위 두 규칙 공통 (2026-11-02): " + tsunami_gate.RULE]
-LOCK = threading.Lock()
-C = {"kma": (0.0, None, "")}
 # SHINDO_KO = {"1": "1", "2": "2", "3": "3", "4": "4", "5-": "5약", "5+": "5강", "6-": "6약", "6+": "6강", "7": "7"}
 
 

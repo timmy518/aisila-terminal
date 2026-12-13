@@ -55,3 +55,11 @@ class MonitoringUsgsTests(unittest.TestCase):
             data = usgs.live_quakes({})
             values = dict(zip(data["cols"], data["rows"][0]))
             self.assertEqual([values[k] for k in ("ts", "depth", "mag")], [9, 20, 4])
+
+
+class MonitoringQuakeCacheTests(unittest.TestCase):
+    def test_quake_cache(self):
+        from monitoring.quake_cache import C, LOCK
+        self.assertIn("kma", C)
+        with LOCK:
+            self.assertEqual(len(C["kma"]), 3)
