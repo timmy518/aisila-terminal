@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1589 — 2026-12-14
+
+### Changed
+
+- Moved Korean incident time conversion to monitoring.traffic.incident_time. Checked second precision, trailing characters, leap years and invalid timestamps.
+
 ## 0.1.1588 — 2026-12-14
 
 ### Changed

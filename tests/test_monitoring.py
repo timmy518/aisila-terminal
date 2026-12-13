@@ -1427,3 +1427,12 @@ class MonitoringTileErrorPrivacyTests(unittest.TestCase):
             self.assertEqual(result.exception.status_code,404)
             self.assertIn("HTTP 200",m.ERRORS["vworld"])
             self.assertFalse(value in str(m.ERRORS) or encoded in str(m.ERRORS))
+
+
+class MonitoringTrafficIncidentTimeTests(unittest.TestCase):
+    def test_incident_time(self):
+        from monitoring.traffic.incident_time import incident_stamp
+        from datetime import datetime,timedelta,timezone
+        self.assertEqual(incident_stamp("20240229103000.0"),datetime(2024,2,29,10,30,tzinfo=timezone(timedelta(hours=9))).timestamp())
+        for bad in (None,"invalid","20260230103000"):
+            self.assertEqual(incident_stamp(bad),0)

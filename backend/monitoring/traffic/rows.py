@@ -1,7 +1,7 @@
 """도로 돌발 목록과 시각 필터."""
+from monitoring.traffic.incident_time import incident_stamp
 import re
 import time
-from datetime import datetime, timedelta, timezone
 
 from monitoring.traffic.messages import event_text
 
@@ -18,15 +18,12 @@ def incident_rows(items, accidents, now=None):
     """돌발 상황을 지도에 올릴 줄로. accidents: 참이면 교통사고만, 거짓이면 그 밖(공사·작업·기상·재난 등). 끝난 것과 묵은 것은 뺀다 (사고는 이틀, 그 밖은 끝나는 때가 지났으면).
     사고로 분류돼 오지만 실은 도로를 고쳐 달라는 시민 신고(포트홀 등)는 어느 쪽에도 넣지 않고, 정체 알림(소통 정보)도 넣지 않는다"""
     now, rows = now or time.time(), []
-    def stamp(text):
-        try: return datetime.strptime(str(text)[:14], "%Y%m%d%H%M%S").replace(tzinfo=timezone(timedelta(hours=9))).timestamp()
-        except ValueError: return 0
     for e in items:
         try: lon, lat = float(e.get("coordX")), float(e.get("coordY"))
         except (TypeError, ValueError): continue
         kind = str(e.get("eventType") or "").strip() or "기타"
         if (kind == "교통사고") != accidents or not (124 <= lon <= 132 and 33 <= lat <= 39): continue
-        start, end = stamp(e.get("startDate")), stamp(e.get("endDate"))
+        start, end = incident_stamp(e.get("startDate")), incident_stamp(e.get("endDate"))
         if accidents and (not start or now - start > 2 * 86400 or (end and end < now)): continue
         if not accidents and ((end and end < now) or (not end and now - start > 365 * 86400)): continue  # 끝났거나, 끝나는 때 없이 1년 넘게 남아 있는 것
         road = " ".join(str(e.get("roadName") or "").split()) or (f"국도{e.get('roadNo')}호선" if str(e.get("type")) == "국도" and e.get("roadNo") else str(e.get("type") or ""))
