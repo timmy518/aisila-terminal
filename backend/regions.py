@@ -56,6 +56,7 @@ from regional.china.indicators import cn_cards
 from regional.china.rates import cn_curve, cn_rate_rows
 from regional.europe.ecb import ecb
 from regional.europe.eurostat import eurostat
+from regional.europe.yields import EU_CURVE, eu_yields
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -73,16 +74,6 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 중국: 이스트머니(지표·국채 금리) + Yahoo
 
 # ---------------------------------------------------------------- 유럽: 유럽중앙은행(금리 곡선·정책금리·자산·스트레스) + Eurostat(실업률·성장률) + FRED(물가) + Yahoo
-
-EU_CURVE = {"1년": "SR_1Y", "2년": "SR_2Y", "5년": "SR_5Y", "10년": "SR_10Y", "20년": "SR_20Y", "30년": "SR_30Y"}
-
-
-def eu_yields():
-    def load():
-        raw = ecb("YC/B.U2.EUR.4F.G_N_A.SV_C_YM." + "+".join(EU_CURVE.values()), 260)
-        return {name: next((s for key, s in raw.items() if key.endswith("." + tail)), []) for name, tail in EU_CURVE.items()}
-    return memo("eu_yields", 3 * 3600, load)
-
 
 def eu_curve(ctx):
     r = eu_yields()

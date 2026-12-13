@@ -513,3 +513,14 @@ class RegionalEurostatOrderTests(unittest.TestCase):
                     "dimension": {"time": {"category": {"index": index}}}, "value": {"0": 3, "1": 4},
                 }
                 self.assertEqual(e.eurostat("test", ""), [("2024", 3), ("2025", 4)])
+
+
+class RegionalEuropeYieldsTests(unittest.TestCase):
+    def test_yields(self):
+        from regional.europe import yields as y
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(y, "ecb", return_value={"ID.SR_10Y": [("2025", 2)]}):
+            data = y.eu_yields()
+            self.assertEqual(data["10년"], [("2025", 2)])
+            self.assertEqual(data["2년"], [])

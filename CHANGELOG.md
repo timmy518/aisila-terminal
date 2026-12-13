@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.667 — 2026-12-13
+
+### Changed
+
+- Moved euro area yield series to `regional.europe.yields`. Checked mapping by maturity suffix and absent series.
+
 ## 0.1.666 — 2026-12-13
 
 ### Fixed
