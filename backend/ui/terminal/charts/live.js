@@ -4,7 +4,15 @@
         const stops = [], maParams = (opts && opts.ma) || [20, 60];
         let dead = false, chart = null, entry = null;
         const {head, body, say} = liveChartFrame(box, feed, opts);
-        const stop = () => { dead = true; stops.forEach((fn) => { try { fn(); } catch (e) { /* 이미 닫힘 */ } }); if (entry) liveCharts.delete(entry); if (chart) klinecharts.dispose(body); };
+        const stop = () => {
+            if (dead) return;
+            dead = true;
+            for (const fn of stops.splice(0)) {
+                try { fn(); } catch (e) { /* 이미 닫힌 자원 */ }
+            }
+            if (entry) liveCharts.delete(entry);
+            if (chart) klinecharts.dispose(body);
+        };
         (async () => {
             await loadKlc();
             if (dead) return;
@@ -48,6 +56,7 @@
                         const seen = {};  // 출처 -> 이 차트에 값을 준 마지막 때
                         // 틱은 Yahoo 스트림과 서버가 모은 값(구글·네이버·Finnhub 체결)에서 온다. 거래량은 Yahoo의 그날 누적 거래량이 늘어난 만큼 더하고, 그것이 안 오는 종목이면 체결 수량을 더한다 (두 번 세지 않게)
                         stops.push(watchTick(sym, (tick) => {
+                            if (dead) return;
                             let added = 0;
                             if (tick.vol > 0) { if (lastVol > 0 && tick.vol > lastVol) added = tick.vol - lastVol; lastVol = tick.vol; volAt = Date.now(); }
                             else if (tick.size > 0 && Date.now() - volAt > 600000) added = tick.size;

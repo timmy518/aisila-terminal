@@ -81,6 +81,10 @@ module.exports = async function chartSession(parts) {
     x.events.tick({price: 1, time: (t - 10) * 1000});
     assert.equal(x.latest().close, 110);
     x.stop();
+    const afterClose = x.calls.length;
+    x.events.tick({price: 105, time: (t + 120) * 1000});
+    x.stop();
+    assert.equal(x.calls.length, afterClose);
     assert.equal(x.tasks.size, 0);
     assert.equal(x.events.liveCharts.size, 0);
     assert.ok(x.calls.some(r => r[0] === 'unwatch'));
@@ -118,7 +122,13 @@ module.exports = async function chartSession(parts) {
         assert.equal(crypto.latest().timestamp, next.t);
         ws.emit(kind === 'hl' ? {channel: 'candle', data: row} : {data: {k: row}});
         assert.equal(crypto.latest().timestamp, next.t);
+        const inFlight = ws.onmessage;
         crypto.stop();
+        const count = crypto.calls.length;
+        inFlight({data: JSON.stringify(kind === 'hl'
+            ? {channel: 'trades', data: [{coin: 'TEST', px: 77}]}
+            : {data: {e: 'aggTrade', p: 77}})});
+        assert.equal(crypto.calls.length, count);
         assert.equal(ws.readyState, 3);
         assert.equal(crypto.tasks.size, 0);
     }
@@ -127,6 +137,26 @@ module.exports = async function chartSession(parts) {
     pending.stop();
     await settle();
     assert.equal(pending.calls.length, 0);
+    const reconnect = mount(parts, {kind: 'bn', sym: 'TEST'}, 'm', {},
+        () => [[t * 1000, 10, 12, 9, 11, 3]]);
+    await settle();
+    const previous = reconnect.sockets[0];
+    const queued = previous.onmessage;
+    previous.close();
+    assert.equal(reconnect.tasks.size, 1);
+    const [key, timer] = [...reconnect.tasks][0];
+    reconnect.tasks.delete(key);
+    timer.fn();
+    assert.equal(reconnect.sockets.length, 2);
+    queued({data: JSON.stringify({data: {e: 'aggTrade', p: 77}})});
+    assert.equal(reconnect.latest(), undefined);
+    reconnect.sockets[1].emit({data: {e: 'aggTrade', p: 12}});
+    assert.equal(reconnect.latest().close, 12);
+    reconnect.sockets[1].close();
+    assert.equal(reconnect.tasks.size, 1);
+    reconnect.stop();
+    assert.equal(reconnect.tasks.size, 0);
+
     let failures = 0;
     const failed = mount(parts, {kind: 'none', sym: 'NONE'}, 'D', {onFail: () => failures++});
     await settle();

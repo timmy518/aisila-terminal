@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.817 — 2026-12-13
+
+### Fixed
+
+- Cancel pending reconnects and ignore late ticks on closed charts or superseded sockets. Tested reconnect, duplicate disposal and queued callbacks.
+
 ## 0.1.816 — 2026-12-13
 
 ### Changed
