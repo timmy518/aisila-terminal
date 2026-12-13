@@ -111,3 +111,14 @@ class MonitoringWarningsTests(unittest.TestCase):
             self.assertEqual([item["name"] for item in weather], ["강풍"])
         with patch.object(warnings, "conf", return_value=""):
             self.assertEqual(warnings.live_kma_warn({})["rows"], [])
+
+
+class MonitoringPathsTests(unittest.TestCase):
+    def test_paths(self):
+        from monitoring.paths import ASSET_DIR, SET_DIR
+        from pathlib import Path
+        import main
+        root = Path(main.__file__).parent
+        self.assertEqual(Path(SET_DIR), root / "atlas_data")
+        self.assertEqual(Path(ASSET_DIR), root / "atlas_assets")
+        self.assertTrue((Path(ASSET_DIR) / "atlas_layers.json").is_file())

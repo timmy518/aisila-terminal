@@ -49,9 +49,7 @@ from monitoring.usgs import live_quakes
 from monitoring.warning_records import stamp_kst
 from monitoring.warnings import live_kma_warn
 router = APIRouter(prefix="/atlas")
-BASE = os.path.dirname(os.path.abspath(__file__))
-ASSET_DIR = os.path.join(BASE, "atlas_assets")
-SET_DIR = os.path.join(BASE, "atlas_data")
+from monitoring.paths import ASSET_DIR, SET_DIR
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
 KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 항공 1~2분 간격", "opensky_client_secret": "전 세계 항공 1~2분 간격",
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",

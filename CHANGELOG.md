@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.700 — 2026-12-13
+
+### Changed
+
+- Centralized atlas asset and data paths. Verified both directories resolve from the application root.
+
 ## 0.1.699 — 2026-12-13
 
 ### Changed
