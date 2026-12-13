@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.36 — 2026-12-13
+
+### Changed
+
+- Moved USGS earthquake observations to `monitoring.usgs`. Checked timestamp units, magnitude and depth with the same cache for tide analysis and the map.
+
 ## 0.1.35 — 2026-12-13
 
 ### Changed

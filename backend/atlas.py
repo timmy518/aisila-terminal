@@ -43,6 +43,7 @@ from monitoring.cache import ERRORS, MEM, cached
 from monitoring.config import conf
 from monitoring.http import BROWSER, POLITE, fetch
 from monitoring.records import inside, num, rfc_time, stamp, table
+from monitoring.usgs import live_quakes
 router = APIRouter(prefix="/atlas")
 BASE = os.path.dirname(os.path.abspath(__file__))
 ASSET_DIR = os.path.join(BASE, "atlas_assets")
@@ -839,16 +840,6 @@ def live_launches(q):
                          (pad.get("location") or {}).get("name") or pad.get("name") or "", (r.get("launch_service_provider") or {}).get("name") or "", ((r.get("mission") or {}).get("description") or "")[:300]])
         return table(["lon", "lat", "name", "status", "ts", "place", "who", "text"], rows)
     return cached("launches", 3600, make)
-
-
-# ================================================================ 재난·환경
-def live_quakes(q):
-    def make():
-        rows = [[round(f["geometry"]["coordinates"][0], 3), round(f["geometry"]["coordinates"][1], 3), f["properties"].get("mag") or 0, f["properties"].get("place") or "", int((f["properties"].get("time") or 0) / 1000),
-                 f["properties"].get("url") or "", round(f["geometry"]["coordinates"][2] or 0), f["properties"].get("tsunami") or 0]
-                for f in fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson").json()["features"]]
-        return table(["lon", "lat", "mag", "name", "ts", "link", "depth", "tsunami"], rows)
-    return cached("quakes", 300, make)
 
 
 EONET_KO = {"wildfires": "산불", "volcanoes": "화산", "severeStorms": "폭풍", "seaLakeIce": "빙산·해빙", "floods": "홍수", "drought": "가뭄", "dustHaze": "먼지·연무", "landslides": "산사태", "earthquakes": "지진",

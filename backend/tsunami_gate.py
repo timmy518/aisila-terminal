@@ -52,8 +52,8 @@ def _sources():
     """→ (지진 목록, 특보 목록, 공식 쓰나미 정보 이름 또는 '', 오류들)"""
     quakes, wx, official, errs = [], [], "", []
     try:
-        import atlas
-        t = atlas.live_quakes({})
+        from monitoring.usgs import live_quakes
+        t = live_quakes({})
         cols = t.get("cols") or []
         for r in t.get("rows") or []:
             d = dict(zip(cols, r))

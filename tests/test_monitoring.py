@@ -43,3 +43,15 @@ class MonitoringRecordsTests(unittest.TestCase):
         self.assertFalse(inside(0, 2, (160, 0, -160, 5)))
         self.assertIsNone(num("bad"))
         self.assertEqual(table(["v"], [], need="key"), {"cols": ["v"], "rows": [], "need": "key"})
+
+
+class MonitoringUsgsTests(unittest.TestCase):
+    def test_usgs(self):
+        from monitoring import usgs
+        from unittest.mock import patch
+        feature = {"geometry": {"coordinates": [12, 7, 20]}, "properties": {"time": 9000, "mag": 4}}
+        with patch.object(usgs, "fetch") as get, patch.object(usgs, "cached", side_effect=lambda _, ttl, load: load()):
+            get.return_value.json.return_value = {"features": [feature]}
+            data = usgs.live_quakes({})
+            values = dict(zip(data["cols"], data["rows"][0]))
+            self.assertEqual([values[k] for k in ("ts", "depth", "mag")], [9, 20, 4])
