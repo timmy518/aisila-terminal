@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.839 — 2026-12-13
+
+### Changed
+
+- Extract cash-flow stock form inputs. Verified ticker normalization and fractional share counts with separators.
+
 ## 0.1.838 — 2026-12-13
 
 ### Changed

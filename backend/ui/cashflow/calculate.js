@@ -1,13 +1,5 @@
     async function runSimulation() {
-        const payload = { manual_assets: [], stocks: [] };
-
-        document.querySelectorAll('.stock-row').forEach(row => {
-            const ticker = row.querySelector('.ticker').value;
-            const sharesRaw = row.querySelector('.shares').value.replace(/,/g, '');
-            const shares = parseFloat(sharesRaw);
-            const applyTax = row.querySelector('.apply-tax').checked;
-            if(ticker && shares) payload.stocks.push({ ticker: ticker.toUpperCase(), shares, market: row.querySelector('.market').value, apply_tax: applyTax, apply_health: true });
-        });
+        const payload = {manual_assets: [], stocks: cashStockEntries()};
 
         document.querySelectorAll('.bond-row').forEach(row => {
             const subType = row.querySelector('.asset-sub-type').value;
