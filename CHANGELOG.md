@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.816 — 2026-12-13
+
+### Changed
+
+- Extract exchange socket subscriptions. Verified per-exchange subscriptions and connection shutdown.
+
 ## 0.1.815 — 2026-12-13
 
 ### Changed
