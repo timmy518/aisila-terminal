@@ -16,7 +16,6 @@ from weather_kr.call_route import router as weather_kr_call_route
 from weather_kr.item_route import router as weather_kr_item_route
 from weather_kr.catalog_route import router as weather_kr_catalog_route
 from weather_kr.usage_route import router as weather_kr_usage_route
-import json
 import threading
 import time
 from datetime import datetime, timedelta
@@ -69,11 +68,12 @@ from weather_kr.tsunami.policy import (
     TSU_WINDOW_S,
 )
 from weather_kr.tsunami.state import TSU, TSU_LOCK
-from weather_kr.tsunami.clean import tsu_clean, tsu_fail
-from weather_kr.tsunami.times import tsu_current, tsu_epoch, tsu_when
+from weather_kr.tsunami.clean import tsu_fail
+from weather_kr.tsunami.times import tsu_current, tsu_when
 from weather_kr.tsunami.bulletins import parse_tsunami
 from weather_kr.tsunami.levels import TSU_CAT, TSU_KO, tsu_level
 from weather_kr.tsunami.coast import tsu_places
+from weather_kr.tsunami.messages import parse_tsunami_msgs
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -101,27 +101,6 @@ router.include_router(weather_kr_item_route)
 TSU_BOX = (117.0, 28.0, 139.5, 43.5)  # 대한민국 탭 지도가 갈 수 있는 범위(atlas.js REGIONS) — 진앙이 이 밖이면 자동 확대·알림 자리로 쓰지 않는다
 TSU_COAST = (128.3, 34.4, 131.0, 38.7)  # 경보·주의보인데 해안 구역을 못 찾았을 때 볼 곳 — 한국 동해안·남동 해안 (알림 띠 자동 확대의 바탕 범위와 같다)
 TSU_COLS = ["lon", "lat", "name", "b", "kind", "what", "area", "msg", "loc", "mag", "eq", "ts", "text", "state"]
-
-
-def tsu_items(x):
-    """통보문 JSON 안에서 발표 한 건씩(tmFc 칸이 있는 dict)을 모은다 — items.item 이 목록이든 dict 하나든"""
-    if isinstance(x, dict): return [x] if "tmFc" in x else [y for v in x.values() for y in tsu_items(v)]
-    if isinstance(x, list): return [y for v in x for y in tsu_items(v)]
-    return []
-
-
-def parse_tsunami_msgs(text):
-    """통보문 JSON → 새것부터 [{tm, kind, reg, ann, rem, ef, loc, mt}]. 자료 없음(resultCode 03)은 빈 목록, 그 밖의 결과 번호는 KmaError"""
-    try: body = json.loads(text)
-    except ValueError: raise KmaError("통보문 응답이 JSON 이 아닙니다: " + " ".join(str(text).split())[:80]) from None
-    head = ((body.get("response") or {}).get("header") or {}) if isinstance(body, dict) else {}
-    code = str(head.get("resultCode") or "")
-    if code == "03": return []
-    if code not in ("", "00"): raise KmaError(("통보문 " + code + " " + str(head.get("resultMsg") or "")).strip())
-    out = [{"tm": tsu_epoch(it.get("tmFc")), "kind": tsu_clean(it.get("fcTp")), "reg": tsu_clean(it.get("reg")), "ann": tsu_clean(it.get("ann")), "rem": tsu_clean(it.get("rem")),
-            "ef": tsu_epoch(it.get("tmEf")), "loc": tsu_clean(it.get("loc")), "mt": tsu_clean(it.get("mt"))} for it in tsu_items(body)]
-    out.sort(key=lambda m: -m["tm"])
-    return out
 
 
 def tsunami_messages():

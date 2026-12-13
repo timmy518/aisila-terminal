@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1272 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami message JSON parsing to `weather_kr.tsunami.messages`. Verified single and multiple messages, status handling and descending publication times.
+
 ## 0.1.1271 — 2026-12-14
 
 ### Changed

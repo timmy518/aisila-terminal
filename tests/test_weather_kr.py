@@ -853,3 +853,16 @@ class WeatherKrTsunamiCoastTests(unittest.TestCase):
         places=m.tsu_places("강원특별자치도 북부, 부산광역시")
         self.assertEqual([p[0] for p in places],["강원북부","부산"])
         self.assertEqual(m.tsu_places("해당 없음"),[])
+
+
+class WeatherKrTsunamiMessagesTests(unittest.TestCase):
+    def test_messages(self):
+        from weather_kr.tsunami import messages as m
+        import json
+        items=[{"tmFc":"202501010100","ann":"a"},{"tmFc":"202501010200","ann":"b"}]
+        self.assertEqual([r["ann"] for r in m.parse_tsunami_msgs(json.dumps({"items":{"item":items}}))],["b","a"])
+        self.assertEqual(m.tsu_items({"item":items[0]}),items[:1])
+        self.assertEqual(m.parse_tsunami_msgs('{"response":{"header":{"resultCode":"03"}}}'),[])
+        for text in ('{"response":{"header":{"resultCode":"99"}}}',"bad"):
+            with self.assertRaises(m.KmaError):
+                m.parse_tsunami_msgs(text)
