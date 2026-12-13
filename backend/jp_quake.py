@@ -7,6 +7,7 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
+# from seismic.monitor.summary import frame_summary
 # import math
 # import re
 # import time
@@ -22,7 +23,6 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.clock import CLOCK, now_t
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.pictures import IMG, picture
-# from seismic.monitor.thresholds import SHOW_FROM
 # from seismic.monitor.stations import PTS, points
 # from seismic.monitor.pixels import read_image
 # from seismic.monitor.history import EVENT, HIST, SHAKE
@@ -48,11 +48,7 @@ LAYERS = {"jp_jma": layer_jma}
 #             if HIST and (parse(t) - parse(HIST[-1][0])).total_seconds() > 3: HIST.clear()  # 이어지지 않으면 처음부터
 #             ev, active = detect(t, vals)
 #             HIST.append((t, vals))
-#         ok = [(v, i) for i, v in enumerate(vals) if v is not None]
-#         top = max(ok) if ok else None
-#         act = set(active)
-#         res = {"t": t, "max": [top[1], top[0]] if top else None, "n1": sum(1 for v, _ in ok if v >= 0.5), "n": len(ok),
-#                "pts": [[i, v] for v, i in ok if v >= SHOW_FROM or i in act], "rising": sorted(act), "event": ev}
+#         res = frame_summary(t, vals, active, ev)
 #         if len(SHAKE) > 30:
 #             for old in sorted(SHAKE)[:15]: del SHAKE[old]
 #         SHAKE[t] = res

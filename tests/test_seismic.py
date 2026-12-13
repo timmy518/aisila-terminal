@@ -335,3 +335,14 @@ class SeismicMonitorDetectionTests(unittest.TestCase):
             self.assertFalse(m.detect("20250101000006",[0,0,0])[0]["active"])
             self.assertEqual(m.detect("20250101000301",[0,0,0]),(None,[]))
             self.assertIsNone(m.EVENT["cur"])
+
+
+class SeismicMonitorSummaryTests(unittest.TestCase):
+    def test_summary(self):
+        if not _monitor_code(self, "summary"):
+            return
+        from seismic.monitor.summary import frame_summary
+        value=frame_summary("t",[0.49,0.5,-0.1,None,0.8],[2],None)
+        self.assertEqual((value["max"],value["n1"],value["n"]),([4,0.8],2,4))
+        self.assertEqual(value["pts"],[[1,0.5],[2,-0.1],[4,0.8]])
+        self.assertIsNone(frame_summary("t",[None],[],None)["max"])

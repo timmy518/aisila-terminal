@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1422 — 2026-12-14
+
+### Changed
+
+- Moved strong motion frame summaries to seismic.monitor.summary. Checked missing observations, display thresholds and rising station exceptions.
+
 ## 0.1.1421 — 2026-12-14
 
 ### Changed
