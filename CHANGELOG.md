@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1160 — 2026-12-14
+
+### Changed
+
+- Moved account document storage to `access_control.account_file`. Checked writes in a temporary folder, independent copies and malformed input.
+
 ## 0.1.1159 — 2026-12-14
 
 ### Changed

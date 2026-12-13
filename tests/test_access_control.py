@@ -27,3 +27,20 @@ class AccessControlStateTests(unittest.TestCase):
         self.assertIsNot(s.FAILS,s.RESET)
         self.assertIsNot(s.MAILS,s.TESTS)
         self.assertEqual(len({id(v) for v in (s.FAILS,s.RESET,s.MAILS,s.TESTS)}),4)
+
+
+class AccessControlAccountFileTests(unittest.TestCase):
+    def test_account_file(self):
+        from access_control import account_file as a
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from pathlib import Path
+        with TemporaryDirectory() as tmp,patch.object(a,"DATA_DIR",tmp),patch.object(a,"AUTH_FILE",str(Path(tmp)/"sample.json")),patch.dict(a.SEEN,stamp=None):
+            self.assertEqual(a.load(),{})
+            a.save({"item":{"test":1}})
+            result=a.load()
+            result["item"]["test"]=2
+            self.assertEqual(a.load(),{"item":{"test":1}})
+            Path(a.AUTH_FILE).write_text("[]",encoding="utf-8")
+            with self.assertRaises(ValueError):
+                a.load()
