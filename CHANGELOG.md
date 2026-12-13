@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.382 — 2026-12-13
+
+### Changed
+
+- Moved options pain and sensitivity views to ui/terminal/options/greeks.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.381 — 2026-12-13
 
 ### Changed
