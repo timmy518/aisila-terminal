@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1482 — 2026-12-14
+
+### Changed
+
+- Moved translation rejection capacity to translation.capacity. Checked oldest-first eviction above the configured limit.
+
 ## 0.1.1481 — 2026-12-14
 
 ### Changed

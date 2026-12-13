@@ -379,3 +379,15 @@ class TranslationClaudeResponseTests(unittest.TestCase):
             self.assertEqual(no,{"b":10})
             self.assertEqual(new,{"a":"결과"})
             self.assertEqual(cache,new)
+
+
+class TranslationCapacityTests(unittest.TestCase):
+    def test_capacity(self):
+        from translation import capacity as m
+        from unittest.mock import patch
+        with patch.object(m,"TR_CLAUDE_NO_MAX",2):
+            rows={"b":2,"c":3,"a":1}
+            m.limit_rejections(rows)
+            self.assertEqual(rows,{"b":2,"c":3})
+            m.limit_rejections(rows)
+            self.assertEqual(len(rows),2)

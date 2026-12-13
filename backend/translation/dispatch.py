@@ -1,4 +1,5 @@
 """뉴스·소셜 번역 순서."""
+from translation.capacity import limit_rejections
 from translation.claude_response import handle_response
 from translation.claude_batch import translate_chunk
 from translation.accepted import store_titles
@@ -18,7 +19,7 @@ from translation.batches import TR_PER_PASS
 from translation.cache import _tr_cache, _tr_save
 from translation.claude import claude_tr
 from translation.engines import TR, _haiku_only, _tr_fail, _tr_ok, _tr_ready
-from translation.retry_policy import TR_CLAUDE_NO_MAX, TR_CLAUDE_PAR
+from translation.retry_policy import TR_CLAUDE_PAR
 
 def _translate_pending(titles, limit=TR_PER_PASS):
     """번역 한 회차. 10-28 사용자 "소넷을 안쓰고 하이쿠단독에 어려운언어만 제미나이로":
@@ -46,8 +47,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
             with ThreadPoolExecutor(max_workers=TR_CLAUDE_PAR) as pool:
                 for chunk, out, err, fails in pool.map(one, chunks):
                     rest += handle_response(chunk, out, err, fails, no, new, cache)
-            if len(no) > TR_CLAUDE_NO_MAX:
-                for t in sorted(no, key=no.get)[:len(no) - TR_CLAUDE_NO_MAX]: del no[t]
+            limit_rejections(no)
         # ② 제미나이 → Apps Script. 전용 모드의 미번역 제목은 원문으로 남긴다.
         if only:
             rest = []
