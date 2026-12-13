@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.696 — 2026-12-13
+
+### Changed
+
+- Moved parallel regional panel assembly to `regional.assembly`. Tested result order, partial failure and the all-failed case.
+
 ## 0.1.695 — 2026-12-13
 
 ### Changed

@@ -874,3 +874,21 @@ class RegionalCatalogTests(unittest.TestCase):
         self.assertEqual("etf" in ids("crypto"), live)
         self.assertEqual("curve" in ids("cn"), live)
         self.assertEqual("cards" in ids("cn"), live)
+
+
+class RegionalAssemblyTests(unittest.TestCase):
+    def test_assembly(self):
+        from regional import assembly as a
+        from unittest.mock import patch
+        def failed(ctx):
+            raise RuntimeError("sample")
+        def ok(ctx):
+            return {"kind": "rows", "rows": []}
+        spec = {"symbols": ["X"], "name": "test", "note": "", "panels": [("a", "A", 1, failed), ("b", "B", 2, ok)]}
+        with patch.dict(a.REGIONS, test=spec), patch.dict(a.LAST_CTX), patch.object(a, "closes", return_value={"X": []}), patch("builtins.print"):
+            panels = a.build("test")["panels"]
+            self.assertEqual([row["kind"] for row in panels], ["error", "rows"])
+            self.assertEqual(a.LAST_CTX["test"], {"px": {"X": []}})
+            spec["panels"].pop()
+            with self.assertRaises(RuntimeError):
+                a.build("test")
