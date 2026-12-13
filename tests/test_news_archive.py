@@ -163,3 +163,27 @@ class NewsArchiveMarkupTests(unittest.TestCase):
         from news_archive.markup import _soup
         raw = '<meta charset="utf-8"><p>한글'.encode()+b'\xff</p>'
         self.assertEqual(_soup(raw).p.text,"한글�")
+
+
+class NewsArchiveSchemaTests(unittest.TestCase):
+    def test_schema(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "schema.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        import json
+        from news_archive.schema import _described
+        from news_archive.markup import _soup
+        body = "A"*310
+        def as_script(data):
+            return '<script type="application/ld+json">'+data+'</script>'
+        raw = as_script("?")+as_script(json.dumps({"items":[{"articleBody":body}]}))
+        self.assertEqual(_described(_soup(raw.encode())),body)
+        self.assertEqual(_described(_soup(as_script('{"articleBody":"short"}').encode())),"")

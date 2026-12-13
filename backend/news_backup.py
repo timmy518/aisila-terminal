@@ -50,6 +50,7 @@ def start(get_items, settings):
 # from news_archive.cleanup import _clean
 # from news_archive.tail import RE_PROSE, _trim_tail
 # from news_archive.markup import _soup
+# from news_archive.schema import _described
 
 # # 사진을 줄여 담는 데 Pillow를 쓴다. 컨테이너 이미지에 없으면 이 폴더의 vendor에 받아 둔 것을 쓰고, 그것도 없으면 서버가 한 번 받아 둔다
 # # (PyPI의 Pillow 10.4.0, 약 5MB. 이미지를 다시 빌드하지 않아도 재시작만으로 켜지게 하려는 것). 끝내 못 구하면 사진을 받은 그대로 담는다
@@ -94,21 +95,6 @@ def start(get_items, settings):
 #               "#cont_newstext", "#article-end-body", "#newsView", ".article_detail_area .news_content", ".body_wrap .content", ".art-main .body", "#article-content .wsw",
 #               ".articleBody",  # 서울신문 연예(en.seoul.co.kr)
 #               ".news-article"]  # 2026-10-11: TV리포트 (BBC 코리아는 틀 이름이 바뀌는 사이트라 '문장이 많은 덩어리'로 받는다)
-# def _described(soup):
-#     """기사 설명 자료(JSON-LD)에 든 본문. 없으면 빈 글"""
-#     for script in soup.find_all("script", type="application/ld+json"):
-#         try: data = json.loads(script.string or "")
-#         except Exception: continue
-#         stack = [data]
-#         while stack:
-#             x = stack.pop()
-#             if isinstance(x, list): stack += x
-#             elif isinstance(x, dict):
-#                 if isinstance(x.get("articleBody"), str) and len(x["articleBody"]) > 300: return x["articleBody"]
-#                 stack += [v for v in x.values() if isinstance(v, (dict, list))]
-#     return ""
-
-
 # def _fusion(html):
 #     """조선일보처럼 본문을 스크립트 자료(Fusion.globalContent)에 넣어 두고 화면에서 그리는 쪽: 그 자료의 글 조각들을 꺼낸다"""
 #     at = html.find("Fusion.globalContent=")

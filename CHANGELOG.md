@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1130 — 2026-12-14
+
+### Changed
+
+- Moved archive structured descriptions to `news_archive.schema`. Checked nested data, malformed entries and short descriptions. Verified the published module remains inactive.
+
 ## 0.1.1129 — 2026-12-14
 
 ### Changed
