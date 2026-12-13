@@ -224,6 +224,7 @@
     "lab/saved.js",
     "lab/views.js",
     "lab/display.js",
-    "lab/periods.js"
+    "lab/periods.js",
+    "lab/similarity.js"
   ]
 }
