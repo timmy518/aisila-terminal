@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1338 — 2026-12-14
+
+### Changed
+
+- Shared tide station candidate selection across both tide sources. Checked station status combinations with and without a current bulletin.
+
 ## 0.1.1337 — 2026-12-14
 
 ### Changed

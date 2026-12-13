@@ -253,3 +253,13 @@ class CoastalDurationTests(unittest.TestCase):
         self.assertEqual(trailing_minutes([5,5,3],3),0)
         self.assertEqual(trailing_minutes([4,2,4,-5,6],3),3)
         self.assertEqual(trailing_minutes([4,float("nan"),5],3),1)
+
+
+class CoastalCandidatesTests(unittest.TestCase):
+    def test_candidates(self):
+        from coastal.candidates import candidates
+        over,other,show={"state":"over"},{"state":"anom"},{"state":"show"}
+        self.assertEqual(candidates([over,other,show],False),[])
+        self.assertEqual(candidates([over,other,show],True),[over,other])
+        self.assertEqual(len(candidates([over,over],False)),2)
+        self.assertEqual(candidates([show],True),[])
