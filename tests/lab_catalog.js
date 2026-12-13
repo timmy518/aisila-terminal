@@ -64,4 +64,24 @@ module.exports = async function labCatalog(parts) {
     await success;
     assert.match(ui['lab-cat'].innerHTML, /example/);
     assert.doesNotMatch(ui['lab-cat'].innerHTML, /다시 시도|불러오는 중/);
+
+    assert.equal(builds, 1);
+    const draft = {
+        'lab-key': 'test:x', 'lab-find': 'KR', 'lab-paste': '2024,1\n2025,2',
+        'lab-paste-name': 'example', 'lab-fin-sym': 'TEST', 'lab-fin-per': 'annual',
+    };
+    for (const [id, text] of Object.entries(draft)) ui[id].value = text;
+    const restored = run('loadCatalog()');
+    ctx.msg = 'sample <value>';
+    requests.shift().resolve({groups: [{country: '<KR>', kind: 'test', items: []}]});
+    await restored;
+    assert.equal(builds, 1);
+    for (const [id, text] of Object.entries(draft)) assert.equal(ui[id].value, text);
+    assert.equal(ui['lab-cat-message'].textContent, ctx.msg);
+    assert.ok(ui['lab-countries'].innerHTML.includes('&lt;KR'));
+    assert.ok(!ui['lab-countries'].innerHTML.includes('<KR>'));
+    ctx.msg = '';
+    await click({country: ''});
+    assert.equal(ui['lab-cat-message'].style.display, 'none');
+    assert.equal(ui['lab-paste'].value, draft['lab-paste']);
 };

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.981 — 2026-12-13
+
+### Fixed
+
+- Keep lab controls mounted when refreshing results. Checked unsaved codes, pasted values, names, financial periods and status text.
+
 ## 0.1.980 — 2026-12-13
 
 ### Fixed
