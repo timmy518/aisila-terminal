@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.339 — 2026-12-13
+
+### Changed
+
+- Moved headline normalization to ui/terminal/news/headlines.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.338 — 2026-12-13
 
 ### Changed
