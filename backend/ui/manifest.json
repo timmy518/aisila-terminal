@@ -18,6 +18,7 @@
     "terminal/macro/indicators.css",
     "terminal/perpetual/symbols.css",
     "terminal/perpetual/orderbook.css",
-    "terminal/search/symbols.css"
+    "terminal/search/symbols.css",
+    "terminal/research/panels.css"
   ]
 }

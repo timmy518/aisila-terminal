@@ -23,36 +23,7 @@
 /* @include terminal/perpetual/symbols.css */
 /* @include terminal/perpetual/orderbook.css */
 /* @include terminal/search/symbols.css */
-        /* 리서치 페이지: 종목 하나를 한 화면에서 본다. 내용이 길어 페이지째로 스크롤한다 */
-        #page-research.active { display: flex; flex-direction: column; gap: 6px; padding: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333 transparent; }
-        .rs-top { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .rs-head { flex: none; display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; padding: 7px 10px; background: var(--bg-panel); border: 1px solid var(--border-dim); }
-        .rs-name b { font-size: 18px; color: var(--text-bright); font-weight: normal; margin-right: 8px; } .rs-name span { color: var(--text-accent); } .rs-name small { display: block; color: var(--text-dim); font-size: 11px; }
-        .rs-price b { font-size: 24px; color: var(--text-bright); font-weight: normal; margin-right: 8px; } .rs-price small { display: block; color: var(--text-dim); font-size: 11px; }
-        .rs-facts { display: grid; grid-template-columns: repeat(2, auto); gap: 2px 18px; margin-left: auto; font-size: 12px; white-space: nowrap; }
-        .rs-facts > div { display: flex; align-items: center; gap: 8px; } .rs-facts small { color: var(--text-dim); font-size: 11px; min-width: 52px; } .rs-facts b { color: var(--text-bright); font-weight: normal; }
-        .rs-range { position: relative; width: 90px; height: 3px; background: #2a2a2a; } .rs-range i { position: absolute; top: -3px; width: 2px; height: 9px; background: var(--text-accent); }
-        .rs-body { flex: none; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 6px; align-items: start; }
-        .rs-body .panel { flex: none; }
-        #rs-chart { height: 430px; } #rs-vol { height: 230px; } #rs-short-plot, #rs-shortday-plot { height: 140px; } #rs-rev { height: 210px; }
-        .rs-list { max-height: 430px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333 transparent; }
-        .rs-row { display: grid; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--line); align-items: center; }
-        .rs-row .dim, .rs-row small { color: var(--text-dim); font-size: 11px; } .rs-row .r { text-align: right; white-space: nowrap; }
-        a.rs-row { color: var(--text-bright); text-decoration: none; } a.rs-row:hover { background: #141414; }
-        .rs-news { grid-template-columns: 70px minmax(0, 1fr) 62px; } .rs-news .src { color: var(--text-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
-        .rs-filing { grid-template-columns: 76px 56px minmax(0, 1fr); } .rs-filing b { color: var(--text-accent); font-weight: normal; }
-        .rs-dart { grid-template-columns: 76px minmax(0, 1fr); }
-        .rs-dart small { display: block; }
-        .rs-rating { grid-template-columns: minmax(0, 1fr) auto; } .rs-rating .firm { color: var(--text-bright); }
-        .rs-src { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 8px; font-size: 11px; color: var(--text-dim); border-bottom: 1px solid var(--border-dim); }
-        .rs-insider { grid-template-columns: minmax(0, 1fr) auto; }
-        .rs-target { padding: 8px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid var(--border-dim); }
-        .rs-votes { display: flex; height: 8px; } .rs-votes i { display: block; height: 100%; }
-        .rs-tbar { position: relative; height: 4px; background: #2a2a2a; margin: 14px 4px 2px; } .rs-tbar i { position: absolute; top: -4px; width: 2px; height: 12px; }
-        .rs-tbar span { position: absolute; top: -17px; transform: translateX(-50%); font-size: 10px; white-space: nowrap; }
-        .rs-share { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: 11px; color: var(--text-dim); }
-        .rs-share .bar { display: flex; height: 6px; margin-top: 3px; background: var(--text-down); } .rs-share .bar i { background: var(--text-up); }
-
+/* @include terminal/research/panels.css */
         /* 파생 페이지: 미국 상장 옵션 */
         #page-deriv.active { display: flex; flex-direction: column; gap: 6px; padding: 6px; }
         .op-bar .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }

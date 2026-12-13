@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.260 — 2026-12-13
+
+### Changed
+
+- Moved research and filing styles to ui/terminal/research/panels.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.259 — 2026-12-13
 
 ### Changed
