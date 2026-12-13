@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.292 — 2026-12-13
+
+### Changed
+
+- Moved market price formatting to ui/terminal/quotes/format.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.291 — 2026-12-13
 
 ### Changed

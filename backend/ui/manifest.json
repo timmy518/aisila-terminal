@@ -50,6 +50,7 @@
     "terminal/settings/broker.js",
     "terminal/settings/services.js",
     "terminal/settings/events.js",
-    "terminal/news/watch.js"
+    "terminal/news/watch.js",
+    "terminal/quotes/format.js"
   ]
 }
