@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.703 — 2026-12-13
+
+### Changed
+
+- Moved atlas country metadata and boundaries to `monitoring.datasets.countries`. Tested alternate country codes, missing capitals and nested geometry precision.
+
 ## 0.1.702 — 2026-12-13
 
 ### Changed

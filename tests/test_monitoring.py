@@ -157,3 +157,16 @@ class MonitoringDatasetsStorageTests(unittest.TestCase):
             s._remake("test")
             self.assertFalse(s.BUILDING)
             self.assertEqual(source.call_count, 2)
+
+
+class MonitoringDatasetsCountriesTests(unittest.TestCase):
+    def test_countries(self):
+        from monitoring.datasets import countries as c
+        from unittest.mock import patch
+        props = {"ISO_A2": "-99", "ISO_A2_EH": "ZZ", "NAME": "test", "ADM0_A3": "ZZZ", "LABEL_X": 2.3451}
+        feature = {"properties": props, "geometry": {"type": "Polygon", "coordinates": [[[1.234, 2.3451]]]}}
+        with patch.object(c, "fetch") as query:
+            query.return_value.json.side_effect = [{"features": []}, {"features": [feature]}, {"features": [feature]}]
+            row = c.build_countries()["rows"][0]
+            self.assertEqual((row[0], row[4], row[-1]), ("ZZ", 2.345, ""))
+            self.assertEqual(c.build_countries_poly()["features"][0]["geometry"]["coordinates"], [[[1.23, 2.35]]])
