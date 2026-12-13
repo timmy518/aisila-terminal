@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.847 — 2026-12-13
+
+### Changed
+
+- Extract cash-flow result presentation. Checked the summary, income panels, chart and table in rendering order.
+
 ## 0.1.846 — 2026-12-13
 
 ### Changed
