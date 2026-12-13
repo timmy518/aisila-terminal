@@ -165,6 +165,7 @@
     "terminal/startup/market.js",
     "terminal/startup/controls.js",
     "terminal/startup/news.js",
-    "terminal/news/social.js"
+    "terminal/news/social.js",
+    "terminal/news/social_controls.js"
   ]
 }
