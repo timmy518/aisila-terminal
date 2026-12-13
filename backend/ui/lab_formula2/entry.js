@@ -27,6 +27,7 @@
 /* @include lab_formula2/momentum.js */
 /* @include lab_formula2/technical.js */
 /* @include lab_formula2/bond_price.js */
+/* @include lab_formula2/bond_risk.js */
 /* @include lab_formula2/bonds.js */
     const api = { gammainc, chi2sf, fsf, normsf, hp, rets };
     if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LabFormula2 = api;
