@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.233 — 2026-12-13
+
+### Changed
+
+- Separated Polygon previous-close and annual dividend lookups. Verified default frequency and empty results.
+
 ## 0.1.232 — 2026-12-13
 
 ### Changed

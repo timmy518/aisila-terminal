@@ -170,3 +170,17 @@ class CashflowNaverPriceTests(unittest.TestCase):
         session.get.return_value.json.side_effect = [{"datas": [{"closePrice": "12,300"}]}, {}]
         self.assertEqual(naver_price(session, "000001"), 12300)
         self.assertEqual(naver_price(session, "000001"), 0)
+
+
+class CashflowPolygonTests(unittest.TestCase):
+    def test_polygon(self):
+        from cashflow.polygon import annual_dividend, previous_close
+        from unittest.mock import Mock
+        session = Mock()
+        session.get.return_value.json.side_effect = [
+            {"results": [{"c": 25.5}]}, {"results": [{"cash_amount": 0.3}]},
+            {"results": [{"cash_amount": 2, "frequency": 2}]}, {}]
+        self.assertEqual(previous_close(session, "TEST", "sample"), 25.5)
+        self.assertEqual(annual_dividend(session, "TEST", "sample"), 1.2)
+        self.assertEqual(annual_dividend(session, "TEST", "sample"), 4)
+        self.assertEqual(previous_close(session, "TEST", "sample"), 0)

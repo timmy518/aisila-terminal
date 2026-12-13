@@ -1,3 +1,4 @@
+from cashflow.polygon import _polygon_key, annual_dividend, previous_close
 from cashflow.naver_price import naver_price
 from cashflow.naver_fx import naver_rate
 from cashflow.simulator import simulate
@@ -11,7 +12,6 @@ import pandas as pd
 # from bs4 import BeautifulSoup
 import os
 import re
-import secret_vault
 from version import __version__
 from worker_lifecycle import WorkerGroup
 from cashflow.models import PortfolioRequest
@@ -30,8 +30,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-def _polygon_key() -> str:
-    return secret_vault.get_secret("POLYGON_API_KEY")
 
 def get_usd_krw_rate() -> float:
     rate = naver_rate()
@@ -57,12 +55,7 @@ def get_stock_data_us(ticker: str) -> tuple:
 
     poly_key = _polygon_key()
     if poly_key:
-        try:
-            url = f"https://api.polygon.io/v2/aggs/ticker/{ticker}/prev?adjusted=true&apiKey={poly_key}"
-            res = session.get(url, timeout=5).json()
-            if res.get("results"): price = float(res["results"][0]["c"])
-        except: pass
-
+        price = previous_close(session, ticker, poly_key)
     # 현재가와 최근 1년 배당을 Yahoo 차트 API에서 한 번에 받는다 (Yahoo는 BRK.B를 BRK-B로 쓴다). 아래 경로들은 이게 실패했을 때만 쓰인다
     chart_price, chart_div = yahoo_price_and_dividend(ticker.replace('.', '-'))
     if price == 0.0: price = chart_price
@@ -80,14 +73,7 @@ def get_stock_data_us(ticker: str) -> tuple:
         except: pass
 
     if poly_key:
-        try:
-            url = f"https://api.polygon.io/v3/reference/dividends?ticker={ticker}&apiKey={poly_key}"
-            res = session.get(url, timeout=5).json()
-            if res.get("results"):
-                latest = res["results"][0]
-                div = float(latest.get("cash_amount", 0)) * float(latest.get("frequency", 4))
-        except: pass
-
+        div = annual_dividend(session, ticker, poly_key)
     if div == 0.0: div = chart_div
 
     if div == 0.0 and chart_price == 0.0:  # Yahoo 차트가 응답했는데 배당이 없으면 무배당 종목이다. 응답이 없었을 때만 yfinance로 다시 묻는다
