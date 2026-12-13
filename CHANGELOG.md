@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1320 — 2026-12-14
+
+### Changed
+
+- Moved KMA earthquake input for tide signals to coastal.signals.kma. Checked KMA field positions, absent depth and retained diagnostics.
+
 ## 0.1.1319 — 2026-12-14
 
 ### Changed

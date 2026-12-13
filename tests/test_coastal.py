@@ -46,3 +46,15 @@ class CoastalSignalsUsgsTests(unittest.TestCase):
         self.assertEqual(errors,[])
         self.assertEqual([r["ts"] for r in rows],[900])
         self.assertEqual(rows[0]["depth"],20)
+
+
+class CoastalSignalsKmaTests(unittest.TestCase):
+    def test_kma(self):
+        from coastal.signals import kma as m
+        from unittest.mock import patch
+        rows,errors=[],[]
+        with patch("monitoring.kr_quakes.kma_quakes",return_value=([[128,37,"sample",7,"","","",400]],"sample")):
+            m.collect_kma(rows,errors)
+        self.assertEqual(len(errors),1)
+        self.assertIsNone(rows[0]["depth"])
+        self.assertEqual(rows[0]["ts"],400)
