@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.930 — 2026-12-13
+
+### Changed
+
+- Extract option scenario panel. Separated the scenario form from tab, symbol and expiry event registration.
+
 ## 0.1.929 — 2026-12-13
 
 ### Changed
