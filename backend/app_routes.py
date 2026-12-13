@@ -4,6 +4,7 @@ from terminal_app.market import register_market
 from terminal_app.lab import register_lab
 from terminal_app.regions import register_regions
 from terminal_app.atlas import register_atlas
+from terminal_app.relay import register_relay
 
 
 def install(app, workers):
@@ -15,12 +16,7 @@ def install(app, workers):
 
     register_atlas(app)
 
-    # Yahoo 실시간 시세 대신 받기: 브라우저가 Yahoo 스트림에 직접 못 붙을 때만 화면이 부른다 (yahoo_relay.py, 2026-10-27). 못 불러와도 다른 기능은 그대로
-    try:
-        import yahoo_relay
-        app.include_router(yahoo_relay.router)
-    except Exception as e:
-        print(f"[yahoo_relay] 모듈 로딩 실패: {e}")
+    register_relay(app)
 
     # 토스증권 Open API: 열쇠 넣는 칸 · 연결 시험 · 묶음별 호출 한도 지키기 (toss.py, 2026-10-27). 시세 줄에 붙이는 것은 사용자 승인 뒤. 못 불러와도 다른 기능은 그대로
     try:

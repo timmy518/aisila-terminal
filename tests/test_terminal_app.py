@@ -66,3 +66,19 @@ class TerminalAppAtlasTests(unittest.TestCase):
             register_atlas(app)
             app.include_router.assert_not_called()
             notice.assert_called_once()
+
+
+class TerminalAppRelayTests(unittest.TestCase):
+    def test_relay(self):
+        from terminal_app.relay import register_relay
+        from unittest.mock import Mock, patch
+        import sys
+        import yahoo_relay
+        app = Mock()
+        register_relay(app)
+        app.include_router.assert_called_once_with(yahoo_relay.router)
+        app.reset_mock()
+        with patch.dict(sys.modules, {"yahoo_relay": None}), patch("builtins.print") as notice:
+            register_relay(app)
+            app.include_router.assert_not_called()
+            notice.assert_called_once()

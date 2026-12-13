@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1461 — 2026-12-14
+
+### Changed
+
+- Isolated Yahoo quote relay registration in terminal_app.relay. Checked both normal setup and a missing optional module.
+
 ## 0.1.1460 — 2026-12-14
 
 ### Changed
