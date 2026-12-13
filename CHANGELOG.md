@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1623 — 2026-12-14
+
+### Changed
+
+- Moved social account and match totals to social.counts. Verified full and filtered counts, group totals, platform totals and account errors.
+
 ## 0.1.1622 — 2026-12-14
 
 ### Changed

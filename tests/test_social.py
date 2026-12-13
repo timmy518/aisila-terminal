@@ -442,3 +442,18 @@ class SocialSearchTests(unittest.TestCase):
             self.assertEqual(tr.call_count,2)
             self.assertEqual(len(m.select_posts([a]*1040,"","","",1200)[1]),1000)
             self.assertEqual(tr.call_count,2)
+
+
+class SocialCountsTests(unittest.TestCase):
+    def test_counts(self):
+        from social import counts as m
+        from unittest.mock import patch
+        feeds=[("A","a"),("B","b"),("C","c")]
+        states={"a":{"items":[1]},"b":{"error":"timeout: detail"}}
+        items=[{"grp":"x","plat":"rss"},{"grp":"y"},{"grp":"x","plat":"rss"}]
+        with patch.object(m,"FEEDS_SOCIAL",feeds),patch.dict(m.SOCIAL_STATE,states,clear=True),patch.object(m,"social_plat",return_value="rss"):
+            counts=m.post_counts(items,items[:1])
+            self.assertEqual([counts[k] for k in ("accounts","with_posts","errors","total","matched")],[3,1,1,3,1])
+            self.assertEqual(counts["by_grp"],{"x":2,"y":1})
+            self.assertEqual(counts["by_plat"],{"rss":2,"":1})
+            self.assertEqual(counts["error_kinds"],{"rss timeout":1})
