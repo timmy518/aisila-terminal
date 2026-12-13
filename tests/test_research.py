@@ -32,3 +32,21 @@ class ResearchValuesTests(unittest.TestCase):
         self.assertEqual(_us_date(""), "")
         self.assertEqual(_raw({"data": {"raw": 0}}, "data"), 0)
         self.assertIsNone(_raw(None, "missing"))
+
+
+class ResearchKoreanTests(unittest.TestCase):
+    def test_korean(self):
+        from research import korean as k
+        from unittest.mock import patch
+        from fastapi import HTTPException
+        with patch.object(k, "stock_cached", return_value={"stockExchangeType": {"code": "KS"}}) as query:
+            self.assertEqual(k.research_symbol(" 005930 "), "005930.KS")
+            with self.assertRaises(HTTPException) as err:
+                k.research_symbol("005930.KQ")
+            self.assertEqual(err.exception.status_code, 404)
+            self.assertEqual(k.research_symbol("brk/b"), "BRK-B")
+            self.assertEqual(query.call_count, 2)
+        with patch.object(k.SESSION, "get") as get:
+            get.return_value.json.return_value = {"itemCode": "000001"}
+            with self.assertRaises(ValueError):
+                k.load_kr_basic("005930")

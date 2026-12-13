@@ -90,6 +90,7 @@ from translation.service import translations_for
 from translation.continuous import TR_ALWAYS, _translate_always
 from markets.instruments import RE_KR_TICKER, RE_US_TICKER
 from research.values import _num, _raw, _us_date
+from research.korean import load_kr_basic, research_symbol
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -209,28 +210,6 @@ FINRA_DAYS, FINRA_LOCK = {}, threading.Lock()  # 'YYYYMMDD' -> 그날 파일 내
 STOCK_POOL = ThreadPoolExecutor(max_workers=12)
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 live_ttl = lambda: 60 if map_ttl() == 120 else 900  # 장중에는 1분, 장이 닫혀 있으면 15분
-
-
-def load_kr_basic(code):
-    res = SESSION.get(f"https://m.stock.naver.com/api/stock/{code}/basic", timeout=6)
-    res.raise_for_status()
-    data = res.json()
-    board = (data.get("stockExchangeType") or {}).get("code")
-    if data.get("itemCode") != code or board not in ("KS", "KQ"):
-        raise ValueError("코스피·코스닥 종목을 찾지 못했습니다")
-    return data
-
-
-def research_symbol(sym):
-    sym = sym.strip().upper()
-    if re.fullmatch(r"[0-9]{6}", sym) or RE_KR_TICKER.fullmatch(sym):
-        code = sym[:6]
-        data = stock_cached("국내 시세", code, load_kr_basic, 30)
-        listed = code + "." + data["stockExchangeType"]["code"]
-        if sym != code and sym != listed:
-            raise HTTPException(status_code=404, detail="해당 거래소에서 종목을 찾지 못했습니다")
-        return listed
-    return clean_symbol(sym)
 
 
 def _yahoo_session(renew=False):

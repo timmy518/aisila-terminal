@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.156 — 2026-12-13
+
+### Changed
+
+- Moved Korean symbol and exchange lookup to `research.korean`. Verified suffix resolution and the response to an exchange mismatch.
+
 ## 0.1.155 — 2026-12-13
 
 ### Changed
