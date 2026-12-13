@@ -30,21 +30,7 @@
     <div class="result-container" id="result-section" style="display: none;">
         
 /* @include cashflow/totals.html */
-        <div class="panel chart-panel">
-            <div class="panel-title">월별 현금흐름 <span class="sub">자산별 누적 · 예금 이자는 '연 1회' 칸</span></div>
-            <div class="chart-box"><canvas id="cashflowChart"></canvas></div>
-            <div id="tax-info-container"></div>
-        </div>
-
-        <div class="panel table-panel">
-            <div class="panel-title">월별 합계 <span class="sub">원</span></div>
-            <table>
-                <thead><tr><th>월</th><th>유입액</th></tr></thead>
-                <tbody id="table-body"></tbody>
-                <tfoot><tr class="total-row"><td style="text-align: center;">연간 합계</td><td id="total-annual-text">0원</td></tr></tfoot>
-            </table>
-        </div>
-
+/* @include cashflow/monthly.html */
         <div class="panel expense-container">
             <div class="panel-title">세금 · 건강보험료 추정 <span class="sub">세전 소득 기준 추정치 · 실제 부과액은 공제 항목에 따라 다릅니다</span></div>
             
