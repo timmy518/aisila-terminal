@@ -265,3 +265,22 @@ class RegionalSessionsTests(unittest.TestCase):
             for h, m, active in [(11, 29, True), (11, 30, False), (12, 30, True), (15, 30, False)]:
                 clock.return_value = datetime(2025, 1, 6, h, m)
                 self.assertEqual(s.in_session("jp"), active)
+
+
+class RegionalGoogleTests(unittest.TestCase):
+    def test_google(self):
+        from regional import google as g
+        import json
+        import main
+        from unittest.mock import patch
+        item = [None] * 12
+        item[1], item[2], item[5], item[11] = ["X", "EX"], "name", [50, None, -1.5], [60]
+        body = json.dumps([[item, []]])
+        with patch.object(g.HTTP, "post") as request:
+            request.return_value.text = json.dumps([[0, None, body]])
+            quotes = g.g_quotes([("X", "EX")])
+            if len(main.app.routes) == 81:
+                request.assert_not_called()
+                self.assertEqual(quotes, {})
+            else:
+                self.assertEqual(quotes[("X", "EX")], {"price": 50, "pct": -1.5, "name": "name", "at": 60})

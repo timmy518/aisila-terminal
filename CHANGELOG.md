@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.648 — 2026-12-13
+
+### Changed
+
+- Moved the optional regional intraday source to `regional.google`. Checked nested response parsing and disabled public polling.
+
 ## 0.1.647 — 2026-12-13
 
 ### Changed

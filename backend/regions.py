@@ -19,7 +19,6 @@ from macro.sentiment import FEARGREED
 from markets.cache import Cache
 import csv
 import io
-import json
 import math
 import re
 import threading
@@ -31,7 +30,7 @@ from urllib.parse import quote
 from bs4 import BeautifulSoup
 from fastapi import APIRouter, HTTPException
 
-from regional.http import HTTP, get
+from regional.http import get
 from regional.memo import memo
 from regional.formats import cls, period, sign, usd
 from regional.cards import card, thin
@@ -50,6 +49,7 @@ from regional.korea.market import kr_market
 from regional.korea.performance import kr_perf
 from regional.korea.live import kr_live
 from regional.sessions import in_session, local_time
+from regional.google import g_quotes
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -61,25 +61,6 @@ router = APIRouter(prefix="/region")
 # ---- 일본·중국·유럽의 장중 값. 지수·종목은 구글 파이낸스의 일괄 조회(서버가 미국 지수 실시간에 이미 쓰는 곳, market.py의 _g_quotes), 환율은 서버의 Yahoo 시세(10초 갱신).
 # 구글이 시장마다 얼마나 늦게 주는지는 일정하지 않다. 그래서 값마다 그 값의 시각을 같이 받아, 장중인데 2분 넘게 묵은 값이면 이름 옆에 '지연 n분'을 붙인다
 # (실시간이라고 써 놓고 늦은 값을 보여 주지 않으려고). 이스트머니의 시세 창구(push2)는 몇 번 부르면 502로 막아서 쓰지 않는다 (2026-10-10 확인)
-
-# 게시용에서 웹 자동 수집 중지
-# G_URL = "https://www.google.com/finance/_/GoogleFinanceUi/data/batchexecute?rpcids=xh8wxf&hl=en"
-def g_quotes(pairs):
-    # 게시용에서 웹 자동 수집 중지
-    # """구글 파이낸스 일괄 조회: {(종목, 거래소): {price 현재가, pct 등락률(%), at 그 값의 시각(유닉스 초), name}}. 없는 종목은 빠진다"""
-    # form = {"f.req": json.dumps([[["xh8wxf", json.dumps([[[None, list(pair)] for pair in pairs], 1]), None, "generic"]]])}
-    # res = HTTP.post(G_URL, data=form, timeout=6)
-    # res.raise_for_status()
-    # body = json.loads(next(line for line in res.text.splitlines() if line.startswith("[[")))[0][2]
-    # out = {}
-    # for entry in (json.loads(body)[0] if body else []):
-    #     item = entry[0] if entry and isinstance(entry[0], list) else entry
-    #     if not item or len(item) < 12 or not item[1] or not item[5] or not isinstance(item[5][0], (int, float)): continue
-    #     at = ((item[17] if len(item) > 17 else None) or item[11] or [0])[0]  # 17: 그 가격의 시각 (11은 마지막으로 고쳐진 때)
-    #     out[tuple(item[1][:2])] = {"price": item[5][0], "pct": item[5][2] if len(item[5]) > 2 and isinstance(item[5][2], (int, float)) else None, "at": at or 0, "name": str(item[2] or "")}
-    # return out
-    return {}
-
 
 # 지역별: rows (출처의 이름표, 이름, 소수 자리, 시장, 60일 흐름을 그릴 Yahoo 종목) · static (장중 값의 출처가 없어 Yahoo 일별 종가로 두는 줄) · vol (실현 변동성을 셈할 지수)
 # · perf (자산 성적의 Yahoo 종목 → 출처의 이름표) · sectors (업종 ETF의 Yahoo 종목 → 출처의 이름표). 이름표가 (종목, 거래소)면 구글, 글이면 서버의 Yahoo 시세(환율)
