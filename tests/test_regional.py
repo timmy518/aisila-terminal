@@ -211,3 +211,19 @@ class RegionalKoreaSymbolsTests(unittest.TestCase):
         from regional.korea.symbols import KR_RT_INDEX, KR_IDX, KR_PERF
         self.assertEqual(len(set(code for code, _, _ in KR_RT_INDEX)), 4)
         self.assertTrue({sym for _, _, sym in KR_RT_INDEX if sym} <= {r[0] for r in KR_IDX} <= {r[0] for r in KR_PERF})
+
+
+class RegionalKoreaMarketTests(unittest.TestCase):
+    def test_market(self):
+        from regional.korea import market as m
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        sample = {"KOSPI": {"closePriceRaw": 3000, "fluctuationsRatioRaw": -1, "marketStatus": "OPEN"}}
+        with patch.dict(MEMO, clear=True), patch.object(m, "naver_rt", side_effect=[sample, {}]), \
+             patch.object(m, "naver_fx", return_value={"price": 1400, "ratio": 1, "at": "10:00"}), patch("builtins.print"):
+            ctx = {"px": {"^KS11": [(0, 2900)]}}
+            result = m.kr_market(ctx)
+            self.assertTrue(result["live"])
+            self.assertEqual([r["cls"] for r in result["rows"]], ["down", "up"])
+            MEMO.clear()
+            self.assertEqual(m.kr_market(ctx)["rows"][0]["value"], "2,900.00")

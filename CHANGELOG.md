@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.644 — 2026-12-13
+
+### Changed
+
+- Moved the regional Korean index panel to `regional.korea.market`. Tested live exchange rates and daily close fallback.
+
 ## 0.1.643 — 2026-12-13
 
 ### Changed
