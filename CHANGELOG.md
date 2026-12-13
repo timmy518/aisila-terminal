@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1497 — 2026-12-14
+
+### Changed
+
+- Moved open-interest-only option chains to options.interest_only. Checked partial contract construction, missing field labels and a fully unavailable chain.
+
 ## 0.1.1496 — 2026-12-14
 
 ### Changed

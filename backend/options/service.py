@@ -1,4 +1,5 @@
 """옵션 체인 조합."""
+from options.interest_only import with_interest_fallback
 from options.interest import fetch_interest
 from options.selection import choose_chain
 from options.symbols import contract_roots
@@ -10,18 +11,14 @@ from options.enrichment import _opt_fill, _opt_iv30
 from options.ny_time import _ny_ts
 from options.providers.spot import _opt_spot
 from options.quota import OPT_SRC
-from options.sessions import NY_CLOSE, _md_session
+from options.sessions import NY_CLOSE
 
 def load_stock_options(sym):
     """옵션 체인 전체 (출처 넷을 차례대로 · 빈 칸은 서로 채움 — 맨 위 설명). 지표 계산은 화면이 한다"""
     code, roots = contract_roots(sym)
     tried, base, used = choose_chain(sym, code, roots)
     occ = fetch_interest(sym, code, roots, base, tried)
-    partial = []
-    if base is None:
-        if not occ: raise RuntimeError("옵션 자료를 주는 곳이 없음: " + " · ".join(t["src"] + " " + t["why"] for t in tried))
-        base, used, partial = {"chain": {k: [k[3], 0.0, 0.0, 0.0, 0, v, None, None, None, None, None] for k, v in occ.items()}, "spot": None, "when": time.time(), "session": None, "live": False,
-                               "next": min(time.time() + 3600, _md_session()[1]), "note": "OCC 미결제약정만 — 호가·거래량·IV·그릭스 없음"}, "occ", ["호가", "거래량", "IV", "그릭스"]
+    base, used, partial = with_interest_fallback(base, used, occ, tried)
     spot = base["spot"] or _opt_spot(sym, code)
     if not spot: raise RuntimeError("기초자산 값을 받지 못함 (" + OPT_NAMES[used] + ")")
     when = base["when"] or time.time()

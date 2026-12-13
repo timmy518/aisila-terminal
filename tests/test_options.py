@@ -320,3 +320,17 @@ class OptionsInterestTests(unittest.TestCase):
             occ.side_effect=ValueError()
             self.assertIsNone(m.fetch_interest("X","X",("X",),a,tried))
             self.assertEqual(tried[-1]["state"],"fail")
+
+
+class OptionsInterestOnlyTests(unittest.TestCase):
+    def test_interest_only(self):
+        from options import interest_only as m
+        from unittest.mock import patch
+        key=("X","2031-05-12","P",95)
+        with patch.object(m.time,"time",return_value=100),patch.object(m,"_md_session",return_value=(None,300)):
+            base,name,partial=m.with_interest_fallback(None,"",{key:17},[])
+            self.assertEqual((name,base["chain"][key][5],base["next"]),("occ",17,300))
+            self.assertIn("IV",partial)
+            self.assertEqual(m.with_interest_fallback(base,"a",{},[]),(base,"a",[]))
+            with self.assertRaisesRegex(RuntimeError,"OCC"):
+                m.with_interest_fallback(None,"",{},[dict(src="OCC",why="skip")])
