@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1158 — 2026-12-14
+
+### Changed
+
+- Moved account field and session policy to `access_control.policy`. Checked account, email and host formats and the existing session policy.
+
 ## 0.1.1157 — 2026-12-14
 
 ### Changed

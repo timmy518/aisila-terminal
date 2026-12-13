@@ -27,12 +27,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 import secret_vault
 from access_control.paths import AUTH_FILE, CODE_FILE, DATA_DIR, SETTINGS_FILE
+from access_control.policy import COOKIE, DAYS, ITER, RE_HOST, RE_ID, RE_MAIL, SMTP_OF
 
-COOKIE, DAYS, ITER = "aisila_sid", 365, 310_000  # 로그인은 마지막으로 쓴 날부터 DAYS일 (2026-10-21 사용자 "로그인 유지되게" — 30일 → 365일, 쓰는 동안 하루 한 번 늘림)
-OPEN = ("/login", "/auth/")  # 로그인 없이 닿는 주소의 앞머리
-RE_ID = re.compile(r"^[A-Za-z0-9_.@-]{3,32}$")
-RE_MAIL, RE_HOST = re.compile(r"^[^@\s]{1,64}@[A-Za-z0-9.-]{1,250}\.[A-Za-z]{2,}$"), re.compile(r"^[A-Za-z0-9.-]{1,255}$")
-SMTP_OF = {"gmail.com": ("smtp.gmail.com", 587), "naver.com": ("smtp.naver.com", 587), "daum.net": ("smtp.daum.net", 465), "hanmail.net": ("smtp.daum.net", 465), "kakao.com": ("smtp.kakao.com", 465)}  # 보내는 주소의 뒷부분 -> 메일 서버와 포트
 LOCK = threading.Lock()
 FAILS, MAILS, TESTS, RESET = {}, [], [], {}  # 틀린 로그인: 주소 -> [시각…] · 보낸 확인 메일의 시각들 · 보낸 시험 메일의 시각들 · 지금 살아 있는 재설정 코드
 SEEN = {"stamp": None, "text": "{}"}  # auth.json을 요청마다 다시 읽지 않게 (바뀐 때만)
