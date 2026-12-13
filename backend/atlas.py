@@ -54,6 +54,7 @@ from monitoring.datasets.countries import build_countries, build_countries_poly
 from monitoring.datasets.places import build_places
 from monitoring.datasets.airports import build_airports
 from monitoring.datasets.plants import build_plants
+from monitoring.datasets.ports import build_ports
 router = APIRouter(prefix="/atlas")
 from monitoring.paths import ASSET_DIR, SET_DIR
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
@@ -61,14 +62,6 @@ KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 �
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
         "kma_key": "한국 기상특보 (기상청 API허브)", "seoul_key": "서울 돌발 정보 (서울 열린데이터광장 TOPIS)", "vworld_key": "대한민국 지도 (브이월드)",
         "ioc_slsmf_key": "쓰나미 감시 — 동아시아 해안 조위계 (IOC 해수면 감시 · 2026-10-27 연결, ioc_tide.py)"}
-def build_ports():
-    def deg(text):
-        m = re.match(r"(\d+)\D+(\d+)\D+(\d+)?\D*([NSEW])", text or "")
-        return round((int(m.group(1)) + int(m.group(2)) / 60 + int(m.group(3) or 0) / 3600) * (-1 if m.group(4) in "SW" else 1), 4) if m else None
-    rows = [[deg(p.get("longitude")), deg(p.get("latitude")), p.get("portName") or "", p.get("countryName") or "", p.get("harborSize") or ""] for p in fetch("https://msi.nga.mil/api/publications/world-port-index?output=json", timeout=120).json()["ports"]]
-    return table(["lon", "lat", "name", "country", "size"], [r for r in rows if r[0] is not None and r[1] is not None])
-
-
 def build_cables():
     # 게시용에서는 웹 지도 내부 자료를 수집하지 않습니다.
     return {"type": "FeatureCollection", "features": []}

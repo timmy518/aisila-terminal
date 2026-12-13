@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.707 — 2026-12-13
+
+### Changed
+
+- Moved the port catalog to `monitoring.datasets.ports`. Checked southern and western coordinates in degrees, minutes and seconds.
+
 ## 0.1.706 — 2026-12-13
 
 ### Changed

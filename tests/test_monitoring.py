@@ -201,3 +201,12 @@ class MonitoringDatasetsPlantsTests(unittest.TestCase):
             query.return_value.content = (b"longitude,latitude,name,primary_fuel,capacity_mw,country_long\n"
                 b"1.2344,4.5678,Example,Wind,10.8,ZZ\n0,,Other,Wind,,ZZ")
             self.assertEqual(plants.build_plants()["rows"], [[1.234, 4.568, "Example", "Wind", 11, "ZZ"]])
+
+
+class MonitoringDatasetsPortsTests(unittest.TestCase):
+    def test_ports(self):
+        from monitoring.datasets import ports
+        from unittest.mock import patch
+        with patch.object(ports, "fetch") as query:
+            query.return_value.json.return_value = {"ports": [{"longitude": "2-30-00W", "latitude": "1-15-00S"}, {}]}
+            self.assertEqual(ports.build_ports()["rows"][0][:2], [-2.5, -1.25])
