@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1244 — 2026-12-14
+
+### Changed
+
+- Moved KMA dust and UV requests to `weather_kr.sources.environment`. Checked fallback station tables and the time arguments used by each observation.
+
 ## 0.1.1243 — 2026-12-14
 
 ### Changed

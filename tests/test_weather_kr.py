@@ -525,3 +525,16 @@ class WeatherKrSourcesRoadsTests(unittest.TestCase):
             path,params,tag=source.call_args.args
             self.assertTrue(path.endswith("road_stn_obs.php"))
             self.assertEqual((params["mode"],params["tm1"][-1],tag),("3","0","road"))
+
+
+class WeatherKrSourcesEnvironmentTests(unittest.TestCase):
+    def test_environment(self):
+        from weather_kr.sources import environment as m
+        from unittest.mock import patch
+        with patch.object(m,"hub_text",return_value="") as source,patch.object(m,"stations",return_value={}) as lookup:
+            m.make_pm10()
+            m.make_uv()
+            self.assertEqual([c.args[0] for c in lookup.call_args_list],["SFC","AWS","UV","SFC","AWS"])
+            first,second=source.call_args_list
+            self.assertEqual(set(first.args[1]),{"tm1","tm2"})
+            self.assertTrue(second.args[1]["tm"].endswith("00"))
