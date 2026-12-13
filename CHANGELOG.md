@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.989 — 2026-12-13
+
+### Changed
+
+- Moved relay availability checks to `relay.availability`. Covered initial inactivity, the grace window and a recently reopened connection.
+
 ## 0.1.988 — 2026-12-13
 
 ### Changed

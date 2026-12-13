@@ -63,3 +63,17 @@ class RelayLimitsTests(unittest.TestCase):
         from relay import limits as l
         self.assertEqual((l.PER_CONN, l.IDLE, l.MAX_SYMS), (100, 60, 900))
         self.assertEqual((l.GOOGLE_EVERY, l.GOOGLE_AFTER, l.GOOGLE_PAIRS), (5, 20, 300))
+
+
+class RelayAvailabilityTests(unittest.TestCase):
+    def test_availability(self):
+        from relay import availability as a
+        from unittest.mock import patch
+        with patch.dict(a.STATE, started=0, open_at=0), patch.object(a.time, "time", return_value=100):
+            self.assertFalse(a.yahoo_down())
+            a.STATE["started"] = 80
+            self.assertFalse(a.yahoo_down())
+            a.STATE["started"] -= 1
+            self.assertTrue(a.yahoo_down())
+            a.STATE["open_at"] = 98
+            self.assertFalse(a.yahoo_down())
