@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.533 — 2026-12-13
+
+### Changed
+
+- Moved atlas navigation styles to ui/atlas/regions.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.532 — 2026-12-13
 
 ### Changed

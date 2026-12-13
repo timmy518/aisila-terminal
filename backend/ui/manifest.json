@@ -274,5 +274,9 @@
     "lab_formula2/performance.js",
     "lab_formula2/technical.js",
     "lab_formula2/bonds.js"
+  ],
+  "atlas_assets/atlas.css": [
+    "atlas/entry.css",
+    "atlas/regions.css"
   ]
 }
