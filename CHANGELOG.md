@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1376 — 2026-12-14
+
+### Changed
+
+- Moved JMA tsunami warning codes to `coastal.japan.codes`. Checked bulletin classification, East Sea zone identifiers and text normalization.
+
 ## 0.1.1375 — 2026-12-14
 
 ### Changed

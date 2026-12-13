@@ -735,3 +735,15 @@ class CoastalJapanStateTests(unittest.TestCase):
         with m.LOCK:
             self.assertIn("state",m.CACHE)
             self.assertIsNot(m.DETAIL,m.CACHE)
+
+
+class CoastalJapanCodesTests(unittest.TestCase):
+    def test_codes(self):
+        from coastal.japan import codes as m
+        import jp_tsunami
+        self.assertTrue(m.WARN.issubset(m.KIND))
+        self.assertNotIn("71",m.WARN)
+        self.assertIs(jp_tsunami.EAST_SEA,m.EAST_SEA)
+        self.assertIn("110",m.EAST_SEA)
+        self.assertEqual(m.ko("欠測"),"결측")
+        self.assertEqual(m.ko("sample"),"sample")

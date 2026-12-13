@@ -22,19 +22,9 @@ from fastapi import APIRouter
 from coastal.japan.areas import areas
 from coastal.japan.client import HTTP, TSU_DATA, TSU_LIST
 from coastal.japan.state import CACHE, DETAIL, LOCK
+from coastal.japan.codes import COND_KO, EAST_SEA, INIT_KO, KIND, WARN, ko
 
 router = APIRouter(prefix="/jp/quake")
-# 쓰나미 경보 등 종류 코드 (기상청 防災情報XML 코드표) → (한국어, 세기 순위, 색)
-KIND = {"52": ("대형 쓰나미 경보", 4, "#c800ff"), "53": ("대형 쓰나미 경보", 4, "#c800ff"), "51": ("쓰나미 경보", 3, "#ff2800"), "62": ("쓰나미 주의보", 2, "#faf500"),
-        "71": ("쓰나미 예보 (해수면 변동)", 1, "#3fa9f5"), "72": ("쓰나미 예보 (해수면 변동)", 1, "#3fa9f5"), "73": ("쓰나미 예보 (해수면 변동)", 1, "#3fa9f5")}
-WARN = {"52", "53", "51", "62"}  # 자동 확대하는 종류 (예보는 옮기지 않는다)
-# 동해(日本海)·대한해협 쪽 예보구역 — 한국 동해안·남해안에 닿을 수 있는 쪽 (1983·1993 동해 지진해일은 일본 쪽 발생 뒤 1시간 20분~1시간 40분 뒤 울릉도·동해안) — 한국 탭이 쓴다 (2026-10-27)
-EAST_SEA = {"110", "111", "200", "230", "240", "340", "341", "350", "360", "361", "370", "500", "520", "540", "550", "551", "700", "711", "720", "730", "731"}
-COND_KO = {"津波到達中と推測": "도달 중으로 추정", "第１波の到達を確認": "1파 도달 확인", "第1波の到達を確認": "1파 도달 확인", "ただちに津波来襲と予測": "곧 도달 예측",
-           "巨大": "거대", "高い": "높음", "観測中": "관측 중", "上昇中": "오르는 중", "欠測": "결측", "微弱": "미약", "推定中": "어림 중", "早いところでは既に津波到達と推定": "이미 도달로 추정"}
-INIT_KO = {"押し": "밀물(押し)", "引き": "썰물(引き)"}
-
-
 def items(x): return x if isinstance(x, list) else [x] if isinstance(x, dict) else []
 
 
@@ -51,9 +41,6 @@ def txt(v):
 def epoch(s):
     try: return int(datetime.fromisoformat(str(s)).timestamp())
     except (TypeError, ValueError): return None
-
-
-def ko(s): return COND_KO.get(s, s)
 
 
 def height_text(h):
