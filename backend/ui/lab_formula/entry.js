@@ -24,6 +24,7 @@
 /* @include lab_formula/reference.js */
 /* @include lab_formula/normalization.js */
 /* @include lab_formula/arithmetic.js */
+/* @include lab_formula/editing.js */
 /* @include lab_formula/transforms.js */
 /* @include lab_formula/rolling.js */
 /* @include lab_formula/correlation.js */

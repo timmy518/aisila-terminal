@@ -1,9 +1,3 @@
-    def('lag', '시차', C2, 'n칸 늦춘다 (n칸 전의 값을 오늘 자리에). 음수면 앞당긴다', ['s:자료', 'n:칸=1'], 'series', (s, n) => { n = Math.round(n); return mk(s.t, s.v.map((_, i) => (i - n >= 0 && i - n < s.v.length ? s.v[i - n] : NaN)), s); });
-    def('shift', '날짜이동', C2, '날짜를 통째로 며칠 옮긴다 (양수면 뒤로)', ['s:자료', 'n:일수'], 'series', (s, n) => mk(s.t.map((d) => d + Math.round(n)), s.v.slice(), s));
-    def('slice', '구간', C2, '시작일부터 끝일까지만 남긴다', ['s:자료', 't:시작?', 't:끝?'], 'series', (s, a, b) => { const lo = a ? toDay(a) : -Infinity, hi = b ? toDay(b) : Infinity, keep = s.t.map((d, i) => i).filter((i) => s.t[i] >= lo && s.t[i] <= hi); const o = mk(keep.map((i) => s.t[i]), keep.map((i) => s.v[i]), s); ['o', 'h', 'l'].forEach((k) => { if (s[k]) o[k] = keep.map((i) => s[k][i]); }); return o; });
-    def('clip', '자르기', C2, '아래·위 한계를 넘는 값을 한계값으로', ['s:자료', 'n:아래', 'n:위'], 'series', (s, lo, hi) => map(s, (v) => Math.min(hi, Math.max(lo, v))));
-    def('winsor', '이상값자르기', C2, '양쪽 끝 p 비율의 값을 그 경계값으로', ['s:자료', 'n:p=0.01'], 'series', (s, p) => { const a = vals(s), lo = quantile(a, p), hi = quantile(a, 1 - p); return map(s, (v) => Math.min(hi, Math.max(lo, v))); });
-    def('fill', '빈값채우기', C2, '빈칸을 바로 앞의 값으로', ['s:자료'], 'series', (s) => { let lastv = NaN; return mk(s.t, s.v.map((v) => (ok(v) ? (lastv = v) : lastv)), s); });
     def('resample', '주기변환', C2, "주기를 바꾼다: 'W' 주, 'M' 월, 'Q' 분기, 'A' 연. 방법: 'last' 마지막, 'mean' 평균, 'sum' 합, 'first', 'max', 'min'", ['s:자료', 't:주기=M', 't:방법=last'], 'series', (s, to, how) => resample(s, String(to).toUpperCase(), how));
     def('yoy', '전년비', C2, '1년 전 대비 변화율 (%)', ['s:자료'], 'series', (s) => agoChange(s, 365));
     def('qoq', '전분기비', C2, '3개월 전 대비 변화율 (%)', ['s:자료'], 'series', (s) => agoChange(s, 91));
