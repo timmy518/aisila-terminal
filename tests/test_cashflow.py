@@ -210,7 +210,7 @@ class CashflowUsTests(unittest.TestCase):
         from unittest.mock import patch
         import main
         with patch.object(us, "_polygon_key", return_value="") as key, patch.object(us, "get_robust_session") as factory, \
-             patch.object(us, "yahoo_price_and_dividend", return_value=(10, 0)) as chart, patch.object(us.yf, "Ticker") as ticker, \
+             patch.object(us, "yahoo_price_and_dividend", return_value=(10, 0)) as chart, patch("yfinance.Ticker") as ticker, \
              patch.object(us, "annual_dividend", return_value=5), patch.object(us, "previous_close", return_value=15):
             self.assertEqual(us.get_stock_data_us(" abc.b "), (10, 0))
             chart.assert_called_once_with("ABC-B")
@@ -306,3 +306,18 @@ class CashflowUsHistoryTests(unittest.TestCase):
             self.assertEqual(history_fallback("Z",0,0),7)
             query.side_effect=OSError("offline")
             self.assertEqual(history_fallback("W",0,0),0)
+
+
+class CashflowLastPriceTests(unittest.TestCase):
+    def test_last_price(self):
+        from cashflow.last_price import fill_last_price
+        from unittest.mock import patch
+        with patch("yfinance.Ticker") as query:
+            self.assertEqual(fill_last_price("X",20),20)
+            query.assert_not_called()
+            query.return_value.fast_info={"lastPrice":"30"}
+            self.assertEqual(fill_last_price("X",0),30)
+            query.return_value.fast_info={}
+            self.assertEqual(fill_last_price("X",0),0)
+            query.side_effect=OSError("offline")
+            self.assertEqual(fill_last_price("X",0),0)

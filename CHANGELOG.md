@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1587 — 2026-12-14
+
+### Changed
+
+- Moved the US last trade fallback to cashflow.last_price. Checked prior prices, missing data and connection failures.
+
 ## 0.1.1586 — 2026-12-14
 
 ### Changed

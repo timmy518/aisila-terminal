@@ -1,6 +1,6 @@
 """미국 주식 조회 순서."""
+from cashflow.last_price import fill_last_price
 from cashflow.us_history import history_fallback
-import yfinance as yf
 # from bs4 import BeautifulSoup
 
 from cashflow.http import get_robust_session
@@ -27,10 +27,7 @@ def get_stock_data_us(ticker: str) -> tuple:
 #             if streamer and streamer.get('value'): price = float(streamer['value'])
 #         except: pass
 
-    if price == 0.0:
-        try: price = float(yf.Ticker(ticker).fast_info.get('lastPrice', 0.0))
-        except: pass
-
+    price = fill_last_price(ticker, price)
     if poly_key:
         div = annual_dividend(session, ticker, poly_key)
     if div == 0.0: div = chart_div
