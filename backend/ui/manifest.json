@@ -227,6 +227,7 @@
     "lab/periods.js",
     "lab/similarity.js",
     "lab/comparison.js",
-    "lab/compare_panel.js"
+    "lab/compare_panel.js",
+    "lab/start.js"
   ]
 }
