@@ -218,3 +218,22 @@ class ClaudeTranslationSelectionTests(unittest.TestCase):
         self.assertEqual(split_mixed(*args),([2],[0,1,3]))
         conf["claude_sonnet_market"]=False
         self.assertEqual(split_mixed(*args),([1,2],[0,3]))
+
+
+class ClaudeTranslationSingleTests(unittest.TestCase):
+    def test_single(self):
+        from claude_translation import single as h
+        from unittest.mock import patch
+        failed = set()
+        args = (["one","two"],{"claude_haiku_langs":["en"]},{"one":"en","two":"fr"},"","sample",failed)
+        with patch.dict(h.U,to_next=0),patch.object(h,"_ask",side_effect=[["소식"],["소식","bad"],OSError()]) as ask,patch.object(h,"record_retry"):
+            self.assertEqual(h._translate_haiku(*args),["소식",None])
+            self.assertFalse(failed)
+            self.assertEqual(ask.call_args.args[2],["one"])
+            self.assertEqual(h._translate_haiku(*args,only=True),["소식",None])
+            self.assertEqual(failed,{1})
+            failed.clear()
+            with self.assertRaises(OSError):
+                h._translate_haiku(*args,only=True)
+            self.assertFalse(failed)
+            self.assertEqual(h.U["to_next"],1)

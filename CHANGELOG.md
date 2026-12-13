@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1118 — 2026-12-14
+
+### Changed
+
+- Moved single-model headline translation to `claude_translation.single`. Tested allowed languages, exclusive mode and the distinction between transient and validation failures.
+
 ## 0.1.1117 — 2026-12-14
 
 ### Changed
