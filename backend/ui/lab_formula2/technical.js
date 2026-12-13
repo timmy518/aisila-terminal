@@ -1,7 +1,3 @@
-    const ema = (s, n) => { const k = 2 / (n + 1); let e = NaN; return map(s, (v) => (e = ok(e) ? v * k + e * (1 - k) : v)); };
-    def('macd', 'MACD', C9, 'MACD 선 (짧은 지수이동평균 − 긴 지수이동평균)', ['s:가격', 'n:짧게=12', 'n:길게=26'], 'series', (s, a, b) => { const x = ema(s, a), y = ema(s, b); return mk(s.t, x.v.map((v, i) => (ok(v) && ok(y.v[i]) ? v - y.v[i] : NaN)), s); });
-    def('macdsig', 'MACD신호', C9, 'MACD 선의 지수이동평균 (신호선)', ['s:가격', 'n:짧게=12', 'n:길게=26', 'n:신호=9'], 'series', (s, a, b, c) => { const x = ema(s, a), y = ema(s, b); return ema(mk(s.t, x.v.map((v, i) => (ok(v) && ok(y.v[i]) ? v - y.v[i] : NaN)), s), c); });
-    def('macdhist', 'MACD히스토그램', C9, 'MACD 선 − 신호선', ['s:가격', 'n:짧게=12', 'n:길게=26', 'n:신호=9'], 'series', (s, a, b, c) => { const x = ema(s, a), y = ema(s, b), m = mk(s.t, x.v.map((v, i) => (ok(v) && ok(y.v[i]) ? v - y.v[i] : NaN)), s), sig = ema(m, c); return mk(s.t, m.v.map((v, i) => (ok(v) && ok(sig.v[i]) ? v - sig.v[i] : NaN)), s); });
     def('bbu', '볼린저상단', C9, '이동평균 + k × 이동표준편차', ['s:가격', 'n:창=20', 'n:k=2'], 'series', (s, n, k) => roll(s, n, (w) => mean(w) + k * sd(w)));
     def('bbl', '볼린저하단', C9, '이동평균 − k × 이동표준편차', ['s:가격', 'n:창=20', 'n:k=2'], 'series', (s, n, k) => roll(s, n, (w) => mean(w) - k * sd(w)));
     def('bbw', '볼린저폭', C9, '(상단 − 하단) ÷ 이동평균 (%)', ['s:가격', 'n:창=20', 'n:k=2'], 'series', (s, n, k) => roll(s, n, (w) => 2 * k * sd(w) / mean(w) * 100));
