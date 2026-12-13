@@ -68,3 +68,31 @@ class SeismicRowsTests(unittest.TestCase):
             row,=m.report_rows(data)
             self.assertEqual(row[8],"도쿄 5강 · 홋카이도 2")
             self.assertEqual(row[5],10)
+
+
+class SeismicMonitorTimesTests(unittest.TestCase):
+    def test_times(self):
+        if not _monitor_code(self, "times"):
+            return
+        from seismic.monitor.times import stamp,parse
+        import jp_quake
+        from datetime import timedelta
+        t=parse("20250301000000")
+        self.assertEqual(t.utcoffset(),timedelta(hours=9))
+        self.assertEqual(stamp(t-timedelta(seconds=1)),"20250228235959")
+        self.assertIs(jp_quake.parse,parse)
+        with self.assertRaises(ValueError):
+            parse("20250230000000")
+
+
+def _monitor_code(case, name):
+    """공개판의 강진 모니터 모듈에 실행 가능한 문장이 남으면 실패한다."""
+    import ast
+    from pathlib import Path
+    import main
+    if len(main.app.routes) == 81:
+        path = Path(main.__file__).parent / "seismic" / "monitor" / (name + ".py")
+        case.assertFalse(ast.parse(path.read_text(encoding="utf-8")).body, name)
+        return False
+    case.assertEqual(len(main.app.routes), 86)
+    return True

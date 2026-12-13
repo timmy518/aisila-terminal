@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1405 — 2026-12-14
+
+### Changed
+
+- Moved strong motion timestamps to `seismic.monitor.times`. Checked local midnight and verified that the public module has no executable statements.
+
 ## 0.1.1404 — 2026-12-14
 
 ### Changed

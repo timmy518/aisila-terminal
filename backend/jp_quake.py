@@ -16,17 +16,17 @@ LAYERS = {"jp_jma": layer_jma}
 # import threading
 # import time
 # from collections import deque
-# from datetime import datetime, timedelta, timezone
+# from datetime import datetime, timedelta
 
 # import requests
 # from fastapi import APIRouter, HTTPException
 # from fastapi.responses import Response
 # from seismic.labels import PREF_KO, SHINDO_KO
 # from seismic.reports import layer_jma
+# from seismic.monitor.times import JST, parse, stamp
 
 # router = APIRouter(prefix="/jp/quake")
 # KMONI = "http://www.kmoni.bosai.go.jp"
-# JST = timezone(timedelta(hours=9))
 # HTTP = requests.Session()
 # HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)"})
 # IMG = {"rt": "/data/map_img/RealTimeImg/jma_s/{d}/{t}.jma_s.gif", "ps": "/data/map_img/PSWaveImg/eew/{d}/{t}.eew.gif", "est": "/data/map_img/EstShindoImg/eew/{d}/{t}.eew.gif"}
@@ -61,10 +61,6 @@ LAYERS = {"jp_jma": layer_jma}
 #         except Exception as e: raise RuntimeError(f"강진 모니터에 닿지 못했습니다 ({type(e).__name__})") from None
 #         finally: LAST["at"] = time.time()
 #     return res
-
-
-# def stamp(dt): return dt.strftime("%Y%m%d%H%M%S")
-# def parse(t): return datetime.strptime(t, "%Y%m%d%H%M%S").replace(tzinfo=JST)
 
 
 # def now_t():
