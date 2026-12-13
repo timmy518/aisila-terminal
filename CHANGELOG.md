@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1173 — 2026-12-14
+
+### Changed
+
+- Moved account email delivery to `access_control.mail_delivery`. Verified both connection modes and missing settings using mocked mail transports.
+
 ## 0.1.1172 — 2026-12-14
 
 ### Changed

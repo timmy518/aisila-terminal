@@ -204,3 +204,22 @@ class AccessControlMailErrorsTests(unittest.TestCase):
         self.assertEqual(m.masked("no-address"),"")
         message=m.refused({"host":"smtp.gmail.com"},SMTPAuthenticationError(534,b"sign-in rejected"))
         self.assertIn("앱 비밀번호",message)
+
+
+class AccessControlMailDeliveryTests(unittest.TestCase):
+    def test_mail_delivery(self):
+        from access_control import mail_delivery as m
+        from unittest.mock import patch
+        from secrets import token_hex
+        cfg={"host":"example.com","user":"test@example.com","to":"test@example.com","pass":token_hex(4),"port":587}
+        with patch.object(m,"mail_conf",return_value=cfg),patch.object(m.smtplib,"SMTP") as relay,patch.object(m.smtplib,"SMTP_SSL") as ssl:
+            self.assertEqual(m.send_mail("sample","test"),"")
+            receiver=relay.return_value.__enter__.return_value
+            receiver.starttls.assert_called_once()
+            receiver.send_message.assert_called_once()
+            cfg["port"]=465
+            self.assertEqual(m.send_mail("sample","test"),"")
+            ssl.return_value.__enter__.return_value.send_message.assert_called_once()
+            cfg["user"]=""
+            self.assertTrue(m.send_mail("sample","test"))
+            self.assertEqual((relay.call_count,ssl.call_count),(1,1))
