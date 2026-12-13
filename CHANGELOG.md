@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.422 — 2026-12-13
+
+### Changed
+
+- Moved vault key initialization to `vault_store.initialize`. Verified that initialization refuses to overwrite an existing temporary key.
+
 ## 0.1.421 — 2026-12-13
 
 ### Changed

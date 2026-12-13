@@ -168,3 +168,29 @@ class VaultStoreAtomicTests(unittest.TestCase):
                         _atomic_write_json(str(store),{"new":True})
                 self.assertEqual(json.loads(store.read_text(encoding="utf-8")),{"dummy":"임시"})
                 self.assertEqual(list(store.parent.iterdir()),[store])
+
+
+class VaultStoreInitializeTests(unittest.TestCase):
+    def test_initialize(self):
+        import secret_vault as v
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import os
+        with TemporaryDirectory() as tmp:
+            master = Path(tmp)/"scratch.key"
+            store = Path(tmp)/"scratch.json"
+            with patch.dict(os.environ,AISILA_MASTER_KEY_FILE=str(master),AISILA_VAULT_FILE=str(store)):
+                self.assertEqual(Path(v.master_key_path()),master)
+                self.assertEqual(Path(v.vault_path()),store)
+                v.clear_cache()
+                self.addCleanup(v.clear_cache)
+                from vault_store.initialize import init_master_key
+                kid=init_master_key()
+                self.assertTrue(master.is_file())
+                before=master.read_bytes()
+                with self.assertRaises(v.VaultError):
+                    init_master_key()
+                self.assertTrue(master.read_bytes()==before)
+                self.assertEqual(v.status()["key_id"],kid)
+                self.assertFalse(store.exists())
