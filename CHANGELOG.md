@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1231 — 2026-12-14
+
+### Changed
+
+- Moved KMA domestic ship observation parsing to `weather_kr.observations.ships`. Checked newest observation per ship and exclusion of unknown locations.
+
 ## 0.1.1230 — 2026-12-14
 
 ### Changed

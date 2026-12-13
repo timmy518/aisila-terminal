@@ -376,3 +376,13 @@ class WeatherKrObservationsSeaTests(unittest.TestCase):
         row,=result["rows"]
         self.assertEqual(row[3:9],["해양기상부이",10,2.1,6,270,90])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsShipsTests(unittest.TestCase):
+    def test_ships(self):
+        from weather_kr.observations import ships as m
+        line="202501011200 50 127 35 270 8 2 4 0 -2 0 0 0 0 55 1011 1 12 0 2"
+        result=m.parse_kship(line+"\n"+line.replace("1200","1100").replace("127","124")+"\n"+line.replace("50 127 35","51 0 0"))
+        row,=result["rows"]
+        self.assertEqual(row[:5],[127,35,"관측 선박 50",-2,55])
+        self.assertEqual(len(row),len(result["cols"]))
