@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1532 — 2026-12-14
+
+### Changed
+
+- Moved valuation and dividend fields to research.valuation_fields. Verified valuation, earnings, revenue and dividend mapping with missing data.
+
 ## 0.1.1531 — 2026-12-14
 
 ### Changed

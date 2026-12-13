@@ -1,4 +1,5 @@
 """종목별 재무·시세 요약."""
+from research.valuation_fields import valuation_fields
 from research.quote_fields import quote_fields
 from research.korean_quote import korean_quote
 from research.session_label import session_label
@@ -33,9 +34,7 @@ def load_stock_summary(sym):
         "exchange": price.get("exchangeName"), "type": price.get("quoteType"), "currency": price.get("currency"), "state": state,
         "sector": prof.get("sector"), "industry": prof.get("industry"),
         **quote_fields(price, detail, ext),
-        "pe": _raw(detail, "trailingPE"), "forwardPe": _raw(detail, "forwardPE"), "eps": _raw(stats, "trailingEps"), "epsGrowth": _raw(fin, "earningsGrowth"),
-        "revenue": _raw(fin, "totalRevenue"), "revenueGrowth": _raw(fin, "revenueGrowth"), "dividendYield": _raw(detail, "dividendYield"), "dividendRate": _raw(detail, "dividendRate"),
-        "beta": _raw(detail, "beta"), "floatShares": _raw(stats, "floatShares"),
+        **valuation_fields(detail, stats, fin),
         "short": {"pctFloat": _raw(stats, "shortPercentOfFloat"), "shares": _raw(stats, "sharesShort"), "prior": _raw(stats, "sharesShortPriorMonth"),
                   "days": _raw(stats, "shortRatio"), "date": _raw(stats, "dateShortInterest")},
         "quarters": quarters, "years": years, "earningsDate": _raw({"d": dates[0]}, "d") if dates else None,

@@ -616,3 +616,12 @@ class ResearchQuoteFieldsTests(unittest.TestCase):
         self.assertEqual([data[k] for k in ("price","pct","extPct","volume","avgVolume","marketCap")],[55,25,-15,42,88,770])
         self.assertIsNone(quote_fields({},{},"")["extPct"])
         self.assertEqual(quote_fields({},{},"")["pct"],0)
+
+
+class ResearchValuationFieldsTests(unittest.TestCase):
+    def test_valuation_fields(self):
+        from research.valuation_fields import valuation_fields
+        data=valuation_fields({"trailingPE":7,"dividendYield":{"raw":0.03}},{"trailingEps":1.1},{"totalRevenue":{"raw":60}})
+        self.assertEqual((data["pe"],data["eps"],data["revenue"],data["dividendYield"]),(7,1.1,60,0.03))
+        self.assertIsNone(data["revenueGrowth"])
+        self.assertEqual(len(data),10)
