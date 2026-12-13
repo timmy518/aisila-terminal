@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.669 — 2026-12-13
+
+### Changed
+
+- Moved European macro indicators to `regional.europe.indicators`. Checked partial availability and the fallback euro area aggregate.
+
 ## 0.1.668 — 2026-12-13
 
 ### Changed

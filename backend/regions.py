@@ -14,7 +14,6 @@
 한국·유럽·홍콩의 변동성 지수(VKOSPI는 KRX가 로그인을 요구, VSTOXX·VHSI는 Yahoo에 없음), 닛케이 VI(닛케이가 자료의 재배포를 금한다고 적어 둠).
 변동성 지수가 없는 곳은 지수의 최근 20일 실현 변동성을 대신 보여 준다.
 """
-from macro.fred import fred_series
 from macro.sentiment import FEARGREED
 from markets.cache import Cache
 import math
@@ -30,11 +29,10 @@ from fastapi import APIRouter, HTTPException
 from regional.http import get
 from regional.memo import memo
 from regional.formats import cls, sign, usd
-from regional.cards import card, thin
+from regional.cards import thin
 from regional.closes import closes
 from regional.performance import sector_panel
 from regional.calendar_time import KST
-from regional.growth import yoy
 from regional.korea.rates import kr_curve, kr_rate_rows
 from regional.korea.indicators import kr_cards
 from regional.korea.flows import kr_flow
@@ -53,9 +51,8 @@ from regional.japan.rates import jp_curve, jp_rate_rows
 from regional.japan.indicators import jp_cards
 from regional.china.indicators import cn_cards
 from regional.china.rates import cn_curve, cn_rate_rows
-from regional.europe.ecb import ecb
-from regional.europe.eurostat import eurostat
 from regional.europe.rates import eu_curve, eu_rate_rows
+from regional.europe.indicators import eu_cards
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -73,31 +70,6 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 중국: 이스트머니(지표·국채 금리) + Yahoo
 
 # ---------------------------------------------------------------- 유럽: 유럽중앙은행(금리 곡선·정책금리·자산·스트레스) + Eurostat(실업률·성장률) + FRED(물가) + Yahoo
-
-def eu_cards(ctx):
-    def load():
-        items = []
-        def add(name, fn):
-            try: items.append(fn())
-            except Exception as e: print(f"[regions] 유럽 {name} 실패: {type(e).__name__}")
-        add("예금금리", lambda: card("예금금리 (정책금리)", thin(next(iter(ecb("FM/D.U2.EUR.4F.KR.DFR.LEV", 400).values())), 20), "{:.2f}%".format, "유럽중앙은행 예금금리(DFR)", prev=False))
-        def hicp():
-            idx = fred_series(["CP0000EZ19M086NEST"], (datetime.now(timezone.utc) - timedelta(days=1500)).strftime("%Y-%m-%d"))["CP0000EZ19M086NEST"]
-            return card("소비자물가 상승률", yoy([(d[:7].replace("-", ""), v) for d, v in idx]), "{:.1f}%".format, "유로존 HICP, 전년 같은 달 대비 (FRED의 지수로 계산)")
-        add("물가", hicp)
-        add("실업률", lambda: card("실업률", eurostat("une_rt_m", "geo=EA21&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT&lastTimePeriod=36"), "{:.1f}%".format, "유로존, 계절조정 (Eurostat)"))
-        def gdp():
-            for geo in ("EA21", "EA20"):
-                pts = eurostat("namq_10_gdp", f"geo={geo}&unit=CLV_PCH_PRE&s_adj=SCA&na_item=B1GQ&lastTimePeriod=12")
-                if pts: return card("경제성장률", pts, lambda v: sign(v, 1, "%"), "유로존 실질 GDP, 전기 대비 (Eurostat)")
-            raise RuntimeError("자료 없음")
-        add("성장률", gdp)
-        add("자산", lambda: card("유럽중앙은행 자산", next(iter(ecb("ILM/W.U2.C.T000000.Z5.Z01", 160).values())), lambda v: f"{v / 1e6:,.2f}조 유로", "유로시스템 총자산 (주간)"))
-        add("스트레스", lambda: card("금융 스트레스 지수", thin(next(iter(ecb("CISS/D.U2.Z0Z.4F.EC.SS_CIN.IDX", 260).values())), 5), "{:.3f}".format, "CISS. 0~1, 높을수록 금융시장 불안이 크다 (유럽중앙은행)", prev=False))
-        if not [x for x in items if x]: raise RuntimeError("지표를 받지 못함")
-        return [x for x in items if x]
-    return {"kind": "cards", "sub": "유럽중앙은행 · Eurostat · FRED", "items": memo("eu_cards", 3 * 3600, load)}
-
 
 # ---------------------------------------------------------------- 크립토
 

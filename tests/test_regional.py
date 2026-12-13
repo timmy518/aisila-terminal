@@ -533,3 +533,16 @@ class RegionalEuropeRatesTests(unittest.TestCase):
         with patch.object(r, "eu_yields", return_value={k: [("2025-02-02", n)] for n, k in enumerate(r.EU_CURVE)}):
             self.assertEqual(len(r.eu_curve({})["points"]), 6)
             self.assertEqual(r.eu_rate_rows({})["rows"][-1]["value"], "+2.00%p")
+
+
+class RegionalEuropeIndicatorsTests(unittest.TestCase):
+    def test_indicators(self):
+        from regional.europe import indicators as i
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(i, "ecb", side_effect=RuntimeError), \
+             patch.object(i, "eurostat", side_effect=[[("2025-02", 5)], [], [("2025Q1", 1.1)]]) as stats, \
+             patch.object(i, "fred_series", return_value={"CP0000EZ19M086NEST": [("2024-01", 100), ("2025-01", 103)]}), \
+             patch("builtins.print"):
+            self.assertEqual([r["value"] for r in i.eu_cards({})["items"]], ["3.0%", "5.0%", "+1.1%"])
+            self.assertIn("EA20", stats.call_args.args[1])
