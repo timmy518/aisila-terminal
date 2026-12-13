@@ -356,6 +356,7 @@
     "atlas_quake/dialog.js",
     "atlas_quake/lifecycle.js",
     "atlas_quake/current.js",
-    "atlas_quake/reports.js"
+    "atlas_quake/reports.js",
+    "atlas_quake/events.js"
   ]
 }
