@@ -10,7 +10,6 @@
         chart.onHover = onHover;
         chips('lab-period', [['1', '1년'], ['3', '3년'], ['5', '5년'], ['10', '10년'], ['0', '전체']], '0', (v) => setPeriod(Number(v)));
         renderSideTabs();
-        const loadCatalog = () => getJSON('/api/mkt/lab/catalog').then((c) => { catalog = c; renderCatalog(); }).catch(() => { msg = '자료 목록을 받지 못했습니다'; renderCatalog(); });
         renderCatalog(); loadCatalog();  // 자료 고르기는 처음부터 열어 둔다 (10-28)
         el('lab-items').addEventListener('click', onItems); el('lab-items').addEventListener('change', onItems);
         el('lab-catbox').addEventListener('click', onCatalogClick); el('lab-catbox').addEventListener('input', onCatalogInput);

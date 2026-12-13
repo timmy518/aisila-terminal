@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.979 — 2026-12-13
+
+### Changed
+
+- Extract lab catalog loading. Verified item rendering from a simulated catalog.
+
 ## 0.1.978 — 2026-12-13
 
 ### Changed

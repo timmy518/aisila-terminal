@@ -325,6 +325,7 @@
     "lab/comparison.js",
     "lab/comparison_form.js",
     "lab/compare_panel.js",
+    "lab/catalog_request.js",
     "lab/start.js"
   ],
   "lab_chart.js": [
