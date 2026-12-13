@@ -43,3 +43,16 @@ class RelaySessionsTests(unittest.TestCase):
             self.assertTrue(ny_regular(start + 23400 - 1))
             self.assertFalse(ny_regular(start + 23400))
             self.assertFalse(ny_regular(start - 86400))
+
+
+class RelaySupplementTests(unittest.TestCase):
+    def test_supplement(self):
+        from relay import supplement as s
+        from unittest.mock import patch
+        with patch.dict(s.STATE, seq=4), patch.dict(s.EXTRA, clear=True), patch.dict(s.LAST, clear=True), \
+             patch.object(s.time, "time", return_value=100) as clock:
+            s.inject([("A", 1.1234566, 2, 102)], "toss-fb")
+            self.assertEqual(s.LAST["A"], [5, 1.123457, 2, 102])
+            self.assertTrue(s.toss_covering())
+            clock.return_value = 115
+            self.assertFalse(s.toss_covering())

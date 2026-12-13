@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.987 — 2026-12-13
+
+### Changed
+
+- Moved supplemental relay quotes to `relay.supplement`. Verified rounding, sequence increments and the secondary feed age threshold.
+
 ## 0.1.986 — 2026-12-13
 
 ### Changed

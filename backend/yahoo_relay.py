@@ -31,6 +31,7 @@ from relay.protobuf import decode
 from relay.frames import frame, parse
 from relay.state import EXTRA, GOOGLE, LAST, LOCK, NEWS, STATE, WANTED
 from relay.sessions import ny_regular
+from relay.supplement import inject, toss_covering
 
 router = APIRouter(prefix="/api/mkt")
 HOST, PATH = "streamer.finance.yahoo.com", "/?version=2"
@@ -140,22 +141,6 @@ def want(syms):
                 if not STATE["conns"]: STATE["started"] = now  # 살아 있는 연결 없이 새로 붙기 시작 (서버를 켠 뒤 처음 · 아무도 안 봐서 모두 닫힌 뒤) — yahoo_down 은 여기서부터 센다
                 c = Conn(); STATE["conns"].append(c); c.start()
             c.syms.append(s); c.pending.append(s); c.used = now; have.add(s); total += 1
-
-
-def inject(rows, src):
-    """다른 출처의 값을 Yahoo 값과 같은 자리에 넣는다. rows: [(종목, 가격, 장 구분, 시각 ms)] — 지금 받는 화면들을 깨운다"""
-    with LOCK:
-        for sym, price, hours, ms in rows:
-            STATE["seq"] += 1
-            LAST[sym] = [STATE["seq"], round(price, 6), hours, ms]
-        at, n = EXTRA.get(src, [0.0, 0])
-        EXTRA[src] = [time.time(), n + len(rows)]
-    with NEWS: NEWS.notify_all()
-
-
-def toss_covering():
-    """토스가 Yahoo 대신 받고 있나 (15초 안에 'toss-fb' 값을 넣었음)"""
-    return time.time() - EXTRA.get("toss-fb", [0.0, 0])[0] < 15
 
 
 def yahoo_down():
