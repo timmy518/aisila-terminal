@@ -149,6 +149,7 @@
     "terminal/perpetual/orderbook.js",
     "terminal/perpetual/events.js",
     "terminal/charts/plots/range.js",
+    "terminal/charts/plots/positions.js",
     "terminal/charts/plot.js",
     "terminal/search/symbols.js",
     "terminal/base/values.js",

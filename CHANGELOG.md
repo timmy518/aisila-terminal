@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.827 — 2026-12-13
+
+### Changed
+
+- Extract chart coordinate mapping. Checked axis alignment and interpolation of markers.
+
 ## 0.1.826 — 2026-12-13
 
 ### Changed
