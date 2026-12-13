@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1288 — 2026-12-14
+
+### Changed
+
+- Moved traffic API counter state to `traffic_kr.state`. Checked separate counters, hourly records and configuration caches.
+
 ## 0.1.1287 — 2026-12-14
 
 ### Changed

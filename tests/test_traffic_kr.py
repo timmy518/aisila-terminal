@@ -18,3 +18,12 @@ class TrafficKrLimitsTests(unittest.TestCase):
         self.assertLess(m.STOP_AT["cctv"],m.STOP_AT["map"])
         self.assertIn("trafficInfo",m.API_KO)
         self.assertGreater(m.REST,0)
+
+
+class TrafficKrStateTests(unittest.TestCase):
+    def test_state(self):
+        from traffic_kr import state as m
+        with m.LOCK:
+            self.assertIsNot(m.USE["api"],m.USE["api_h"])
+            self.assertIsNot(m.LIMIT,m.SEED)
+            self.assertIsNot(m.LIMIT,m.SAVED)

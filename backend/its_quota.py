@@ -15,15 +15,10 @@ CCTV 연구의 영상 모으기(내 PC의 스크립트가 NAS를 거쳐 부른�
 import atexit
 import json
 import os
-import threading
 import time
 from traffic_kr.files import DATA_DIR, SETTINGS_FILE, USAGE_FILE
 from traffic_kr.limits import API_KO, DEFAULT_LIMIT, REST, STOP_AT, WHAT
-
-LOCK = threading.Lock()
-USE = {"month": "", "calls": 0, "by": {}, "days": {}, "api": {}, "api_h": {}, "refused_until": 0.0, "refused_at": "", "refused_api": {}, "stopped": {}}
-SAVED, LIMIT, SEED = {"at": 0.0}, {"at": 0.0, "value": DEFAULT_LIMIT}, {"at": 0.0, "value": {}}
-
+from traffic_kr.state import LIMIT, LOCK, SAVED, SEED, USE
 
 class QuotaStop(RuntimeError):
     """한도 때문에 부르지 않았다 (보여도 되는 글 — 열쇠·주소가 없다)"""
