@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1555 — 2026-12-14
+
+### Changed
+
+- Moved Sonnet response and retry selection to claude_translation.sonnet_results. Checked separate handling of rejected text and numeric retry candidates.
+
 ## 0.1.1554 — 2026-12-14
 
 ### Changed

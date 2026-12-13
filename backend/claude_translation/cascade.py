@@ -1,4 +1,5 @@
 """Haiku 후 Sonnet 재번역."""
+from claude_translation.sonnet_results import review_sonnet
 from claude_translation.haiku_results import apply_haiku
 from claude_translation.languages import split_languages
 import time
@@ -9,9 +10,7 @@ from claude_translation.client import _ask
 from claude_translation.format import HAIKU_EXTRA
 from claude_translation.history import note
 from claude_translation.models import HAIKU, SONNET
-from claude_translation.numbers import nums_ok
 from claude_translation.retry_numbers import retry_numbers
-from claude_translation.scripts import ok
 from claude_translation.state import LOCK, U
 
 def _translate_haiku_sonnet(titles, conf, lang_of, base_prompt, key, fails=None):
@@ -36,16 +35,7 @@ def _translate_haiku_sonnet(titles, conf, lang_of, base_prompt, key, fails=None)
         except Exception as e:
             got, error = None, e  # 호출 오류·상한 — 일시적이라 fails 에 넣지 않는다
         if error is None:
-            again = []  # 글자는 괜찮은데 숫자가 안 맞는 Sonnet 번역 → 생각을 켜고 한 번 더 (mixed 와 같다)
-            for n, i in enumerate(sonnet):
-                t = got[n] if got else None
-                if ok(titles[i], t, strict=False):
-                    out[i] = t.strip()
-                    if not nums_ok(titles[i], t, lang_of.get(titles[i])): again.append(i)
-                else:
-                    if fails is not None: fails.add(i)
-                    with LOCK: U["sonnet_failed"] += 1
-                    note("Sonnet→다음 엔진", titles[i], t, "글자 검사" if got else "거절·응답 깨짐·개수 다름")
+            again = review_sonnet(titles, sonnet, got, lang_of, out, fails)
             if again:
                 error = retry_numbers(titles, again, lang_of, base_prompt, key, out, error)
     err = herr if herr is not None else error

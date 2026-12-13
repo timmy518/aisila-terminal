@@ -304,3 +304,16 @@ class ClaudeTranslationHaikuResultsTests(unittest.TestCase):
             self.assertEqual(out,["하나",None,None,None])
             self.assertEqual(queue,[1,2,3])
             self.assertEqual(note.call_count,2)
+
+
+class ClaudeTranslationSonnetResultsTests(unittest.TestCase):
+    def test_sonnet_results(self):
+        from claude_translation import sonnet_results as m
+        from unittest.mock import patch
+        out=[None]*3
+        failed=set()
+        with patch.dict(m.U,sonnet_failed=0),patch.object(m,"note") as note,patch.object(m,"ok",side_effect=[True,False,True]),patch.object(m,"nums_ok",side_effect=[False,True]):
+            retry=m.review_sonnet(["a","b","c"],[2,0,1],["숫자","bad","결과"],{},out,failed)
+            self.assertEqual((retry,failed,out),([2],{0},[None,"결과","숫자"]))
+            self.assertEqual(m.U["sonnet_failed"],1)
+            note.assert_called_once()
