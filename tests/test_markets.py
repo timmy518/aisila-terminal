@@ -49,3 +49,22 @@ class MarketsHoursTests(unittest.TestCase):
             clock.now.return_value = datetime(2026, 12, 7, 13, 30, tzinfo=timezone.utc)
             self.assertTrue(hours._us_regular())
             self.assertFalse(hours._kr_hours())
+
+
+class MarketsSparkTests(unittest.TestCase):
+    def test_spark(self):
+        from markets import spark
+        from unittest.mock import patch, Mock
+        from urllib.parse import urlparse, parse_qs
+        chunks = []
+        def respond(address, timeout):
+            parts = parse_qs(urlparse(address).query)
+            keys = parts["symbols"][0].split(",")
+            chunks.append(len(keys))
+            mock = Mock()
+            mock.json.return_value = dict.fromkeys(keys, True)
+            return mock
+        symbols = [f"SYM{i}" for i in range(41)]
+        with patch.object(spark.SESSION, "get", side_effect=respond):
+            self.assertEqual(set(spark.yahoo_spark(symbols, "1d", "5m")), set(symbols))
+        self.assertEqual(sorted(chunks), [1, 20, 20])

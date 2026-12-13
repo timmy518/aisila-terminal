@@ -34,6 +34,7 @@ from research.symbols import RE_SYMBOL, clean_symbol
 from research.cache import STOCK_CACHE, stock_cached
 from options.values import _f
 from markets.hours import KST, _kr_hours, _us_hours, _us_regular
+from markets.spark import yahoo_spark
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -58,20 +59,6 @@ ALL_SYMBOLS = [sym for _, items in MARKETS for sym, _, _ in items]
 SECTORS = [("XLK", "기술", 33), ("XLF", "금융", 13), ("XLC", "커뮤니케이션", 10), ("XLY", "경기소비재", 10),
            ("XLV", "헬스케어", 9), ("XLI", "산업재", 8), ("XLP", "필수소비재", 5), ("XLE", "에너지", 3),
            ("XLU", "유틸리티", 3), ("XLB", "소재", 2), ("XLRE", "리츠·부동산", 2)]
-
-
-def yahoo_spark(symbols, rng, interval):
-    def fetch(chunk):
-        url = f"https://query1.finance.yahoo.com/v8/finance/spark?symbols={quote(','.join(chunk), safe=',')}&range={rng}&interval={interval}"
-        res = SESSION.get(url, timeout=8)
-        res.raise_for_status()
-        return res.json()
-
-    chunks = [symbols[i:i + 20] for i in range(0, len(symbols), 20)]  # 한 번에 20종목까지만 받아준다
-    out = {}
-    with ThreadPoolExecutor(max_workers=min(len(chunks), 6)) as pool:
-        for part in pool.map(fetch, chunks): out.update(part)
-    return out
 
 
 def quote_ttl():

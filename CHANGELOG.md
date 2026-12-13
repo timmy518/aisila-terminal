@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.43 — 2026-12-13
+
+### Changed
+
+- Moved Yahoo quote batches to `markets.spark`. Verified the 20-symbol limit and response merging.
+
 ## 0.1.42 — 2026-12-13
 
 ### Changed
