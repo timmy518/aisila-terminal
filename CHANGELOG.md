@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.94 — 2026-12-13
+
+### Changed
+
+- Moved headline script detection to `news.scripts`. Checked mixed Korean and Han text.
+
 ## 0.1.93 — 2026-12-13
 
 ### Changed

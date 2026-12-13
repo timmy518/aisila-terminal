@@ -61,6 +61,7 @@ from events.supplement import _extra_status
 from events.refresh import CAL
 from events.service import calendar_data
 from news.headlines import clean_title
+from news.scripts import RE_HANGUL, RE_OTHER_SCRIPT, foreign_script
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -2074,11 +2075,6 @@ GN_BLOCK = {"MarketBeat", "Simply Wall Street", "Stock Traders Daily", "The Motl
             "Bitget", "Robinhood", "Binance", "MEXC", "KuCoin", "Bybit", "OKX", "CoinEx", "Yellow.com", "finance.biggo.com", "Calgary Roughnecks", "네이버 프리미엄콘텐츠"}
 GN_RENAME = {"v.daum.net": "다음뉴스", "yonhapnewstv.co.kr": "연합뉴스TV", "n.news.naver.com": "네이버뉴스"}  # 출처가 주소로만 오는 경우
 
-RE_HANGUL = re.compile(r"[가-힣]")
-RE_OTHER_SCRIPT = re.compile(r"[぀-ヿ؀-ۿЀ-ӿ฀-๿]")  # 영어 피드에 섞여 오는 일본어·아랍어·러시아어·태국어 제목
-RE_HAN = re.compile(r"[一-鿿]")
-# 일본어·중국어 등으로 쓰인 제목인가 (국내 매체의 일본어판 기사가 같은 피드에 섞여 온다). 한글이 섞인 제목과 영어 제목은 해당 없음
-foreign_script = lambda title: not RE_HANGUL.search(title) and bool(RE_OTHER_SCRIPT.search(title) or len(RE_HAN.findall(title)) >= 3)
 RE_CRYPTO = re.compile(r"비트코인|이더리움|가상자산|암호화폐|코인|스테이블|bitcoin|crypto|ethereum|stablecoin|\bbtc\b", re.I)
 # 종합·정치 피드는 제목 키워드로 다시 나눈다 (위에서부터 먼저 걸리는 분류)
 RE_GENERAL = [
