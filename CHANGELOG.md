@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.310 — 2026-12-13
+
+### Changed
+
+- Moved market map venue state to ui/terminal/heatmap/venues.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.309 — 2026-12-13
 
 ### Changed

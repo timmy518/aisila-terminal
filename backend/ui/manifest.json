@@ -68,6 +68,7 @@
     "terminal/heatmap/streams.js",
     "terminal/heatmap/paint.js",
     "terminal/heatmap/session.js",
-    "terminal/heatmap/request.js"
+    "terminal/heatmap/request.js",
+    "terminal/heatmap/venues.js"
   ]
 }
