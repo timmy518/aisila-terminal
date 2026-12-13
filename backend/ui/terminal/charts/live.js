@@ -13,9 +13,7 @@
             applyLiveStyles(chart);
             entry = liveIndicatorControls(chart, maParams, opts);
             liveCharts.add(entry);
-            head.querySelector('.rt-draw').onchange = (ev) => { const tool = ev.target.value; ev.target.value = ''; if (tool === 'clear') chart.removeOverlay(); else if (tool) chart.createOverlay({ name: tool }); };
-            const sizer = new ResizeObserver(() => chart.resize());
-            sizer.observe(body); stops.push(() => sizer.disconnect());
+            stops.push(bindLiveCanvas(head, body, chart));
             let bars = [], prevClose = null, gmt = 0;  // bars: { raw(초), open, high, low, close, vol }
             const dayOf = (x) => Math.floor((x.raw + gmt) / 86400);  // 거래소 날짜
             const paintHead = () => {

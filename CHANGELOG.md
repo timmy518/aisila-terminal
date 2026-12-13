@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.805 — 2026-12-13
+
+### Changed
+
+- Extract chart drawing and resizing. Checked overlay clearing and observer disposal.
+
 ## 0.1.804 — 2026-12-13
 
 ### Changed
