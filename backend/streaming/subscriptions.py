@@ -2,7 +2,8 @@
 import threading
 
 from streaming.lifecycle import start_thread
-from streaming.finnhub import _fh_run, _key_tag
+from credential_tags import _key_tag
+from streaming.finnhub import _fh_run
 from streaming.polling import POLL, POLLERS, _poll_run
 from streaming.trades import FH
 

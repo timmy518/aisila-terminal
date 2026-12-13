@@ -3,20 +3,15 @@ from streaming.lifecycle import running
 from streaming.finnhub_trades import accept_trades
 from streaming.finnhub_heartbeat import check_idle
 from streaming.finnhub_subscriptions import update_symbols
-import hashlib
 import json
 import time
 
 import secret_vault
 from streaming.trades import FH
+from credential_tags import _key_tag
 
 def _fh_key():  # 호출 시점에 암호화 볼트에서 복호화 (메모리 평문 캐시 없음)
     return secret_vault.get_secret("finnhub_key")
-
-
-def _key_tag(key):
-    """인증이 거절된 키는 재시도 여부를 비교할 때만 사용한다."""
-    return hashlib.sha256(key.encode("utf-8")).digest()
 
 
 def _fh_run(key):

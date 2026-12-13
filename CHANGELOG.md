@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.465 — 2026-12-13
+
+### Changed
+
+- Moved rejected stream credential comparison to `credential_tags`. Checked matching and changed credential tags without retaining the rejected value.
+
 ## 0.1.464 — 2026-12-13
 
 ### Fixed
