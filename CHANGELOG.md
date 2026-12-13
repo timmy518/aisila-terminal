@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1604 — 2026-12-14
+
+### Changed
+
+- Moved flight photo metadata to monitoring.aviation.photos. Checked missing images, credits, links and thumbnail fields.
+
 ## 0.1.1603 — 2026-12-14
 
 ### Changed

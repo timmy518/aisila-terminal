@@ -1608,3 +1608,16 @@ class MonitoringAviationCurrentPathTests(unittest.TestCase):
             self.assertNotIn("Authorization",get.call_args.kwargs["headers"])
             reply.status_code=503
             self.assertEqual(m.current_path("123abc"),[])
+
+
+class MonitoringAviationPhotosTests(unittest.TestCase):
+    def test_photos(self):
+        from monitoring.aviation import photos as m
+        from unittest.mock import patch,Mock
+        reply=Mock(status_code=200)
+        reply.json.return_value={"data":[{},{"image":"x","link":"y","photographer":"credit"}]}
+        with patch.object(m.requests,"get",return_value=reply) as get:
+            self.assertEqual(m.photo_list("123abc"),[{"img":"x","link":"y","by":"credit"}])
+            self.assertEqual(get.call_args.kwargs["params"],{"m":"123ABC","n":6})
+            reply.status_code=404
+            self.assertEqual(m.photo_list("123abc"),[])
