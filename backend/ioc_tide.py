@@ -34,12 +34,11 @@ from coastal.smoothing import med3
 import secret_vault
 import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
 from coastal.ioc.directory import DIR
+from coastal.ioc.rules import BOX, EVERY_S, GAP_FILL, LATE_S, LIST_FRESH_H, MAX_RATE, utcday
 
 API = "https://api.ioc-sealevelmonitoring.org/v2"
 HTTP = requests.Session()
 HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)", "Accept": "application/json"})
-BOX = (115.0, 15.0, 165.0, 55.0)  # 서·남·동·북
-MAX_RATE, LIST_FRESH_H, LATE_S, GAP_FILL, EVERY_S = 2, 24, 1800, 6, 300  # 간격(분) 상한 · 목록에 남길 마지막 자료 나이 · '늦음' · 이어 채울 빈칸(분) · 받는 간격(초)
 COUNTRY_KO = {"Japan": "일본", "Russia": "러시아", "Korea, Southern [Han Kook]": "한국", "Mariana Islands": "북마리아나", "Philippines": "필리핀",
               "USA": "미국", "Taiwan (Province of China)": "대만", "China": "중국", "Pacific Islands": "태평양 섬"}
 NAME_KO = {"abas": "아바시리", "abur": "아부라쓰", "chij": "지치지마", "fuka": "후카우라", "hako": "하코다테", "hana": "하나사키", "hmda": "하마다",
@@ -50,9 +49,6 @@ NAME_KO = {"abas": "아바시리", "abur": "아부라쓰", "chij": "지치지마
            "sove": "소베츠카야가반", "star": "스타로두브스코예", "ugle": "우글레고르스크", "vlad": "블라디보스토크"}
 LOCK = threading.Lock()
 STATE = {"at": 0.0, "busy": False, "rows": {}, "error": "", "base_at": 0.0, "base": None, "list": None}
-utcday = lambda: datetime.now(timezone.utc).strftime("%Y-%m-%d")
-
-
 def key():
     return secret_vault.get_secret("ioc_slsmf_key")
 

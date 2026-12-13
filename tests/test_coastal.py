@@ -439,3 +439,11 @@ class CoastalIocDirectoryTests(unittest.TestCase):
         from app_paths import BASE
         from pathlib import Path
         self.assertEqual(Path(DIR),Path(BASE)/"atlas_data"/"ioc_tide")
+
+
+class CoastalIocRulesTests(unittest.TestCase):
+    def test_rules(self):
+        from coastal.ioc import rules as m
+        self.assertEqual(m.BOX,(115,15,165,55))
+        self.assertEqual((m.MAX_RATE,m.LIST_FRESH_H,m.LATE_S,m.GAP_FILL,m.EVERY_S),(2,24,1800,6,300))
+        self.assertRegex(m.utcday(),r"^\d{4}-\d{2}-\d{2}$")
