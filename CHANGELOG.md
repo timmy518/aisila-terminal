@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1495 — 2026-12-14
+
+### Changed
+
+- Moved option chain source selection to options.selection. Checked empty chains, failed calls and stopping at the first complete response.
+
 ## 0.1.1494 — 2026-12-14
 
 ### Changed

@@ -200,15 +200,15 @@ class OptionsFallbackTests(unittest.TestCase):
 class OptionsServiceTests(unittest.TestCase):
     def test_service(self):
         from unittest.mock import Mock, patch
-        from options import service as svc
+        from options import service as svc, selection
 
         key = ("X", "2099-12-18", "C", 100)
         chain = {key: [100, 1, 2, 1, 4, 0, .25, .4, 0, 0, 0]}
         result = dict(chain=chain, spot=101, when=1700000000, next=1700000300,
                       note="test", live=False, session=None)
-        calls = {"marketdata": Mock(side_effect=svc.OptSkip("none")), "alpaca": Mock(return_value=result)}
-        with patch.dict(svc.OPT_FETCH, calls), patch.object(svc, "_opt_occ") as occ, \
-             patch.dict(svc.OPT_SRC["alpaca"]), patch.object(svc, "_opt_order", return_value=list(calls)):
+        calls = {"marketdata": Mock(side_effect=selection.OptSkip("none")), "alpaca": Mock(return_value=result)}
+        with patch.dict(selection.OPT_FETCH, calls), patch.object(svc, "_opt_occ") as occ, \
+             patch.dict(selection.OPT_SRC["alpaca"]), patch.object(selection, "_opt_order", return_value=list(calls)):
             data = svc.load_stock_options("X")
             self.assertEqual([row["state"] for row in data["tried"]], ["skip", "ok"])
             self.assertEqual(data["expiries"][0]["calls"][0][5], 0)
@@ -284,3 +284,19 @@ class OptionsSymbolsTests(unittest.TestCase):
         self.assertEqual(contract_roots("^SPX"),("SPX",("SPX","SPXW")))
         self.assertEqual(contract_roots("BRK.B"),("BRKB",("BRKB",)))
         self.assertEqual(contract_roots("BRK-B"),("BRKB",("BRKB",)))
+
+
+class OptionsSelectionTests(unittest.TestCase):
+    def test_selection(self):
+        from options import selection as m
+        from unittest.mock import Mock,patch
+        from requests import Timeout
+        data={"chain":{"x":[1]}}
+        calls={"alpaca":Mock(side_effect=Timeout("private")),"marketdata":Mock(return_value={"chain":{}}),"tradytics":Mock(return_value=data)}
+        with patch.object(m,"_opt_order",return_value=list(calls)),patch.dict(m.OPT_FETCH,calls),patch.dict(m.OPT_SRC["alpaca"]),patch("builtins.print") as report:
+            tried,base,used=m.choose_chain("X","X",("X",))
+            self.assertEqual([x["state"] for x in tried],["fail","skip","ok"])
+            self.assertIs(base,data)
+            self.assertEqual(used,"tradytics")
+            self.assertNotIn("private",repr(tried))
+            self.assertNotIn("private",str(report.call_args))

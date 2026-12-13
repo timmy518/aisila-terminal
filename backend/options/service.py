@@ -1,11 +1,11 @@
 """옵션 체인 조합."""
+from options.selection import choose_chain
 from options.symbols import contract_roots
 import time
 from datetime import datetime, timezone
 
 from options.catalog import OPT_FIELDS, OPT_NAMES
 from options.enrichment import _opt_fill, _opt_iv30
-from options.fallback import OPT_FETCH, _opt_order
 from options.ny_time import _ny_ts
 from options.providers.occ import _opt_occ
 from options.providers.spot import _opt_spot
@@ -16,21 +16,7 @@ from options.values import OptSkip, _opt_err
 def load_stock_options(sym):
     """옵션 체인 전체 (출처 넷을 차례대로 · 빈 칸은 서로 채움 — 맨 위 설명). 지표 계산은 화면이 한다"""
     code, roots = contract_roots(sym)
-    tried, base, used = [], None, ""
-    for src in _opt_order():
-        try:
-            got = OPT_FETCH[src](code, roots)
-            if not got["chain"]: raise OptSkip("그 종목 옵션 없음")
-            base, used = got, src
-            tried.append({"src": OPT_NAMES[src], "state": "ok", "why": str(len(got["chain"])) + "계약"})
-            break
-        except OptSkip as e:
-            tried.append({"src": OPT_NAMES[src], "state": "skip", "why": str(e)[:160]})
-        except Exception as e:
-            why = _opt_err(e)
-            OPT_SRC[src]["error"] = why
-            tried.append({"src": OPT_NAMES[src], "state": "fail", "why": why})
-            print("[market] 옵션 " + OPT_NAMES[src] + " " + sym + " 실패: " + why)
+    tried, base, used = choose_chain(sym, code, roots)
     occ = None
     if base is None or any(r[5] is None for r in base["chain"].values()):
         try:
