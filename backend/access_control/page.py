@@ -9,6 +9,7 @@ PARTS = (
     "recovery.html",
     "change.html",
     "mail.html",
+    "shared.js",
 )
 
 
