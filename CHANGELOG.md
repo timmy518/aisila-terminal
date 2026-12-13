@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.122 — 2026-12-13
+
+### Changed
+
+- Moved social timeline assembly to `social.service`. Checked newest-first deduplication and suppression of duplicate work.
+
 ## 0.1.121 — 2026-12-13
 
 ### Changed

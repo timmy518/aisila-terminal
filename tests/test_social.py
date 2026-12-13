@@ -132,3 +132,15 @@ class SocialPacingTests(unittest.TestCase):
             p._fetch_social_paced(("name", BSKY, "en", "test", 120))
             self.assertEqual(state["next"], 500)
             send.assert_not_called()
+
+
+class SocialServiceTests(unittest.TestCase):
+    def test_service(self):
+        from social import service as s
+        from unittest.mock import patch
+        states = {"a": {"items": [{"id": 1, "ts": 1}, {"id": 2, "ts": 3}], "next": 50},
+                  "b": {"items": [{"id": 1, "ts": 5}], "next": 50}}
+        with patch.dict(s.SOCIAL_STATE, states, clear=True), patch.object(s.time, "time", return_value=20), \
+             patch.object(s, "FEEDS_SOCIAL", [("a", "a", "en", "osint", 60)]), patch.object(s.SOCIAL_POOL, "submit") as submit:
+            self.assertEqual(s.load_social(), [{"id": 1, "ts": 5}, {"id": 2, "ts": 3}])
+            submit.assert_not_called()
