@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1593 — 2026-12-14
+
+### Changed
+
+- Moved head-of-state and government records to monitoring.datasets.leaders. Checked duplicate and nameless rows and the per-role capital offsets.
+
 ## 0.1.1592 — 2026-12-14
 
 ### Changed

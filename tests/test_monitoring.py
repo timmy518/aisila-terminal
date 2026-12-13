@@ -1467,3 +1467,16 @@ class MonitoringTrafficIncidentDetailTests(unittest.TestCase):
         for text,label in [("터널 통제","차단"),("정비 작업","공사"),("주유소 점검","휴게소 안내"),("일반","기타")]:
             r=describe_incident({"message":text,"type":"국도","roadNo":"2","roadDrcType":"기점","lanesBlocked":"1차로"},False,"기타")
             self.assertEqual(r,("국도2호선",text,label,"기점 방향","1차로",""))
+
+
+class MonitoringDatasetsLeadersTests(unittest.TestCase):
+    def test_leaders(self):
+        from monitoring.datasets.leaders import leader_rows
+        from unittest.mock import patch,Mock
+        land={"XX":["XX","","Example",0,10,20]}
+        person={"iso":"XX","p":"example/Q1","en":"A"}
+        query=Mock(side_effect=[[person,dict(person),{"p":"example/Q0","iso":"XX"}],[dict(person,ko="가")]])
+        with patch("time.sleep") as sleep:
+            rows=leader_rows(land,query)
+            self.assertEqual([(r[0],r[2],r[3],r[-1]) for r in rows],[(10,"A","국가원수","Q1"),(10.35,"가","정부수반","Q1")])
+            self.assertEqual(sleep.call_count,2)
