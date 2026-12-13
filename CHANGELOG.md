@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1065 — 2026-12-14
+
+### Changed
+
+- Moved lab FRED data to `series_lab.fred`. Checked date alignment when skipping missing or malformed rows.
+
 ## 0.1.1064 — 2026-12-14
 
 ### Changed

@@ -5,8 +5,6 @@
 자주 쓰는 자료의 목록은 lab_catalog.json에 있고 요청마다 다시 읽으므로, 목록에 항목을 더하는 것은 서버를 다시 켜지 않아도 된다."""
 from app_paths import BASE
 from ui.static import asset_response
-import csv
-import io
 import json
 import os
 import re
@@ -20,22 +18,9 @@ from series_lab.period import day_of
 from series_lab.observations import series
 from series_lab.request import BROWSER, RE_KEY
 from series_lab.yahoo import src_yahoo
+from series_lab.fred import src_fred
 
 router = APIRouter(prefix="/lab")
-
-def src_fred(code):
-    """FRED(미국 세인트루이스 연준): 미국과 각국의 금리·물가·환율·지수. 꾸미지 않은 User-Agent로 불러야 바로 응답한다."""
-    res = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": code}, timeout=40)
-    rows = list(csv.reader(io.StringIO(res.text)))
-    if res.status_code != 200 or len(rows) < 2 or len(rows[0]) < 2 or not re.match(r"^\d{4}-\d{2}-\d{2}$", rows[1][0]): raise LookupError("FRED에 없는 코드")
-    days, values = [], []
-    for row in rows[1:]:
-        try: days.append(day_of(row[0])); values.append(float(row[1]))
-        except (ValueError, IndexError):
-            if len(days) > len(values): days.pop()  # 값이 비어 있는 날('.')
-    if not days: raise LookupError("FRED에 값이 없음")
-    return series(f"fred:{code}", code, days, values)
-
 
 def src_dbn(code):
     """DBnomics: BIS·OECD·IMF·ECB·각국 통계청 자료 모음. 코드는 제공처/자료집/계열 (예: BIS/WS_CBPOL/M.KR)."""

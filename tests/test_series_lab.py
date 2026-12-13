@@ -50,3 +50,17 @@ class SeriesLabYahooTests(unittest.TestCase):
             call.return_value.json.return_value = {"chart":{}}
             with self.assertRaises(LookupError):
                 y.src_yahoo("ABC")
+
+
+class SeriesLabFredTests(unittest.TestCase):
+    def test_fred(self):
+        from series_lab import fred as f
+        from unittest.mock import patch
+        with patch.object(f.requests,"get") as get:
+            get.return_value.status_code=200
+            get.return_value.text="DATE,X\n1970-01-01,1\n1970-01-02,.\n1970-01-03\nbad,3\n1970-01-04,5"
+            out = f.src_fred("X")
+            self.assertEqual((out["t"],out["v"]), ([0,3],[1,5]))
+            get.return_value.status_code=404
+            with self.assertRaises(LookupError):
+                f.src_fred("X")
