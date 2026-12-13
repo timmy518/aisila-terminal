@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.284 — 2026-12-13
+
+### Changed
+
+- Moved detached page navigation to ui/terminal/layout/windows.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.283 — 2026-12-13
 
 ### Changed
