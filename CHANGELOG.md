@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1526 — 2026-12-14
+
+### Changed
+
+- Moved global symbol filtering to research.search_quotes. Checked search scopes, foreign and Korean exchanges, instrument types and duplicate symbols.
+
 ## 0.1.1525 — 2026-12-14
 
 ### Changed

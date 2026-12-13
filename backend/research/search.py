@@ -1,4 +1,5 @@
 """종목·지수 검색 API."""
+from research.search_quotes import add_quotes
 from research.search_names import add_local_names
 from research.search_kr import add_korean_listings
 import re
@@ -7,12 +8,8 @@ import time
 from fastapi import APIRouter
 
 from markets.http import SESSION
-from markets.instruments import RE_KR_TICKER
 from markets.names import NAMES
-from markets.tickers import ticker_key
 from news.scripts import RE_HANGUL
-from research.symbols import RE_SYMBOL
-from research.search_types import RE_ANY_SYMBOL, SEARCH_TYPES, US_EXCHANGES
 
 router = APIRouter()
 
@@ -36,20 +33,7 @@ def search_symbols(q: str = "", scope: str = ""):
     else:
         res = SESSION.get("https://query1.finance.yahoo.com/v1/finance/search", params={"q": q, "quotesCount": 16 if wide else 10, "newsCount": 0}, timeout=10)
         res.raise_for_status()
-        for item in res.json().get("quotes") or []:
-            sym, kind = item.get("symbol") or "", item.get("quoteType")
-            if sym in seen: continue
-            if wide:
-                if kind not in SEARCH_TYPES or not RE_ANY_SYMBOL.match(sym): continue
-            else:
-                if research and kind in ("EQUITY", "ETF") and RE_KR_TICKER.fullmatch(sym):
-                    rows.append({"sym": sym, "name": item.get("longname") or item.get("shortname") or "", "ko": "", "exch": sym[-2:], "type": kind})
-                    seen.add(sym)
-                    continue
-                if kind not in ("EQUITY", "ETF", "INDEX") or not RE_SYMBOL.match(sym): continue
-                if kind != "INDEX" and item.get("exchange") not in US_EXCHANGES: continue
-            seen.add(sym)
-            rows.append({"sym": sym, "name": item.get("longname") or item.get("shortname") or "", "ko": names.get(ticker_key(sym), "") if kind in ("EQUITY", "ETF") and RE_SYMBOL.match(sym) and "." not in sym else "", "exch": item.get("exchDisp") or "", "type": kind})
+        add_quotes(res.json().get("quotes") or [], rows, seen, names, wide, research)
     if len(SEARCH_CACHE) > 500: SEARCH_CACHE.clear()
     SEARCH_CACHE[key] = (time.time(), rows)
     return {"rows": rows}

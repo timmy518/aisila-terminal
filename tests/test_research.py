@@ -551,3 +551,15 @@ class ResearchSearchNamesTests(unittest.TestCase):
             add_local_names("회사",names,rows,{"1"},wide)
             self.assertEqual(len(rows),count)
             self.assertEqual([r["sym"] for r in rows].count("1"),1)
+
+
+class ResearchSearchQuotesTests(unittest.TestCase):
+    def test_search_quotes(self):
+        from research.search_quotes import add_quotes
+        us=dict(symbol="ABC",quoteType="EQUITY",exchange="NMS",shortname="Sample")
+        items=[us,us,dict(us,symbol="DEF",exchange="other"),dict(us,symbol="000123.KS",exchange="KRX"),dict(us,symbol="BTC-USD",quoteType="CRYPTOCURRENCY"),dict(us,symbol="wrong/symbol")]
+        for wide,research,expected in [(False,False,["ABC"]),(False,True,["ABC","000123.KS"]),(True,False,["ABC","DEF","000123.KS","BTC-USD"])]:
+            rows=[]
+            add_quotes(items,rows,set(),{"ABC":"회사"},wide,research)
+            self.assertEqual([i["sym"] for i in rows],expected)
+            self.assertEqual(rows[0]["ko"],"회사")
