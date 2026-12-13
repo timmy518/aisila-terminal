@@ -64,3 +64,15 @@ class SeriesLabFredTests(unittest.TestCase):
             get.return_value.status_code=404
             with self.assertRaises(LookupError):
                 f.src_fred("X")
+
+
+class SeriesLabDbnomicsTests(unittest.TestCase):
+    def test_dbnomics(self):
+        from series_lab import dbnomics as d
+        from unittest.mock import patch
+        doc = {"period":["1970Q1","1970Q2","1970Q3"],"value":[1,2,"NA"],"dimensions":{"UNIT_MEASURE":"pct"}}
+        with patch.object(d.requests,"get") as get:
+            get.return_value.status_code=200
+            get.return_value.json.return_value={"series":{"docs":[doc]}}
+            r = d.src_dbn("A/B/C")
+            self.assertEqual((r["t"],r["v"],r["freq"],r["unit"]),([0,90],[1,2],"Q","pct"))

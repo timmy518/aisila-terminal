@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1066 — 2026-12-14
+
+### Changed
+
+- Moved lab DBnomics observations to `series_lab.dbnomics`. Checked numeric observations, unit fallback and quarterly frequency.
+
 ## 0.1.1065 — 2026-12-14
 
 ### Changed
