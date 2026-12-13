@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.450 — 2026-12-13
+
+### Changed
+
+- Moved monthly cash flow chart rendering to ui/cashflow/chart.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.449 — 2026-12-13
 
 ### Changed
