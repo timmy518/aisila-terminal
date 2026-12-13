@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1103 — 2026-12-14
+
+### Changed
+
+- Moved translation script validation to `claude_translation.scripts`. Checked suffixes, measurement units, untranslated words and inline mixed scripts.
+
 ## 0.1.1102 — 2026-12-14
 
 ### Changed

@@ -23,3 +23,15 @@ class ClaudeTranslationModelsTests(unittest.TestCase):
         self.assertIn("en",m.HAIKU_LANGS)
         self.assertIn("ar",m.SONNET_LANGS)
         self.assertEqual(m.HAIKU_BATCH_REDO,0.25)
+
+
+class ClaudeTranslationScriptsTests(unittest.TestCase):
+    def test_scripts(self):
+        from claude_translation.scripts import mixed,ok
+        self.assertTrue(mixed("소식abc"))
+        self.assertFalse(mixed("OpenAI가 소식 공개"))
+        self.assertFalse(mixed("거리km"))
+        self.assertTrue(ok("source","한글 소식 @example",True))
+        self.assertFalse(ok("한글","한글",False))
+        self.assertFalse(ok("source","한국어 text",True))
+        self.assertTrue(ok("source","한국어 text",False))
