@@ -21,7 +21,6 @@ import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
-import requests
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 
@@ -32,19 +31,12 @@ from weather_kr.clock import KST, epoch, kst_now, utc_now, ymd
 from weather_kr.counters import USE
 from weather_kr.quota import book, spent
 from weather_kr.usage import usage
+from weather_kr.transport import CGI, HTTP, HUB, HUB_GAP, HUB_LAST, HUB_LINE, T01, UA
 
 router = APIRouter(prefix="/kma")
-HUB = "https://apihub.kma.go.kr"
-UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
-HTTP = requests.Session()
-
-
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
 # ---------------------------------------------------------------- 1. 호출 예산
 # ---------------------------------------------------------------- 2. 받기
-HUB_LINE, HUB_LAST, HUB_GAP = threading.Lock(), {"at": 0.0}, 0.25
-
-
 def text_of(body):
     try: return body.decode("utf-8")
     except UnicodeDecodeError: return body.decode("cp949", "replace")
@@ -513,7 +505,6 @@ def parse_nko(text, nko):
 
 
 # ---------------------------------------------------------------- 레이어: 받기 (붙잡는 시간은 자료가 새로 나오는 주기에 맞춘다. 화면이 그 레이어를 볼 때만 불린다)
-T01, CGI = "/api/typ01/url/", "/api/typ01/cgi-bin/url/"
 BAD = {}  # 레이어 이름 -> (시각, 오류 글). 받다가 실패하면 5분 동안은 기상청을 다시 부르지 않는다 (화면은 30초마다 다시 묻는다: 고장 난 주소 하나가 호출을 태우지 않게)
 def guarded(name, ttl, make):
     def run():

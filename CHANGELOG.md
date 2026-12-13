@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1212 — 2026-12-14
+
+### Changed
+
+- Moved KMA transport settings to `weather_kr.transport`. Checked the hub base, path prefixes and request serialization lock.
+
 ## 0.1.1211 — 2026-12-14
 
 ### Fixed

@@ -162,3 +162,14 @@ class WeatherKrIdleShutdownTests(unittest.TestCase):
                 m.USE["calls"]+=1
                 m._save(True)
             self.assertEqual(json.loads(saved.read_bytes())["calls"],322)
+
+
+class WeatherKrTransportTests(unittest.TestCase):
+    def test_transport(self):
+        from weather_kr import transport as m
+        from urllib.parse import urlparse
+        self.assertEqual(urlparse(m.HUB).hostname,"apihub.kma.go.kr")
+        self.assertTrue(all(s.startswith("/api/") and s.endswith("/") for s in (m.T01,m.CGI)))
+        self.assertGreater(m.HUB_GAP,0)
+        with m.HUB_LINE:
+            self.assertTrue(m.HUB_LINE.locked())
