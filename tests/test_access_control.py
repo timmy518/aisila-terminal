@@ -160,3 +160,15 @@ class AccessControlResponsesTests(unittest.TestCase):
         r=say(False,"안내",409,field="sample")
         self.assertEqual(r.status_code,409)
         self.assertEqual(json.loads(r.body),{"ok":False,"note":"안내","field":"sample"})
+
+
+class AccessControlThrottleTests(unittest.TestCase):
+    def test_throttle(self):
+        from access_control import throttle as t
+        from unittest.mock import patch
+        with patch.dict(t.FAILS,{"example":[1,2,3,4,5],"old":[-900]},clear=True),patch.object(t.time,"time",return_value=12) as now:
+            self.assertGreater(t.blocked("example"),0)
+            self.assertNotIn("old",t.FAILS)
+            now.return_value=1000
+            self.assertEqual(t.blocked("example"),0)
+            self.assertFalse(t.FAILS)

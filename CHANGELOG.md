@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1169 — 2026-12-14
+
+### Changed
+
+- Moved account failure cooldown to `access_control.throttle`. Verified record expiry and existing cooldown boundaries with a simulated clock.
+
 ## 0.1.1168 — 2026-12-14
 
 ### Changed
