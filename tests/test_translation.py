@@ -180,3 +180,11 @@ class TranslationStatusTests(unittest.TestCase):
             self.assertEqual(data["번역"]["gave_up_1h"], 1)
             self.assertEqual(data["번역"]["engines"], ["engine (쉬는 중)"])
             self.assertEqual(data["상시번역"], {"enabled": True, "last_run_sec": 70, "waiting": 7, "batches_sent": 2})
+
+
+class TranslationRetryPolicyTests(unittest.TestCase):
+    def test_retry_policy(self):
+        from translation import retry_policy as p, continuous, status
+        self.assertEqual((p.TR_CLAUDE_NO_SEC,p.TR_CLAUDE_NO_MAX,p.TR_CLAUDE_PAR),(48*3600,50000,2))
+        self.assertEqual(continuous.TR_CLAUDE_NO_SEC,p.TR_CLAUDE_NO_SEC)
+        self.assertEqual(status.TR_CLAUDE_NO_SEC,p.TR_CLAUDE_NO_SEC)

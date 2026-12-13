@@ -15,12 +15,8 @@ from translation.engines import TR, _haiku_only, _tr_fail, _tr_ok, _tr_ready
 from translation.gemini import GEMINI_MODELS, _translate_gemini
 from translation.links import TR_LINK_KO, _link_only
 from translation.prompts import TR_PROMPT, TR_PROMPT_SOCIAL
+from translation.retry_policy import TR_CLAUDE_NO_MAX, TR_CLAUDE_NO_SEC, TR_CLAUDE_PAR
 
-TR_CLAUDE_PAR = 2  # Claude(Haiku) 묶음은 2개씩 같이 부른다 (빨라서 밀리지 않게 — 10-27 밤 붐빌 때 최신 3,000건 밖으로 밀려난 기사 11~20%가 번역되지 않았다)
-# Claude 가 답은 했는데 검사·거절로 못 쓴 제목 → 이만큼 Claude 를 건너뛰고 제미나이 → Apps Script 에만 (12-03: 받아 줄 엔진이 없으면 같은 제목이 회차마다 Haiku 로 다시 가 새 제목의 약 2.7배를 보냈다).
-# 48시간 = 뉴스 하루치·소셜 48시간 창에 맞춤(그보다 오래된 제목은 번역 차례에 오지 않는다). 서버가 켜져 있는 동안만 (파일에 남기지 않는다)
-TR_CLAUDE_NO_SEC = 48 * 3600
-TR_CLAUDE_NO_MAX = 50000  # 기억 상한 — 넘으면 오래된 것부터 버린다 (제목 평균 약 200자 → 최대 약 25MB, 번역 캐시 상한 20만 개의 4분의 1)
 TR_NOWORDS = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/\S*|@[\w.\-]+|#\w+", re.I)  # 링크·@아이디·#태그 (이것만 남는 글은 번역하지 않는다)
 
 

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1466 — 2026-12-14
+
+### Changed
+
+- Moved translation retry and concurrency settings to `translation.retry_policy`. Checked the shared skip interval, capacity and concurrent batch limit.
+
 ## 0.1.1465 — 2026-12-14
 
 ### Changed

@@ -5,7 +5,7 @@ from markets.settings import settings
 from news.service import NEWS, NEWS_ALL
 from social.service import SOCIAL
 from translation.cache import _tr_cache
-from translation.dispatch import TR_CLAUDE_NO_SEC
+from translation.retry_policy import TR_CLAUDE_NO_SEC
 from translation.engines import TR, _haiku_only
 from translation.service import translations_for
 

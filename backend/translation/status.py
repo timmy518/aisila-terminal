@@ -2,7 +2,7 @@
 from translation.cache import TR_CACHE_MAX, _tr_cache
 from translation.claude import claude_tr
 from translation.continuous import TR_ALWAYS
-from translation.dispatch import TR_CLAUDE_NO_SEC
+from translation.retry_policy import TR_CLAUDE_NO_SEC
 from translation.engines import TR, _tr_configured
 
 
