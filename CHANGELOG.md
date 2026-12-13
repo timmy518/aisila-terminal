@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.403 — 2026-12-13
+
+### Changed
+
+- Moved market page initialization to ui/terminal/startup/market.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.402 — 2026-12-13
 
 ### Changed

@@ -161,6 +161,7 @@
     "terminal/research/events.js",
     "terminal/research/feed.js",
     "terminal/research/navigation.js",
-    "terminal/base/scheduler.js"
+    "terminal/base/scheduler.js",
+    "terminal/startup/market.js"
   ]
 }
