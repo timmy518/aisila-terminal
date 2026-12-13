@@ -280,6 +280,7 @@
     "atlas/regions.css",
     "atlas/layers.css",
     "atlas/map.css",
-    "atlas/catalog.css"
+    "atlas/catalog.css",
+    "atlas/details.css"
   ]
 }

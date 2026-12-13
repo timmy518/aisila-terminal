@@ -3,19 +3,7 @@
 /* @include atlas/layers.css */
 /* @include atlas/map.css */
 /* @include atlas/catalog.css */
-/* 오른쪽: 상세 · 사건 · 화제 · 생방송 */
-.at-head { padding: 6px 8px; border-bottom: 1px solid var(--border-dim); display: flex; flex-direction: column; gap: 2px; } .at-head b { color: var(--text-bright); font-size: 13px; font-weight: normal; line-height: 1.4; word-break: break-word; }
-.at-kv { display: flex; gap: 8px; padding: 2px 8px; font-size: 12px; border-bottom: 1px solid var(--line); } .at-kv span { flex: none; color: var(--text-dim); } .at-kv b { margin-left: auto; color: var(--text-bright); font-weight: normal; text-align: right; word-break: break-word; }
-.at-kv .lv1 { color: var(--text-up); } .at-kv .lv2 { color: #e6d35c; } .at-kv .lv3 { color: #ff8c42; } .at-kv .lv4 { color: var(--text-down); }
-.at-acts { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; }
-.at-news { display: flex; flex-direction: column; gap: 1px; padding: 4px 8px; border-bottom: 1px solid var(--line); font-size: 12px; line-height: 1.4; } .at-news:hover { background: #141414; } .at-news .t { color: var(--text-bright); } .at-news b { color: var(--text-accent); font-weight: normal; }
-.at-feed { display: flex; align-items: baseline; gap: 6px; padding: 3px 8px; border-bottom: 1px solid var(--line); font-size: 12px; cursor: pointer; } .at-feed:hover { background: #141414; }
-.at-feed .tag { flex: none; font-size: 11px; } .at-feed .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-bright); } .at-feed .dim { flex: none; }
-.at-tags { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 8px; } .at-tags a { border: 1px solid var(--border-dim); padding: 0 6px; font-size: 12px; color: var(--text-bright); } .at-tags a:hover, .at-tags a.on { border-color: var(--text-accent); color: var(--text-accent); }
-.at-route { padding: 6px 8px; font-size: 14px; color: var(--text-accent); }
-#at-cam, #at-video, .at-photo, .at-tv { display: block; width: 100%; border: 0; background: #000; } #at-cam { min-height: 120px; } .at-tv { aspect-ratio: 16 / 9; } .at-photo { max-height: 240px; object-fit: contain; }
-#at-extra > .dim { padding: 6px 8px; display: block; line-height: 1.5; }
-
+/* @include atlas/details.css */
 @media (max-width: 900px) {
     #page-atlas.active { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
     .at-main { height: 68vh; } #page-atlas .panel-body { max-height: 46vh; }
