@@ -1,0 +1,26 @@
+    <div class="panel">
+        <div class="panel-title">
+            <span>채권 · 정기예금</span><span class="sub">예금 이자는 만기에 한 번 받는 것으로 계산</span>
+            <button class="btn btn-add" onclick="addRow('bond-container', 'bond')">자산 추가</button>
+        </div>
+        <div id="bond-container" class="panel-body">
+            <div class="input-row bond-row">
+                <select class="asset-sub-type" onchange="toggleBondInput(this)">
+                    <option value="bond">채권</option>
+                    <option value="deposit" selected>정기예금</option>
+                </select>
+                <input type="text" class="name" placeholder="예금명" value="신한은행예금">
+                <input type="text" class="principal" placeholder="예치 원금 (원)" value="50,000,000" oninput="formatNumberOnInput(this)">
+                <input type="number" class="rate" placeholder="연이율 (%)" step="0.1" value="2.8">
+                <select class="freq-or-compound" onchange="updateFormulaText(this)">
+                    <option value="simple" selected>단리</option>
+                    <option value="compound">월복리</option>
+                </select>
+                <div class="tax-container">
+                    <label><input type="checkbox" class="apply-tax" checked>세금 반영</label>
+                </div>
+                <button class="btn btn-remove" onclick="this.parentElement.remove()">삭제</button>
+            </div>
+        </div>
+    </div>
+

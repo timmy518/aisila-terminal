@@ -179,6 +179,7 @@
     "cashflow/expenses.css",
     "cashflow/theme.js",
     "cashflow/header.html",
-    "cashflow/stocks.html"
+    "cashflow/stocks.html",
+    "cashflow/bonds.html"
   ]
 }
