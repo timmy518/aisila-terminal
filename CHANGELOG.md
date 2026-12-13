@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.914 — 2026-12-13
+
+### Added
+
+- Verify region bounds, label preferences, map movement and layer restoration with an offline map.
+
 ## 0.1.913 — 2026-12-13
 
 ### Changed
