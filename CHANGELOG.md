@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1076 — 2026-12-14
+
+### Changed
+
+- Moved the lab catalog endpoint to `series_lab.catalog_api`. Verified that the catalog includes the source registry and item groups.
+
 ## 0.1.1075 — 2026-12-14
 
 ### Changed

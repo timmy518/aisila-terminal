@@ -205,3 +205,11 @@ class SeriesLabObservationsApiTests(unittest.TestCase):
             self.assertEqual(a.get_series(" x "),dict(source,name="X"))
             load.assert_called_once_with("x")
             self.assertEqual(source["name"],"n")
+
+
+class SeriesLabCatalogApiTests(unittest.TestCase):
+    def test_catalog_api(self):
+        from series_lab.catalog_api import get_catalog
+        r = get_catalog()
+        self.assertTrue(r["groups"])
+        self.assertEqual(r["sources"],["yahoo","fred","dbn","wb","fin"])
