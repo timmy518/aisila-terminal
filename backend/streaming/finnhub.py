@@ -1,11 +1,11 @@
 """Finnhub 체결 수신."""
+from streaming.finnhub_subscriptions import update_symbols
 import hashlib
 import json
 import time
 
 import secret_vault
 from streaming.finnhub_filter import FH_CODES, _fh_ok
-from streaming.finnhub_symbols import _fh_wanted
 from streaming.trades import FH, _emit
 
 def _fh_key():  # 호출 시점에 암호화 볼트에서 복호화 (메모리 평문 캐시 없음)
@@ -27,10 +27,7 @@ def _fh_run(key):
             ws.sock.settimeout(3)  # 조용한 시간에도 3초마다 깨어 화면이 새로 보기 시작한 종목을 구독한다
             FH["state"], on, pinged = "받는 중", set(), time.time()
             while time.time() - FH["seen"] < 300 and _fh_key() == key:
-                want = _fh_wanted()
-                for sym in want - on: ws.send(json.dumps({"type": "subscribe", "symbol": sym.replace("-", ".")}))
-                for sym in on - want: ws.send(json.dumps({"type": "unsubscribe", "symbol": sym.replace("-", ".")}))
-                on = want
+                on = update_symbols(ws, on)
                 try: text = ws.recv()
                 except TimeoutError:  # 조용한 것일 뿐. 다만 90초 동안 아무것도 안 오면 죽은 연결로 보고 다시 붙는다
                     if time.time() - ws.at > 90: raise ConnectionError("응답 없음")

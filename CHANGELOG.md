@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.456 — 2026-12-13
+
+### Changed
+
+- Moved Finnhub subscription updates to streaming.finnhub_subscriptions. Checked minimal changes, ticker normalization and unchanged subscriptions.
+
 ## 0.1.455 — 2026-12-13
 
 ### Fixed

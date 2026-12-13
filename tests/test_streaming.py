@@ -209,3 +209,16 @@ class StreamingFinnhubDiagnosticsTests(unittest.TestCase):
                     key.return_value="new value"
                     routes.get_trades(after=1)
                     spawn.return_value.start.assert_called_once_with()
+
+
+class StreamingFinnhubSubscriptionsTests(unittest.TestCase):
+    def test_finnhub_subscriptions(self):
+        from streaming import finnhub_subscriptions as m
+        from unittest.mock import Mock,patch
+        import json
+        ws=Mock()
+        with patch.object(m,"_fh_wanted",return_value={"A","B-C"}):
+            on=m.update_symbols(ws,{"A","D-E"})
+            self.assertEqual(on,{"A","B-C"})
+            m.update_symbols(ws,on)
+            self.assertEqual([json.loads(i.args[0]) for i in ws.send.call_args_list],[{"type":"subscribe","symbol":"B.C"},{"type":"unsubscribe","symbol":"D.E"}])
