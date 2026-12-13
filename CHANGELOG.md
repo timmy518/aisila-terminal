@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.544 — 2026-12-13
+
+### Changed
+
+- Moved the atlas layout to ui/atlas/layout.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.543 — 2026-12-13
 
 ### Changed

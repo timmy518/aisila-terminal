@@ -290,6 +290,7 @@
     "atlas/config.js",
     "atlas/regions.js",
     "atlas/state.js",
-    "atlas/start.js"
+    "atlas/start.js",
+    "atlas/layout.js"
   ]
 }
