@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.849 — 2026-12-13
+
+### Fixed
+
+- Accept only the last simulation result and keep the current button state on older failures. Tested reversed completions and rejected responses.
+
 ## 0.1.848 — 2026-12-13
 
 ### Fixed

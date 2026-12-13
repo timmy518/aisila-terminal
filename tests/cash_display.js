@@ -88,10 +88,32 @@ module.exports = async function cashDisplay(parts) {
     await ctx.runSimulation();
     assert.equal(fields['breakdown-foreign'].style.display, 'none');
     assert.match(fields['val-domestic'].innerText, /0\.0%/);
+    const waiting = [];
+    ctx.fetch = () => new Promise((resolve, reject) => waiting.push({resolve, reject}));
+    const staleFailure = ctx.runSimulation();
+    const staleResult = ctx.runSimulation();
+    const current = ctx.runSimulation();
+    waiting[0].reject(new Error('cancelled'));
+    await staleFailure;
+    assert.equal(fields['.btn-submit'].textContent, '계산 중...');
+    assert.equal(notices.length, 0);
+    const response = total_krw => ({ok: true, json: async () => ({
+        ...input, asset_summary: {...input.asset_summary, total_krw},
+    })});
+    waiting[2].resolve(response(987));
+    await current;
+    waiting[1].resolve(response(123));
+    await staleResult;
+    assert.equal(fields['val-total'].innerText, '987원');
+    ctx.fetch = async () => ({...response(777), ok: false, status: 422});
+    await ctx.runSimulation();
+    assert.equal(notices.length, 1);
+    assert.equal(fields['val-total'].innerText, '987원');
+    notices.length = 0;
     ctx.fetch = async () => { throw new Error('offline'); };
     await ctx.runSimulation();
     assert.equal(notices.length, 1);
-    assert.equal(fields['.btn-submit'].innerHTML, '시뮬레이션 실행');
+    assert.equal(fields['.btn-submit'].textContent, '시뮬레이션 실행');
 };
 module.exports.setup = setup;
 
