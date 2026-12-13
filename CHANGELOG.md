@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.317 — 2026-12-13
+
+### Changed
+
+- Moved macro scores and history to ui/terminal/macro/score.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.316 — 2026-12-13
 
 ### Changed

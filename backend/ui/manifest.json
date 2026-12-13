@@ -75,6 +75,7 @@
     "terminal/heatmap/korean_data.js",
     "terminal/heatmap/korean_sectors.js",
     "terminal/calendar/earnings.js",
-    "terminal/macro/state.js"
+    "terminal/macro/state.js",
+    "terminal/macro/score.js"
   ]
 }
