@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.684 — 2026-12-13
+
+### Changed
+
+- Moved the digital asset sentiment gauge to `regional.crypto.gauge`. Checked the headline score survives missing details.
+
 ## 0.1.683 — 2026-12-13
 
 ### Changed

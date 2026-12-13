@@ -702,3 +702,14 @@ class RegionalCryptoStablecoinsTests(unittest.TestCase):
         with patch.dict(MEMO, {"llama_stables": (time.time(), [(n, 1) for n in range(60)])}, clear=True), patch.object(s, "get") as query:
             self.assertEqual(s.stable(), 100)
             query.assert_not_called()
+
+
+class RegionalCryptoGaugeTests(unittest.TestCase):
+    def test_gauge(self):
+        from regional.crypto import gauge as g
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(g.FEARGREED, "get", return_value={"crypto": {"score": 38}}), \
+             patch.object(g, "crypto_sentiment", side_effect=RuntimeError), patch("builtins.print"):
+            row = g.crypto_gauge({})["groups"][0]
+            self.assertEqual((row["score"], row["parts"], row["foot"]), (38, [], ""))
