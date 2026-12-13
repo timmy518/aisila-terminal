@@ -112,3 +112,14 @@ class TranslationNumbersTokensTests(unittest.TestCase):
         self.assertEqual(number_tokens("fy26",False,{})[0][0],[26,1926,2026,2025])
         self.assertEqual(number_tokens("3m",False,{})[0][0],[3,3000000])
         self.assertEqual(number_tokens("$3m",False,{})[0][0],[3000000])
+
+
+class TranslationNumbersRangesTests(unittest.TestCase):
+    def test_ranges(self):
+        from translation_numbers.ranges import resolve_ranges
+        from translation_numbers.tokens import number_tokens
+        table = {"million":1e6,"thousand":1e3}
+        def parse(s):
+            return resolve_ranges(s,number_tokens(s,False,table))
+        self.assertEqual(parse("5-7 million")[0][0],[5,5000000])
+        self.assertEqual(parse("3 million and 40 thousand"),[([3040000,3000000],True,"3")])

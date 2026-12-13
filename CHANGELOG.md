@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1094 — 2026-12-14
+
+### Changed
+
+- Moved ranges and additive scales to translation_numbers.ranges. Checked a shared range suffix and two consecutive scales.
+
 ## 0.1.1093 — 2026-12-14
 
 ### Changed

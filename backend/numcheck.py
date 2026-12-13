@@ -3,6 +3,7 @@
   ① 원문의 값(10 이상)이 번역에 있어야 한다 (큰 단위가 붙은 값은 3% 안, 그 밖은 같은 값)
   ② 번역에만 있는 큰 값(100 이상)은 원문에 있어야 한다 (원문에 낱말로만 쓴 수를 번역이 지어낸 경우)
   check(src, ko, lang) → (맞음 여부, 사유)"""
+from translation_numbers.ranges import resolve_ranges
 from translation_numbers.tokens import number_tokens
 from translation_numbers.normalize import normalize_text
 from translation_numbers.cjk import cjk_values
@@ -12,7 +13,7 @@ from translation_numbers.indian import intl_units
 from translation_numbers.decimal import alts
 from translation_numbers.korean import ko_values
 from translation_numbers.scales import COMMA_DECIMAL, SCALE_ALL, SCALE_LANG, UNIT_EXTRA
-from translation_numbers.patterns import CONJ, LINKS, NUM, RANGE
+from translation_numbers.patterns import LINKS, NUM
 from translation_numbers.words import bare_scales
 from translation_numbers.currency import OTHER_CUR, WON_AMOUNT, WON_SRC
 
@@ -28,17 +29,7 @@ def src_values(src, lang):
         return cjk_values(s)
     low = normalize_text(s, lang)
     ents = number_tokens(low, cd, table)
-    for a, b in zip(ents, ents[1:]):
-        gap = low[a[4]:b[3]]
-        if not a[1] and b[1] and re.fullmatch(RANGE, gap):  # 범위 '$4-6B' · '4 to 6 billion': 앞 수에도 뒤 단위를 붙여 본다
-            a[0] = a[0] + [v * b[5] for v in a[0]]
-        elif a[1] and a[5] >= 1e3 and a[0] and b[0]:  # 이어 쓴 수 '271 هزار و 500' = 271,500 · '2 میلیون و 500 هزار' = 250만 · '271 bin 500'
-            toks = gap.replace(".", " ").split()
-            small = b[0][0] < a[5] and (b[1] or b[0][0] < 1000)
-            if small and toks and toks[0] == a[6] and (len(toks) == 1 or (len(toks) == 2 and toks[1] in CONJ)):
-                a[0] = [x + y for x in a[0] for y in b[0]] + a[0]
-                b[0] = []
-    return [(e[0], e[1], e[2]) for e in ents if e[0]]
+    return resolve_ranges(low, ents)
 
 
 def close(a, b, scaled):
