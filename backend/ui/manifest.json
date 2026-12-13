@@ -126,6 +126,7 @@
     "terminal/perpetual/session.js",
     "terminal/perpetual/liquidations.js",
     "terminal/perpetual/list.js",
-    "terminal/perpetual/orderbook.js"
+    "terminal/perpetual/orderbook.js",
+    "terminal/perpetual/events.js"
   ]
 }
