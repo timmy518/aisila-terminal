@@ -320,6 +320,7 @@
     "lab_formula/rolling_window.js",
     "lab_formula/rolling_regression.js",
     "lab_formula/rolling.js",
+    "lab_formula/association.js",
     "lab_formula/correlation.js",
     "lab_formula/linear.js",
     "lab_formula/polynomial.js",

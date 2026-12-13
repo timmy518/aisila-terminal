@@ -34,6 +34,7 @@
 /* @include lab_formula/rolling_window.js */
 /* @include lab_formula/rolling_regression.js */
 /* @include lab_formula/rolling.js */
+/* @include lab_formula/association.js */
 /* @include lab_formula/correlation.js */
 /* @include lab_formula/linear.js */
 /* @include lab_formula/polynomial.js */
