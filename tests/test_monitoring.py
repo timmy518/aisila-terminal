@@ -1533,3 +1533,19 @@ class MonitoringMaritimeSmallCraftTests(unittest.TestCase):
         apply_report(ship,{"ReportA":{"Name":" Sample "}})
         apply_report(ship,{"ReportA":{"Name":" "},"ReportB":{"CallSign":""}})
         self.assertEqual(ship,{"name":"Sample","call":"X","type":30})
+
+
+class MonitoringMaritimeTrailTests(unittest.TestCase):
+    def test_trail(self):
+        from monitoring.maritime.trail import extend_trail
+        ship={"lon":1,"lat":2,"sog":0}
+        extend_trail(ship,100)
+        self.assertNotIn("trail",ship)
+        ship["sog"]=1
+        extend_trail(ship,100)
+        extend_trail(ship,219)
+        self.assertEqual(list(ship["trail"]),[10000,20000,100])
+        for i in range(1,46):
+            extend_trail(ship,100+120*i)
+        self.assertEqual(len(ship["trail"]),135)
+        self.assertEqual(ship["trail"][2],220)

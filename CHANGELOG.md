@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1599 — 2026-12-14
+
+### Changed
+
+- Moved vessel trail retention to monitoring.maritime.trail. Checked the speed filter, two-minute interval and retention of 45 samples.
+
 ## 0.1.1598 — 2026-12-14
 
 ### Changed
