@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.823 — 2026-12-13
+
+### Changed
+
+- Extract exchange feed initialization. Verified feed fallback after empty history and cancellation before a socket opens.
+
 ## 0.1.822 — 2026-12-13
 
 ### Changed

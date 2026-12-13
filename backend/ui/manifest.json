@@ -109,6 +109,7 @@
     "terminal/charts/realtime/delay.js",
     "terminal/charts/realtime/poll.js",
     "terminal/charts/realtime/market_stream.js",
+    "terminal/charts/realtime/exchange_stream.js",
     "terminal/charts/live.js",
     "terminal/charts/indicators.js",
     "terminal/charts/widgets.js",

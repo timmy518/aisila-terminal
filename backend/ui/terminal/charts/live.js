@@ -22,7 +22,6 @@
             liveCharts.add(entry);
             stops.push(bindLiveCanvas(head, body, chart));
             const series = liveSeries(chart, head, tf);
-            const {setAll, exchange} = series;
             const nameBox = head.querySelector('b'), tries = [feed].concat(feed.alts || []);
             let hunted = false;
             for (let k = 0; k < tries.length; k++) {
@@ -33,16 +32,9 @@
                     if (feed.kind === 'lab') {  // 경제 지표·각국 금리: 랩 탭과 같은 통로(FRED). 일별·월별 자료라 실시간이 아니고, 위의 주기 단추와 무관하게 그 자료의 주기로 그린다
                         const data = await getJSON('/api/mkt/lab/series?key=' + encodeURIComponent(feed.sym));
                         if (dead) return;
-                        paintEconomicSeries(data, feed, chart, setAll, nameBox, say);
+                        paintEconomicSeries(data, feed, chart, series.setAll, nameBox, say);
                     } else if (feed.kind !== 'yahoo') {
-                        const iv = TF_BINANCE[tf], pair = feed.sym.toLowerCase(), venue = feed.kind === 'hl' ? 'Hyperliquid' : feed.kind === 'bnf' ? '바이낸스 선물' : '바이낸스';
-                        const rows = await cryptoHistory(feed, iv, tf);
-                        if (dead) return;
-                        if (!rows || !rows.length) throw new Error(`${venue} 404`);
-                        setAll(rows);
-                        const live = feed;
-                        const {onBar, onDeal} = exchange();
-                        watchCrypto(live, iv, pair, venue, onBar, onDeal, say, stops, () => dead);
+                        await openExchangeChart(feed, tf, series, say, stops, () => dead);
                     } else {
                         const sym = feed.sym, data = await getJSON(`/api/mkt/candles?sym=${encodeURIComponent(sym)}&tf=${tf}`);
                         if (dead) return;
