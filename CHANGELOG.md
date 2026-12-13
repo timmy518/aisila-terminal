@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1322 — 2026-12-14
+
+### Changed
+
+- Moved tide signal source composition to `coastal.signals.sources`. Verified isolation of individual source failures and preservation of the other inputs.
+
 ## 0.1.1321 — 2026-12-14
 
 ### Changed

@@ -104,7 +104,7 @@ class MonitoringWarningsTests(unittest.TestCase):
         with patch.object(usgs, "live_quakes", return_value=event), \
              patch.object(kr_quakes, "kma_quakes", return_value=([], "")), \
              patch.object(warnings, "live_kma_warn", return_value=notice), \
-             patch.object(tsunami_gate, "_official", return_value=""):
+             patch("coastal.signals.sources._official", return_value=""):
             quakes, weather, _, errors = tsunami_gate._sources()
             self.assertEqual(errors, [])
             self.assertEqual(quakes[0]["mag"], 7)

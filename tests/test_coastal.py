@@ -70,3 +70,15 @@ class CoastalSignalsWarningsTests(unittest.TestCase):
             m.collect_warnings(rows,errors)
         self.assertEqual([r["name"] for r in rows],["강풍","풍랑"])
         self.assertFalse(errors)
+
+
+class CoastalSignalsSourcesTests(unittest.TestCase):
+    def test_sources(self):
+        from coastal.signals import sources as m
+        from unittest.mock import patch
+        with patch("monitoring.usgs.live_quakes",side_effect=ValueError("private")),patch("monitoring.kr_quakes.kma_quakes",return_value=([],"")), \
+             patch("monitoring.warnings.live_kma_warn",return_value={}),patch.object(m,"_official",return_value="sample"):
+            events,weather,official,errors=m._sources()
+            self.assertEqual((events,weather,official),([],[],"sample"))
+            self.assertEqual(len(errors),1)
+            self.assertNotIn("private",errors[0])
