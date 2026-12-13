@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1030 — 2026-12-13
+
+### Changed
+
+- Moved broker exceptions to `broker.errors`. Checked structured error fields and bounded status messages.
+
 ## 0.1.1029 — 2026-12-13
 
 ### Changed

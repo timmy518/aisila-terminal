@@ -76,3 +76,11 @@ class BrokerConfigTests(unittest.TestCase):
             lookup.assert_called_once_with("toss_client_id")
         self.assertIsNone(c.RE_KEY_VALUE.fullmatch("a b"))
         self.assertIsNone(c.RE_KEY_VALUE.fullmatch("a"*513))
+
+
+class BrokerErrorsTests(unittest.TestCase):
+    def test_errors(self):
+        from broker.errors import TossError, stamp
+        e = TossError("stage","code","x"*130,"tip")
+        self.assertEqual((e.step,e.code,e.tip),("stage","code","tip"))
+        self.assertTrue(stamp(e).endswith("TossError: "+"x"*120))

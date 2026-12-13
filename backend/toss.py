@@ -56,6 +56,7 @@ from broker.pacing import pace
 from broker.feedback import learn
 from broker.state import SET_LOCK, STATE, TOKEN, TOKEN_LOCK
 from broker.config import DDNS_KEY, KEYS, RE_KEY_VALUE, conf
+from broker.errors import TossError, stamp
 
 router = APIRouter(prefix="/api/mkt/toss")
 API = "https://openapi.tossinvest.com"
@@ -84,12 +85,6 @@ def token(force=False):
             raise TossError("token", code, message, hint(res.status_code, code))
         TOKEN.update(value=body["access_token"], until=time.time() + float(body.get("expires_in") or 3600), issued=TOKEN["issued"] + 1, fail_at=0.0, fail="")
         return TOKEN["value"]
-
-
-class TossError(Exception):
-    def __init__(self, step, code, message, tip=""):
-        super().__init__(message)
-        self.step, self.code, self.message, self.tip = step, code, message, tip
 
 
 def safe_json(res):
@@ -153,10 +148,6 @@ def iso_ms(text):
     """'2026-10-27T05:29:14.000+09:00' → ms (못 읽으면 0)"""
     try: return int(datetime.fromisoformat(str(text)).timestamp() * 1000)
     except (TypeError, ValueError): return 0
-
-
-def stamp(e):
-    return time.strftime("%H:%M:%S") + " " + type(e).__name__ + ": " + str(getattr(e, "message", "") or e)[:120]
 
 
 # ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
