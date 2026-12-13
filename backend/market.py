@@ -37,6 +37,7 @@ from markets.settings import DATA_DIR, settings
 from markets.cache import Cache
 from research.symbols import RE_SYMBOL, clean_symbol
 from research.cache import STOCK_CACHE, stock_cached
+from options.values import OptSkip, _f, _i, _opt_err
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -5202,27 +5203,6 @@ TRADY = {"lock": threading.Lock(), "last": 0.0}
 TRADY_SESSION = requests.Session()  # Tradytics 는 열쇠가 주소(apiKey)에 들어간다 — 다시 시도 없는 따로 된 연결이라 urllib3 의 'Retrying … 주소' 경고 글이 기록에 남지 않는다
 TRADY_SESSION.headers.update(HEADERS)
 RE_OPT_KEY = re.compile(r"^[!-~]{0,512}$")  # 보이는 아스키만 (띄어쓰기·줄바꿈 없음)
-class OptSkip(Exception):
-    """이 출처는 건너뜀 — 열쇠 없음·쉬는 중·그 종목을 안 다룸 (실패로 세지 않는다)"""
-
-
-def _opt_err(e):
-    """바깥에 내보낼 오류 글. requests 오류는 요청 주소(Tradytics 는 열쇠가 든 주소)를 담으므로 종류 이름만"""
-    return type(e).__name__ if isinstance(e, requests.RequestException) else str(e)[:160]
-
-
-def _f(v):
-    try:
-        x = float(v)
-        return x if math.isfinite(x) else None
-    except (TypeError, ValueError): return None
-
-
-def _i(v):
-    x = _f(v)
-    return int(x) if x is not None else None
-
-
 def _md_budget(res):
     """MarketData.app 응답 머리의 크레딧을 적고 이번에 쓴 크레딧을 돌려준다 (열쇠 없이 부르면 모두 0 — 그때는 적지 않는다)"""
     st, h = OPT_SRC["marketdata"], res.headers

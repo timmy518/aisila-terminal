@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.16 — 2026-12-13
+
+### Changed
+
+- Moved option value and error normalization to `options.values`. Checked finite numbers, missing values and request error redaction.
+
 ## 0.1.15 — 2026-12-13
 
 ### Changed

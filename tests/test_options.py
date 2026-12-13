@@ -57,3 +57,14 @@ class EnrichmentTests(unittest.TestCase):
         self.assertEqual(_opt_fill({key: row}, {key: 40}, 100, 0), {"oi": 0, "iv": 0, "greeks": 0})
         self.assertEqual(row[5:], [0, .25, .4, 0, 0, 0])
         self.assertIsNone(_opt_iv30([], 100, 0))
+
+
+class OptionsValuesTests(unittest.TestCase):
+    def test_values(self):
+        from options.values import _f, _i, _opt_err
+        import requests
+        self.assertEqual(_i("12.8"), 12)
+        self.assertEqual(_f(0), 0)
+        for bad in (None, "", "nan", "inf"):
+            self.assertIsNone(_f(bad))
+        self.assertEqual(_opt_err(requests.Timeout("details")), "Timeout")
