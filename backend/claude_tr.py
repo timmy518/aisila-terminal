@@ -39,6 +39,7 @@ from claude_translation.models import HAIKU, HAIKU_BATCH_REDO, HAIKU_LANGS, PRIC
 from claude_translation.scripts import ok
 from claude_translation.numbers import nums_ok, nums_why, prep
 from claude_translation.state import COUNTERS, LOCK, U
+from claude_translation.restore import _load
 
 API_URL = "https://api.anthropic.com/v1/messages"
 HAIKU_EXTRA = (" Write every person, team, place and organization name in Hangul the way Korean media do (e.g. Emmanuel Macron=에마뉘엘 마크롱, "
@@ -55,14 +56,6 @@ HAIKU_EXTRA = (" Write every person, team, place and organization name in Hangul
                "Translate common nouns, job titles and ordinary words as words, not as names (e.g. German Bauer=농민, French maire=시장, Spanish juez=판사); "
                "transliterate only real proper names. When a word has several meanings, choose the one that fits a news headline.")
 SCHEMA = {"type": "object", "properties": {"translations": {"type": "array", "items": {"type": "string"}}}, "required": ["translations"], "additionalProperties": False}
-def _load():
-    if U["loaded"]: return
-    U["loaded"] = True
-    try:
-        with open(USAGE_FILE, "r", encoding="utf-8") as f: U.update({k: v for k, v in json.load(f).items() if k in COUNTERS})
-    except (OSError, ValueError): pass
-
-
 def _count(model, usage, titles):
     month = time.strftime("%Y-%m")
     with LOCK:

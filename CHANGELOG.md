@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1106 — 2026-12-14
+
+### Changed
+
+- Moved translation usage restore to `claude_translation.restore`. Checked persisted key filtering and one-time loading.
+
 ## 0.1.1105 — 2026-12-14
 
 ### Changed

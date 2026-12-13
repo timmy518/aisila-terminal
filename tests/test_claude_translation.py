@@ -57,3 +57,14 @@ class ClaudeTranslationStateTests(unittest.TestCase):
         self.assertNotIn("last_error",s.COUNTERS)
         self.assertNotIn("loaded",s.COUNTERS)
         self.assertIn("refusals",s.COUNTERS)
+
+
+class ClaudeTranslationRestoreTests(unittest.TestCase):
+    def test_restore(self):
+        from claude_translation import restore as r
+        from unittest.mock import patch, mock_open
+        with patch.dict(r.U,loaded=False,usd=0,last_error=""), patch("builtins.open",mock_open(read_data='{"usd":1.5,"last_error":"ignored"}')) as file:
+            r._load()
+            r._load()
+            file.assert_called_once()
+            self.assertEqual((r.U["usd"],r.U["last_error"]),(1.5,""))
