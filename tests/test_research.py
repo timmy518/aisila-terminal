@@ -79,3 +79,14 @@ class ResearchYahooTests(unittest.TestCase):
             self.assertEqual([c.kwargs["renew"] for c in acquire.call_args_list], [False, True])
             with self.assertRaises(RuntimeError):
                 y.yahoo_summary("NONE", "price")
+
+
+class ResearchNasdaqTests(unittest.TestCase):
+    def test_nasdaq(self):
+        from research import nasdaq as n
+        from unittest.mock import patch
+        self.assertEqual(n.nasdaq_symbol("BRK-B"), "BRK.B")
+        with patch.object(n.SESSION, "get") as get:
+            get.return_value.json.return_value = {"data": {"a": 1}}
+            self.assertEqual(n.nasdaq_api("sample"), {"a": 1})
+            self.assertTrue(get.call_args.args[0].endswith("/sample"))

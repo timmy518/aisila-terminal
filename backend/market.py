@@ -92,6 +92,7 @@ from markets.instruments import RE_KR_TICKER, RE_US_TICKER
 from research.values import _num, _raw, _us_date
 from research.korean import load_kr_basic, research_symbol
 from research.yahoo import yahoo_summary
+from research.nasdaq import nasdaq_api, nasdaq_symbol
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -205,20 +206,10 @@ def get_status():
 # ================================================================ 종목 상세 (종목 탭)
 # 종목 하나의 시세·애널리스트·공매도·내부자·공시·뉴스·장중 거래량·옵션 체인. 화면이 종목을 열 때만 받고, 종목별로 잠깐씩 기억해 둔다.
 
-NASDAQ_API = "https://api.nasdaq.com/api"
 FINRA_DAYS, FINRA_LOCK = {}, threading.Lock()  # 'YYYYMMDD' -> 그날 파일 내용 (없으면 None과 확인 시각)
 STOCK_POOL = ThreadPoolExecutor(max_workers=12)
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 live_ttl = lambda: 60 if map_ttl() == 120 else 900  # 장중에는 1분, 장이 닫혀 있으면 15분
-
-
-def nasdaq_api(path):
-    res = SESSION.get(f"{NASDAQ_API}/{path}", headers={"Accept": "application/json, text/plain, */*"}, timeout=15)
-    res.raise_for_status()
-    return res.json().get("data")
-
-
-nasdaq_symbol = lambda sym: sym.replace("-", ".")
 
 
 def load_stock_summary(sym):

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.159 — 2026-12-13
+
+### Changed
+
+- Moved Nasdaq research requests to `research.nasdaq`. Checked class tickers and response envelopes.
+
 ## 0.1.158 — 2026-12-13
 
 ### Changed
