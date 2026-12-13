@@ -181,3 +181,13 @@ class MonitoringDatasetsPlacesTests(unittest.TestCase):
         with patch.object(p, "fetch") as query:
             query.return_value.json.return_value = {"features": rows}
             self.assertEqual([row[2] for row in p.build_places()["rows"]], ["1", "2"])
+
+
+class MonitoringDatasetsAirportsTests(unittest.TestCase):
+    def test_airports(self):
+        from monitoring.datasets import airports as a
+        from unittest.mock import patch
+        with patch.object(a, "fetch") as query:
+            query.return_value.content = (b"longitude_deg,latitude_deg,name,iata_code,gps_code,ident,type,iso_country,municipality\n"
+                b"1.1,2.2,Sample,XXX,,ZZZZ,large_airport,ZZ,City\n1.1,2.2,Other,YYY,,YYYY,small_airport,ZZ,City")
+            self.assertEqual(a.build_airports()["rows"], [[1.1, 2.2, "Sample", "XXX", "ZZZZ", "L", "ZZ", "City"]])

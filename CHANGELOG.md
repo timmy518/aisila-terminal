@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.705 — 2026-12-13
+
+### Changed
+
+- Moved the airport catalog to `monitoring.datasets.airports`. Checked facility size and the alternate location code.
+
 ## 0.1.704 — 2026-12-13
 
 ### Changed
