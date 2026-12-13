@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.303 — 2026-12-13
+
+### Changed
+
+- Moved sector map rendering to ui/terminal/heatmap/sectors.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.302 — 2026-12-13
 
 ### Changed
