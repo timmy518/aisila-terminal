@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1366 — 2026-12-14
+
+### Changed
+
+- Moved IOC station updates to `coastal.ioc.refresh`. Checked an empty first station list, successful observations and busy flag release.
+
 ## 0.1.1365 — 2026-12-14
 
 ### Changed

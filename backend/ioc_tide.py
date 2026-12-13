@@ -14,9 +14,7 @@
   2026-10-27 잰 p999: 일본 3.6(이시가키지마)~37.7(하코다테) · 부산 29 · 러시아 3.9(페트로파블롭스크)~24.1 · 사이판 39 cm. 노토·미나미토리시마는 그날 자료가 비어 있었다.
 빈 분: 6분 안쪽 빈칸은 앞뒤를 선으로 이어 채운다. 마지막 106분 안에 더 긴 빈칸이 있으면 그 회는 어긋남을 재지 않는다. 마지막 값이 30분 넘게 묵었으면 '늦음'(세지 않는다).
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다). 5분마다 39곳 = 하루 약 11,000건 + 기준 다시 재기 하루 39건."""
-from coastal.ioc.station import station
 from coastal.candidates import candidates
-from coastal.failures import problem
 import threading
 import time
 
@@ -27,28 +25,8 @@ from coastal.policy import FACTOR, RUN_MIN
 from coastal.ioc.rules import EVERY_S
 from coastal.ioc.state import LOCK, STATE
 from coastal.ioc.provider import key
-from coastal.ioc.stations import stations
 from coastal.ioc.residuals import residual
-from coastal.ioc.baseline import baseline
-
-def refresh():
-    try:
-        items = stations()
-        base = baseline(items).get("p999", {}) if STATE["base_at"] < time.time() - 3600 or not STATE["base"] else STATE["base"].get("p999", {})
-        STATE["base_at"] = time.time()
-        rows, err = {}, ""
-        for st in items:
-            r = station(st, base)
-            if r["error"]:
-                err = r["error"]
-            rows[st["code"]] = r
-            time.sleep(0.3)
-        with LOCK: STATE.update(at=time.time(), rows=rows, error=err if rows and all(x["error"] for x in rows.values()) else ("" if rows else "관측소 목록을 받지 못함"))
-    except Exception as e:
-        with LOCK: STATE.update(at=time.time(), error=problem(e))
-    finally:
-        STATE["busy"] = False
-
+from coastal.ioc.refresh import refresh
 
 def state():
     """지금 상태 (5분 보관). 오래됐으면 뒤에서 새로 받기 시작하고, 받아 둔 것을 바로 돌려준다"""

@@ -600,3 +600,23 @@ class CoastalIocStationTests(unittest.TestCase):
             self.assertEqual(rows[3]["run"],3)
             self.assertEqual(rows[3]["wx"],"weather")
             self.assertFalse(marker in str(rows))
+
+
+class CoastalIocRefreshTests(unittest.TestCase):
+    def test_refresh(self):
+        from coastal.ioc import refresh as m
+        from coastal.ioc import baseline as b
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        state={"busy":True,"base_at":0,"base":None,"rows":{}}
+        with TemporaryDirectory() as tmp,patch.object(b,"DIR",tmp),patch.object(b,"STATE",state),patch.object(m,"STATE",state), \
+             patch.object(m,"stations",side_effect=[[],[{"code":"sample"}]]),patch.object(m.time,"sleep"), \
+             patch.object(m,"station",return_value={"error":""}) as station:
+            m.refresh()
+            self.assertFalse(state["busy"])
+            self.assertEqual(state["error"],"관측소 목록을 받지 못함")
+            station.assert_not_called()
+            with patch.object(m,"baseline",return_value={"p999":{}}):
+                m.refresh()
+            self.assertEqual(state["error"],"")
+            self.assertEqual(state["rows"],{"sample":{"error":""}})
