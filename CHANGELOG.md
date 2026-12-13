@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.383 — 2026-12-13
+
+### Changed
+
+- Moved option flow and chain rendering to ui/terminal/options/chain.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.382 — 2026-12-13
 
 ### Changed
