@@ -30,6 +30,7 @@
   - 미국 종목 이름은 토스가 점을 쓴다(BRK.B — Yahoo는 BRK-B). 없는 종목은 오류 없이 빠진다 (10-27 실측).
   - 이 모듈은 시세·종목·장 운영 시간 같은 조회(GET)만 부른다. 계좌·주문·조건주문은 부르지 않는다(ALLOWED 밖은 막는다).
   - 데이터 이용 정책(faq): 투자자 본인의 매매 목적에 한해 이용, 비상업이어도 제3자 배포 금지 → 사이트 전체 로그인 뒤에서만 보인다(혼자 쓰는 터미널)."""
+from broker.notices import http_notice
 import base64
 import json
 import os
@@ -171,10 +172,9 @@ def token(force=False):
         body = safe_json(res)
         if res.status_code != 200 or not body.get("access_token"):
             err = body.get("error")  # OAuth2 꼴 {"error": "invalid_client", "error_description": …} 또는 공통 꼴 {"error": {"code", "message"}}
-            if isinstance(err, dict): code, desc = str(err.get("code") or res.status_code), str(err.get("message") or "")[:160]
-            else: code, desc = str(err or res.status_code), str(body.get("error_description") or "")[:160]
-            TOKEN.update(value="", until=0.0, fail_at=time.time(), fail=f"{res.status_code} {code} {desc}".strip())
-            raise TossError("token", code, TOKEN["fail"], hint(res.status_code, code, desc))
+            code, message = http_notice(res.status_code, err)
+            TOKEN.update(value="", until=0.0, fail_at=time.time(), fail=message)
+            raise TossError("token", code, message, hint(res.status_code, code))
         TOKEN.update(value=body["access_token"], until=time.time() + float(body.get("expires_in") or 3600), issued=TOKEN["issued"] + 1, fail_at=0.0, fail="")
         return TOKEN["value"]
 
@@ -206,7 +206,7 @@ def hint(status, code, desc=""):
     if code in ("ip-not-allowed", "access_denied") or (status == 403 and code != "forbidden"):
         ip = public_ip()
         return f"허용 IP 미등록일 가능성이 큽니다: 토스증권 WTS 설정 > Open API > 허용 IP 관리에 NAS 공인 IP{f' {ip}' if ip else ''} 를 등록하세요 (PC와 같은 IP)"
-    if code == "invalid_client": return f"client_id·client_secret 이 맞지 않습니다 ({desc or '어느 쪽인지 모름'}) — WTS 화면의 복사 단추로 다시 넣으세요"
+    if code == "invalid_client": return "client_id·client_secret 이 맞지 않습니다 — WTS 화면의 복사 단추로 다시 넣으세요"
     if code == "invalid_request": return "요청 형식 문제 — 열쇠 칸이 비었는지 확인하세요"
     if code == "token-revoked": return "다른 곳에서 같은 열쇠로 토큰을 새로 받았습니다 — PC·다른 프로그램에서 같은 열쇠를 쓰지 마세요 (토큰은 클라이언트당 1개)"
     if code in ("rate-limit-exceeded", "edge-rate-limit-exceeded"): return "호출 한도를 넘었습니다 — 잠시 멈췄다가 이어서 부릅니다"
@@ -230,7 +230,7 @@ def get(path, params=None, retry=True):
     body = safe_json(res)
     if res.status_code == 200: return body.get("result")
     err = body.get("error") if isinstance(body.get("error"), dict) else {}
-    code, msg = str(err.get("code") or res.status_code), str(err.get("message") or "")[:160]
+    code, message = http_notice(res.status_code, err)
     if res.status_code == 401 and code in ("expired-token", "invalid-token", "token-revoked") and retry:
         if code == "token-revoked": TOKEN["revoked"] += 1
         with TOKEN_LOCK:  # 이 요청이 쓴 토큰일 때만 지운다 — 다른 스레드가 이미 새로 받았으면 그대로 쓴다 (11-06: 지우면 10초 동안 REST 가 모두 실패했다)
@@ -238,8 +238,8 @@ def get(path, params=None, retry=True):
         return get(path, params, retry=False)
     if res.status_code == 429 and retry:
         return get(path, params, retry=False)  # pace()가 Retry-After 만큼 기다린 뒤 한 번 더
-    STATE["error"] = f"{time.strftime('%H:%M:%S')} {path} {res.status_code} {code} {msg}".strip()
-    raise TossError("call", code, f"{res.status_code} {code} {msg}".strip(), hint(res.status_code, code))
+    STATE["error"] = f"{time.strftime('%H:%M:%S')} {path} {message}"
+    raise TossError("call", code, message, hint(res.status_code, code))
 
 
 def iso_ms(text):

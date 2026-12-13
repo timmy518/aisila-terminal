@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.454 — 2026-12-13
+
+### Fixed
+
+- Kept HTTP status and known retry or help codes in broker diagnostics. Checked token failures, hints and quote errors with synthetic provider responses.
+
 ## 0.1.453 — 2026-12-13
 
 ### Changed
