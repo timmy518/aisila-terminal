@@ -99,3 +99,13 @@ class SourceCatalogTests(unittest.TestCase):
             *feeds.EUROPE_SECTIONS,
             *feeds.EUROPE_LOCAL,
         ])
+
+    def test_overseas(self):
+        from news.sources import overseas as feeds
+        self.check_rows([
+            *feeds.OVERSEAS_NEWS,
+            *feeds.OVERSEAS_SECTIONS,
+            *feeds.OVERSEAS_LOCAL,
+            *feeds.AFRICA_AMERICAS,
+            *feeds.RESTORED_SOURCES,
+        ])
