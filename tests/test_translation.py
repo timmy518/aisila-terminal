@@ -267,3 +267,10 @@ class TranslationProvidersTests(unittest.TestCase):
             call["gemini"](["a"],None,"test")
             other.assert_called_once_with(["a"],"sample","custom","test")
             self.assertEqual(lookup.call_count,3)
+
+
+class TranslationResultsTests(unittest.TestCase):
+    def test_results(self):
+        from translation.results import translated_titles
+        self.assertEqual(translated_titles(["a","b","c","d"],[" 결과  ",None,0," "]),{"a":"결과","c":"0"})
+        self.assertEqual(translated_titles([],[]),{})

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1474 — 2026-12-14
+
+### Changed
+
+- Moved translation result normalization to translation.results. Checked whitespace trimming and missing values in the shared result filter.
+
 ## 0.1.1473 — 2026-12-14
 
 ### Changed

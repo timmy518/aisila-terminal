@@ -1,4 +1,5 @@
 """뉴스·소셜 번역 순서."""
+from translation.results import translated_titles
 from translation.providers import providers
 from translation.audience import audience_tools
 from translation.title_sources import title_sources
@@ -51,7 +52,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
                         continue
                     for i in fails:
                         if out[i] is None: no[chunk[i]] = time.time()
-                    good = {t: str(x).strip() for t, x in zip(chunk, out) if x is not None and str(x).strip()}
+                    good = translated_titles(chunk, out)
                     if good: new.update(good); cache.update(good); _tr_ok("claude", len(good))  # 바로 캐시에 (화면이 회차 끝을 기다리지 않게)
                     rest += [t for t in chunk if t not in good]  # 검사에 걸린 것·허용 언어 밖은 다음 엔진으로
             if len(no) > TR_CLAUDE_NO_MAX:
@@ -73,7 +74,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
                 try:
                     out = call[name](pending, src, prompt_of(pending))
                     if not isinstance(out, list) or len(out) != len(pending): raise RuntimeError("번역 개수가 원문과 다름")
-                    good = {t: str(x).strip() for t, x in zip(pending, out) if x is not None and str(x).strip()}
+                    good = translated_titles(pending, out)
                     if name == "gemini" and claude_tr:  # 10-28: 제미나이 번역도 글자 검사(한글 없음·원문 그대로·외국 글자 남음) → 걸리면 Apps Script 로. 숫자는 세기만 (더 나은 엔진이 없어서 그대로 쓴다)
                         for t in list(good):
                             if not claude_tr.ok(t, good[t], False):
