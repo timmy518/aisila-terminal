@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.392 — 2026-12-13
+
+### Changed
+
+- Moved analyst target rendering to ui/terminal/research/targets.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.391 — 2026-12-13
 
 ### Changed
