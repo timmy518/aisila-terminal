@@ -531,3 +531,18 @@ class MonitoringTrafficSeoulHttpTests(unittest.TestCase):
             with self.assertRaises(RuntimeError) as error:
                 h.seoul_raw("example", "service")
             self.assertNotIn("example", str(error.exception))
+
+
+class MonitoringTrafficSeoulDataTests(unittest.TestCase):
+    def test_seoul_data(self):
+        from monitoring.traffic import seoul_data as d
+        from unittest.mock import patch
+        with patch.object(d, "seoul_raw") as send:
+            send.side_effect = ['{"items": {"row": [{"v": "1"}]}}', '<items><row><v> 1 </v></row></items>',
+                                '<items2><RESULT><CODE>X</CODE><MESSAGE>empty</MESSAGE></RESULT></items2>', 'bad']
+            for _ in range(2):
+                self.assertEqual(d.seoul("example", "items")["row"], [{"v": "1"}])
+            with self.assertRaisesRegex(RuntimeError, "empty"):
+                d.seoul("example", "items")
+            with self.assertRaises(RuntimeError):
+                d.seoul("example", "items")

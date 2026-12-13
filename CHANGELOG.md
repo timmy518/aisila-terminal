@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.734 — 2026-12-13
+
+### Changed
+
+- Moved Seoul traffic data decoding to `monitoring.traffic.seoul_data`. Compared JSON and XML rows and tested service errors.
+
 ## 0.1.733 — 2026-12-13
 
 ### Changed
