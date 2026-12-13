@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.242 — 2026-12-13
+
+### Changed
+
+- Moved the terminal theme and base styles to ui/terminal/base/theme.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.241 — 2026-12-13
 
 ### Added

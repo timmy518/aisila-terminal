@@ -1,1 +1,6 @@
-{}
+{
+  "terminal.html": [
+    "terminal/entry.html",
+    "terminal/base/theme.css"
+  ]
+}

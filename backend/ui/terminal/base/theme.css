@@ -1,0 +1,17 @@
+        :root {
+            --bg-base: #000000; --bg-panel: #0a0a0a; --border-dim: #2a2a2a; --line: #151515;
+            --border-highlight: #ffb000; --text-main: #cccccc; --text-bright: #ffffff; --text-dim: #777777;
+            --text-accent: #ffb000; --text-up: #22dd66; --text-down: #ff4444; --text-blue: #00bfff; --btn-bg: #111111;
+        }
+        :root[data-theme="ice"] { --border-highlight: #5ad1ff; --text-accent: #5ad1ff; --text-blue: #ffb000; }
+
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body { font-family: 'Consolas', 'Malgun Gothic', monospace; background: var(--bg-base); color: var(--text-main); margin: 0; font-size: 13px; display: flex; flex-direction: column; overflow: hidden; }
+        button { font: inherit; cursor: pointer; }
+        .up { color: var(--text-up); } .down { color: var(--text-down); } .flat { color: var(--text-dim); }
+        .empty { padding: 14px 8px; color: var(--text-dim); text-align: center; }
+        @keyframes flash-up { from { background: rgba(34, 221, 102, .5); } to { background: transparent; } }
+        @keyframes flash-down { from { background: rgba(255, 68, 68, .5); } to { background: transparent; } }
+        .flash-up { animation: flash-up .9s ease-out; } .flash-down { animation: flash-down .9s ease-out; }
+
