@@ -274,6 +274,7 @@
     "lab/selections.js",
     "lab/library.js",
     "lab/saved.js",
+    "lab/views/data.js",
     "lab/views.js",
     "lab/display.js",
     "lab/periods.js",
