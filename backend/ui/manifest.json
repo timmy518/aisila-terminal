@@ -104,6 +104,7 @@
     "terminal/news/folding.js",
     "terminal/news/translate.js",
     "terminal/news/market.js",
-    "terminal/news/request.js"
+    "terminal/news/request.js",
+    "terminal/news/all.js"
   ]
 }

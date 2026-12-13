@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.346 — 2026-12-13
+
+### Changed
+
+- Moved all-news rendering to ui/terminal/news/all.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.345 — 2026-12-13
 
 ### Changed
