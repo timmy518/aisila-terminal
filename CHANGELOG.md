@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1068 — 2026-12-14
+
+### Changed
+
+- Moved lab financial statement data to `series_lab.financials`. Checked invalid codes, currency and numeric quarterly observations.
+
 ## 0.1.1067 — 2026-12-14
 
 ### Changed

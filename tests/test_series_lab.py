@@ -88,3 +88,20 @@ class SeriesLabWorldBankTests(unittest.TestCase):
             get.return_value.json.return_value=[{},[dict(row,date="1972",value=2),dict(row,date="1971",value=None),dict(row,date="1970",value=1)]]
             r = w.src_wb("AA/X")
             self.assertEqual((r["name"],r["t"],r["v"]), ("A · B",[0,730],[1,2]))
+
+
+class SeriesLabFinancialsTests(unittest.TestCase):
+    def test_financials(self):
+        from series_lab import financials as f
+        from unittest.mock import patch
+        item = {"asOfDate":"1970-01-01","reportedValue":{"raw":15}}
+        row = {"meta":{"currency":"USD"},"quarterlyTotalRevenue":[None,{},item]}
+        with patch.object(f.requests,"get") as get:
+            with self.assertRaises(LookupError):
+                f.src_fin("A")
+            get.assert_not_called()
+            get.return_value.status_code=200
+            get.return_value.json.return_value={"timeseries":{"result":[row]}}
+            r = f.src_fin("A/quarterlyTotalRevenue")
+            self.assertEqual((r["unit"],r["v"]),("USD",[15]))
+            self.assertIn("분기",r["name"])
