@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1193 — 2026-12-14
+
+### Changed
+
+- Moved the login endpoint to access_control.login. Checked refusal, session creation and failure counter clearing with an isolated account.
+
 ## 0.1.1192 — 2026-12-14
 
 ### Changed

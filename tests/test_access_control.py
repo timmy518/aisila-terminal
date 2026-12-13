@@ -322,3 +322,19 @@ class AccessControlSetupTests(unittest.TestCase):
             self.assertFalse(Path(m.CODE_FILE).exists())
             self.assertEqual(m.auth_setup(object(),{}).status_code,409)
             save.assert_called_once()
+
+
+class AccessControlLoginTests(unittest.TestCase):
+    def test_login(self):
+        from access_control import login as m
+        from unittest.mock import patch
+        record={"user":{"id":"sample","hash":"sample-result","salt":"00"}}
+        with patch.object(m,"FAILS",{}),patch.object(m,"who",return_value="test"),patch.object(m,"blocked",return_value=0), \
+             patch.object(m,"state",return_value=record),patch.object(m,"digest",side_effect=["other","sample-result"]), \
+             patch.object(m,"give_cookie",return_value=True) as cookie:
+            self.assertEqual(m.auth_login(object(),{"id":"sample"}).status_code,401)
+            self.assertEqual(len(m.FAILS["test"]),1)
+            cookie.assert_not_called()
+            self.assertTrue(m.auth_login(object(),{"id":"sample"}))
+            cookie.assert_called_once()
+            self.assertFalse(m.FAILS)

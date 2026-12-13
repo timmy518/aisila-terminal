@@ -10,6 +10,7 @@ main.py가 `auth.install(app)` 한 줄로 붙인다. 그 뒤로는 로그인하�
 메일: 계정 관리 화면에서 넣는다 → data/auth.json 의 mail (user 보내는 주소 · pass 그 계정의 앱 비밀번호 · to 받을 주소, 비우면 보내는 주소 · host · port, 비우면 주소에 맞춰 고른다).
       화면에서 넣은 것이 없으면 data/settings.json 의 mail_user · mail_pass · mail_to · mail_smtp_host · mail_smtp_port (손으로 적은 것)를 쓴다.
 오류 글에는 비밀번호·코드·열쇠를 싣지 않는다."""
+from access_control.login import auth_login
 from access_control.setup import auth_setup
 from access_control.mail_settings import auth_mail
 from access_control.session_info import auth_state
@@ -56,21 +57,7 @@ def install(app):
 
     app.post("/auth/setup")(auth_setup)
 
-    @app.post("/auth/login")
-    def auth_login(request: Request, body: dict = Body(default={})):
-        ip, wait = who(request), 0
-        wait = blocked(ip)
-        if wait: return say(False, f"틀린 시도가 많아 잠시 잠겼습니다. {wait // 60 + 1}분 뒤에 다시 해 주세요", 429)
-        try: s = state()
-        except secret_vault.VaultError: return say(False, "보안 키 저장소를 읽지 못했습니다. 마스터키 마운트를 확인해 주세요", 503)
-        user = s.get("user")
-        if not user: return say(False, "아직 계정이 없습니다. 먼저 계정을 만들어 주세요", 409)
-        good = same(str(body.get("id") or "").strip(), user["id"]) & same(digest(str(body.get("pw") or ""), user["salt"]), user["hash"])
-        if not good:
-            with LOCK: FAILS.setdefault(ip, []).append(time.time())
-            return say(False, "아이디나 비밀번호가 맞지 않습니다", 401)
-        with LOCK: FAILS.pop(ip, None)
-        return give_cookie(say(True), request, s)
+    app.post("/auth/login")(auth_login)
 
     @app.post("/auth/logout")
     async def auth_logout():
