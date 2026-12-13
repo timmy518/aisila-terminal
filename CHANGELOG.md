@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.106 — 2026-12-13
+
+### Changed
+
+- Moved news and social translation prompts to `translation.prompts`. Checked shared and post-specific instructions.
+
 ## 0.1.105 — 2026-12-13
 
 ### Changed
