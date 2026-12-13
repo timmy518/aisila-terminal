@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.856 — 2026-12-13
+
+### Changed
+
+- Extract lab scale mapping. Verified mixed linear and log coordinates with multiple axes.
+
 ## 0.1.855 — 2026-12-13
 
 ### Changed

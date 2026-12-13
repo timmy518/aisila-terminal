@@ -15,11 +15,8 @@
         g.textAlign = 'center'; g.fillStyle = dim;
         ticks.forEach((t) => { const x = xAt(t.pos); if (x >= pr.x - 1 && x <= pr.x + pr.w + 1) g.fillText(t.label, x, h - PAD.bottom / 2); });
         this.spec.panes.forEach((pane, n) => {
-            const r = rects[n], axes = pane._axes && pane._axes.length ? pane._axes : ['l'], ranges = {}, ys = {};
-            axes.forEach((a) => { ranges[a] = this.yRange(pane, a); });
-            const yOf = (a) => { const q = ranges[a]; if (!q) return () => NaN; return q.log ? (v) => (v > 0 ? r.y + r.h - (Math.log10(v) - Math.log10(q.lo)) / (Math.log10(q.hi) - Math.log10(q.lo)) * r.h : NaN) : (v) => r.y + r.h - (v - q.lo) / (q.hi - q.lo) * r.h; };
-            axes.forEach((a) => { ys[a] = yOf(a); });
-            pane._ranges = ranges; pane._ys = ys;
+            const r = rects[n], axes = pane._axes && pane._axes.length ? pane._axes : ['l'];
+            const {ranges, ys} = labPaneScale(this, pane, axes, r);
             g.strokeStyle = '#2c2c2c'; g.lineWidth = 1; g.strokeRect(pr.x + 0.5, r.y + 0.5, pr.w - 1, r.h - 1);
             // 세로 눈금: 축마다 한 줄 (같은 쪽 2번째 축부터는 바깥으로). 가로 눈금선은 첫 축 것만.
             // 축이 둘 이상이면 눈금 글자를 그 축 자료의 색으로 (축에 자료가 여럿이면 첫 자료 색) — 어느 축이 어느 자료 것인지 바로 보이게
