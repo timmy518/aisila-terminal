@@ -51,3 +51,23 @@ class TranslationEnginesTests(unittest.TestCase):
             e._tr_ok("apps-script", 3)
             self.assertEqual(e.TR["stats"]["apps-script"]["titles"], 3)
             self.assertNotIn("apps-script", e.TR["errors"])
+
+
+class TranslationCacheTests(unittest.TestCase):
+    def test_cache(self):
+        from translation import cache as c
+        from unittest.mock import patch
+        from pathlib import Path
+        import tempfile, json
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(c.TR, cache=None):
+            path, log = Path(tmp, "main.json"), Path(tmp, "delta.jsonl")
+            path.write_text('{"first": "먼저"}', encoding="utf-8")
+            log.write_text('["more", "추가"]\n["bad"', encoding="utf-8")
+            with patch.object(c, "TR_FILE", str(path)), patch.object(c, "TR_LOG", str(log)), patch.object(c, "TR_CACHE_MAX", 2):
+                data = c._tr_cache()
+                self.assertEqual(data, {"first": "먼저", "more": "추가"})
+                data["latest"] = "최근"
+                c.TR["saved_at"] = 0
+                c._tr_save({"latest": "최근"})
+                self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"more": "추가", "latest": "최근"})
+                self.assertEqual(log.read_bytes(), b"")

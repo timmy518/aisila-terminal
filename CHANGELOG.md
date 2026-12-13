@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.108 — 2026-12-13
+
+### Changed
+
+- Moved translation persistence to `translation.cache`. Checked incomplete log recovery, compaction and eviction.
+
 ## 0.1.107 — 2026-12-13
 
 ### Changed

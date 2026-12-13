@@ -71,6 +71,7 @@ from translation.links import TR_LINK_KO, _link_only
 from translation.batches import TR_BATCH, TR_PER_PASS, _tr_chunks
 from translation.prompts import TR_PROMPT, TR_PROMPT_SOCIAL
 from translation.engines import TR, _haiku_only, _tr_configured, _tr_fail, _tr_ok, _tr_ready
+from translation.cache import TR_CACHE_MAX, _tr_cache, _tr_save
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -97,11 +98,7 @@ router = APIRouter(prefix="/api/mkt")
 # sec_contact: SEC 공시 직접 조회 때 밝히는 연락 이메일. tipranks_api_key: mcp.tipranks.com에서 받은 열쇠 (애널리스트별 의견 목록)
 # 설정한 모델이 없어졌거나 그 모델의 무료 한도가 끝났을 때 차례로 시도한다 (무료 한도는 모델마다 따로)
 GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash"]
-TR_FILE = os.path.join(DATA_DIR, "translations.json")
 TR_CLAUDE_PAR = 2  # Claude(Haiku) 묶음은 2개씩 같이 부른다 (빨라서 밀리지 않게 — 10-27 밤 붐빌 때 최신 3,000건 밖으로 밀려난 기사 11~20%가 번역되지 않았다)
-TR_CACHE_MAX = 200000  # 번역 캐시 상한 (10-28 25,000→200,000: 뉴스 하루치 외국어 약 7만 + 소셜 48시간을 다 담아야 밀려난 것을 다시 번역하는 일이 없다. 메모리 약 60MB)
-TR_LOG = TR_FILE + "l"  # translations.jsonl — 새 번역은 한 줄씩 덧붙이고, TR_COMPACT_SEC 마다 한 번 translations.json 을 통째로 다시 쓴다 (수십 MB를 매번 다시 쓰지 않게)
-TR_COMPACT_SEC = 1800
 # Claude 가 답은 했는데 검사·거절로 못 쓴 제목 → 이만큼 Claude 를 건너뛰고 제미나이 → Apps Script 에만 (12-03: 받아 줄 엔진이 없으면 같은 제목이 회차마다 Haiku 로 다시 가 새 제목의 약 2.7배를 보냈다).
 # 48시간 = 뉴스 하루치·소셜 48시간 창에 맞춤(그보다 오래된 제목은 번역 차례에 오지 않는다). 서버가 켜져 있는 동안만 (파일에 남기지 않는다)
 TR_CLAUDE_NO_SEC = 48 * 3600
@@ -112,39 +109,6 @@ TR_FIRST = {}  # 아직 번역 안 된 제목 -> 처음 본 시각 (0 = 이미 �
 # 번역 대상은 국내(ko)가 아닌 모든 기사다 (2026-10-26 사용자: "일본 중국 아랍 등등 전세계 매체를 가리지 않아도 돼").
 # Apps Script(LanguageApp)는 원문 언어를 알려 줘야 해서 언어별로 묶어 보낸다. 피드의 언어 이름이 구글 번역 코드와 다른 것만 여기 적는다
 GAS_LANG = {"zh": "zh-CN", "he": "iw"}  # 10-27 히브리어 추가
-def _tr_cache():
-    if TR["cache"] is None:
-        try:
-            with open(TR_FILE, "r", encoding="utf-8") as f: cache = json.load(f)
-        except (OSError, ValueError): cache = {}
-        try:  # 마지막 통째 저장 뒤에 덧붙인 번역
-            with open(TR_LOG, "r", encoding="utf-8") as f:
-                for line in f:
-                    try:
-                        t, ko = json.loads(line)
-                        cache[t] = ko
-                    except (ValueError, TypeError): pass  # 쓰다 끊긴 마지막 줄 등
-        except OSError: pass
-        for t in [t for t in cache if cache[t] != TR_LINK_KO and _link_only(t)]: cache[t] = TR_LINK_KO  # 전에 번역해 둔 '링크만 있는 글'도 '(링크)'로 (10-28)
-        TR["cache"], TR["saved_at"] = cache, time.time()
-    return TR["cache"]
-
-
-def _tr_save(new):
-    """새 번역 저장: 보통은 translations.jsonl 에 한 줄씩 덧붙이고, 30분마다 translations.json 을 통째로 다시 쓴 뒤 덧붙인 파일을 비운다"""
-    cache = TR["cache"]
-    if len(cache) > TR_CACHE_MAX:
-        for old in list(cache)[:len(cache) - TR_CACHE_MAX]: del cache[old]  # 오래 넣은 것부터 버린다
-    if time.time() - TR.get("saved_at", 0) >= TR_COMPACT_SEC:
-        with open(TR_FILE + ".tmp", "w", encoding="utf-8") as f: json.dump(cache, f, ensure_ascii=False)
-        os.replace(TR_FILE + ".tmp", TR_FILE)
-        open(TR_LOG, "w", encoding="utf-8").close()
-        TR["saved_at"] = time.time()
-    else:
-        with open(TR_LOG, "a", encoding="utf-8") as f:
-            f.write("".join(json.dumps([t, ko], ensure_ascii=False) + "\n" for t, ko in new.items()))
-
-
 def _tr_prep(titles):
     """엔진에 보낼 글: 인도식 단위(crore·lakh)를 billion·million 으로 (10-28 — 모델들이 crore 를 자주 10배로 틀림). 캐시 열쇠는 원래 제목"""
     return [claude_tr.prep(t) for t in titles] if claude_tr else list(titles)
