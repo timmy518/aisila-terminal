@@ -415,3 +415,16 @@ class OptionsProvidersAlpacaInterestTests(unittest.TestCase):
             params=fetch.call_args.args[1]
             self.assertEqual(params["expiration_date_gte"],"2025-01-17")
             self.assertEqual(params["page_token"],"next")
+
+
+class OptionsProvidersAlpacaSpotTests(unittest.TestCase):
+    def test_alpaca_spot(self):
+        from options.providers.alpaca_spot import fetch_spot
+        from unittest.mock import Mock,patch
+        from requests import Timeout
+        fetch=Mock(side_effect=[{"latestTrade":{"p":12},"dailyBar":{"c":11}},{"dailyBar":{"c":11}},Timeout("sample")])
+        with patch("builtins.print") as log:
+            self.assertEqual(fetch_spot("X",{},fetch),12)
+            self.assertEqual(fetch_spot("X",{},fetch),11)
+            self.assertIsNone(fetch_spot("X",{},fetch))
+            self.assertNotIn("sample",repr(log.call_args))

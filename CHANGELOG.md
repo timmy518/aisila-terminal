@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1504 — 2026-12-14
+
+### Changed
+
+- Moved Alpaca underlying price retrieval to options.providers.alpaca_spot. Checked trade priority, daily close fallback and request errors.
+
 ## 0.1.1503 — 2026-12-14
 
 ### Changed

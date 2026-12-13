@@ -1,8 +1,8 @@
 """Alpaca 옵션 스냅샷과 계약 조회."""
+from options.providers.alpaca_spot import fetch_spot
 from options.providers.alpaca_interest import fetch_contracts
 from options.providers.alpaca_snapshots import fetch_snapshots
 import time
-from urllib.parse import quote
 
 import secret_vault
 from options.catalog import OPT_ROOTS
@@ -10,8 +10,8 @@ from options.contracts import _opt_parse_occ_symbol
 from options.ny_time import _ny_ts
 from options.quota import OPT_SRC
 from options.sessions import NY_CLOSE, _live_session
-from options.values import OptSkip, _f, _i, _opt_err
-from options.providers.alpaca_client import ALPACA_DATA, _alpaca_get
+from options.values import OptSkip, _f, _i
+from options.providers.alpaca_client import _alpaca_get
 
 def _opt_alpaca(code, roots):
     kid, sec = secret_vault.get_secret("alpaca_key_id"), secret_vault.get_secret("alpaca_secret")
@@ -23,11 +23,7 @@ def _opt_alpaca(code, roots):
     session, live, nxt = _live_session()
     snaps = fetch_snapshots(code, head, _alpaca_get)
     oi = fetch_contracts(code, head, _alpaca_get)
-    spot = None
-    try:
-        s = _alpaca_get(ALPACA_DATA + "/v2/stocks/" + quote(code) + "/snapshot", {"feed": "iex"}, head)
-        spot = _f((s.get("latestTrade") or {}).get("p")) or _f((s.get("dailyBar") or {}).get("c"))
-    except Exception as e: print("[market] Alpaca 기초자산 값 실패: " + _opt_err(e))
+    spot = fetch_spot(code, head, _alpaca_get)
     chain, days, day = {}, set(), session.isoformat()
     for osym, snap in snaps.items():
         key = _opt_parse_occ_symbol(osym)
