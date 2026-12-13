@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1120 — 2026-12-14
+
+### Changed
+
+- Moved mixed headline translation to claude_translation.mixed. Checked retention of successful translations, pending counts and errors on partial failure.
+
 ## 0.1.1119 — 2026-12-14
 
 ### Changed

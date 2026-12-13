@@ -252,3 +252,14 @@ class ClaudeTranslationCascadeTests(unittest.TestCase):
             self.assertEqual([v.args[2] for v in ask.call_args_list],[["one","three"],["two","three"]])
             self.assertEqual(c.U["sonnet_lang"],1)
             self.assertFalse(failed)
+
+
+class ClaudeTranslationMixedTests(unittest.TestCase):
+    def test_mixed(self):
+        from claude_translation import mixed as m
+        from unittest.mock import patch
+        with patch.object(m,"_ask",side_effect=[["첫째"],RuntimeError("offline")]),patch.dict(m.U,to_next=0),patch.object(m,"note"):
+            out = m.translate_mixed(["a","b"],{"claude_haiku_langs":["en"]},{"a":"en","b":"en"},{"b"},"","sample")
+            self.assertEqual(out,["첫째",None])
+            self.assertEqual(m.U["to_next"],1)
+            self.assertIn("offline",m.U["last_error"])

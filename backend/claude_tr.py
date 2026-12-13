@@ -28,22 +28,15 @@ market.py 의 번역 엔진 줄(TR_ENGINES) 맨 앞에서 불린다. Claude API 
   - 임시방편: 다른 창이 피드를 계속 더하는 중이라 언어 배정은 settings.json 으로 재시작 없이 바꾼다 —
     claude_mode ("haiku" 기본 · "haiku_gemini" = 10-28 옛 방식 · "mixed" = ②) · claude_haiku_langs (Haiku 를 쓸 언어 목록, 없으면 HAIKU_LANGS) · claude_sonnet_langs (② 에서 늘 Sonnet, 없으면 SONNET_LANGS) · claude_sonnet_market (② 에서 시장 탭을 Sonnet 으로, 기본 true) · claude_month_usd (이달 상한 달러, 0·없음 = 상한 없음)
   - 요청은 requests 로 직접 (사용자 선택 "하이쿠 리퀘스트 방식", anthropic-version 2026-10-21 — temperature 등은 보내지 않는다). 쓴 토큰과 어림 비용은 data/claude_usage.json (달마다)."""
-from claude_translation.selection import split_mixed
-from claude_translation.retry_numbers import retry_numbers
-from claude_translation.retry_note import record_retry
-from claude_translation.batch import review_batch
-import time
 
-from claude_translation.files import stopped
-from claude_translation.models import HAIKU, SONNET
-from claude_translation.scripts import ok
-from claude_translation.numbers import nums_ok, nums_why, prep
-from claude_translation.state import LOCK, U
 from claude_translation.history import note
+from claude_translation.numbers import nums_ok
+from claude_translation.scripts import ok
+from claude_translation.mixed import translate_mixed
+from claude_translation.files import stopped
+from claude_translation.numbers import nums_why, prep
 from claude_translation.modes import mode, route
 from claude_translation.budget import _check_cap
-from claude_translation.format import HAIKU_EXTRA
-from claude_translation.client import _ask
 from claude_translation.status import status
 from claude_translation.single import _translate_haiku
 from claude_translation.cascade import _translate_haiku_sonnet
@@ -58,44 +51,6 @@ def translate(titles, conf, lang_of, market_titles, base_prompt, fails=None):
     if m == "haiku": return _translate_haiku_sonnet(titles, conf, lang_of, base_prompt, key, fails)
     if m in ("haiku_gemini", "haiku_only"):
         return _translate_haiku(titles, conf, lang_of, base_prompt, key, fails, only=m == "haiku_only")
-    haiku, sonnet = split_mixed(titles, conf, lang_of, market_titles)
-    out = [None] * len(titles)
-    error = None
-    if haiku:
-        try:
-            got = _ask(HAIKU, base_prompt + HAIKU_EXTRA, [titles[i] for i in haiku], key)
-        except Exception as e:
-            got, error = None, e
-        if got:  # 묶음 안에서 순서가 밀렸으면 여러 개가 한꺼번에 걸린다 → 그 묶음을 통째로 Sonnet 으로 (멀쩡해 보이는 것도 다른 제목의 번역일 수 있다)
-            got = review_batch(titles, haiku, got, lang_of, "Sonnet", strict=True)
-        for n, i in enumerate(haiku):
-            t = got[n] if got else None
-            if ok(titles[i], t, strict=True) and nums_ok(titles[i], t, lang_of.get(titles[i])): out[i] = t.strip()
-            else:
-                sonnet.append(i)
-                if got:
-                    record_retry(titles[i], t, lang_of.get(titles[i]), "Sonnet")
-    if sonnet:
-        try:
-            got = _ask(SONNET, base_prompt, [titles[i] for i in sonnet], key)
-        except Exception as e:
-            if not any(out): raise  # Claude 쪽이 통째로 안 되면 엔진 실패로 (market.py 가 잠시 쉬고 다음 엔진으로)
-            got, error = None, e
-        again = []  # 글자는 괜찮은데 숫자가 안 맞는 Sonnet 번역 → 생각을 켜고 한 번 더 (제미나이로 넘기지 않는다 — 10-27 사용자 "제미나이가 소넷보다 못한데")
-        for n, i in enumerate(sonnet):
-            t = got[n] if got else None
-            if ok(titles[i], t, strict=False):
-                out[i] = t.strip()
-                if not nums_ok(titles[i], t, lang_of.get(titles[i])): again.append(i)
-            elif got: note("Sonnet→다음 엔진", titles[i], t, "글자 검사")
-            else: note("Sonnet→다음 엔진", titles[i], "", "거절·오류·개수 다름")
-        if again:
-            error = retry_numbers(titles, again, lang_of, base_prompt, key, out, error)
-    elif error is not None and not any(out): raise error
-    missing = sum(1 for x in out if x is None)
-    with LOCK:
-        U["to_next"] += missing
-        if error is not None: U["last_error"] = f"{time.strftime('%H:%M:%S')} {error}"
-    return out
+    return translate_mixed(titles, conf, lang_of, market_titles, base_prompt, key)
 
 
