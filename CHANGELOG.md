@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.580 — 2026-12-13
+
+### Changed
+
+- Moved KMA catalog initialization to ui/atlas_kma/dialog.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.579 — 2026-12-13
 
 ### Changed
