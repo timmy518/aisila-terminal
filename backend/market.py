@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from research.kr_news import korean_news
 from research.ratings import router as research_ratings
 from translation.routes import router as translation_routes
 from social.routes import router as social_routes
@@ -10,7 +11,6 @@ from events.routes import router as events_routes
 from macro.routes import router as macro_routes
 from markets.routes import router as markets_routes
 import calendar
-import html
 import json
 import re
 import threading
@@ -25,7 +25,7 @@ from markets.http import SESSION
 from markets.settings import settings
 from research.symbols import RE_SYMBOL, clean_symbol
 from research.cache import STOCK_CACHE, stock_cached
-from markets.hours import KST, _kr_hours, _us_hours, _us_regular
+from markets.hours import _kr_hours, _us_hours, _us_regular
 from markets.universe import ALL_SYMBOLS
 from markets.quotes import QUOTES, SERIES
 from markets.sectors import SECTOR
@@ -213,18 +213,7 @@ def get_status():
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 def load_stock_news(sym):
     if RE_KR_TICKER.fullmatch(sym):
-        res = SESSION.get(f"https://m.stock.naver.com/api/news/stock/{sym[:6]}", params={"page": 1, "pageSize": 20}, timeout=8)
-        res.raise_for_status()
-        items = []
-        for group in res.json():
-            for row in group.get("items") or []:
-                office, article = row.get("officeId") or "", row.get("articleId") or ""
-                if not (office.isdigit() and article.isdigit() and row.get("title")): continue
-                try: published = datetime.strptime(row["datetime"], "%Y%m%d%H%M").replace(tzinfo=KST)
-                except (KeyError, TypeError, ValueError): continue
-                items.append({"title": html.unescape(row["title"]), "lang": "ko", "src": row.get("officeName") or "네이버 뉴스",
-                              "link": f"https://n.news.naver.com/mnews/article/{office}/{article}", "ts": int(published.timestamp())})
-        return items[:40]
+        return korean_news(sym)
     feeds = [(f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={quote(sym)}&region=US&lang=en-US", "Yahoo Finance"),
              (f"{GN}/search?q={quote(sym + ' stock when:7d')}&{GN_TAIL}", None)]
     items, seen = [], set()

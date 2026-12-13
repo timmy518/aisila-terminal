@@ -407,3 +407,14 @@ class ResearchRssTests(unittest.TestCase):
                 for url in [link, "missing"]) + "</rss>").encode()
             row, = rss._rss_items("example", None)
             self.assertEqual((row["title"], row["src"]), ("Headline", "Source"))
+
+
+class ResearchKrNewsTests(unittest.TestCase):
+    def test_kr_news(self):
+        from research import kr_news as k
+        from unittest.mock import patch
+        entry = {"officeId": "000", "articleId": "12", "title": "A &amp; B", "datetime": "202601011200"}
+        with patch.object(k.SESSION, "get") as get:
+            get.return_value.json.return_value = [{"items": [entry, dict(entry, articleId="invalid"), dict(entry, datetime="")] }]
+            row, = k.korean_news("111111.KS")
+            self.assertEqual((row["title"], row["lang"]), ("A & B", "ko"))

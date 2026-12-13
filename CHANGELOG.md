@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.184 — 2026-12-13
+
+### Changed
+
+- Moved Korean stock news to research.kr_news. Checked story IDs, dates and HTML entity decoding.
+
 ## 0.1.183 — 2026-12-13
 
 ### Changed
