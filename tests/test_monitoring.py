@@ -1095,3 +1095,13 @@ class MonitoringAviationHistoryTests(unittest.TestCase):
             self.assertEqual(h._trace_day("sample", 0), [(5, 1, 2, 3, 0, "")])
             send.return_value.status_code = 404
             self.assertEqual(h._trace_day("sample", 1), [])
+
+
+class MonitoringAviationAirportsTests(unittest.TestCase):
+    def test_airports(self):
+        from monitoring.aviation import airports as a
+        from unittest.mock import patch
+        airports = [[1.15, 2, "", "", "XYZ"], [1.01, 2, "", "", "ABC"]]
+        with patch.object(a, "read_set", return_value={"rows": airports}), patch.object(a, "cached", side_effect=lambda k, t, fn: fn()):
+            self.assertEqual(a._near_airport(1, 2), "ABC")
+            self.assertEqual(a._near_airport(7, 6), "")

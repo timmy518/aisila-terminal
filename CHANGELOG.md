@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.777 — 2026-12-13
+
+### Changed
+
+- Moved airport catalog lookup to `monitoring.aviation.airports`. Tested two fictional airports and out-of-range coordinates.
+
 ## 0.1.776 — 2026-12-13
 
 ### Changed
