@@ -60,6 +60,7 @@ from events.nasdaq import _nasdaq
 from events.economy import _econ_day
 from events.earnings import EARNINGS_MIN_CAP, _earn_day
 from events.watchlist import WATCH_ETFS, _div_watched
+from events.dates import _cal_us_date, _iso_day
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -87,12 +88,6 @@ MASSIVE_API = "https://api.massive.com"
 CAL_EXTRA = {"div": [], "splits": [], "ts": 0.0, "tried": 0.0, "error": None, "calls": 0}  # calls: 서버가 뜬 뒤 Massive 를 부른 횟수
 
 
-def _cal_us_date(text):
-    """'10/23/2026' -> '2026-10-23'. 날짜가 아니면 ValueError — 달력의 배당은 지급일을 빈칸으로, 분할은 그 줄을 버린다.
-    (종목 상세 쪽 _us_date 는 못 읽으면 '' 를 준다. 둘이 같은 이름이던 때는 뒤의 것이 이것을 덮어, 날짜가 빈 분할 줄이 버려지지 않았다)"""
-    return datetime.strptime((text or "").strip(), "%m/%d/%Y").date().isoformat()
-
-
 def _div_day(day):
     watched, rows = _div_watched(), []
     for it in (_nasdaq(f"dividends?date={day.isoformat()}").get("calendar") or {}).get("rows") or []:
@@ -113,9 +108,6 @@ def _splits(today):
         try: rows.append({"date": _cal_us_date(it.get("executionDate") or ""), "sym": it["symbol"], "name": watched[key] or it.get("name", ""), "ratio": it.get("ratio", "")})
         except ValueError: continue
     return rows
-
-
-_iso_day = lambda v: v if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v) else ""  # Massive 날짜 칸 확인 (꼴이 다르면 빈칸)
 
 
 def _massive(path, params):

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.83 — 2026-12-13
+
+### Changed
+
+- Moved event date parsing to `events.dates`. Checked leap dates and ISO string format.
+
 ## 0.1.82 — 2026-12-13
 
 ### Changed

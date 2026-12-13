@@ -64,3 +64,13 @@ class EventsWatchlistTests(unittest.TestCase):
             out = w._div_watched()
             self.assertEqual((out["BRKB"], out[etf]), ("A", "B"))
             self.assertTrue(set(w.WATCH_ETFS).issubset(out))
+
+
+class EventsDatesTests(unittest.TestCase):
+    def test_dates(self):
+        from events.dates import _cal_us_date, _iso_day
+        self.assertEqual(_cal_us_date("02/29/2024"), "2024-02-29")
+        with self.assertRaises(ValueError):
+            _cal_us_date("02/29/2025")
+        self.assertEqual(_iso_day("2026-01-02"), "2026-01-02")
+        self.assertEqual(_iso_day("1/2/26"), "")
