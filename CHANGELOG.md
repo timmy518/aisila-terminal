@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.873 — 2026-12-13
+
+### Changed
+
+- Extract historical loss quantile formulas. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.872 — 2026-12-13
 
 ### Changed
