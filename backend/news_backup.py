@@ -44,10 +44,8 @@ def start(get_items, settings):
 # from news_archive.hosts import server_of
 # from news_archive.download import fetch
 # from news_archive.document import make_page
+# from news_archive.names import INDEX, INDEX_COLS, MARKER, RAW_DIR
 
-# MARKER = "_백업 안내.txt"
-# RAW_DIR, INDEX = "_원문 묶음", "_목록.csv"
-# INDEX_COLS = ["게시 시각", "언론사", "제목", "원문 주소", "파일", "결과", "크기(KB)", "id"]
 # # ---------------------------------------------------------------- 본문 추리기
 
 # # ---------------------------------------------------------------- 저장

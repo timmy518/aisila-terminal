@@ -402,3 +402,22 @@ class NewsArchiveDocumentTests(unittest.TestCase):
             self.assertIn("<p>&lt;b&gt;</p>",first.decode())
             empty,n,_=d.make_page(item,b"", "stub")
             self.assertIn("본문 없이",empty.decode())
+
+
+class NewsArchiveNamesTests(unittest.TestCase):
+    def test_names(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "names.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.names import MARKER,RAW_DIR,INDEX,INDEX_COLS
+        self.assertEqual(len({MARKER,RAW_DIR,INDEX}),3)
+        self.assertTrue(INDEX.endswith(".csv"))
+        self.assertEqual((len(INDEX_COLS),INDEX_COLS[-1]),(8,"id"))

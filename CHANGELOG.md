@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1141 — 2026-12-14
+
+### Changed
+
+- Moved archive file layout to `news_archive.names`. Checked the directory marker, staging location and index format. Verified the published module remains inactive.
+
 ## 0.1.1140 — 2026-12-14
 
 ### Changed
