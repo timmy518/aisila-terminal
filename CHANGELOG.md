@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.4 — 2026-12-13
+
+### Changed
+
+- Extracted Black–Scholes pricing, implied volatility and Greeks. Compared 2,714 pricing, clock, contract and enrichment inputs.
+
 ## 0.1.3 — 2026-12-13
 
 ### Changed

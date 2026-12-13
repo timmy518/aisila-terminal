@@ -28,6 +28,7 @@ from fastapi import APIRouter, Body, HTTPException
 from requests.adapters import HTTPAdapter
 
 import secret_vault
+from options.pricing import _bs_greeks, _bs_iv
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -5288,7 +5289,6 @@ OPT_SRC = {k: {"calls": 0, "ok": 0.0, "error": "", "pause": 0.0, "last": ""} for
 OPT_SRC["marketdata"].update(limit=None, remaining=None, reset=None, consumed=0, last_cost=None)
 OPT_SRC["tradytics"].update(day_left=None, day_reset="")
 OPT_FIELDS = ["strike", "bid", "ask", "last", "vol", "oi", "iv", "delta", "gamma", "theta", "vega"]
-OPT_RATE = 0.04  # 화면 블랙-숄즈와 같은 금리 (배당 없음)
 OPT_YEAR = 365 * 86400
 NY_OPEN, NY_CLOSE = 9 * 3600 + 30 * 60, 16 * 3600  # 뉴욕 정규장 (그날 0시부터 초)
 ALPACA_DATA, ALPACA_TRADE = "https://data.alpaca.markets", "https://paper-api.alpaca.markets"
@@ -5403,42 +5403,6 @@ def _live_session(ts=None):
         live = sec < NY_CLOSE
         return day, live, ((time.time() if ts is None else ts) + 900) if live else _ny_ts(_us_step(day, 1), NY_OPEN + 1)
     return _us_step(day, -1), False, _ny_ts(day if _us_open(day) else _us_step(day, 1), NY_OPEN + 1)
-
-
-def _ncdf(x): return 0.5 * math.erfc(-x / math.sqrt(2))
-
-
-def _npdf(x): return math.exp(-x * x / 2) / math.sqrt(2 * math.pi)
-
-
-def _bs_price(kind, S, K, T, iv):
-    if T <= 0 or iv <= 0: return max(0.0, S - K if kind == "C" else K - S)
-    sd = iv * math.sqrt(T)
-    d1 = (math.log(S / K) + (OPT_RATE + iv * iv / 2) * T) / sd
-    d2, disc = d1 - sd, math.exp(-OPT_RATE * T)
-    return S * _ncdf(d1) - K * disc * _ncdf(d2) if kind == "C" else K * disc * _ncdf(-d2) - S * _ncdf(-d1)
-
-
-def _bs_iv(kind, S, K, T, price):
-    """가격 → IV (이분법, 1%~500%). 시간가치가 없거나 범위 밖이면 None"""
-    if T <= 0 or price <= 0 or S <= 0 or K <= 0: return None
-    lo, hi = 0.01, 5.0
-    if not _bs_price(kind, S, K, T, lo) < price < _bs_price(kind, S, K, T, hi): return None
-    for _ in range(60):
-        mid = (lo + hi) / 2
-        if _bs_price(kind, S, K, T, mid) < price: lo = mid
-        else: hi = mid
-    return round((lo + hi) / 2, 4)
-
-
-def _bs_greeks(kind, S, K, T, iv):
-    """델타·감마·세타(하루당)·베가(IV 1%p 당) — 출처들과 같은 단위"""
-    sd = iv * math.sqrt(T)
-    d1 = (math.log(S / K) + (OPT_RATE + iv * iv / 2) * T) / sd
-    d2, pdf, disc = d1 - sd, _npdf(d1), math.exp(-OPT_RATE * T)
-    common = -S * pdf * iv / (2 * math.sqrt(T))
-    theta = common - OPT_RATE * K * disc * _ncdf(d2) if kind == "C" else common + OPT_RATE * K * disc * _ncdf(-d2)
-    return (round(_ncdf(d1) if kind == "C" else _ncdf(d1) - 1, 4), round(pdf / (S * sd), 5), round(theta / 365, 4), round(S * pdf * math.sqrt(T) / 100, 4))
 
 
 def _opt_key(root, yy, mm, dd, side, strike):
