@@ -7,6 +7,7 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
+# from seismic.monitor.current_route import router as monitor_current_route
 # import math
 # import re
 # import time
@@ -31,24 +32,7 @@ LAYERS = {"jp_jma": layer_jma}
 # RE_T = re.compile(r"^\d{14}$")
 
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
-# @router.get("/now")
-# def quake_now(shake: int = 0):
-#     try:
-#         t = now_t()
-#         eew = eew_at(t)
-#     except RuntimeError as e: raise HTTPException(status_code=502, detail=str(e))
-#     except ValueError: raise HTTPException(status_code=502, detail="강진 모니터의 답을 읽지 못했습니다")
-#     out = {"t": t, "eew": eew, "sync_error": CLOCK["error"]}
-#     if shake:
-#         out["shake"], out["shake_error"] = None, PTS["error"]
-#         try:
-#             for cand in (t, stamp(parse(t) - timedelta(seconds=1))):  # 그 초의 그림이 아직 없으면 1초 앞의 것
-#                 res = shake_at(cand)
-#                 if res: out["shake"] = res; break
-#         except RuntimeError as e: out["shake_error"] = str(e)
-#         except Exception as e: out["shake_error"] = f"실시간 진도를 읽지 못했습니다 ({type(e).__name__})"
-#     return out
-
+# router.include_router(monitor_current_route)
 
 # @router.get("/points")
 # def quake_points():

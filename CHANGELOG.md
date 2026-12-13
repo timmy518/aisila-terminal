@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1424 — 2026-12-14
+
+### Changed
+
+- Moved current strong motion endpoint to `seismic.monitor.current_route`. Checked optional frames, the one-second fallback and malformed replies.
+
 ## 0.1.1423 — 2026-12-14
 
 ### Changed

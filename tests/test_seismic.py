@@ -367,3 +367,21 @@ class SeismicMonitorFramesTests(unittest.TestCase):
             self.assertEqual(len(hist),2)
             m.shake_at("20250101000007")
             self.assertEqual(list(hist),[("20250101000007",[0.5])])
+
+
+class SeismicMonitorCurrentRouteTests(unittest.TestCase):
+    def test_current_route(self):
+        if not _monitor_code(self, "current_route"):
+            return
+        from seismic.monitor import current_route as m
+        from unittest.mock import patch
+        from fastapi import HTTPException
+        with patch.object(m,"now_t",return_value="20250301000000"),patch.object(m,"eew_at",return_value=None) as report,patch.object(m,"shake_at",side_effect=[None,{"n":1}]) as frame:
+            self.assertNotIn("shake",m.quake_now())
+            frame.assert_not_called()
+            self.assertEqual(m.quake_now(1)["shake"],{"n":1})
+            self.assertEqual([call.args[0] for call in frame.call_args_list],["20250301000000","20250228235959"])
+            report.side_effect=ValueError()
+            with self.assertRaises(HTTPException) as exc:
+                m.quake_now()
+            self.assertEqual(exc.exception.status_code,502)
