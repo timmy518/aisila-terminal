@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1548 — 2026-12-14
+
+### Changed
+
+- Moved social retention and retry intervals to `social.fetch_policy`. Checked the post age limit, restricted and missing account cooldowns and link-only detection.
+
 ## 0.1.1547 — 2026-12-14
 
 ### Changed

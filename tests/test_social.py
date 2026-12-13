@@ -310,3 +310,12 @@ class SocialXmlPostsTests(unittest.TestCase):
         self.assertEqual(xml_posts(b"<rss><item><title>A</title><link>B</link><pubDate>C</pubDate></item></rss>"),[("A","B","C")])
         body=b'<feed xmlns="test"><entry><summary>text</summary><link href="abc"/><updated>date</updated></entry></feed>'
         self.assertEqual(xml_posts(body),[("text","abc","date")])
+
+
+class SocialFetchPolicyTests(unittest.TestCase):
+    def test_fetch_policy(self):
+        from social import fetch_policy as m
+        self.assertEqual((m.SOCIAL_MAX_AGE,m.SOCIAL_NOAUTH_REST,m.SOCIAL_BSKY_GONE_REST),(48*3600,86400,6*3600))
+        url="https"+"://example.org"
+        self.assertTrue(m.RE_ONLY_LINKS.fullmatch(url+" "+url))
+        self.assertFalse(m.RE_ONLY_LINKS.fullmatch(url+" test"))
