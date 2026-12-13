@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1220 — 2026-12-14
+
+### Changed
+
+- Moved KMA layer refresh policy to `weather_kr.layers`. Verified missing configuration messages and suppression of immediate retries.
+
 ## 0.1.1219 — 2026-12-14
 
 ### Changed

@@ -261,3 +261,19 @@ class WeatherKrStationsTests(unittest.TestCase):
             self.assertEqual(m.stations("AWS"),table)
             self.assertEqual(m.stations("AWS"),table)
             fetch.assert_called_once()
+
+
+class WeatherKrLayersTests(unittest.TestCase):
+    def test_layers(self):
+        from weather_kr import layers as m
+        from unittest.mock import patch,Mock
+        maker=Mock(side_effect=m.KmaError("temporary"))
+        live=m.layer("sample",90,maker,["x"])
+        with patch.object(m,"BAD",{}),patch.object(m,"conf",side_effect=["",True,True]), \
+             patch.object(m,"cached",side_effect=lambda name,ttl,make:make()):
+            self.assertEqual(live({})["need"],"kma_key")
+            maker.assert_not_called()
+            for _ in range(2):
+                with self.assertRaises(m.KmaError):
+                    live({})
+            maker.assert_called_once()

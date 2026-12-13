@@ -36,6 +36,7 @@ from weather_kr.tables import odd, table
 from weather_kr.hub import hub, hub_text
 from weather_kr.stations_text import place
 from weather_kr.stations import stations
+from weather_kr.layers import guarded, layer
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -371,25 +372,6 @@ def parse_nko(text, nko):
 
 
 # ---------------------------------------------------------------- 레이어: 받기 (붙잡는 시간은 자료가 새로 나오는 주기에 맞춘다. 화면이 그 레이어를 볼 때만 불린다)
-BAD = {}  # 레이어 이름 -> (시각, 오류 글). 받다가 실패하면 5분 동안은 기상청을 다시 부르지 않는다 (화면은 30초마다 다시 묻는다: 고장 난 주소 하나가 호출을 태우지 않게)
-def guarded(name, ttl, make):
-    def run():
-        bad = BAD.get(name)
-        if bad and time.time() - bad[0] < 300: raise KmaError(bad[1])
-        try: return make()
-        except KmaError as e:
-            BAD[name] = (time.time(), str(e))
-            raise
-    return cached("kma:" + name, ttl, run)
-
-
-def layer(name, ttl, make, cols):
-    def live(q):
-        if not conf("kma_key"): return table(cols, [], need="kma_key")
-        return guarded(name, ttl, make)
-    return live
-
-
 def make_aws(): return parse_aws(hub_text(CGI + "nph-aws2_min", {"stn": "0", "disp": "1", "help": "0"}, "aws"), stations("AWS"), stations("SFC"))
 def make_asos(): return parse_asos(hub_text(T01 + "kma_sfctm2.php", {"tm": ymd(kst_now(8, 60)), "stn": "0", "help": "0"}, "asos"), stations("SFC"))
 def make_sea(): return parse_sea(hub_text(T01 + "sea_obs.php", {"stn": "0", "help": "0"}, "sea"))
