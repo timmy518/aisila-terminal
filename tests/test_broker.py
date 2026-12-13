@@ -114,3 +114,12 @@ class BrokerTransportTests(unittest.TestCase):
         self.assertTrue(API.startswith("https://"))
         self.assertNotIn("Authorization", HTTP.headers)
         self.assertIsNone(HTTP.auth)
+
+
+class BrokerPrecisionTests(unittest.TestCase):
+    def test_precision(self):
+        from broker.response import iso_ms
+        self.assertEqual(iso_ms("1970-01-01T09:00:01.001+09:00"),1001)
+        self.assertEqual(iso_ms("1969-12-31T23:59:59.998100Z"),-1)
+        self.assertEqual(iso_ms("2026-01-01T09:00:00.123456+09:00"),1767225600123)
+        self.assertEqual(iso_ms("2026-01-01T00:00:00.123Z"),1767225600123)

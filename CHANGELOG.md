@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1034 — 2026-12-13
+
+### Fixed
+
+- Preserved the final millisecond when converting trade times. Tested the previous rounding failure, UTC offsets and truncation before the epoch.
+
 ## 0.1.1033 — 2026-12-13
 
 ### Changed
