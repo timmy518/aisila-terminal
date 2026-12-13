@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.500 — 2026-12-13
+
+### Changed
+
+- Moved the lab chart viewport to ui/lab_chart/viewport.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.499 — 2026-12-13
 
 ### Changed

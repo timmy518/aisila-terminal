@@ -234,6 +234,7 @@
     "lab_chart/entry.js",
     "lab_chart/format.js",
     "lab_chart/ticks.js",
-    "lab_chart/canvas.js"
+    "lab_chart/canvas.js",
+    "lab_chart/viewport.js"
   ]
 }
