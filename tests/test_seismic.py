@@ -479,3 +479,19 @@ class SeismicMonitorIntensityTests(unittest.TestCase):
         from seismic.monitor.intensity import rt_class
         values=[0.49,0.5,1.5,2.5,3.5,4.5,5,5.5,6,6.5]
         self.assertEqual(list(map(rt_class,values)),["0","1","2","3","4","5약","5강","6약","6강","7"])
+
+
+class SeismicMonitorStationsLayerTests(unittest.TestCase):
+    def test_stations_layer(self):
+        if not _monitor_code(self, "stations_layer"):
+            return
+        from seismic.monitor import stations_layer as m
+        from unittest.mock import patch
+        lst=[["a","A",13,"",35,139],["b","B",80,"",34,135]]
+        with patch.dict(m.PTS,list=lst,error=""),patch.object(m,"now_t",return_value="20250101000000"),patch.object(m,"shake_at") as frame:
+            frame.return_value={"pts":[[0,5],[1,1]],"rising":[0],"t":"20250101000000"}
+            self.assertEqual(m.layer_shake({})["rows"],[[135,34,1,"1","B","","b",0],[139,35,5,"5강","A","도쿄","a",1]])
+            frame.return_value=None
+            self.assertEqual(m.layer_shake({})["rows"],[])
+            frame.side_effect=RuntimeError("sample")
+            self.assertEqual(m.layer_shake({})["every"],5)

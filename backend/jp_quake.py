@@ -14,17 +14,14 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.current_route import router as monitor_current_route
 # import math
 # import re
-# from datetime import timedelta
 
 # from fastapi import APIRouter
-# from seismic.labels import PREF_KO, SHINDO_KO
+# from seismic.labels import SHINDO_KO
 # from seismic.reports import layer_jma
-# from seismic.monitor.times import parse, stamp
+# from seismic.monitor.times import parse
 # from seismic.monitor.clock import now_t
 # from seismic.monitor.early import eew_at
-# from seismic.monitor.stations import PTS
-# from seismic.monitor.frames import shake_at
-# from seismic.monitor.intensity import rt_class
+# from seismic.monitor.stations_layer import layer_shake
 
 # router = APIRouter(prefix="/jp/quake")
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
@@ -39,21 +36,6 @@ LAYERS = {"jp_jma": layer_jma}
 # # ---------------------------------------------------------------- 관제 탭 일본 레이어 '지진' 묶음 (2026-10-26 사용자 "레이어로도 되게끔 기능을 복사")
 # # 지진 창과 같은 값을 레이어 목록의 레이어로도 낸다 — atlas.py 의 LIVE 에 붙는다 (live/jp_shake · live/jp_eew · live/jp_jma). 지진 창은 그대로 둔다.
 # VP, VS = 6.0, 3.5  # km/초. P파·S파 원의 어림 속도 (지진 창과 같다)
-# def layer_shake(q):
-#     """레이어 '실시간 진도' — 진도 1 이상(실시간 진도 0.5 이상)과 오르는 중인 관측점"""
-#     cols = ["lon", "lat", "v", "shindo", "name", "pref", "code", "rising"]
-#     try:
-#         t = now_t()
-#         res = shake_at(t) or shake_at(stamp(parse(t) - timedelta(seconds=1)))
-#     except RuntimeError as e:
-#         return {"cols": cols, "rows": [], "every": 5, "error": str(e)}
-#     if not res: return {"cols": cols, "rows": [], "every": 1, "error": PTS["error"]}
-#     lst, rising = PTS["list"], set(res["rising"])
-#     rows = [[lst[i][5], lst[i][4], round(v, 1), rt_class(v), lst[i][1], PREF_KO[lst[i][2]] if lst[i][2] < len(PREF_KO) else "", lst[i][0], 1 if i in rising else 0]
-#             for i, v in sorted(res["pts"], key=lambda x: x[1])]  # 센 곳이 위에 그려지게
-#     return {"cols": cols, "rows": rows, "every": 1, "ts": int(parse(res["t"]).timestamp())}
-
-
 # def ring(lon, lat, km_r, n=72):
 #     k = math.cos(math.radians(lat))
 #     return [[round(lon + km_r / (111.32 * k) * math.sin(2 * math.pi * i / n), 4), round(lat + km_r / 111.32 * math.cos(2 * math.pi * i / n), 4)] for i in range(n + 1)]

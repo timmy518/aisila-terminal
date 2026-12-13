@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1431 — 2026-12-14
+
+### Changed
+
+- Moved real-time intensity rows to `seismic.monitor.stations_layer`. Checked draw order, rising flags and empty observations.
+
 ## 0.1.1430 — 2026-12-14
 
 ### Changed
