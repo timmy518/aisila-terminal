@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1579 — 2026-12-14
+
+### Changed
+
+- Moved consumer sector scores to macro.score_consumer. Checked positive, negative and zero relative performance.
+
 ## 0.1.1578 — 2026-12-14
 
 ### Changed

@@ -1,4 +1,5 @@
 """시장 진단 점수."""
+from macro.score_consumer import consumer_score
 from macro.score_tech import tech_score
 from macro.score_rate import rate_score
 from macro.grades import _grade
@@ -14,10 +15,7 @@ def _diagnose(fomc, gauges, breadth, indicators, period):
     if gauges:
         r = {s: v[period] for s, v in gauges["ret"].items()}
         parts.append(tech_score(r, k))
-        gap = r["XLY"] - r["XLP"]
-        note = "위험을 감수하는 쪽으로 기울어 있습니다." if gap > k else "방어적인 쪽으로 기울어 있습니다." if gap < -k else "뚜렷한 쏠림이 없습니다."
-        parts.append(("consumer", "소비 방향", _grade(gap, cuts(-3, -1, 1, 3)),
-                      f"경기소비재(XLY)가 필수소비재(XLP)보다 {gap:+.1f}%p. {note}"))
+        parts.append(consumer_score(r, k))
     if breadth:
         share = breadth["above20"] if period == "d20" else breadth["adv"] / max(breadth["total"], 1) * 100
         basis = "20거래일 전보다 높습니다" if period == "d20" else "최근 거래일에 올랐습니다"

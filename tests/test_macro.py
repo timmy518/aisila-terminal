@@ -312,3 +312,11 @@ class MacroScoreTechTests(unittest.TestCase):
         self.assertEqual(tech_score({"QQQ":5,"SPXT":2},1)[2],4)
         self.assertIn("크지",tech_score({"QQQ":5,"SPXT":2},1)[3])
         self.assertEqual(tech_score({"QQQ":5,"SPXT":2},1/3)[2],5)
+
+
+class MacroScoreConsumerTests(unittest.TestCase):
+    def test_score_consumer(self):
+        from macro.score_consumer import consumer_score
+
+        for d,expected in [(3,5),(-4,1),(0,3)]:
+            self.assertEqual(consumer_score({"XLY":d,"XLP":0},1)[2],expected)
