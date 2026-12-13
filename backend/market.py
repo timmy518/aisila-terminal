@@ -15,7 +15,6 @@ import json
 import re
 import threading
 import time
-import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from urllib.parse import quote
 
@@ -53,7 +52,6 @@ from events.supplement import _extra_status
 from events.refresh import CAL
 from events.service import calendar_data
 from news.scripts import RE_HANGUL, RE_OTHER_SCRIPT
-from news.times import _parse_date
 from translation.claude import claude_tr
 from translation.engines import TR, _tr_configured, _tr_ready
 from translation.cache import TR_CACHE_MAX, _tr_cache
@@ -98,6 +96,7 @@ from research.workers import STOCK_POOL, _safe
 from research.short_interest import load_stock_short
 from research.kr_short import _kr_short_ttl, load_kr_short
 from research.intraday import live_ttl, load_stock_intraday
+from research.rss import _rss_items
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -212,21 +211,6 @@ def get_status():
 # 종목 하나의 시세·애널리스트·공매도·내부자·공시·뉴스·장중 거래량·옵션 체인. 화면이 종목을 열 때만 받고, 종목별로 잠깐씩 기억해 둔다.
 
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
-def _rss_items(url, source):
-    res = SESSION.get(url, timeout=10)
-    res.raise_for_status()
-    out, now = [], time.time()
-    for node in ET.fromstring(res.content).iter("item"):
-        f = {c.tag.split("}")[-1]: (c.text or "").strip() for c in node}
-        title = re.sub(r"\s+", " ", html.unescape(f.get("title", ""))).strip()
-        name = source or f.get("source", "")
-        if not source and name and title.endswith(" - " + name): title = title[:-len(name) - 3]
-        ts = _parse_date(f.get("pubDate"), "en")
-        link = f.get("link", "")
-        if title and ts and link.startswith("https://") and ts > now - 14 * 86400: out.append({"title": title, "link": link, "src": name, "ts": int(min(ts, now))})
-    return out
-
-
 def load_stock_news(sym):
     if RE_KR_TICKER.fullmatch(sym):
         res = SESSION.get(f"https://m.stock.naver.com/api/news/stock/{sym[:6]}", params={"page": 1, "pageSize": 20}, timeout=8)

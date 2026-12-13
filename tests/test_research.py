@@ -394,3 +394,16 @@ class ResearchIntradayTests(unittest.TestCase):
                 self.assertEqual(data["opening"], opening)
                 self.assertEqual(data["avg"][:2], [2, 5])
                 self.assertEqual(data["today"][:2], [8, None])
+
+
+class ResearchRssTests(unittest.TestCase):
+    def test_rss(self):
+        from research import rss
+        from unittest.mock import patch
+        link = "https" + "://example.test/a"
+        with patch.object(rss.SESSION, "get") as get, patch.object(rss.time, "time", return_value=1767225600):
+            get.return_value.content = ("<rss>" + "".join(
+                f"<item><title>Headline - Source</title><source>Source</source><pubDate>2026-01-01T00:00:00Z</pubDate><link>{url}</link></item>"
+                for url in [link, "missing"]) + "</rss>").encode()
+            row, = rss._rss_items("example", None)
+            self.assertEqual((row["title"], row["src"]), ("Headline", "Source"))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.183 — 2026-12-13
+
+### Changed
+
+- Moved stock headline decoding to `research.rss`. Checked duplicate publisher suffixes and unsupported links.
+
 ## 0.1.182 — 2026-12-13
 
 ### Changed
