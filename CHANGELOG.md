@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1545 — 2026-12-14
+
+### Changed
+
+- Moved Bluesky post parsing to social.bsky_posts. Checked repost exclusion, post links, identifier caching and unauthenticated access restrictions.
+
 ## 0.1.1544 — 2026-12-14
 
 ### Changed

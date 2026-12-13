@@ -278,3 +278,18 @@ class SocialVisibilityTests(unittest.TestCase):
         from social import visibility,posts,fetcher
         self.assertIs(visibility.SocialNoAuth,posts.SocialNoAuth)
         self.assertIs(visibility.SocialNoAuth,fetcher.SocialNoAuth)
+
+
+class SocialBskyPostsTests(unittest.TestCase):
+    def test_bsky_posts(self):
+        from social import bsky_posts as m
+        from unittest.mock import Mock,patch
+        res=Mock()
+        post=dict(uri="at://example/app.bsky.feed.post/id",author={"did":"sample","handle":"writer"},record=dict(text="one",createdAt="when"))
+        res.json.return_value={"feed":[{"post":post,"reason":"repost"},{"post":post}]}
+        with patch.object(m,"_bsky_did_keep") as keep:
+            self.assertEqual(m.bluesky_posts(m.BSKY+"test/rss",res),[("one",m.BSKY+"writer/post/id","when")])
+            keep.assert_called_once_with("test","sample")
+            post["author"]["labels"]=[{"val":"!no-unauthenticated"}]
+            with self.assertRaises(m.SocialNoAuth):
+                m.bluesky_posts(m.BSKY+"test/rss",res)
