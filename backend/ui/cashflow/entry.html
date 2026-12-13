@@ -11,21 +11,7 @@
 /* @include cashflow/fields.css */
 /* @include cashflow/totals.css */
 /* @include cashflow/monthly.css */
-        .expense-container { grid-column: 1 / -1; }
-        .expense-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
-        @media (max-width: 900px) { .expense-grid { grid-template-columns: minmax(0, 1fr); } }
-        .expense-box { background: var(--bg-base); border: 1px solid var(--border-dim); min-width: 0; }
-        .expense-box h3 { margin: 0; padding: 4px 8px; color: var(--text-accent); font-size: 12px; font-weight: normal; border-bottom: 1px solid var(--border-dim); }
-        .expense-box > :not(h3) { margin: 6px 8px; }
-        .meta-info { color: var(--text-dim); font-size: 11px; }
-        .data-row { display: flex; justify-content: space-between; align-items: center; color: var(--text-main); }
-        .data-row strong { font-weight: normal; }
-        .dots { flex-grow: 1; }
-        .status-panel { border: 1px solid var(--border-dim); color: var(--text-bright); padding: 5px 8px; line-height: 1.5; }
-        .status-panel.ok { border-color: var(--text-up); color: var(--text-up); } .status-panel.alert { border-color: var(--text-down); color: var(--text-down); }
-        .meta-info.ok { color: var(--text-up); } .meta-info.alert { color: var(--text-down); }
-        .status-panel span { font-size: 11px !important; margin-top: 2px !important; color: var(--text-dim) !important; }
-        .status-panel div span { font-size: inherit !important; color: inherit !important; margin: 0 !important; }
+/* @include cashflow/expenses.css */
     </style>
     <script>
         // 터미널과 같은 테마를 쓴다 (터미널이 localStorage의 theme에 저장). 그리기 전에 적용해 깜빡임을 막는다

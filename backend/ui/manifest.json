@@ -175,6 +175,7 @@
     "cashflow/layout.css",
     "cashflow/fields.css",
     "cashflow/totals.css",
-    "cashflow/monthly.css"
+    "cashflow/monthly.css",
+    "cashflow/expenses.css"
   ]
 }
