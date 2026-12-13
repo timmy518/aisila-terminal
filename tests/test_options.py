@@ -159,3 +159,18 @@ class OptionsProvidersTradyticsTests(unittest.TestCase):
                 with self.assertRaises(tr.OptSkip):
                     tr._opt_tradytics("X", ("X",))
                 self.assertEqual(fetch.call_count, 2)
+
+
+class OptionsProvidersOccTests(unittest.TestCase):
+    def test_occ(self):
+        from unittest.mock import Mock, patch
+        from options.providers import occ
+
+        line = b"X\t\t2027\t1\t5\t101\t25\tCP\t1,200\t0\n"
+        response = Mock(content=b"invalid\n" + line + b"Y" + line)
+        with patch.object(occ.SESSION, "get", return_value=response), patch.dict(occ.OPT_SRC["occ"]):
+            out = occ._opt_occ("X", ("X",))
+            self.assertEqual(out, {("X", "2027-01-05", "C", 101.25): 1200,
+                                   ("X", "2027-01-05", "P", 101.25): 0})
+            with self.assertRaises(occ.OptSkip):
+                occ._opt_occ("Z", ("Z",))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.24 — 2026-12-13
+
+### Changed
+
+- Moved the OCC open interest provider to `options.providers.occ`. Checked decimal strikes, formatted counts, root filtering and malformed rows.
+
 ## 0.1.23 — 2026-12-13
 
 ### Changed
