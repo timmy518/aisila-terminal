@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1155 — 2026-12-14
+
+### Changed
+
+- Moved the archive worker lifecycle to `news_archive.worker`. Checked idle waiting, shutdown and queue reporting. Verified the published module remains inactive.
+
 ## 0.1.1154 — 2026-12-14
 
 ### Changed

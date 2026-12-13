@@ -747,3 +747,28 @@ class NewsArchiveDrainTests(unittest.TestCase):
             save.assert_called_once_with("folder",{"link":"//example.invalid/b"},False,0)
             self.assertEqual(len(queue),1)
             self.assertEqual(d.HOST_NEXT["test"],13)
+
+
+class NewsArchiveWorkerTests(unittest.TestCase):
+    def test_worker(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "worker.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import worker as w
+        from unittest.mock import patch,Mock
+        stop=Mock()
+        stop.is_set.side_effect=[False,False,True]
+        with patch.dict(w.STATE),patch.object(w,"ready_folder",return_value="test"),patch.object(w,"restore_seen"), \
+             patch.object(w,"drain"),patch.object(w,"pack_raw") as pack,patch.object(w,"photo_policy",return_value=(0,False)):
+            w.run(stop,lambda:[],lambda:{"news_backup_raw":False})
+            self.assertEqual(w.STATE["queue"],0)
+            pack.assert_not_called()
+            self.assertIn(20,[c.args[0] for c in stop.wait.call_args_list])
