@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.299 — 2026-12-13
+
+### Changed
+
+- Moved stock stream connections to ui/terminal/streams/stocks.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.298 — 2026-12-13
 
 ### Changed

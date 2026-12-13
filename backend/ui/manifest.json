@@ -57,6 +57,7 @@
     "terminal/quotes/live.js",
     "terminal/streams/sources.js",
     "terminal/streams/trades.js",
-    "terminal/streams/decode.js"
+    "terminal/streams/decode.js",
+    "terminal/streams/stocks.js"
   ]
 }
