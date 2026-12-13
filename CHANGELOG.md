@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1368 — 2026-12-14
+
+### Changed
+
+- Moved IOC candidate lookup to `coastal.ioc.candidates`. Verified the existing station count rule with and without a bulletin.
+
 ## 0.1.1367 — 2026-12-14
 
 ### Changed

@@ -634,3 +634,12 @@ class CoastalIocSnapshotTests(unittest.TestCase):
             self.assertEqual(m.state()["rows"],[{"name":"sample"}])
             self.assertTrue(m.state()["busy"])
             worker.return_value.start.assert_called_once()
+
+
+class CoastalIocCandidatesTests(unittest.TestCase):
+    def test_candidates(self):
+        from coastal.ioc import candidates as m
+        from unittest.mock import patch
+        with patch.object(m,"state",return_value={"rows":[{"state":"over"}]}):
+            self.assertFalse(m.suspect())
+            self.assertEqual(m.suspect(True),[{"state":"over"}])
