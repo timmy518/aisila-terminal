@@ -428,3 +428,20 @@ class ResearchNewsTests(unittest.TestCase):
              patch.object(n, "korean_news", return_value=["local"]):
             self.assertEqual(n.load_stock_news("111111.KS"), ["local"])
             self.assertEqual(len(n.load_stock_news("ABC")), 1)
+
+
+class ResearchSearchTests(unittest.TestCase):
+    def test_search(self):
+        from research import search as s
+        from unittest.mock import patch
+        kr = {"code": "001234", "typeCode": "KOSDAQ", "nationCode": "KOR", "name": "가나다"}
+        us = {"symbol": "ABC", "exchange": "NMS", "quoteType": "EQUITY"}
+        with patch.object(s.SESSION, "get") as get, patch.dict(s.SEARCH_CACHE, clear=True), patch.object(s.NAMES, "get", return_value={}):
+            self.assertEqual(s.search_symbols(" ")["rows"], [])
+            get.return_value.json.return_value = {"items": [kr]}
+            self.assertEqual(s.search_symbols("001234", "research")["rows"][0]["sym"], "001234.KQ")
+            get.return_value.json.return_value = {"quotes": [us, us, dict(us, symbol="TEST", exchange="OTHER")]}
+            for query in ["abc", "ABC"]:
+                self.assertEqual([x["sym"] for x in s.search_symbols(query)["rows"]], ["ABC"])
+            self.assertEqual(get.call_count, 2)
+            self.assertEqual(len(s.search_symbols("abc", "all")["rows"]), 2)

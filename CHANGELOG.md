@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.186 — 2026-12-13
+
+### Changed
+
+- Moved symbol search and result caching to `research.search`. Checked scope-sensitive caching, Korean securities and duplicate handling.
+
 ## 0.1.185 — 2026-12-13
 
 ### Changed
