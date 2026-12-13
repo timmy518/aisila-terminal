@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1379 — 2026-12-14
+
+### Changed
+
+- Moved JMA bulletin detail retrieval to `coastal.japan.detail`. Verified reuse of the same bulletin without repeated downloads.
+
 ## 0.1.1378 — 2026-12-14
 
 ### Changed

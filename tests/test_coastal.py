@@ -770,3 +770,14 @@ class CoastalJapanHeightsTests(unittest.TestCase):
             self.assertEqual(m.height_text(text),want)
         self.assertIsNone(m._num("거대"))
         self.assertEqual(m._num("<0.2m"),0.2)
+
+
+class CoastalJapanDetailTests(unittest.TestCase):
+    def test_detail(self):
+        from coastal.japan import detail as m
+        from unittest.mock import patch
+        with patch.object(m,"DETAIL",{}),patch.object(m,"HTTP") as client:
+            client.get.return_value.json.return_value={"Head":{"Title":"sample"}}
+            a=m.detail("sample.json")
+            self.assertIs(a,m.detail("sample.json"))
+            client.get.assert_called_once_with(m.TSU_DATA+"sample.json",timeout=15)

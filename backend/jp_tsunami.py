@@ -19,21 +19,14 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter
 from coastal.japan.areas import areas
-from coastal.japan.client import HTTP, TSU_DATA, TSU_LIST
-from coastal.japan.state import CACHE, DETAIL, LOCK
+from coastal.japan.client import HTTP, TSU_LIST
+from coastal.japan.state import CACHE, LOCK
 from coastal.japan.codes import EAST_SEA, INIT_KO, KIND, WARN, ko
 from coastal.japan.values import epoch, items, kind_of, txt
 from coastal.japan.heights import _num, height_text
+from coastal.japan.detail import detail
 
 router = APIRouter(prefix="/jp/quake")
-def detail(name):
-    if name in DETAIL: return DETAIL[name]
-    body = HTTP.get(TSU_DATA + name, timeout=15).json()
-    if len(DETAIL) > 60: DETAIL.pop(next(iter(DETAIL)))
-    DETAIL[name] = body
-    return body
-
-
 def tsunami_state():
     """지금 발령 중인 것(30초 보관). 지진마다 마지막 VTSE41 의 살아 있는 구역을 모아, 구역이 겹치면 센 쪽"""
     with LOCK:
