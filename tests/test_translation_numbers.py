@@ -143,3 +143,11 @@ class TranslationNumbersToleranceTests(unittest.TestCase):
         self.assertTrue(close(100,97,True))
         self.assertFalse(close(100,96,True))
         self.assertFalse(close(0,1,True))
+
+
+class TranslationNumbersMeasuresTests(unittest.TestCase):
+    def test_measures(self):
+        from translation_numbers.measures import imperial_values
+        self.assertEqual(imperial_values("35 miles at 40 mph","en"),{35,40})
+        self.assertIn(1.5,imperial_values("1,5 feet","de"))
+        self.assertFalse(imperial_values("2 mi","pt"))

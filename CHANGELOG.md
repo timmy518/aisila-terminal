@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1097 — 2026-12-14
+
+### Changed
+
+- Moved imperial measurement exceptions to translation_numbers.measures. Checked distance, speed, decimal separators and an ambiguous suffix.
+
 ## 0.1.1096 — 2026-12-14
 
 ### Changed

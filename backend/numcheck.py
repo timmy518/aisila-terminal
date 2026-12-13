@@ -3,20 +3,17 @@
   ① 원문의 값(10 이상)이 번역에 있어야 한다 (큰 단위가 붙은 값은 3% 안, 그 밖은 같은 값)
   ② 번역에만 있는 큰 값(100 이상)은 원문에 있어야 한다 (원문에 낱말로만 쓴 수를 번역이 지어낸 경우)
   check(src, ko, lang) → (맞음 여부, 사유)"""
+from translation_numbers.measures import imperial_values
 import re
 from translation_numbers.digits import digits
 from translation_numbers.indian import intl_units
-from translation_numbers.decimal import alts
 from translation_numbers.korean import ko_values
-from translation_numbers.scales import COMMA_DECIMAL
-from translation_numbers.patterns import LINKS, NUM
+from translation_numbers.patterns import LINKS
 from translation_numbers.words import bare_scales
 from translation_numbers.currency import OTHER_CUR, WON_AMOUNT, WON_SRC
 from translation_numbers.source import src_values
 from translation_numbers.tolerance import close
 
-IMPERIAL = {"feet", "foot", "ft", "mile", "miles", "mph", "pound", "pounds", "lb", "lbs", "ounce", "ounces", "oz", "gallon", "gallons", "inch", "inches", "yard", "yards",
-            "fahrenheit", "°f"}  # 번역이 미터법으로 바꿔 쓰는 단위 — 이 수는 견주지 않는다 ('mi'는 포르투갈어 백만이라 뺐다)
 def check(src, ko, lang):
     src, ko = LINKS.sub(" ", src), LINKS.sub(" ", ko)
     if WON_AMOUNT.search(ko) and not WON_SRC.search(src) and OTHER_CUR.search(src):  # 10-28: 16兆円 → '16조 원', ரூ.13 கோடி → '13억 원' (통화를 원으로 바꿈)
@@ -26,10 +23,7 @@ def check(src, ko, lang):
     ints = {round(v) for v in kv if v == int(v)} | {int(g) for g in re.findall(r"\d+", digits(ko))}  # '2026.10.27' 처럼 이어 쓴 날짜의 조각도
     ko_years = any(1900 <= x <= 2100 and x == int(x) for x in kv)
     pm = "오후" in ko or "밤 " in ko or "저녁" in ko
-    imp = set()  # 10 feet → 3m · 35 miles → 56km: 번역이 미터법으로 바꿔 쓸 수 있는 수 (원문 쪽에서만 봐준다 — 번역에 그대로 남겨도 맞다)
-    for m in re.finditer(r"(" + NUM + r")\s*-?\s*(" + "|".join(sorted(map(re.escape, IMPERIAL), key=len, reverse=True)) + r")\b", digits(src).lower()):
-        try: imp.update(alts(m.group(1).strip(), (lang or "en").split("-")[0].lower() in COMMA_DECIMAL))
-        except ValueError: pass
+    imp = imperial_values(src, lang)
     persian_year = lang in ("fa", "ps", "ku", "ckb") and re.search(r"(?<!\d)1[34]\d\d(?!\d)", digits(src))
     for vals, scaled, raw in s:
         if max(vals) < 10 and not scaled: continue
