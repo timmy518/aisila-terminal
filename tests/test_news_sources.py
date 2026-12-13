@@ -83,3 +83,11 @@ class SourceCatalogTests(unittest.TestCase):
             *feeds.INTERNATIONAL_RADIO,
             *feeds.PUBLIC_BROADCASTS,
         ])
+
+    def test_asia(self):
+        from news.sources import asia as feeds
+        self.check_rows([
+            *feeds.ASIA_NEWS,
+            *feeds.ASIA_SECTIONS,
+            *feeds.ASIA_LOCAL,
+        ])

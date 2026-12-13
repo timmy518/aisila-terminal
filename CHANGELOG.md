@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.134 — 2026-12-13
+
+### Changed
+
+- Moved 63 Asian publications. Verified the original order, source, language and refresh interval.
+
 ## 0.1.133 — 2026-12-13
 
 ### Changed
