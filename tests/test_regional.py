@@ -75,3 +75,13 @@ class RegionalQuotesTests(unittest.TestCase):
         rows = market_panel({"A": [(1, 20)], "B": [(n, 20) for n in range(21)]}, [("A", "test", 1)], ("B", "B"))["rows"]
         self.assertEqual(rows[0]["chg"], "")
         self.assertEqual(rows[1]["value"], "0.0%")
+
+
+class RegionalPerformanceTests(unittest.TestCase):
+    def test_performance(self):
+        from regional.performance import perf_panel, sector_panel
+        px = {"A": [(i, i) for i in range(1, 26)], "B": [(i, 10) for i in range(25)]}
+        self.assertEqual(perf_panel(px, [("A", "A")])["rows"][0]["vals"], [4.17, 25, 525, 0])
+        rows = sector_panel(px, [("B", "B"), ("A", "A")], "")["rows"]
+        self.assertEqual([r["sym"] for r in rows], ["A", "B"])
+        self.assertEqual(rows[0]["vals"], [4.17, 25, 400])

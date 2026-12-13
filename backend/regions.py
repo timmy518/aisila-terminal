@@ -38,6 +38,7 @@ from regional.formats import cls, period, sign, usd
 from regional.cards import card, thin
 from regional.closes import closes
 from regional.quotes import market_panel
+from regional.performance import perf_panel, sector_panel
 
 router = APIRouter(prefix="/region")
 KST = timezone(timedelta(hours=9))
@@ -46,31 +47,6 @@ KST = timezone(timedelta(hours=9))
 
 
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
-
-def perf_panel(px, pairs):
-    """수익률 표: 1일·1주·1달·연초 이후"""
-    this_year, rows = datetime.now(timezone.utc).year, []
-    for sym, name in pairs:
-        s = px.get(sym, [])
-        if len(s) < 25: continue
-        c = [x for _, x in s]
-        chg = lambda base: round((c[-1] / base - 1) * 100, 2)
-        before = [x for t, x in s if datetime.fromtimestamp(t, timezone.utc).year < this_year]  # 작년 마지막 종가가 연초 이후의 기준
-        rows.append({"name": name, "sym": sym, "vals": [chg(c[-2]), chg(c[-6]), chg(c[-22]), chg(before[-1]) if before else None]})
-    if not rows: raise RuntimeError("시세를 받지 못함")
-    return {"kind": "perf", "sub": "Yahoo", "cols": ["1일", "1주", "1달", "연초 이후"], "rows": rows}
-
-
-def sector_panel(px, pairs, sub):
-    """업종 ETF의 등락률: 1일·5일·20일. 막대는 1일"""
-    rows = []
-    for sym, name in pairs:
-        c = [x for _, x in px.get(sym, [])]
-        if len(c) < 22: continue
-        rows.append({"name": name, "sym": sym, "vals": [round((c[-1] / c[-n] - 1) * 100, 2) for n in (2, 6, 21)]})
-    if not rows: raise RuntimeError("시세를 받지 못함")
-    return {"kind": "bars", "sub": sub, "unit": "%", "cols": ["1일", "5일", "20일"], "rows": sorted(rows, key=lambda r: -r["vals"][0])}
-
 
 def rate_row(name, series, note="변화는 한 달 전(22거래일 전) 대비"):
     """금리 줄: 현재 값, 한 달 전 대비 변화(%p), 흐름. series: [(날짜, 값)…]"""

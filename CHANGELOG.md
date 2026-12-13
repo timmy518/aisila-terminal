@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.631 — 2026-12-13
+
+### Changed
+
+- Moved regional performance and sector rankings to `regional.performance`. Checked lookback prices and sector sorting by one-day return.
+
 ## 0.1.630 — 2026-12-13
 
 ### Changed
