@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1086 — 2026-12-14
+
+### Changed
+
+- Moved language-specific number scales to `translation_numbers.scales`. Checked language overrides, decimal settings and multiword scales.
+
 ## 0.1.1085 — 2026-12-14
 
 ### Changed

@@ -41,3 +41,13 @@ class TranslationNumbersKoreanTests(unittest.TestCase):
         self.assertEqual(ko_values("2억 5천만"),[(250000000,True)])
         self.assertEqual(ko_values("2026.12.01"),[(2026,False),(12,False),(1,False)])
         self.assertEqual(ko_values("25 조정"),[(25,False)])
+
+
+class TranslationNumbersScalesTests(unittest.TestCase):
+    def test_scales(self):
+        from translation_numbers import scales as s
+        self.assertEqual(s.SCALE_ALL["billion"],1e9)
+        self.assertEqual(s.SCALE_LANG["de"]["billion"],1e12)
+        self.assertIn("de",s.COMMA_DECIMAL)
+        self.assertNotIn("en",s.COMMA_DECIMAL)
+        self.assertIn(("mil millones",1e9),s.PHRASES)
