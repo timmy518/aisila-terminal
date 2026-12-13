@@ -311,3 +311,15 @@ class MonitoringCamerasUsaTests(unittest.TestCase):
             provider.usa(rows)
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0][:2], rows[0][3], rows[0][-1]), ([1, 2], "hls", "US"))
+
+
+class MonitoringCamerasLondonTests(unittest.TestCase):
+    def test_london(self):
+        from monitoring.cameras import london as provider
+        from unittest.mock import patch
+        rows = []
+        with patch.object(provider, "fetch") as query:
+            query.return_value.json.return_value = [{'additionalProperties': [{'key': 'imageUrl', 'value': 'sample'}], 'lon': 1, 'lat': 2}, {'additionalProperties': [{'key': 'available', 'value': 'false'}, {'key': 'imageUrl', 'value': 'sample'}]}]
+            provider.london(rows)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0][:2], rows[0][3], rows[0][-1]), ([1, 2], "img", "GB"))
