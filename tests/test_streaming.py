@@ -334,3 +334,30 @@ class StreamingWatchSnapshotTests(unittest.TestCase):
             self.assertFalse(writer.is_alive())
             self.assertEqual(f._fh_wanted(),{"ZZA","ZZB"})
             self.assertIn("ZZB",trades._watched())
+
+
+class StreamingLifecycleTests(unittest.TestCase):
+    def test_lifecycle(self):
+        from streaming import finnhub as f, polling as p, subscriptions as s, lifecycle as m
+        from unittest.mock import patch
+        with patch.dict(f.FH,seen=1000,thread=object(),state="받는 중"),patch.object(f.time,"time",return_value=1000), \
+             patch.object(f,"_fh_key",side_effect=RuntimeError("local")):
+            with self.assertRaises(RuntimeError):
+                f._fh_run("demo")
+            self.assertIsNone(f.FH["thread"])
+        with patch.dict(p.FH,seen=1000),patch.dict(p.POLL["naver"],thread=object()),patch.object(p.time,"time",return_value=1000), \
+             patch.object(p,"_poll_gap",side_effect=RuntimeError("local")):
+            with self.assertRaises(RuntimeError):
+                p._poll_run("naver",*p.POLLERS["naver"])
+            self.assertIsNone(p.POLL["naver"]["thread"])
+        with patch.dict(s.FH,bad="",thread=None),patch.dict(s.POLLERS,clear=True),patch.object(s.threading,"Thread") as create:
+            create.return_value.start.side_effect=[RuntimeError("local"),None]
+            with self.assertRaises(RuntimeError):
+                s.start_sources("sample")
+            self.assertIsNone(s.FH["thread"])
+            s.start_sources("sample")
+            self.assertEqual(create.return_value.start.call_count,2)
+            other=object()
+            with m.running(s.FH):
+                s.FH["thread"]=other
+            self.assertIs(s.FH["thread"],other)

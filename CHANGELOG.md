@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.464 — 2026-12-13
+
+### Fixed
+
+- Cleared quote worker slots on start failures and exceptional exits. Verified a fresh start on the next request and preservation of newer registrations.
+
 ## 0.1.463 — 2026-12-13
 
 ### Fixed
