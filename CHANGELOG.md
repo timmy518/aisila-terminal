@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1582 — 2026-12-14
+
+### Changed
+
+- Moved international market scores to macro.score_world. Checked a two-market mean and its comparison with the US index.
+
 ## 0.1.1581 — 2026-12-14
 
 ### Changed

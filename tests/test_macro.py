@@ -339,3 +339,13 @@ class MacroScoreCreditTests(unittest.TestCase):
         self.assertNotIn("스프레드",credit_score(r,None,1)[3])
         self.assertIn("0.00%",credit_score(r,{"hy_spread":0},1)[3])
         self.assertEqual(credit_score(r,None,1)[2],4)
+
+
+class MacroScoreWorldTests(unittest.TestCase):
+    def test_score_world(self):
+        from macro.score_world import world_score
+
+        r={"EFA":1,"EEM":5,"SPY":4}
+        self.assertEqual(world_score(r,1)[2],5)
+        self.assertIn("비슷",world_score(r,1)[3])
+        self.assertIn("미국이",world_score(r,1/3)[3])
