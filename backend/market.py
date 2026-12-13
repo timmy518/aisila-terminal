@@ -46,6 +46,7 @@ from markets.heatmap import MAP
 from markets.names import NAMES, with_korean
 from markets.tape_symbols import TAPE_STOCKS, TAPE_STOCKS_KR
 from markets.tape_google import _tape_google
+from markets.tape_yahoo import _tape_yahoo
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -56,16 +57,6 @@ router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 미국주식 체결 테이프 (예비 경로)
 
 TAPE_STATE = {"source": "yahoo"}
-
-def _tape_yahoo():
-    rows = []
-    for sym, v in yahoo_spark(list(TAPE_STOCKS), "1d", "5m").items():
-        closes = _closes(v)
-        price = v.get("fulldayPrice") or (closes[-1] if closes else None)
-        if price: rows.append({"sym": sym, "price": price, "ext": None, "prev": v.get("previousClose") or v.get("chartPreviousClose")})
-    if not rows: raise RuntimeError("Yahoo 응답 종목 없음")
-    return rows
-
 
 def load_tape():
     # 게시용에서 웹 자동 수집 중지

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.56 — 2026-12-13
+
+### Changed
+
+- Moved the Yahoo tape provider to `markets.tape_yahoo`. Checked invalid closes and fallback to the preceding chart close.
+
 ## 0.1.55 — 2026-12-13
 
 ### Changed

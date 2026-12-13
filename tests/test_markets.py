@@ -215,3 +215,12 @@ class MarketsTapeGoogleTests(unittest.TestCase):
             else:
                 self.assertEqual(rows, [])
                 post.assert_not_called()
+
+
+class MarketsTapeYahooTests(unittest.TestCase):
+    def test_tape_yahoo(self):
+        from markets import tape_yahoo as provider
+        from unittest.mock import patch
+        data = {"AAA": {"close": [4, None], "chartPreviousClose": 3}, "BBB": {}}
+        with patch.object(provider, "yahoo_spark", return_value=data):
+            self.assertEqual(provider._tape_yahoo(), [{"sym": "AAA", "price": 4, "prev": 3, "ext": None}])
