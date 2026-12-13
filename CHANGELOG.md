@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.291 — 2026-12-13
+
+### Changed
+
+- Moved news keyword alerts to ui/terminal/news/watch.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.290 — 2026-12-13
 
 ### Changed
