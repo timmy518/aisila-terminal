@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.294 — 2026-12-13
+
+### Changed
+
+- Moved quote loading and highlights to ui/terminal/quotes/request.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.293 — 2026-12-13
 
 ### Changed
