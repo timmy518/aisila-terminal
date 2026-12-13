@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.133 — 2026-12-13
+
+### Changed
+
+- Moved 151 multilingual broadcasts and wire feeds. Verified the original order, source, language and refresh interval.
+
 ## 0.1.132 — 2026-12-13
 
 ### Changed
