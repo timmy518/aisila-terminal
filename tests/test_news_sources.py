@@ -44,3 +44,12 @@ class SourceCatalogTests(unittest.TestCase):
             *feeds.KOREAN_SPORTS,
             *feeds.WORLD_CULTURE,
         ])
+
+    def test_regional(self):
+        from news.sources import regional as feeds
+        self.check_rows([
+            *feeds.ASIA_PACIFIC,
+            *feeds.MIDDLE_EAST_EUROPE,
+            *feeds.AMERICAS_AFRICA,
+            *feeds.SOUTH_EAST_ASIA,
+        ])

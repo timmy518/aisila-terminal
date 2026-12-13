@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.130 — 2026-12-13
+
+### Changed
+
+- Moved 146 regional language feeds. Verified the original order, source, language and refresh interval.
+
 ## 0.1.129 — 2026-12-13
 
 ### Changed
