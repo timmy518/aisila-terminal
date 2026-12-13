@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.222 — 2026-12-13
+
+### Changed
+
+- Moved manual income classification to cashflow.categories. Checked pension, other income and financial categories and their display labels.
+
 ## 0.1.221 — 2026-12-13
 
 ### Changed

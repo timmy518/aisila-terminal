@@ -40,3 +40,15 @@ class CashflowIncomeTests(unittest.TestCase):
         self.assertAlmostEqual(annual_income(asset), 100 * 1.01**12 - 100)
         asset.asset_type = "bond"
         self.assertEqual(annual_income(asset), 12)
+
+
+class CashflowCategoriesTests(unittest.TestCase):
+    def test_categories(self):
+        from cashflow.categories import manual_tax
+        from types import SimpleNamespace
+        asset = SimpleNamespace(asset_type="other", name="연금", apply_tax=True)
+        self.assertEqual(manual_tax(asset)[:3], (0.055, False, True))
+        asset.name = "rent"
+        self.assertEqual(manual_tax(asset)[:3], (0.154, False, False))
+        asset.asset_type, asset.apply_tax = "bond", False
+        self.assertEqual(manual_tax(asset), (0.154, True, False, "미적용 (세전 수령)"))
