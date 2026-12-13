@@ -1,0 +1,14 @@
+/* 왼쪽: 레이어 목록 */
+.at-row { display: flex; align-items: center; gap: 6px; padding: 2px 8px; font-size: 12px; cursor: pointer; border-bottom: 1px solid var(--line); min-width: 0; }
+.at-row:hover { background: #141414; } .at-row.need .name { color: var(--text-dim); }
+.at-row input { flex: none; margin: 0; accent-color: var(--text-accent); }
+.at-row .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.at-row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-bright); }
+.at-row .n { flex: none; max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-dim); font-size: 10px; }
+.at-keybox { flex: none; padding: 5px 8px; border-top: 1px solid var(--border-dim); color: var(--text-dim); font-size: 10px; line-height: 1.6; word-break: break-all; }
+.at-keybox .ok { color: var(--text-up); } .at-keybox .no { color: var(--text-dim); text-decoration: line-through; }
+#at-kma-use { margin-top: 3px; color: var(--text-accent); word-break: keep-all; white-space: normal; }
+/* 색 눈금 (숫자 값으로 색을 입히는 레이어를 켰을 때 이름 아래에) */
+.at-scale { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 1px 8px 3px 28px; font-size: 9px; color: var(--text-dim); border-bottom: 1px solid var(--line); }
+.at-scale i { grid-column: 1 / -1; height: 4px; } .at-scale span:nth-child(3) { text-align: center; } .at-scale span:nth-child(4) { text-align: right; }
+
