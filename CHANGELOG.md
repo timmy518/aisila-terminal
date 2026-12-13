@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1369 — 2026-12-14
+
+### Changed
+
+- Moved the IOC tide layer to `coastal.ioc.layer`. Verified missing configuration guidance and the table order, units and station label.
+
 ## 0.1.1368 — 2026-12-14
 
 ### Changed

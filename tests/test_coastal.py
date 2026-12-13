@@ -643,3 +643,17 @@ class CoastalIocCandidatesTests(unittest.TestCase):
         with patch.object(m,"state",return_value={"rows":[{"state":"over"}]}):
             self.assertFalse(m.suspect())
             self.assertEqual(m.suspect(True),[{"state":"over"}])
+
+
+class CoastalIocLayerTests(unittest.TestCase):
+    def test_layer(self):
+        from coastal.ioc import layer as m
+        from unittest.mock import patch
+        sample=dict(name="sample",code="a",lon=127,lat=37,tide=20,peak=3,state="normal",res=-2.2,lim=5,run=0,ts=100,en="Sample",country="local")
+        with patch.object(m,"state",side_effect=[{"need":True},{"rows":[sample],"error":""}]):
+            self.assertEqual(m.layer({})["need"],"ioc_slsmf_key")
+            data=m.LAYERS["ioc_tide"]({})
+            row,=data["rows"]
+            self.assertEqual(len(row),len(data["cols"]))
+            self.assertEqual(row[2],"-2")
+            self.assertEqual(row[4:7],["sample","local","Sample"])
