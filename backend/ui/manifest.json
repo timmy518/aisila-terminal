@@ -159,6 +159,7 @@
     "terminal/research/insiders.js",
     "terminal/research/filings.js",
     "terminal/research/events.js",
-    "terminal/research/feed.js"
+    "terminal/research/feed.js",
+    "terminal/research/navigation.js"
   ]
 }

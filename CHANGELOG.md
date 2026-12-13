@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.401 — 2026-12-13
+
+### Changed
+
+- Moved research page navigation to ui/terminal/research/navigation.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.400 — 2026-12-13
 
 ### Changed
