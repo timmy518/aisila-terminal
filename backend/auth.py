@@ -10,6 +10,7 @@ main.py가 `auth.install(app)` 한 줄로 붙인다. 그 뒤로는 로그인하�
 메일: 계정 관리 화면에서 넣는다 → data/auth.json 의 mail (user 보내는 주소 · pass 그 계정의 앱 비밀번호 · to 받을 주소, 비우면 보내는 주소 · host · port, 비우면 주소에 맞춰 고른다).
       화면에서 넣은 것이 없으면 data/settings.json 의 mail_user · mail_pass · mail_to · mail_smtp_host · mail_smtp_port (손으로 적은 것)를 쓴다.
 오류 글에는 비밀번호·코드·열쇠를 싣지 않는다."""
+from access_control.account_page import account_page
 from access_control.reset import auth_reset
 from access_control.mail_test import auth_mailtest
 from access_control.recover import auth_recover
@@ -21,7 +22,6 @@ from access_control.mail_settings import auth_mail
 from access_control.session_info import auth_state
 from access_control.login_page import login_page
 from access_control.guard import guard
-from access_control.page import PAGE
 
 from fastapi.responses import HTMLResponse
 
@@ -57,5 +57,4 @@ def install(app):
 
     app.post("/auth/reset")(auth_reset)
 
-    @app.get("/account", response_class=HTMLResponse)
-    async def account_page(): return HTMLResponse(PAGE, headers={"Cache-Control": "no-store"})
+    app.get("/account", response_class=HTMLResponse)(account_page)

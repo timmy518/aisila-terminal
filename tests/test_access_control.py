@@ -426,3 +426,13 @@ class AccessControlResetTests(unittest.TestCase):
             self.assertFalse(window)
             self.assertEqual(m.auth_reset(object(),data).status_code,403)
             save.assert_called_once()
+
+
+class AccessControlAccountPageTests(unittest.TestCase):
+    def test_account_page(self):
+        from access_control.account_page import account_page
+        from access_control.page import PAGE
+        import asyncio
+        result=asyncio.run(account_page())
+        self.assertEqual(result.body,PAGE.encode())
+        self.assertEqual(result.headers["cache-control"],"no-store")

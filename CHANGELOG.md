@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1199 — 2026-12-14
+
+### Changed
+
+- Moved the account page response to access_control.account_page. Verified page bytes and cache protection.
+
 ## 0.1.1198 — 2026-12-14
 
 ### Changed
