@@ -427,3 +427,18 @@ class SocialMergeTests(unittest.TestCase):
         states={"first":{"items":[c,b]},"second":{"items":[a]}}
         self.assertEqual(merge_posts(states),[b,a])
         self.assertEqual(states["first"]["items"],[c,b])
+
+
+class SocialSearchTests(unittest.TestCase):
+    def test_search(self):
+        from social import search as m
+        from unittest.mock import patch
+        a={"grp":"a","plat":"rss","title":"title","src":"source"}
+        b=dict(a,plat="other")
+        c=dict(a,grp="b")
+        with patch.object(m,"_tr_cache",return_value={"title":"제목"}) as tr:
+            self.assertEqual(m.select_posts([a,b,c],"a,b","rss","제목",0),([a,c],[a]))
+            self.assertEqual(m.select_posts([a,b],"","rss","SOURCE",1),([a],[a]))
+            self.assertEqual(tr.call_count,2)
+            self.assertEqual(len(m.select_posts([a]*1040,"","","",1200)[1]),1000)
+            self.assertEqual(tr.call_count,2)

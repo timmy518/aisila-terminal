@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1622 — 2026-12-14
+
+### Changed
+
+- Moved social post search to social.search. Checked multiple groups, translated-title search and the 1 to 1,000 display bounds.
+
 ## 0.1.1621 — 2026-12-14
 
 ### Changed

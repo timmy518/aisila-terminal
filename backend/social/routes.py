@@ -1,5 +1,5 @@
 """소셜 검색·노출 API."""
-from markets.search_terms import search_terms
+from social.search import select_posts
 import time
 
 from fastapi import APIRouter
@@ -11,7 +11,6 @@ from social.hosts import _host_val
 from social.posts import social_plat
 from social.service import SOCIAL
 from social.throttle import SOCIAL_429, SOCIAL_GAP_NOW, SOCIAL_PAUSE, SOCIAL_SEND_GAP
-from translation.cache import _tr_cache
 from translation.engines import TR, _tr_configured, _tr_ready
 from translation.service import translations_for
 
@@ -24,17 +23,7 @@ def get_social(grp: str = "", plat: str = "", q: str = "", limit: int = 1000, tr
     tr: 번역할 글 수 — 화면에 띄워진 위쪽 글만 번역한다(사용자 "화면에 띄워지는건들만 하도록해"). 화면이 내려 볼수록 늘려서 다시 묻는다.
     counts: 계정 수·글 있는 계정·오류 계정·전체 글·조건에 맞는 글·묶음별·출처별 글 수"""
     items = SOCIAL.get() or []
-    grps = {g for g in grp.split(",") if g}
-    words = search_terms(q, 10)
-    ko = _tr_cache() if words else {}
-
-    def keep(i):
-        if grps and i["grp"] not in grps: return False
-        if plat and i.get("plat") != plat: return False
-        return not words or any(w in (i["title"] + " " + ko.get(i["title"], "") + " " + i["src"]).lower() for w in words)
-
-    matched = [i for i in items if keep(i)]
-    picked = matched[:max(1, min(limit, 1000))]
+    matched, picked = select_posts(items, grp, plat, q, limit)
     by_grp, by_plat = {}, {}
     for i in items:
         by_grp[i["grp"]] = by_grp.get(i["grp"], 0) + 1
