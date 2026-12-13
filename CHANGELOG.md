@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.548 — 2026-12-13
+
+### Changed
+
+- Moved traffic layer controls to ui/atlas/traffic.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.547 — 2026-12-13
 
 ### Changed
