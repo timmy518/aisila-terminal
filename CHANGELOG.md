@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.474 — 2026-12-13
+
+### Changed
+
+- Moved lab series requests to ui/lab/data.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.473 — 2026-12-13
 
 ### Changed

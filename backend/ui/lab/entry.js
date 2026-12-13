@@ -11,21 +11,7 @@
 const Lab = (() => {
     'use strict';
 /* @include lab/workspace.js */
-
-    // ---------------------------------------------------------------- 자료 받기와 공식 계산
-    async function fetchSeries(key) {
-        if (data.has(key) || key.startsWith('paste:')) return;
-        try {
-            const res = await fetch('/api/mkt/lab/series?key=' + encodeURIComponent(key), { cache: 'no-store' });
-            if (!res.ok) { let why = ''; try { why = (await res.json()).detail || ''; } catch (e) { /* 설명 없는 응답 */ } throw new Error(why === 'Not Found' ? '서버를 다시 켜야 합니다' : why || `서버 응답 ${res.status}`); }
-            data.set(key, await res.json()); failed.delete(key);
-        } catch (err) { failed.set(key, `받지 못했습니다 — ${err.message} (눌러서 다시 시도)`); }
-    }
-    // 새로 들어온 자료를 어느 칸·어느 축에 둘지 고른다: 값의 크기가 비슷한 자료끼리만 같은 축을 쓰게 한다 (나중에 왼쪽 목록에서 바꿀 수 있다)
-    function scaleOf(s) {
-        const step = Math.max(1, Math.floor(s.v.length / 1500)), sample = s.v.filter((v, i) => i % step === 0 && isFinite(v));
-        return sample.length ? [F.stats.quantile(sample, 0.05), F.stats.quantile(sample, 0.95)] : null;
-    }
+/* @include lab/data.js */
     // 축: 한 칸에 왼쪽·오른쪽 몇 개든 (10-28 사용자 "3개이상의 자료추가부턴 … 하나의 창에서 다수의 지표를 겹쳐서 볼수있게끔해" · "사용자 의향에 따라 더늘어나게").
     // 자료는 첫 칸에 겹치고, 크기가 비슷한 축이 있으면 그 축을 같이 쓰고 없으면 축이 적은 쪽에 하나 더 연다 (눈금 글자는 그 자료의 색 — lab_chart.js).
     // 축 이름: 'l'·'r'(쪽의 1번째), 'l2'·'r2'…  자료마다 고르기에 '지금 쓰는 축 + 왼쪽·오른쪽 새 축'이 나와 사용자가 얼마든지 늘린다

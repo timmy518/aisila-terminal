@@ -205,6 +205,7 @@
   ],
   "lab.js": [
     "lab/entry.js",
-    "lab/workspace.js"
+    "lab/workspace.js",
+    "lab/data.js"
   ]
 }
