@@ -54,6 +54,7 @@
     "terminal/settings/broker_save.js",
     "terminal/settings/broker.js",
     "terminal/settings/service_state.js",
+    "terminal/settings/service_form.js",
     "terminal/settings/services.js",
     "terminal/settings/events.js",
     "terminal/news/watch.js",
