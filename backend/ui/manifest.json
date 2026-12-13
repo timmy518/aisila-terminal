@@ -253,6 +253,7 @@
     "lab_formula/regression.js",
     "lab_formula/distributions.js",
     "lab_formula/windows.js",
-    "lab_formula/resampling.js"
+    "lab_formula/resampling.js",
+    "lab_formula/registry.js"
   ]
 }

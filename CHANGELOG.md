@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.516 — 2026-12-13
+
+### Changed
+
+- Moved the lab formula registry to ui/lab_formula/registry.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.515 — 2026-12-13
 
 ### Changed
