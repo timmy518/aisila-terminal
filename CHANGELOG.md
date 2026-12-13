@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.250 — 2026-12-13
+
+### Changed
+
+- Moved calendar grid styles to ui/terminal/calendar/grid.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.249 — 2026-12-13
 
 ### Changed

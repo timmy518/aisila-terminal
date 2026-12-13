@@ -13,30 +13,7 @@
 /* @include terminal/news/columns.css */
 /* @include terminal/heatmap/tiles.css */
 /* @include terminal/sentiment/rows.css */
-        .cal-day, .mk-group { padding: 3px 8px; color: var(--text-dim); font-size: 11px; background: #050505; border-bottom: 1px solid var(--line); }
-        .cal-day.today { color: var(--text-accent); }
-        .cal-row { display: grid; grid-template-columns: 40px 8px minmax(0, 1fr) auto; gap: 6px; padding: 3px 8px; border-bottom: 1px solid var(--line); align-items: center; }
-        .cal-row.past { opacity: .45; }
-        .cal-row .ttl { color: var(--text-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .cal-row .fc { color: var(--text-dim); font-size: 11px; white-space: nowrap; }
-        .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); }
-        .dot.hi, .dot.alert { background: var(--text-down); } .dot.mid, .dot.warn { background: var(--text-accent); } .dot.ok { background: var(--text-up); }
-        #cal-grid { flex: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 2px 4px 4px; border-bottom: 1px solid var(--border-dim); }
-        #cal-grid span { text-align: center; font-size: 10px; color: var(--text-dim); padding: 2px 0; }
-        #cal-grid button { position: relative; height: 24px; padding: 0 0 5px; background: none; border: 1px solid transparent; color: var(--text-main); font-size: 11px; }
-        #cal-grid button:hover { border-color: var(--border-dim); }
-        #cal-grid button.out { color: #444; } #cal-grid button.today { color: var(--text-accent); font-weight: bold; }
-        #cal-grid button.sel { border-color: var(--text-accent); }
-        #cal-grid button .dots { position: absolute; bottom: 2px; left: 0; right: 0; display: flex; justify-content: center; gap: 2px; }
-        #cal-grid button .dot { width: 5px; height: 5px; }
-        .dot.earn { background: var(--text-blue); } .dot.low { background: #555; }
-        .cal-row .ttl b { color: var(--text-accent); font-weight: normal; margin-right: 4px; } .cal-row .ttl em { color: var(--text-dim); font-style: normal; margin-right: 4px; }
-        .cal-more { display: block; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--text-dim); font-size: 11px; padding: 3px 8px; text-align: left; }
-        .cal-more:hover { color: var(--text-bright); }
-        #fj-overlay { position: fixed; inset: 0; z-index: 50; background: var(--bg-base); display: flex; flex-direction: column; }
-        #fj-overlay[hidden] { display: none; }
-        #fj-box { flex: 1; min-height: 0; overflow: auto; } #fj-box iframe { display: block; border: 0; }
-
+/* @include terminal/calendar/grid.css */
         .tape-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) 80px 64px; gap: 6px; padding: 2px 8px; border-bottom: 1px solid var(--line); }
         .tape-row .t { color: var(--text-dim); } .tape-row .nm { color: var(--text-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .tape-row .px { text-align: right; color: var(--text-bright); } .tape-row .df { text-align: right; } .tape-row .nm i { font-style: normal; color: var(--text-dim); font-size: 11px; }
