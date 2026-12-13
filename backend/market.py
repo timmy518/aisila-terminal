@@ -49,6 +49,7 @@ from markets.tape_symbols import TAPE_STOCKS, TAPE_STOCKS_KR
 from markets.tape_us import TAPE
 from markets.tape_kr import TAPE_KR
 from macro.fred import fred_series
+from macro.observations import _transform
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -101,16 +102,6 @@ INDICATOR_GROUPS = [
     ]),
 ]
 FRED_EXTRA =["DFEDTARL", "DFEDTARU", "DFF", "BAMLH0A0HYM2"]  # 기준금리 목표 범위 하단·상단, 실효 연방기금금리, 하이일드 스프레드
-
-
-def _transform(obs, mode):
-    if mode == "yoy":  # 발표가 빠진 달이 있어도 어긋나지 않게 날짜로 1년 전 값을 찾는다
-        by_date = dict(obs)
-        year_ago = lambda d: by_date.get(f"{int(d[:4]) - 1}{d[4:]}")
-        return [(d, round((v / year_ago(d) - 1) * 100, 1)) for d, v in obs if year_ago(d)]
-    if mode == "mom": return [(d, round((v / obs[i][1] - 1) * 100, 1)) for i, (d, v) in enumerate(obs[1:])]
-    if mode == "diff": return [(d, round(v - obs[i][1])) for i, (d, v) in enumerate(obs[1:])]
-    return obs
 
 
 def load_indicators():

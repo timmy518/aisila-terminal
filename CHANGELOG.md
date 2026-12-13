@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.61 — 2026-12-13
+
+### Changed
+
+- Moved economic observation transforms to `macro.observations`. Verified date-aligned annual rates and changes between observations.
+
 ## 0.1.60 — 2026-12-13
 
 ### Changed

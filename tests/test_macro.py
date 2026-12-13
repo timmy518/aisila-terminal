@@ -21,3 +21,13 @@ class MacroFredTests(unittest.TestCase):
             res.content, res.text = b"<html>", "<html>Maintenance</html>"
             with self.assertRaises(fred.FredDown):
                 fred.fred_series(["A"])
+
+
+class MacroObservationsTests(unittest.TestCase):
+    def test_observations(self):
+        from macro.observations import _transform
+        obs = [("2025-01-01", 100), ("2025-03-01", 125), ("2026-01-01", 150)]
+        self.assertEqual(_transform(obs, "yoy"), [("2026-01-01", 50.0)])
+        self.assertEqual(_transform(obs, "mom")[-1][1], 20)
+        self.assertEqual(_transform(obs, "diff")[0][1], 25)
+        self.assertEqual(_transform([], "mom"), [])
