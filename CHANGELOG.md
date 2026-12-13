@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.624 — 2026-12-13
+
+### Changed
+
+- Moved regional HTTP access to `regional.http`. Verified timeout forwarding and response validation.
+
 ## 0.1.623 — 2026-12-13
 
 ### Fixed

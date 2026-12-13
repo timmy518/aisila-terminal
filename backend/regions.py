@@ -28,24 +28,16 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
-import requests
 from bs4 import BeautifulSoup
 from fastapi import APIRouter, HTTPException
 
 import secret_vault
+from regional.http import HTTP, get
 
 router = APIRouter(prefix="/region")
-HTTP = requests.Session()
-HTTP.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36", "Accept": "application/json, text/csv, text/plain, */*"})
 KST = timezone(timedelta(hours=9))
 
 
-
-
-def get(url, timeout=12, **kw):
-    res = HTTP.get(url, timeout=timeout, **kw)
-    res.raise_for_status()
-    return res
 
 
 MEMO = {}  # 이름 -> (받은 때, 값). 화면은 5분마다 다시 받지만, 하루에 한 번 바뀌는 자료나 요청 한도가 빡빡한 출처는 여기서 더 오래 붙잡아 둔다
