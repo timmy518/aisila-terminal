@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1606 — 2026-12-14
+
+### Changed
+
+- Moved flight leg summaries to monitoring.aviation.leg_summaries. Checked that the list omits full paths without altering cached records.
+
 ## 0.1.1605 — 2026-12-14
 
 ### Changed

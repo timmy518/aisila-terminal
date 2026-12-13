@@ -1633,3 +1633,14 @@ class MonitoringAviationRegistrationTests(unittest.TestCase):
             self.assertEqual(m.registration_details("123abc"),{"maker":"M","type":"T","code":None,"reg":None,"operator":"A"})
             reply.status_code=404
             self.assertFalse(any(m.registration_details("123abc").values()))
+
+
+class MonitoringAviationLegSummariesTests(unittest.TestCase):
+    def test_leg_summaries(self):
+        from monitoring.aviation import leg_summaries as m
+        from unittest.mock import patch
+        legs=[{"start":1,"path":[[1,2]]},{"start":2}]
+        with patch.object(m,"past_legs",return_value=legs) as query:
+            self.assertEqual(m.leg_summaries("123abc"),{"flights":[{"start":1},{"start":2}]})
+            query.assert_called_once_with("123abc")
+            self.assertIn("path",legs[0])
