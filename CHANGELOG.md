@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1557 — 2026-12-14
+
+### Changed
+
+- Moved mixed translation response review to claude_translation.mixed_results. Checked missing responses, numeric mismatches and preservation of earlier results.
+
 ## 0.1.1556 — 2026-12-14
 
 ### Changed

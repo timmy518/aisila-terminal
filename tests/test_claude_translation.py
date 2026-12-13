@@ -258,7 +258,7 @@ class ClaudeTranslationMixedTests(unittest.TestCase):
     def test_mixed(self):
         from claude_translation import mixed as m
         from unittest.mock import patch
-        with patch.object(m,"_ask",side_effect=[["첫째"],RuntimeError("offline")]),patch.dict(m.U,to_next=0),patch.object(m,"note"):
+        with patch.object(m,"_ask",side_effect=[["첫째"],RuntimeError("offline")]),patch.dict(m.U,to_next=0),patch("claude_translation.mixed_results.note"):
             out = m.translate_mixed(["a","b"],{"claude_haiku_langs":["en"]},{"a":"en","b":"en"},{"b"},"","sample")
             self.assertEqual(out,["첫째",None])
             self.assertEqual(m.U["to_next"],1)
@@ -330,3 +330,15 @@ class ClaudeTranslationCascadeResultTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"first"):
                 m.finish_cascade([None],ValueError("first"),RuntimeError("second"))
             self.assertEqual(m.U["to_next"],1)
+
+
+class ClaudeTranslationMixedResultsTests(unittest.TestCase):
+    def test_mixed_results(self):
+        from claude_translation import mixed_results as m
+        from unittest.mock import patch
+        out=["기존",None,None]
+        with patch.object(m,"note") as note,patch.object(m,"ok",side_effect=[True,False]),patch.object(m,"nums_ok",return_value=False):
+            again=m.review_mixed(["a","b","c"],[1,2],["결과","bad"],{},out)
+            self.assertEqual(out,["기존","결과",None])
+            self.assertEqual(again,[1])
+            note.assert_called_once()
