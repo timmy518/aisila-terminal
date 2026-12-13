@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1388 — 2026-12-14
+
+### Changed
+
+- Moved JMA tsunami bulletin updates to `coastal.japan.bulletins`. Checked cache lifetimes for success and temporary failure without forwarding remote exceptions.
+
 ## 0.1.1387 — 2026-12-14
 
 ### Changed

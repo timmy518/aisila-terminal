@@ -13,38 +13,18 @@
 
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
-from coastal.japan.combine import combine
-from coastal.japan.extent import apply_extent
-from coastal.japan.latest import latest
 import math
 import time
 from datetime import datetime, timezone
 
 from fastapi import APIRouter
 from coastal.japan.areas import areas
-from coastal.japan.client import HTTP, TSU_LIST
-from coastal.japan.state import CACHE, LOCK
+from coastal.japan.client import HTTP
+from coastal.japan.state import LOCK
 from coastal.japan.codes import EAST_SEA
+from coastal.japan.bulletins import tsunami_state
 
 router = APIRouter(prefix="/jp/quake")
-def tsunami_state():
-    """지금 발령 중인 것(30초 보관). 지진마다 마지막 VTSE41 의 살아 있는 구역을 모아, 구역이 겹치면 센 쪽"""
-    with LOCK:
-        at, st = CACHE["state"]
-        if st is not None and time.time() - at < 30: return st
-        st = {"areas": [], "obs": [], "offshore": [], "estimate": [], "events": [], "level": 0, "key": "", "bbox": None, "east_key": "", "east_bbox": None, "error": "", "at": int(time.time())}
-        try:
-            lst = HTTP.get(TSU_LIST, timeout=12).json()
-        except Exception as e:
-            st["error"] = f"기상청 쓰나미 목록을 받지 못했습니다 ({type(e).__name__})"
-            CACHE["state"] = (time.time() - 20, st); return st
-        last = latest(lst)
-        best = combine(st, last)
-        apply_extent(st, best)
-        CACHE["state"] = (time.time(), st)
-        return st
-
-
 def layer_tsunami(q):
     """레이어 '쓰나미 경보·주의보·예보' — 살아 있는 구역의 해안선(색 = 종류) + 구역마다 예상 높이 표지"""
     st, A, feats = tsunami_state(), areas(), []

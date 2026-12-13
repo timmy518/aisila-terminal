@@ -886,3 +886,25 @@ class CoastalJapanCombineTests(unittest.TestCase):
             self.assertEqual(result["110"]["lvl"],3)
             self.assertEqual(lookup.call_count,3)
             self.assertEqual(len(st["events"]),2)
+
+
+class CoastalJapanBulletinsTests(unittest.TestCase):
+    def test_bulletins(self):
+        import jp_tsunami
+        from coastal.japan import bulletins as m
+        from unittest.mock import patch
+        with patch.object(m,"CACHE",{"state":(0,None)}),patch.object(m.time,"time",return_value=1000) as clock, \
+             patch.object(m,"HTTP") as client:
+            client.get.return_value.json.side_effect=[ValueError("private"),[]]
+            failed=jp_tsunami.tsunami_state()
+            self.assertIn("ValueError",failed["error"])
+            self.assertNotIn("private",failed["error"])
+            clock.return_value=1009
+            self.assertIs(m.tsunami_state(),failed)
+            clock.return_value=1010
+            empty=m.tsunami_state()
+            self.assertEqual(empty["areas"],[])
+            self.assertEqual(empty["error"],"")
+            clock.return_value=1039
+            self.assertIs(m.tsunami_state(),empty)
+            self.assertEqual(client.get.call_count,2)
