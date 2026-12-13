@@ -77,3 +77,12 @@ class MarketsSeriesTests(unittest.TestCase):
         self.assertEqual(_closes({}), [])
         self.assertEqual(_thin(list(range(10)), 3), [0, 3, 6, 9])
         self.assertEqual(_thin([1, 2], 2), [1, 2])
+
+
+class MarketsUniverseTests(unittest.TestCase):
+    def test_universe(self):
+        from markets.universe import MARKETS, ALL_SYMBOLS
+        self.assertEqual(ALL_SYMBOLS, [s for _, rows in MARKETS for s, _, _ in rows])
+        self.assertEqual(len(set(ALL_SYMBOLS)), len(ALL_SYMBOLS))
+        self.assertIn("^GSPC", ALL_SYMBOLS)
+        self.assertIn("KRW=X", ALL_SYMBOLS)

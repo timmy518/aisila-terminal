@@ -36,25 +36,11 @@ from options.values import _f
 from markets.hours import KST, _kr_hours, _us_hours, _us_regular
 from markets.spark import yahoo_spark
 from markets.series import _closes, _thin
+from markets.universe import ALL_SYMBOLS, MARKETS
 
 router = APIRouter(prefix="/api/mkt")
 
 # ---------------------------------------------------------------- 시세 (Yahoo)
-
-# kind: fx4 = 소수 4자리 환율, yield = 금리(등락을 bp로 표시)
-MARKETS = [
-    ("주요 지수", [("^GSPC", "S&P 500", ""), ("^NDX", "나스닥 100", ""), ("^DJI", "다우", ""), ("^RUT", "러셀 2K", ""),
-               ("^SOX", "SOX 반도체", ""), ("^KS11", "코스피", ""), ("^KQ11", "코스닥", "")]),
-    ("인기 종목", [("AAPL", "애플", ""), ("MSFT", "마이크로소프트", ""), ("NVDA", "엔비디아", ""), ("AMZN", "아마존", ""),
-               ("GOOGL", "구글", ""), ("META", "메타", ""), ("TSLA", "테슬라", "")]),
-    ("주요 자산", [("GC=F", "금", ""), ("BTC-USD", "비트코인", ""), ("CL=F", "WTI 유가", ""), ("NG=F", "천연가스", "")]),
-    ("달러 · 채권", [("DX-Y.NYB", "달러지수", ""), ("^TNX", "미 10년물", "yield"), ("2YY=F", "미 2년물", "yield")]),
-    ("계량기", [("HYG", "하이일드", ""), ("^VIX", "VIX", "")]),
-    ("환율", [("KRW=X", "달러/원", ""), ("EURUSD=X", "유로/달러", "fx4"), ("JPY=X", "달러/엔", ""),
-            ("GBPUSD=X", "파운드/달러", "fx4"), ("CNH=X", "달러/역외위안", "fx4")]),
-    ("암호화폐", [("ETH-USD", "이더리움", ""), ("SOL-USD", "솔라나", ""), ("XRP-USD", "XRP", "fx4"), ("BNB-USD", "BNB", "")]),
-]
-ALL_SYMBOLS = [sym for _, items in MARKETS for sym, _, _ in items]
 
 # weight는 히트맵 칸 크기용 S&P 500 섹터 비중 근사치
 SECTORS = [("XLK", "기술", 33), ("XLF", "금융", 13), ("XLC", "커뮤니케이션", 10), ("XLY", "경기소비재", 10),

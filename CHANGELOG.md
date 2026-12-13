@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.45 — 2026-12-13
+
+### Changed
+
+- Moved the market symbol groups to `markets.universe`. Checked that requests cover the displayed symbols in order.
+
 ## 0.1.44 — 2026-12-13
 
 ### Changed
