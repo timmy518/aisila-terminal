@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.177 — 2026-12-13
+
+### Changed
+
+- Moved FINRA daily file caching to `research.finra_file`. Checked negative cache expiry and successful reuse.
+
 ## 0.1.176 — 2026-12-13
 
 ### Changed

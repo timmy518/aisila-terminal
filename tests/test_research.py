@@ -319,3 +319,18 @@ class ResearchWorkersTests(unittest.TestCase):
             return _safe(lambda: int(value), None)
         with patch("builtins.print"):
             self.assertEqual(list(STOCK_POOL.map(parse, ["1", "unknown", "3"])), [1, None, 3])
+
+
+class ResearchFinraFileTests(unittest.TestCase):
+    def test_finra_file(self):
+        from research import finra_file as f
+        from unittest.mock import patch
+        with patch.dict(f.FINRA_DAYS, clear=True), patch.object(f.SESSION, "get") as get, patch.object(f.time, "time", return_value=100) as clock:
+            get.return_value.status_code = 404
+            self.assertIsNone(f._finra_text("20260101"))
+            self.assertIsNone(f._finra_text("20260101"))
+            get.assert_called_once()
+            clock.return_value = 3800
+            get.return_value.status_code, get.return_value.text = 200, "Date|Symbol"
+            self.assertEqual(f._finra_text("20260101"), "Date|Symbol")
+            self.assertEqual(get.call_count, 2)

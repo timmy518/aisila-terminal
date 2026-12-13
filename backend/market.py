@@ -19,7 +19,6 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
-import requests
 from fastapi import APIRouter, HTTPException
 
 import secret_vault
@@ -99,6 +98,7 @@ from research.filings import load_stock_filings
 from research.dart_filings import load_dart_filings
 from research.ownership import dart_ownership_changes
 from research.workers import STOCK_POOL, _safe
+from research.finra_file import _finra_text
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -212,25 +212,8 @@ def get_status():
 # ================================================================ 종목 상세 (종목 탭)
 # 종목 하나의 시세·애널리스트·공매도·내부자·공시·뉴스·장중 거래량·옵션 체인. 화면이 종목을 열 때만 받고, 종목별로 잠깐씩 기억해 둔다.
 
-FINRA_DAYS, FINRA_LOCK = {}, threading.Lock()  # 'YYYYMMDD' -> 그날 파일 내용 (없으면 None과 확인 시각)
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 live_ttl = lambda: 60 if map_ttl() == 120 else 900  # 장중에는 1분, 장이 닫혀 있으면 15분
-
-
-def _finra_text(day):
-    """FINRA가 매일 저녁 올리는 공매도 거래량 파일(전 종목). 지난 날짜 파일은 바뀌지 않으므로 기억해 둔다."""
-    with FINRA_LOCK:
-        hit = FINRA_DAYS.get(day)
-        if hit and (hit[0] is not None or time.time() - hit[1] < 3600): return hit[0]
-    try:
-        res = SESSION.get(f"https://cdn.finra.org/equity/regsho/daily/CNMSshvol{day}.txt", timeout=20)
-        text = res.text if res.status_code == 200 and res.text.startswith("Date|") else None
-    except requests.RequestException:
-        text = None
-    with FINRA_LOCK:
-        FINRA_DAYS[day] = (text, time.time())
-        for old in sorted(FINRA_DAYS)[:-30]: FINRA_DAYS.pop(old, None)  # 30일치만 둔다
-    return text
 
 
 def finra_short_volume(sym, count=15):
