@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1241 — 2026-12-14
+
+### Changed
+
+- Moved KMA surface station requests to `weather_kr.sources.surface`. Checked routing and station selection for automatic and synoptic records.
+
 ## 0.1.1240 — 2026-12-14
 
 ### Changed

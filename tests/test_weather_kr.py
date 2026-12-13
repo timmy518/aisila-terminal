@@ -487,3 +487,15 @@ class WeatherKrObservationsTyphoonsTests(unittest.TestCase):
         past,future=geo["features"]
         self.assertEqual(past["geometry"]["coordinates"],[[127,32],[128,33]])
         self.assertEqual(future["geometry"]["coordinates"],[[128,33],[129,34]])
+
+
+class WeatherKrSourcesSurfaceTests(unittest.TestCase):
+    def test_surface(self):
+        from weather_kr.sources import surface as m
+        from unittest.mock import patch
+        with patch.object(m,"hub_text",return_value="") as source,patch.object(m,"stations",return_value={}) as lookup:
+            self.assertEqual(m.make_aws()["rows"],[])
+            self.assertEqual(m.make_asos()["rows"],[])
+            self.assertEqual([c.args[2] for c in source.call_args_list],["aws","asos"])
+            self.assertEqual([c.args[0] for c in lookup.call_args_list],["AWS","SFC","SFC"])
+            self.assertTrue(source.call_args.args[1]["tm"].endswith("00"))

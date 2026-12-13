@@ -36,8 +36,8 @@ from weather_kr.tables import table
 from weather_kr.hub import hub, hub_text
 from weather_kr.stations import stations
 from weather_kr.layers import guarded, layer
-from weather_kr.observations.aws import AWS_COLS, parse_aws
-from weather_kr.observations.asos import ASOS_COLS, parse_asos
+from weather_kr.observations.aws import AWS_COLS
+from weather_kr.observations.asos import ASOS_COLS
 from weather_kr.observations.visibility import VIS_COLS, parse_vis
 from weather_kr.observations.clouds import CLOUD_COLS, parse_cloud
 from weather_kr.observations.road import ROAD_COLS, parse_road
@@ -55,6 +55,7 @@ from weather_kr.observations.wind_profile import WPF_COLS, parse_wpf
 from weather_kr.observations.lightning import LGT_COLS, parse_lgt
 from weather_kr.observations.quakes import EQK_COLS, parse_eqk
 from weather_kr.observations.typhoons import TYP_COLS, parse_typ, parse_typ_names
+from weather_kr.sources.surface import make_asos, make_aws
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -64,8 +65,6 @@ router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
 # ---------------------------------------------------------------- 4. 레이어: 응답 글 → 표 (읽는 함수는 받기와 떼어 두어 본보기 응답으로 시험할 수 있다)
 # ---------------------------------------------------------------- 레이어: 받기 (붙잡는 시간은 자료가 새로 나오는 주기에 맞춘다. 화면이 그 레이어를 볼 때만 불린다)
-def make_aws(): return parse_aws(hub_text(CGI + "nph-aws2_min", {"stn": "0", "disp": "1", "help": "0"}, "aws"), stations("AWS"), stations("SFC"))
-def make_asos(): return parse_asos(hub_text(T01 + "kma_sfctm2.php", {"tm": ymd(kst_now(8, 60)), "stn": "0", "help": "0"}, "asos"), stations("SFC"))
 def make_sea(): return parse_sea(hub_text(T01 + "sea_obs.php", {"stn": "0", "help": "0"}, "sea"))
 def make_kship():
     """정시를 기준으로 그 앞 한 시간의 자료를 준다 (분 단위 시각을 주면 비어 온다). 이번 정시 것이 아직 없으면 그 앞 정시 것"""
