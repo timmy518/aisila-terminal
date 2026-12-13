@@ -470,3 +470,17 @@ class MonitoringTrafficRowsTests(unittest.TestCase):
         self.assertEqual(len(acc), len(INCIDENT_COLS))
         self.assertEqual(acc[3:6], ["교통사고", "예시 도로", "기점 방향"])
         self.assertEqual(work[3], "공사")
+
+
+class MonitoringTrafficLayersTests(unittest.TestCase):
+    def test_layers(self):
+        from monitoring.traffic import layers as l
+        from unittest.mock import patch
+        with patch.object(l, "conf", return_value=None) as conf, patch.object(l, "its_events", return_value=[1]) as get, \
+             patch.object(l, "incident_rows", return_value=[]) as rows:
+            self.assertEqual(l.live_incidents_kr({})["need"], "its_kr_key")
+            get.assert_not_called()
+            conf.return_value = "dummy"
+            l.live_incidents_kr({})
+            l.live_roadworks_kr({})
+            self.assertEqual([c.args for c in rows.call_args_list], [([1], True), ([1], False)])

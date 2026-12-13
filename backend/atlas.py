@@ -52,8 +52,8 @@ from monitoring.warnings import live_kma_warn
 from monitoring.bounds import bbox
 from monitoring.datasets.storage import SETS, ensure_set, read_set, set_path
 from monitoring.traffic.national import its
-from monitoring.traffic.events import its_events
-from monitoring.traffic.rows import INCIDENT_COLS, incident_rows
+from monitoring.traffic.rows import INCIDENT_COLS
+from monitoring.traffic.layers import live_incidents_kr, live_roadworks_kr
 router = APIRouter(prefix="/atlas")
 register_datasets()
 from monitoring.paths import ASSET_DIR, SET_DIR
@@ -929,20 +929,6 @@ def live_person(q):
             except Exception: pass
         return out
     return cached(f"person:{ko}:{en}", 1200, make)
-
-
-def live_incidents_kr(q):
-    """한국 도로의 교통사고 (지금 처리 중인 것). 열쇠(its_kr_key)가 있어야 한다. 사고 지점을 누르면 화면이 가까운 CCTV(cams_kr)를 찾아 틀어 준다"""
-    key = conf("its_kr_key")
-    if not key: return table(INCIDENT_COLS, [], need="its_kr_key")
-    return table(INCIDENT_COLS, incident_rows(its_events(key), True))
-
-
-def live_roadworks_kr(q):
-    """한국 도로의 공사·작업·기상·재난 등 사고 말고의 돌발 상황"""
-    key = conf("its_kr_key")
-    if not key: return table(INCIDENT_COLS, [], need="its_kr_key")
-    return table(INCIDENT_COLS, incident_rows(its_events(key), False))
 
 
 # 2026-10-17 사용자: "VMS정보도 각위치별로 지도에", "재난상황정보나 위험물질 운송차량정보는 주기적으로 호출걸어서 … 지도에 위치 핑박아서 띄우고 동시에 사건탭에도",

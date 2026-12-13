@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.729 — 2026-12-13
+
+### Changed
+
+- Moved road incident and construction layers to `monitoring.traffic.layers`. Verified missing credentials and independent layer filters.
+
 ## 0.1.728 — 2026-12-13
 
 ### Changed
