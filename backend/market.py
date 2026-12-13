@@ -24,11 +24,10 @@ from email.utils import parsedate_to_datetime
 from urllib.parse import quote, urlparse
 
 import requests
-from bs4 import BeautifulSoup
 from fastapi import APIRouter, HTTPException
 
 import secret_vault
-from markets.http import HEADERS, PLAIN_UA, SESSION
+from markets.http import HEADERS, SESSION
 from markets.settings import DATA_DIR, settings
 from markets.cache import Cache
 from research.symbols import RE_SYMBOL, clean_symbol
@@ -50,6 +49,7 @@ from markets.tape_us import TAPE
 from markets.tape_kr import TAPE_KR
 from macro.fred import fred_series
 from macro.indicators import INDICATOR
+from macro.meetings import FOMC_DATES, FOMC_FALLBACK
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -61,36 +61,7 @@ router = APIRouter(prefix="/api/mkt")
 
 # ---------------------------------------------------------------- 매크로 (P3): 경제지표, 금리 전망, 계량기
 
-# 연준 2026-11-12 수정 잠정 일정에서 금리 결정 예정일만 기록했다.
-# https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm
-# 2027년 10월은 전략 회의. 2028년은 1월까지만 발표됐다. 일정이 바뀌면 수동 갱신한다.
-FOMC_FALLBACK = [
-    "2026-10-28", "2026-12-09", "2027-01-27", "2027-03-17", "2027-04-28",
-    "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17", "2028-01-26",
-]
-MONTH_NUM = {m: i + 1 for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])}
 MONTH_CODE = "FGHJKMNQUVXZ"  # 선물 월물 코드 (1월~12월)
-
-
-def load_fomc_dates():
-    # 게시용에서 웹 자동 수집 중지
-    # """FOMC 결정일(회의 마지막 날) 목록. 연준 홈페이지 일정표에서 읽는다."""
-    # res = requests.get("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", headers=PLAIN_UA, timeout=15)
-    # res.raise_for_status()
-    # dates = set()
-    # for panel in BeautifulSoup(res.text, "lxml").select("div.panel.panel-default"):
-    #     head = panel.select_one(".panel-heading")
-    #     year = re.search(r"20\d\d", head.get_text()) if head else None
-    #     if not year: continue
-    #     for meeting in panel.select(".fomc-meeting"):
-    #         month, day = meeting.select_one(".fomc-meeting__month"), meeting.select_one(".fomc-meeting__date")
-    #         if not month or not day: continue
-    #         names, days = re.findall(r"[A-Za-z]+", month.get_text()), re.findall(r"\d+", day.get_text())
-    #         if names and days and names[-1][:3] in MONTH_NUM:  # "Apr/May 30-1"처럼 달을 넘기면 뒤쪽 달·날짜가 결정일
-    #             dates.add(f"{year.group()}-{MONTH_NUM[names[-1][:3]]:02d}-{int(days[-1]):02d}")
-    # if len(dates) < 8: raise RuntimeError(f"FOMC 일정 파싱 실패: {len(dates)}건")
-    # return sorted(dates)
-    return list(FOMC_FALLBACK)
 
 
 def _next_month(y, m):
@@ -3818,7 +3789,6 @@ def load_social():
 
 # ---------------------------------------------------------------- 엔드포인트
 
-FOMC_DATES = Cache("FOMC일정", load_fomc_dates, 7 * 86400)
 FOMC = Cache("금리전망", load_fomc, 600)
 GAUGES = Cache("계량기", load_gauges, lambda: 300 if map_ttl() == 120 else 1800)
 CURVE = Cache("금리곡선", load_curve, 3600, keep="fred_curve.json")

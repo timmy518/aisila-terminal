@@ -48,3 +48,19 @@ class MacroIndicatorsTests(unittest.TestCase):
             data["A"] = []
             with self.assertRaises(RuntimeError):
                 i.load_indicators()
+
+
+class MacroMeetingsTests(unittest.TestCase):
+    def test_meetings(self):
+        from macro import meetings as m
+        from unittest.mock import patch
+        items = "".join(f'<div class="fomc-meeting"><span class="fomc-meeting__month">Apr/May</span><span class="fomc-meeting__date">30-{d}</span></div>' for d in range(1, 9))
+        with patch.object(m.requests, "get") as get:
+            get.return_value.text = f'<div class="panel panel-default"><h2 class="panel-heading">2027</h2>{items}</div>'
+            dates = m.load_fomc_dates()
+            if len(m.FOMC_FALLBACK) == 2:
+                self.assertEqual(dates, [f"2027-05-0{d}" for d in range(1, 9)])
+                get.assert_called_once()
+            else:
+                self.assertEqual(dates, m.FOMC_FALLBACK)
+                get.assert_not_called()

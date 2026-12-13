@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.63 — 2026-12-13
+
+### Changed
+
+- Moved FOMC decision dates to `macro.meetings`. Checked meeting end dates and the static calendar in the public version.
+
 ## 0.1.62 — 2026-12-13
 
 ### Changed
