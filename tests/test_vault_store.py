@@ -51,3 +51,13 @@ class VaultStoreCacheTests(unittest.TestCase):
             self.assertIsNone(c._KEY_CACHE["key"])
             self.assertIsNone(c._VAULT_CACHE["doc"])
             self.assertIsNone(c._VAULT_CACHE["stamp"])
+
+
+class VaultStoreErrorsTests(unittest.TestCase):
+    def test_errors(self):
+        from vault_store import errors as e
+        from unittest.mock import patch
+        with patch.object(e,"_LAST_ERROR",""),patch("builtins.print") as output:
+            for value in ("sample","sample","","sample"):
+                e._record_error(value)
+            self.assertEqual(output.call_count,2)

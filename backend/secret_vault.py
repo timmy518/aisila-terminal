@@ -25,9 +25,7 @@ from vault_store.names import (
 from vault_store.format import ALGORITHM, KEY_BYTES, NONCE_BYTES, VERSION, VaultError, _aad, _now_iso
 from vault_store.paths import BASE, CONTAINER_MASTER_PATH, data_dir, master_key_path, vault_path
 from vault_store.cache import _KEY_CACHE, _LOCK, _VAULT_CACHE, clear_cache
-
-_LAST_ERROR = ""
-
+from vault_store.errors import _record_error
 
 def _key_fingerprint(key_bytes):
     return hashlib.sha256(key_bytes).hexdigest()[:16]
@@ -155,14 +153,6 @@ def _decrypt_entry(aesgcm, name, entry):
     except InvalidTag as e:
         raise VaultError("복호화 인증 태그 검증 실패 (마스터키 불일치 또는 위변조): " + str(name)) from e
     return plain.decode("utf-8")
-
-
-def _record_error(msg):
-    global _LAST_ERROR
-    if _LAST_ERROR != msg:
-        _LAST_ERROR = msg
-        if msg:
-            print(f"[secret_vault] {msg}")
 
 
 def init_master_key(path=None, overwrite=False):

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.416 — 2026-12-13
+
+### Changed
+
+- Moved vault error deduplication to `vault_store.errors`. Verified duplicate suppression and reset on recovery.
+
 ## 0.1.415 — 2026-12-13
 
 ### Changed
