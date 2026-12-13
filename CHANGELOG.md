@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1469 — 2026-12-14
+
+### Changed
+
+- Moved translation token exclusions to `translation.tokens`. Checked links, handles and hashtags while retaining ordinary words.
+
 ## 0.1.1468 — 2026-12-14
 
 ### Changed

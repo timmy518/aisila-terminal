@@ -18,9 +18,7 @@ from translation.gemini import GEMINI_MODELS, _translate_gemini
 from translation.links import TR_LINK_KO, _link_only
 from translation.prompts import TR_PROMPT, TR_PROMPT_SOCIAL
 from translation.retry_policy import TR_CLAUDE_NO_MAX, TR_CLAUDE_PAR
-
-TR_NOWORDS = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/\S*|@[\w.\-]+|#\w+", re.I)  # 링크·@아이디·#태그 (이것만 남는 글은 번역하지 않는다)
-
+from translation.tokens import TR_NOWORDS
 
 def _translate_pending(titles, limit=TR_PER_PASS):
     """번역 한 회차. 10-28 사용자 "소넷을 안쓰고 하이쿠단독에 어려운언어만 제미나이로":

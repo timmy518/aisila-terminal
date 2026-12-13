@@ -209,3 +209,10 @@ class TranslationQueueTests(unittest.TestCase):
         self.assertEqual(pending_titles(*params,False,100,2),["b","d"])
         self.assertEqual(pending_titles(*params,True,100,2),["b","e"])
         self.assertEqual(pending_titles(*params,True,100,0),[])
+
+
+class TranslationTokensTests(unittest.TestCase):
+    def test_tokens(self):
+        from translation.tokens import TR_NOWORDS
+        value="one @sample #topic www.example.org/path two"
+        self.assertEqual(TR_NOWORDS.sub("",value).split(),["one","two"])
