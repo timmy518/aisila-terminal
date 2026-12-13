@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1096 — 2026-12-14
+
+### Changed
+
+- Moved translated number tolerance to `translation_numbers.tolerance`. Checked equality, scaled tolerance and rejection beyond the threshold.
+
 ## 0.1.1095 — 2026-12-14
 
 ### Changed

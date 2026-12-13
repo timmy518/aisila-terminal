@@ -133,3 +133,13 @@ class TranslationNumbersSourceTests(unittest.TestCase):
         self.assertEqual(src_values("23,000","en")[0][0],[23000,23])
         self.assertEqual(src_values("3 mil 100","pt")[0][0],[3100])
         self.assertEqual(src_values("15億3000万","ja")[0][0],[1530000000])
+
+
+class TranslationNumbersToleranceTests(unittest.TestCase):
+    def test_tolerance(self):
+        from translation_numbers.tolerance import close
+        self.assertTrue(close(12,12,False))
+        self.assertFalse(close(100,99,False))
+        self.assertTrue(close(100,97,True))
+        self.assertFalse(close(100,96,True))
+        self.assertFalse(close(0,1,True))

@@ -13,14 +13,10 @@ from translation_numbers.patterns import LINKS, NUM
 from translation_numbers.words import bare_scales
 from translation_numbers.currency import OTHER_CUR, WON_AMOUNT, WON_SRC
 from translation_numbers.source import src_values
+from translation_numbers.tolerance import close
 
 IMPERIAL = {"feet", "foot", "ft", "mile", "miles", "mph", "pound", "pounds", "lb", "lbs", "ounce", "ounces", "oz", "gallon", "gallons", "inch", "inches", "yard", "yards",
             "fahrenheit", "°f"}  # 번역이 미터법으로 바꿔 쓰는 단위 — 이 수는 견주지 않는다 ('mi'는 포르투갈어 백만이라 뺐다)
-def close(a, b, scaled):
-    if a == b: return True
-    return scaled and a > 0 and abs(a - b) / max(a, b) <= 0.03
-
-
 def check(src, ko, lang):
     src, ko = LINKS.sub(" ", src), LINKS.sub(" ", ko)
     if WON_AMOUNT.search(ko) and not WON_SRC.search(src) and OTHER_CUR.search(src):  # 10-28: 16兆円 → '16조 원', ரூ.13 கோடி → '13억 원' (통화를 원으로 바꿈)
