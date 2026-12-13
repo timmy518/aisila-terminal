@@ -1138,3 +1138,11 @@ class MonitoringAviationSummaryTests(unittest.TestCase):
              patch.object(s, "cached", side_effect=lambda k, t, fn: fn()), patch.object(s, "read_set", return_value={"rows": []}):
             data = s.live_hot_airports({})
             self.assertEqual((data["rows"], data["ts"], data["every"]), ([], 1, 60))
+
+
+class MonitoringMaritimeTypesTests(unittest.TestCase):
+    def test_types(self):
+        from monitoring.maritime.types import ship_kind, SHIP_COLS
+        self.assertEqual(len(SHIP_COLS), 11)
+        for code, label in [(None, "기타"), ("30", "어선"), (60, "여객선"), (69, "여객선"), (70, "화물선"), (89, "유조선"), (90, "기타")]:
+            self.assertEqual(ship_kind(code), label)

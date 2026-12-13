@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.781 — 2026-12-13
+
+### Changed
+
+- Moved vessel column and type labels to `monitoring.maritime.types`. Tested category boundaries and unknown vessel types.
+
 ## 0.1.780 — 2026-12-13
 
 ### Changed
