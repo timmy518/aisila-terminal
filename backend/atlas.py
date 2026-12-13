@@ -33,8 +33,7 @@ import kr_tide  # 한국 해안 조위계(국립해양조사원 1분 조위) —
 import ioc_tide  # 동아시아 해안 조위계(IOC 해수면 감시 1분 자료, 일본·러시아·부산·사이판 39곳) — 쓰나미 의심 감지 (ioc_tide.py, 2026-10-27)
 from monitoring.cache import ERRORS, MEM, cached
 from monitoring.config import conf
-from monitoring.http import BROWSER, fetch
-from monitoring.records import stamp, table
+from monitoring.http import fetch
 from monitoring.usgs import live_quakes
 from monitoring.warnings import live_kma_warn
 from monitoring.datasets.storage import SETS, set_path
@@ -73,6 +72,7 @@ from monitoring.maritime.catalog import live_dark, live_sanctioned
 from monitoring.maritime.ports import live_hot_ports
 from monitoring.topics.archives import GD
 from monitoring.topics.updates import live_conflict
+from monitoring.topics.optional import live_ucdp
 router = APIRouter(prefix="/atlas")
 register_datasets()
 def live_gpsjam(q):
@@ -87,18 +87,6 @@ def live_gpsjam(q):
     #         if good + bad >= 3 and bad / (good + bad) >= 0.02: rows.append([r["hex"], good, bad])
     #     return {"day": day, "cols": ["h3", "good", "bad"], "rows": rows}
     # return cached("gpsjam", 6 * 3600, make)
-
-
-def live_ucdp(q):
-    """분쟁 사건 (UCDP 후보 사건). 무료 토큰(ucdp_token)이 있어야 한다."""
-    token = conf("ucdp_token")
-    if not token: return table(["lon", "lat", "name", "kind", "ts", "link", "deaths", "country"], [], need="ucdp_token")
-    def make():
-        body = fetch("https://ucdpapi.pcr.uu.se/api/gedevents/25.0.9?pagesize=1000", timeout=60, headers={**BROWSER, "x-ucdp-access-token": token}).json()
-        rows = [[e["longitude"], e["latitude"], e.get("dyad_name") or e.get("conflict_name") or "", "분쟁", stamp((e.get("date_start") or "")[:10], "%Y-%m-%d"), (e.get("source_article") or "")[:200], e.get("best") or 0, e.get("country") or ""]
-                for e in body.get("Result") or [] if e.get("latitude") is not None]
-        return table(["lon", "lat", "name", "kind", "ts", "link", "deaths", "country"], rows)
-    return cached("ucdp", 6 * 3600, make)
 
 
 def live_frontline(q):

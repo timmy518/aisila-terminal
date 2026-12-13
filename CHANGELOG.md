@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.793 — 2026-12-13
+
+### Changed
+
+- Moved optional event data access to `monitoring.topics.optional`. Verified no request is sent without configuration.
+
 ## 0.1.792 — 2026-12-13
 
 ### Changed

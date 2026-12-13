@@ -1280,3 +1280,12 @@ class MonitoringTopicsUpdatesTests(unittest.TestCase):
             self.assertEqual(u.live_conflict({})["rows"], [])
             self.assertTrue(u.live_conflict({})["loading"])
             worker.return_value.start.assert_called_once()
+
+
+class MonitoringTopicsOptionalTests(unittest.TestCase):
+    def test_optional(self):
+        from monitoring.topics import optional as o
+        from unittest.mock import patch
+        with patch.object(o, "conf", return_value=None), patch.object(o, "fetch") as send:
+            self.assertEqual(o.live_ucdp({})["rows"], [])
+            send.assert_not_called()
