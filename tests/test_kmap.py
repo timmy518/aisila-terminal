@@ -302,3 +302,14 @@ class KmapRowsTests(unittest.TestCase):
             a,b = m.map_rows(stocks, ".KS", {"A":(210,5,"2026-01-21",200,21),"B":(10,0,"2026-01-21",10,22)}, hist)
             self.assertEqual([a[x] for x in ("price","t","b1","d1","b5","d5","b20","w")], [220,30,200,10,160,37.5,10,25])
             self.assertEqual([b[x] for x in ("price","t","w","d5","d20")],[10,22,75,None,None])
+
+
+class KmapSnapshotTests(unittest.TestCase):
+    def test_snapshot(self):
+        from kmap import snapshot as m
+        from unittest.mock import patch
+        with patch.dict(m.SECT, data=None, busy=True), patch.object(m, "ensure_sectors"), patch.object(m, "ensure_cons") as cons, patch.object(m, "_cached") as cache:
+            result = m.get_kmap("bad")
+            self.assertEqual((result["idx"],result["rows"],result["ts"],result["building"]), ("k200",[],0,True))
+            cons.assert_called_once_with("k200")
+            cache.assert_not_called()

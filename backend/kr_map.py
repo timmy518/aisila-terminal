@@ -18,7 +18,7 @@
 토스 호출은 toss.get 위에서만(허용 주소·묶음 빠르기·토큰 한 개). 하루 약 (대·중분류 섹터 수 + 2 + 몇)번.
 market.py 를 불러오지 않는다(PC 시험 때 market 을 불러오면 바깥 수집이 실제로 돈다 — 10-28 번역 창 사고).
 """
-from kmap.rows import map_rows
+from kmap.snapshot import router as kmap_snapshot
 import time
 
 from fastapi import APIRouter
@@ -27,16 +27,10 @@ from kmap.values import INDEXES
 from kmap.clock import _kr_open, _ms_day, _today
 from kmap.sector_source import SECT
 from kmap.sector_cache import ensure_sectors
-from kmap.membership_cache import cons_of, ensure_cons
-from kmap.selection import _basis, pick
-from kmap.naver import naver_quotes
-from kmap.history import yahoo_daily
-from kmap.quote_cache import HIST, QUOTES, _cached, _fresh_if_changed
 from kmap.state import LIVE, LIVE_LOCK, TICKS, TICK_COND, TICK_GATHER, TICK_MAX, TOSS_LAST
 from kmap.viewers import _viewing, live_syms
 from kmap.ticks import push
 from kmap.workers import _rest_thread_locked, _start_rest
-from kmap.watch import _note_view
 from kmap.coverage import _live_info
 
 router = APIRouter(prefix="/api/mkt")
@@ -46,27 +40,7 @@ router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 가격 (네이버 실시간) · 일봉 (Yahoo)
 
 # ---------------------------------------------------------------- 실시간 (11-06)
-@router.get("/kmap")
-def get_kmap(idx: str = "k200"):
-    """한국 지도 자료. rows: sym(종목코드)·name·sector·ind·cands(업종 후보: 대분류·중분류·종목 수·시가총액 합)·w(지도 종목 시가총액 합 안 비중 %)·cap·price·d1·d5·d20
-    basis: 명단이 실제 구성 종목인지(kind real — 출처·기준일·운용사 명단 수 listed·그린 수 n) 시가총액 근사인지(kind approx — 까닭 why)"""
-    if idx not in INDEXES: idx = "k200"
-    mkt, n, label, tail = INDEXES[idx]
-    ensure_sectors()
-    ensure_cons(idx)  # 실제 구성 종목 (운용사 ETF 구성 종목 — 못 받으면 받아 둔 명단, 그것도 없으면 시가총액 근사)
-    head = {"idx": idx, "label": label, "n": n, "building": SECT["busy"], "progress": SECT["progress"], "error": SECT["error"]}
-    if not SECT["data"]: return dict(head, rows=[], ts=0)
-    real = cons_of(idx)
-    stocks = pick(idx, real)
-    _note_view(idx, stocks, tail)  # 장중 실시간 (11-06): 토스 실시간 연결에 더할 종목 · 현재가 조회
-    codes = [s["sym"] for s in stocks]
-    _fresh_if_changed(idx, codes)
-    q_at, quotes = _cached(QUOTES, idx, 10 if _kr_open() else 1800, lambda: naver_quotes(codes))
-    _, hist = _cached(HIST, idx, 3 * 3600, lambda: yahoo_daily([c + tail for c in codes]))
-    quotes, hist = quotes or {}, hist or {}
-    rows = map_rows(stocks, tail, quotes, hist)
-    return dict(head, rows=rows, ts=q_at, sectors_ts=SECT["data"].get("ts"), live=_kr_open(), toss=_live_info(stocks), basis=_basis(idx, real, stocks))
-
+router.include_router(kmap_snapshot)
 
 @router.get("/kmap/ticks")
 def get_kmap_ticks(after: int = 0, idx: str = "", leave: str = ""):

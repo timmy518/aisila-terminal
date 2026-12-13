@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1019 — 2026-12-13
+
+### Changed
+
+- Moved the Korean map snapshot endpoint to `kmap.snapshot`. Checked the default index and the response while sectors are being loaded.
+
 ## 0.1.1018 — 2026-12-13
 
 ### Changed
