@@ -278,6 +278,7 @@
     "lab/views/scatter.js",
     "lab/views/histogram.js",
     "lab/views/curve.js",
+    "lab/views/correlation.js",
     "lab/views.js",
     "lab/display.js",
     "lab/periods.js",

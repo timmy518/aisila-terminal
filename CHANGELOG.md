@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.913 — 2026-12-13
+
+### Changed
+
+- Extract lab correlation matrix rendering. Verified series alignment and empty selections.
+
 ## 0.1.912 — 2026-12-13
 
 ### Changed
