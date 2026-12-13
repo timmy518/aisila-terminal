@@ -495,3 +495,15 @@ class SeismicMonitorStationsLayerTests(unittest.TestCase):
             self.assertEqual(m.layer_shake({})["rows"],[])
             frame.side_effect=RuntimeError("sample")
             self.assertEqual(m.layer_shake({})["every"],5)
+
+
+class SeismicMonitorRingTests(unittest.TestCase):
+    def test_ring(self):
+        if not _monitor_code(self, "ring"):
+            return
+        from seismic.monitor.ring import ring
+        points=ring(135,30,111.32)
+        self.assertEqual(len(points),73)
+        self.assertEqual(points[0],points[-1])
+        self.assertEqual((points[0],points[36]),([135,31],[135,29]))
+        self.assertEqual(len(ring(139,35,6,24)),25)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1432 — 2026-12-14
+
+### Changed
+
+- Moved seismic wave ring coordinates to `seismic.monitor.ring`. Checked point counts, closed polygons and north-south radius.
+
 ## 0.1.1431 — 2026-12-14
 
 ### Changed
