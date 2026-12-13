@@ -1,7 +1,3 @@
-    // ---------------------------------------------------------------- 토스증권 Open API 열쇠 칸 (2026-10-27 사용자 "키는 니가 api넣는칸을 따로 만들어줘 그럼 넣을게")
-    // 서버(toss.py → data/settings.json)에 저장한다. 넣은 값은 다시 보여 주지 않는다. 시세 줄에 붙이는 것은 사용자 승인 뒤
-    const TOSS_KEYS = [['toss_client_id', 'client_id', 'tsck_live_…'], ['toss_client_secret', 'client_secret', 'WTS 화면의 복사 단추로 붙여 넣기']];
-    let tossState = null, tossMsg = '';  // tossState: null 읽는 중 · false 서버에 아직 없음(다시 켜기 전) · 상태
     function tossSection() {
         const s = tossState, has = (k) => !!(s && s.keys && s.keys[k]);
         const rows = TOSS_KEYS.map(([k, label, ph]) => `<div class="set-row"><label>${label} <small>${s ? (has(k) ? '들어가 있음 — 값은 다시 보여 주지 않습니다. 바꾸려면 새로 넣으세요' : '비어 있음') : s === false ? '' : '서버 상태를 읽는 중…'}</small></label><input type="password" class="set-input" id="toss-${k}" autocomplete="new-password" spellcheck="false" placeholder="${esc(ph)}"></div>`).join('');
