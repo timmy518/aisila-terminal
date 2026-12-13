@@ -445,3 +445,13 @@ class ResearchSearchTests(unittest.TestCase):
                 self.assertEqual([x["sym"] for x in s.search_symbols(query)["rows"]], ["ABC"])
             self.assertEqual(get.call_count, 2)
             self.assertEqual(len(s.search_symbols("abc", "all")["rows"]), 2)
+
+
+class ResearchOverviewTests(unittest.TestCase):
+    def test_overview(self):
+        from research import overview as v
+        from unittest.mock import patch
+        with patch.object(v, "stock_cached") as cache:
+            v.get_stock("abc")
+            v.get_stock_analyst("abc")
+            self.assertEqual([(c.args[1], c.args[3]) for c in cache.call_args_list], [("ABC", 30), ("ABC", 10800)])

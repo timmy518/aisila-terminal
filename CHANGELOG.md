@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.187 — 2026-12-13
+
+### Changed
+
+- Moved the research overview and analyst endpoints to `research.overview`. Checked different freshness settings for prices and ratings.
+
 ## 0.1.186 — 2026-12-13
 
 ### Changed

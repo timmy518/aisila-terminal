@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from research.overview import router as research_overview
 from research.search import router as research_search
 from research.ratings import router as research_ratings
 from translation.routes import router as translation_routes
@@ -64,11 +65,9 @@ from translation.service import translations_for
 from translation.continuous import TR_ALWAYS, _translate_always
 from markets.instruments import RE_KR_TICKER, RE_US_TICKER
 from research.korean import research_symbol
-from research.summary import load_stock_summary
 from research.insiders import load_stock_insider
 from research.tipranks import TIPRANKS, tipranks_key
 from research.tipranks_site import TR_SITE
-from research.analyst import load_stock_analyst
 from research.sec import SEC
 from research.filings import load_stock_filings
 from research.dart_filings import load_dart_filings
@@ -194,15 +193,7 @@ router.include_router(research_ratings)
 
 router.include_router(research_search)
 
-@router.get("/stock/{sym}")
-def get_stock(sym: str):
-    return stock_cached("요약", research_symbol(sym), load_stock_summary, 30)
-
-
-@router.get("/stock/{sym}/analyst")
-def get_stock_analyst(sym: str):
-    return stock_cached("애널리스트", research_symbol(sym), load_stock_analyst, 3 * 3600)  # TipRanks를 종목당 3시간에 한 번만 부르게
-
+router.include_router(research_overview)
 
 @router.get("/stock/{sym}/insider")
 def get_stock_insider(sym: str, page: int = 1, receipt: str = ""):
