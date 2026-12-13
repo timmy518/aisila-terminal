@@ -13,12 +13,6 @@
 /* @include atlas_alert/permission.js */
 /* @include atlas_alert/display.js */
 /* @include atlas_alert/poll.js */
-
-    // 박자: 숨은 탭에서도 15초마다 (워커의 시계는 늦춰지지 않는다). 워커를 못 만들면 보통 시계로
-    try {
-        const w = new Worker(URL.createObjectURL(new Blob([`setInterval(() => postMessage(0), ${EVERY});`], { type: 'text/javascript' })));
-        w.onmessage = poll;
-    } catch (e) { setInterval(poll, EVERY); }
-    setTimeout(poll, 3000);
+/* @include atlas_alert/timer.js */
     window.QuakeAlert = { poll, test: (it) => { const x = Object.assign({ id: 'test:' + Date.now(), kind: 'kr', level: 3, region: 'kr', title: '시험 알림', body: '지진 알림이 이렇게 뜹니다', ts: Date.now() / 1000 }, it || {}); inPage(x); system(x); } };
 })();

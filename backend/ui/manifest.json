@@ -342,6 +342,7 @@
     "atlas_alert/style.js",
     "atlas_alert/permission.js",
     "atlas_alert/display.js",
-    "atlas_alert/poll.js"
+    "atlas_alert/poll.js",
+    "atlas_alert/timer.js"
   ]
 }
