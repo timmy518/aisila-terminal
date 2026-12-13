@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.128 — 2026-12-13
+
+### Changed
+
+- Moved 90 international general news feeds. Verified the original order, source, language and refresh interval.
+
 ## 0.1.127 — 2026-12-13
 
 ### Changed

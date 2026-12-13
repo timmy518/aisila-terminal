@@ -28,3 +28,11 @@ class SourceCatalogTests(unittest.TestCase):
             *feeds.DIGITAL_ASSETS,
             *feeds.FINANCE,
         ])
+
+    def test_international(self):
+        from news.sources import international as feeds
+        self.check_rows([
+            *feeds.WORLD_NEWS,
+            *feeds.NEWS_SEARCH,
+            *feeds.WORLD_SECTIONS,
+        ])
