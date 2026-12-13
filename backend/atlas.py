@@ -46,7 +46,7 @@ import ioc_tide  # 동아시아 해안 조위계(IOC 해수면 감시 1분 자�
 from transport.websocket import WebSocket
 from monitoring.cache import ERRORS, MEM, cached
 from monitoring.config import conf
-from monitoring.http import BROWSER, POLITE, fetch
+from monitoring.http import BROWSER, fetch
 from monitoring.records import inside, num, rfc_time, stamp, table
 from monitoring.usgs import live_quakes
 from monitoring.warnings import live_kma_warn
@@ -72,6 +72,7 @@ from monitoring.topics.local import news_items
 from monitoring.topics.map import live_news
 from monitoring.topics.trends import trends
 from monitoring.topics.trend_map import live_trends
+from monitoring.topics.wiki import wiki_top
 router = APIRouter(prefix="/atlas")
 register_datasets()
 # ================================================================ 항공
@@ -627,15 +628,6 @@ def live_frontline(q):
     #                       "geometry": {"type": f["geometry"]["type"], "coordinates": trim(f["geometry"]["coordinates"])}})
     #     return {"type": "FeatureCollection", "features": feats, "ts": body.get("id")}
     # return cached("frontline", 3600, make)
-
-
-def wiki_top(geo):
-    def make():
-        day = datetime.now(timezone.utc) - timedelta(days=2)
-        body = fetch(f"https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/{geo}/all-access/{day:%Y/%m/%d}", headers=POLITE).json()
-        skip = re.compile(r"^(Main_Page|Special:|위키백과:|특수:|Wikipedia:|Portal:|파일:|File:|メインページ|Hauptseite)")
-        return [{"title": a["article"].replace("_", " "), "project": a.get("project", ""), "views": a.get("views_ceil") or 0} for a in body["items"][0]["articles"] if not skip.match(a["article"])][:15]
-    return cached(f"wiki:{geo}", 6 * 3600, make)
 
 
 def live_social(q):

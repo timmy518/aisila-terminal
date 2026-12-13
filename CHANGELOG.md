@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.762 — 2026-12-13
+
+### Changed
+
+- Moved Wikimedia topic filtering to `monitoring.topics.wiki`. Tested namespace filtering and readable title formatting.
+
 ## 0.1.761 — 2026-12-13
 
 ### Changed

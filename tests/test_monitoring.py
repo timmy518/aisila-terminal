@@ -918,3 +918,12 @@ class MonitoringTopicsTrendMapTests(unittest.TestCase):
             for _ in range(2):
                 self.assertTrue(t.live_trends({})["loading"])
             thread.return_value.start.assert_called_once()
+
+
+class MonitoringTopicsWikiTests(unittest.TestCase):
+    def test_wiki(self):
+        from monitoring.topics import wiki as w
+        from unittest.mock import patch
+        with patch.object(w, "cached", side_effect=lambda k, ttl, fn: fn()), patch.object(w, "fetch") as read:
+            read.return_value.json.return_value = {"items": [{"articles": [{"article": a} for a in ["Main_Page", "File:demo", "Example_One"]]}]}
+            self.assertEqual(w.wiki_top("XX"), [{"title": "Example One", "project": "", "views": 0}])
