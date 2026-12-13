@@ -1,4 +1,5 @@
 """종목별 재무·시세 요약."""
+from research.earnings_history import earnings_history
 import requests
 
 from markets.instruments import RE_KR_TICKER
@@ -20,9 +21,7 @@ def load_stock_summary(sym):
         if not kr: raise
         d = {}  # 재무 자료가 없어도 국내 현재가는 표시한다
     price, detail, stats, fin, prof = (d.get(k) or {} for k in ("price", "summaryDetail", "defaultKeyStatistics", "financialData", "assetProfile"))
-    chart = (d.get("earnings") or {}).get("financialsChart") or {}
-    quarters, years = ([{"q": str(q.get("date")), "revenue": _raw(q, "revenue"), "earnings": _raw(q, "earnings")} for q in chart.get(key) or []] for key in ("quarterly", "yearly"))
-    dates = ((d.get("calendarEvents") or {}).get("earnings") or {}).get("earningsDate") or []
+    quarters, years, dates = earnings_history(d)
     state = price.get("marketState") or ""
     ext = "pre" if state.startswith("PRE") else "post" if state.startswith("POST") or state == "CLOSED" else ""
     if kr:

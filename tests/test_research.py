@@ -577,3 +577,11 @@ class ResearchSearchGlobalTests(unittest.TestCase):
             get.return_value.raise_for_status.side_effect=ValueError()
             with self.assertRaises(ValueError):
                 m.add_global_listings("error",[],set(),{},True,True)
+
+
+class ResearchEarningsHistoryTests(unittest.TestCase):
+    def test_earnings_history(self):
+        from research.earnings_history import earnings_history
+        sample={"earnings":{"financialsChart":{"quarterly":[dict(date="1Q",revenue={"raw":4},earnings=2)]}},"calendarEvents":{"earnings":{"earningsDate":[{"raw":100}]}}}
+        self.assertEqual(earnings_history(sample),([{"q":"1Q","revenue":4,"earnings":2}],[],[{"raw":100}]))
+        self.assertEqual(earnings_history({}),([],[],[]))
