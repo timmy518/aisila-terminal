@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1513 — 2026-12-14
+
+### Changed
+
+- Moved Tradytics volatility units to options.providers.tradytics_volatility. Checked the median threshold and exclusion of zero and missing values.
+
 ## 0.1.1512 — 2026-12-14
 
 ### Changed

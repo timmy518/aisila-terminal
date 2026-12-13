@@ -543,3 +543,11 @@ class OptionsProvidersTradyticsPagesTests(unittest.TestCase):
         self.assertEqual([c.args[0].get("cursor") for c in fetch.call_args_list],[None,"two","three"])
         with self.assertRaises(RuntimeError):
             fetch_pages("X","mock",Mock(side_effect=RuntimeError("limit")))
+
+
+class OptionsProvidersTradyticsVolatilityTests(unittest.TestCase):
+    def test_tradytics_volatility(self):
+        from options.providers.tradytics_volatility import uses_percent
+        self.assertFalse(uses_percent([]))
+        self.assertFalse(uses_percent([{"iv":3},{"iv":0},{}]))
+        self.assertTrue(uses_percent([{"iv":"35"},{"iv":0.2},{"iv":"20"}]))

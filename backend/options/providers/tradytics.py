@@ -1,4 +1,5 @@
 """Tradytics 옵션 페이지와 일일 한도."""
+from options.providers.tradytics_volatility import uses_percent
 from options.providers.tradytics_pages import fetch_pages
 import time
 from datetime import datetime
@@ -20,8 +21,7 @@ def _opt_tradytics(code, roots):
     if time.time() < st["pause"]: raise OptSkip(st["error"] or "쉬는 중")
     if st.get("day_left") is not None and st["day_left"] < 2: raise OptSkip("오늘 남은 횟수 " + str(st["day_left"]))
     rows, cut, as_of = fetch_pages(code, key, _trady_get)
-    ivs = sorted(v for v in (_f(r.get("iv")) for r in rows) if v)
-    pct = bool(ivs) and ivs[len(ivs) // 2] > 3  # IV 를 %로 주면(중간값이 300 을 넘으면) 소수로 바꾼다
+    pct = uses_percent(rows)
     chain, spot, last = {}, None, ""
     for r in rows:
         key = _opt_parse_occ_symbol(r.get("contract"))
