@@ -281,3 +281,19 @@ class ResearchDartCodesTests(unittest.TestCase):
         with patch.object(d, "dart_request") as request:
             request.return_value.content = buf.getvalue()
             self.assertEqual(d.load_dart_codes(), {"001234": "00005678"})
+
+
+class ResearchDartFilingsTests(unittest.TestCase):
+    def test_dart_filings(self):
+        from research import dart_filings as d
+        from unittest.mock import patch
+        with patch.object(d.DART_CODES, "get", return_value={"123456": "00000001"}), patch.object(d, "dart_request") as request:
+            self.assertTrue(d.load_dart_filings("000000.KQ", 1)["unmapped"])
+            request.return_value.json.return_value = {"status": "013"}
+            self.assertEqual(d.load_dart_filings("123456.KQ", 1)["rows"], [])
+            row = {"rcept_no": "20260102001234", "rcept_dt": "20260102", "report_nm": "변동", "flr_nm": "예시"}
+            request.return_value.json.return_value = {"status": "000", "list": [row, dict(row, rcept_no="error")], "total_page": "2"}
+            data = d.load_dart_filings("123456.KQ", 2, ownership=True)
+            self.assertEqual([r["receipt"] for r in data["rows"]], [row["rcept_no"]])
+            self.assertEqual(request.call_args.kwargs["page_no"], 2)
+            self.assertEqual(request.call_args.kwargs["pblntf_detail_ty"], "D002")

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.174 — 2026-12-13
+
+### Changed
+
+- Moved OpenDART disclosure pages to `research.dart_filings`. Checked empty results and ownership receipt filtering.
+
 ## 0.1.173 — 2026-12-13
 
 ### Changed
