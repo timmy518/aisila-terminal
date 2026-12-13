@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.438 — 2026-12-13
+
+### Changed
+
+- Moved cash flow theme synchronization to ui/cashflow/theme.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.437 — 2026-12-13
 
 ### Changed
