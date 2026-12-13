@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.768 — 2026-12-13
+
+### Changed
+
+- Moved person news summaries to `monitoring.topics.person`. Tested missing names, per-language requests and partial feed failure.
+
 ## 0.1.767 — 2026-12-13
 
 ### Changed

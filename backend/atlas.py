@@ -67,13 +67,12 @@ from monitoring.locations.outages import live_outages
 from monitoring.space.orbits import live_sats
 from monitoring.space.schedule import live_launches
 from monitoring.locations.travel import live_advisories
-from monitoring.topics.local import news_items
 from monitoring.topics.map import live_news
 from monitoring.topics.trend_map import live_trends
 from monitoring.topics.social import live_social
 from monitoring.locations.indicator_map import live_wb
 from monitoring.locations.country import live_country
-from monitoring.topics.search import google_news
+from monitoring.topics.person import live_person
 router = APIRouter(prefix="/atlas")
 register_datasets()
 # ================================================================ 항공
@@ -629,20 +628,6 @@ def live_frontline(q):
     #                       "geometry": {"type": f["geometry"]["type"], "coordinates": trim(f["geometry"]["coordinates"])}})
     #     return {"type": "FeatureCollection", "features": feats, "ts": body.get("id")}
     # return cached("frontline", 3600, make)
-
-
-def live_person(q):
-    """인물 이름이 들어간 최근 기사: 시장 탭이 모아 둔 뉴스에서 찾고, 구글 뉴스 검색(한글 이름은 국내, 영문 이름은 해외)으로 보탠다."""
-    ko, en = q.get("name", "").strip()[:60], q.get("en", "").strip()[:60]
-    if not (ko or en): raise HTTPException(status_code=400, detail="이름이 없습니다")
-    def make():
-        out = {"mine": sorted(({"title": i["title"], "link": i.get("link"), "src": i.get("src"), "ts": int(i.get("ts") or 0)} for i in news_items() if (ko and ko in i.get("title", "")) or (en and en in i.get("title", ""))), key=lambda a: -a["ts"])[:20], "home": [], "world": []}
-        for field, name, locale in (("home", ko, "hl=ko&gl=KR&ceid=KR:ko"), ("world", en, "hl=en-US&gl=US&ceid=US:en")):
-            if not name: continue
-            try: out[field] = google_news(f'"{name}"', locale)
-            except Exception: pass
-        return out
-    return cached(f"person:{ko}:{en}", 1200, make)
 
 
 LIVE = {"flights": live_flights, "world": live_world, "mil": live_mil, "flight": live_flight, "track": live_track, "ships": live_ships, "sats": live_sats, "launches": live_launches, "quakes": live_quakes, "eonet": live_eonet, "gdacs": live_gdacs,

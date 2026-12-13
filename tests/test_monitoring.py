@@ -991,3 +991,17 @@ class MonitoringTopicsSearchTests(unittest.TestCase):
                 "<item><title>A &amp; B</title><pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate></item>")
             rows = s.google_news("sample", "hl=en")
             self.assertEqual([item["title"] for item in rows], ["A & B", "First"])
+
+
+class MonitoringTopicsPersonTests(unittest.TestCase):
+    def test_person(self):
+        from monitoring.topics import person as p
+        from fastapi import HTTPException
+        from unittest.mock import patch
+        with patch.object(p, "news_items", return_value=[{"title": "Test", "ts": 5}, {"title": "기타"}]), \
+             patch.object(p, "google_news", side_effect=[RuntimeError(), ["world"]]), patch.object(p, "cached", side_effect=lambda k, ttl, fn: fn()):
+            with self.assertRaises(HTTPException):
+                p.live_person({})
+            result = p.live_person({"name": "예시", "en": "Test"})
+            self.assertEqual((result["home"], result["world"]), ([], ["world"]))
+            self.assertEqual([row["title"] for row in result["mine"]], ["Test"])
