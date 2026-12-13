@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.570 — 2026-12-13
+
+### Changed
+
+- Moved the atlas camera tour to ui/atlas/tour.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.569 — 2026-12-13
 
 ### Changed
