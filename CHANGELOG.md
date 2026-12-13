@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.160 — 2026-12-13
+
+### Changed
+
+- Moved stock fundamentals and price summaries to `research.summary`. Checked the Korean price fallback and percent units.
+
 ## 0.1.159 — 2026-12-13
 
 ### Changed

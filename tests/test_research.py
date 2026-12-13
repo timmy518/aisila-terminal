@@ -90,3 +90,16 @@ class ResearchNasdaqTests(unittest.TestCase):
             get.return_value.json.return_value = {"data": {"a": 1}}
             self.assertEqual(n.nasdaq_api("sample"), {"a": 1})
             self.assertTrue(get.call_args.args[0].endswith("/sample"))
+
+
+class ResearchSummaryTests(unittest.TestCase):
+    def test_summary(self):
+        from research import summary as s
+        from unittest.mock import patch
+        data = {"stockName": "테스트", "marketStatus": "CLOSE", "closePrice": "1,000", "compareToPreviousClosePrice": "-10", "fluctuationsRatio": "-1%"}
+        with patch.object(s, "stock_cached", return_value=data), patch.object(s, "yahoo_summary", side_effect=RuntimeError):
+            out = s.load_stock_summary("123456.KS")
+            self.assertEqual((out["price"], out["prev"], out["pct"], out["state"]), (1000, 1010, -1, "CLOSED"))
+            self.assertEqual(out["currency"], "KRW")
+            with self.assertRaises(RuntimeError):
+                s.load_stock_summary("ABC")
