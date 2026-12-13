@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.364 — 2026-12-13
+
+### Changed
+
+- Moved perpetual feed lifecycle to ui/terminal/perpetual/session.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.363 — 2026-12-13
 
 ### Changed
