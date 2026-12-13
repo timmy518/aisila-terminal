@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.721 — 2026-12-13
+
+### Changed
+
+- Moved Iceland traffic camera records to monitoring.cameras.iceland. Verified region, coordinate order and media type using a synthetic response.
+
 ## 0.1.720 — 2026-12-13
 
 ### Changed
