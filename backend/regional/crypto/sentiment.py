@@ -1,4 +1,5 @@
 """디지털 자산 심리 세부 지표."""
+from regional.crypto.concentration import crowding
 from regional.crypto.prices import mean, year
 from regional.crypto.prices import momentum, volatility, volume
 import time
@@ -35,13 +36,7 @@ def crypto_sentiment():
 
     add("변동성", "비트코인의 최근 30일 실현 변동성. 지난 1년과 견줘 높을수록 공포", lambda: volatility(close))
 
-    def crowding():
-        alts = [[c for c, _ in binance_daily(sym)] for sym in ("ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT")]
-        n = min(len(close), *(len(a) for a in alts))
-        b, alts = close[-n:], [a[-n:] for a in alts]
-        rel = [(b[i] / b[i - 30] - 1) - mean([a[i] / a[i - 30] - 1 for a in alts]) for i in range(30, n)]
-        return rank(rel[-1], year(rel), invert=True)
-    add("비트코인 쏠림", "최근 30일 비트코인 수익률에서 주요 알트(이더리움·솔라나·BNB·리플) 평균 수익률을 뺀 것. 비트코인만 강하면 알트에서 돈이 빠지는 것이라 공포 쪽 (공식 지수의 '점유율'에 해당)", crowding)
+    add("비트코인 쏠림", "최근 30일 비트코인 수익률에서 주요 알트(이더리움·솔라나·BNB·리플) 평균 수익률을 뺀 것. 비트코인만 강하면 알트에서 돈이 빠지는 것이라 공포 쪽 (공식 지수의 '점유율'에 해당)", lambda: crowding(close))
 
     def funding():
         f = [float(x["fundingRate"]) for x in get("https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=1000", timeout=15).json()]

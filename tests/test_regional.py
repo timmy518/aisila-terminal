@@ -662,3 +662,12 @@ class RegionalCryptoPricesTests(unittest.TestCase):
         self.assertEqual(volume(prices, [1] * 250), 100)
         self.assertEqual(volatility(prices), 0)
         self.assertEqual(year(list(range(400)))[0], 35)
+
+
+class RegionalCryptoConcentrationTests(unittest.TestCase):
+    def test_concentration(self):
+        from regional.crypto import concentration as c
+        from unittest.mock import patch
+        with patch.object(c, "binance_daily", side_effect=[[(3, 1)] * n for n in (60, 62, 63, 65)]) as prices:
+            self.assertEqual(c.crowding([5] * 120), 0)
+            self.assertEqual(prices.call_count, 4)

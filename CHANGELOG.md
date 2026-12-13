@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.680 — 2026-12-13
+
+### Changed
+
+- Moved relative Bitcoin concentration to regional.crypto.concentration. Verified the common window across uneven histories.
+
 ## 0.1.679 — 2026-12-13
 
 ### Changed
