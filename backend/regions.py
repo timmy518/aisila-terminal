@@ -40,13 +40,9 @@ from regional.closes import closes
 from regional.quotes import market_panel
 from regional.performance import perf_panel, sector_panel
 from regional.rates import curve_panel, rate_row, spread_row
+from regional.calendar_time import KST
 
 router = APIRouter(prefix="/region")
-KST = timezone(timedelta(hours=9))
-
-
-
-
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
 
 # ---------------------------------------------------------------- 한국: 한국은행 ECOS(열쇠) + 네이버 + Yahoo

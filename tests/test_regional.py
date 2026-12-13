@@ -97,3 +97,11 @@ class RegionalRatesTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             curve_panel([("a", points)] * 2, "date", "source")
         self.assertEqual(curve_panel([("a", points)] * 3, "", "")["points"][0]["month"], 2)
+
+
+class RegionalCalendarTimeTests(unittest.TestCase):
+    def test_calendar_time(self):
+        from regional.calendar_time import KST
+        from datetime import datetime, timezone
+        instant = datetime(2025, 1, 1, 15, tzinfo=timezone.utc)
+        self.assertEqual(instant.astimezone(KST).isoformat(), "2025-01-02T00:00:00+09:00")

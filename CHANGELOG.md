@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.634 — 2026-12-13
+
+### Changed
+
+- Moved the calendar time zone to `regional.calendar_time`. Tested the midnight boundary for regional schedules.
+
 ## 0.1.633 — 2026-12-13
 
 ### Changed
