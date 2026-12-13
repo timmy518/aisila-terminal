@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.687 — 2026-12-13
+
+### Changed
+
+- Moved Deribit volatility panels to regional.crypto.dvol. Tested daily changes and currency-specific cache reuse.
+
 ## 0.1.686 — 2026-12-13
 
 ### Changed

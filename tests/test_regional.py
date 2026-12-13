@@ -744,3 +744,16 @@ class RegionalCryptoFuturesTests(unittest.TestCase):
             self.assertEqual(f.funding("A", "A")[0]["cls"], "down")
             self.assertEqual(f.interest("A", "A")[0]["chg"], "+50.0%")
             self.assertEqual(f.ratio("A", "A")[0]["value"], "1.23")
+
+
+class RegionalCryptoDvolTests(unittest.TestCase):
+    def test_dvol(self):
+        from regional.crypto import dvol as d
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(d, "get") as query:
+            query.return_value.json.return_value = {"result": {"data": [[0, 0, 0, 0, 43], [0, 0, 0, 0, 45.5]]}}
+            row = d.dvol("BTC", "BTC", 1000)[0]
+            self.assertEqual((row["value"], row["chg"]), ("45.5", "+2.5"))
+            d.dvol("BTC", "BTC", 1001)
+            query.assert_called_once()
