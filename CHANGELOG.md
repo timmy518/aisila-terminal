@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.997 — 2026-12-13
+
+### Changed
+
+- Moved domestic index definitions to `kmap.values`. Checked index sizes, exchange codes and missing values.
+
 ## 0.1.996 — 2026-12-13
 
 ### Changed

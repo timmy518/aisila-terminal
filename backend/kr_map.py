@@ -27,13 +27,13 @@ import requests
 from fastapi import APIRouter
 
 import toss
+from kmap.values import INDEXES, _num
 
 router = APIRouter(prefix="/api/mkt")
 KST = timezone(timedelta(hours=9))
 DATA_DIR = os.getenv("TERMINAL_DATA_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")  # market.DATA_DIR 와 같은 곳
 SECT_FILE = os.path.join(DATA_DIR, "kr_sectors.json")
 SECT_TTL, SECT_RETRY = 20 * 3600, 600  # 업종 자료를 다시 받는 간격 · 실패하면 10분 뒤 다시
-INDEXES = {"k200": ("KOSPI", 200, "코스피 200", ".KS"), "q150": ("KOSDAQ", 150, "코스닥 150", ".KQ")}  # 시장 · 종목 수 · 이름 · Yahoo 꼬리
 HTTP = requests.Session()
 HTTP.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"})
 NAVER_RT = "https://polling.finance.naver.com/api/realtime/domestic/stock/"
@@ -42,11 +42,6 @@ SECT = {"data": None, "busy": False, "error": None, "tried": 0.0, "progress": ""
 SECT_LOCK = threading.Lock()
 QUOTES, HIST = {}, {}  # idx -> (받은 시각, {종목: …}) — 가격은 짧게, 일봉은 3시간
 Q_LOCK = threading.Lock()
-
-
-def _num(v):
-    try: return float(v)
-    except (TypeError, ValueError): return 0.0
 
 
 def _kr_open():
