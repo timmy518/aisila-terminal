@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.765 — 2026-12-13
+
+### Changed
+
+- Moved World Bank comparison maps to `monitoring.locations.indicator_map`. Checked supported indicators, country IDs and numeric rounding.
+
 ## 0.1.764 — 2026-12-13
 
 ### Changed

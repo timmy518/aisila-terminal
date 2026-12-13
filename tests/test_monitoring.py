@@ -950,3 +950,16 @@ class MonitoringLocationsIndicatorsTests(unittest.TestCase):
             send.return_value.json.return_value = [{}, [{"indicator": {"id": "a"}, "value": 0, "date": "2024"},
                                                 {"indicator": {"id": "b"}, "value": None}]]
             self.assertEqual(i.wb_country("XX"), [{"name": "first", "unit": "%", "value": 0, "year": "2024"}])
+
+
+class MonitoringLocationsIndicatorMapTests(unittest.TestCase):
+    def test_indicator_map(self):
+        from monitoring.locations import indicator_map as i
+        from fastapi import HTTPException
+        from unittest.mock import patch
+        with patch.object(i, "cached", side_effect=lambda k, ttl, fn: fn()), patch.object(i, "fetch") as send:
+            with self.assertRaises(HTTPException):
+                i.live_wb({"ind": "missing"})
+            send.assert_not_called()
+            send.return_value.json.return_value = [{}, [{"country": {"id": code}, "value": 1.234, "date": "2024"} for code in ["XX", "ALL"]]]
+            self.assertEqual(i.live_wb({"ind": i.WB_IND[0][0]}), {"XX": {"v": 1.23, "y": "2024"}})
