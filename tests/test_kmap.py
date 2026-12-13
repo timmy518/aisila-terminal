@@ -313,3 +313,16 @@ class KmapSnapshotTests(unittest.TestCase):
             self.assertEqual((result["idx"],result["rows"],result["ts"],result["building"]), ("k200",[],0,True))
             cons.assert_called_once_with("k200")
             cache.assert_not_called()
+
+
+class KmapUpdatesTests(unittest.TestCase):
+    def test_updates(self):
+        from kmap import updates as m
+        from unittest.mock import patch
+        ticks = [(1,"A.KS",10,12,"a"),(2,"B.KQ",20,12,"b"),(3,"A.KS",11,13,"a")]
+        with patch.dict(m.LIVE, syms={"q150":[]}, views={"k200":1}), patch.object(m, "_rest_thread_locked", return_value=None), \
+             patch.dict(m.TICKS, seq=3, rows=ticks, waiting=0), patch.object(m.time, "sleep"):
+            result = m.get_kmap_ticks(1,"q150","k200")
+            self.assertEqual(result, {"seq":3,"rows":[["B.KQ",20,12,"b"]]})
+            self.assertEqual(set(m.LIVE["views"]), {"q150"})
+            self.assertEqual(m.TICKS["waiting"],0)

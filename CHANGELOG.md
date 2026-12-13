@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1020 — 2026-12-13
+
+### Changed
+
+- Moved Korean map tick delivery to `kmap.updates`. Verified per-exchange filtering, sequence advancement and unsubscribe on leave.
+
 ## 0.1.1019 — 2026-12-13
 
 ### Changed
