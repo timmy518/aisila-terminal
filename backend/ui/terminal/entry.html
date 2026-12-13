@@ -25,27 +25,7 @@
 /* @include terminal/search/symbols.css */
 /* @include terminal/research/panels.css */
 /* @include terminal/options/panels.css */
-        /* 차트 페이지 */
-        #page-charts.active { display: flex; flex-direction: column; }
-        .charts-bar, .charts-edit { flex: none; display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-bottom: 1px solid var(--border-dim); flex-wrap: wrap; }
-        .charts-bar { color: var(--text-accent); font-size: 12px; } .charts-bar .sub { color: var(--text-dim); font-size: 11px; }
-        .charts-edit[hidden] { display: none; }
-        .charts-edit input { flex: 1; min-width: 200px; background: var(--bg-base); color: var(--text-bright); border: 1px solid var(--border-dim); padding: 4px 6px; font: inherit; }
-        .charts-grid { flex: 1; min-height: 0; display: grid; gap: 4px; padding: 4px; }
-        .charts-grid > div { min-height: 0; min-width: 0; }
-        .rt { position: relative; display: flex; flex-direction: column; height: 100%; min-height: 0; border: 1px solid var(--border-dim); }
-        .rt-late { font-style: normal; font-size: 11px; color: #d9a400; } .rt-none { position: absolute; left: 0; right: 0; top: 22px; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; background: #000; color: var(--text-dim); text-align: center; }
-        .rt-head { flex: none; display: flex; align-items: baseline; gap: 8px; padding: 2px 8px; font-size: 12px; white-space: nowrap; overflow: hidden; }
-        .rt-head b { color: var(--text-accent); font-weight: normal; overflow: hidden; text-overflow: ellipsis; } .rt-px { color: var(--text-bright); } .rt-src { margin-left: auto; font-size: 11px; }
-        .rt-src.live { color: var(--text-up); } .rt-src.dead { color: var(--text-dim); } .rt-body { flex: 1; min-height: 0; background: #000; }
-        .rt-swap { flex: none; font-size: 10px; padding: 0 5px; line-height: 15px; }
-        .rt-sym { flex: none; width: 104px; background: #000; color: var(--text-bright); border: 1px solid var(--border-dim); font: inherit; font-size: 11px; padding: 0 4px; outline: none; } .rt-sym:focus { border-color: var(--text-accent); }
-        .rt-draw { background: #000; color: var(--text-dim); border: 1px solid var(--border-dim); font: inherit; font-size: 11px; padding: 0 2px; outline: none; }
-        #ch-inds { display: flex; flex-wrap: wrap; gap: 2px; }
-
-        footer { flex: none; display: flex; gap: 12px; padding: 3px 10px; border-top: 1px solid var(--border-dim); color: var(--text-dim); font-size: 11px; white-space: nowrap; overflow: hidden; }
-        footer .right { margin-left: auto; }
-
+/* @include terminal/charts/grid.css */
         @media (max-width: 900px) {
             body { display: block; overflow: auto; }
             .topbar { flex-wrap: wrap; gap: 6px 10px; } .pager { margin: 0; flex-wrap: wrap; }

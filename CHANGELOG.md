@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.262 — 2026-12-13
+
+### Changed
+
+- Moved chart grid styles to ui/terminal/charts/grid.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.261 — 2026-12-13
 
 ### Changed
