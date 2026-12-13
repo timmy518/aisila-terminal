@@ -76,6 +76,7 @@ from translation.gemini import GEMINI_MODELS, _translate_gemini
 from translation.apps_script import _translate_gas, _translate_gas_mixed
 from social.platforms import BSKY, TG, TRUTH
 from social.catalog import FEEDS_SOCIAL
+from social.text import _social_text
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -2109,10 +2110,6 @@ def _bsky_did_keep(handle, did):
             os.replace(BSKY_DID_FILE + ".tmp", BSKY_DID_FILE)
         except Exception as e:
             print("[market] 블루스카이 did 저장 실패:", e)
-
-
-def _social_text(s):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(re.sub(r"<br\s*/?>", " ", s or "")))).strip()
 
 
 def _social_posts(url, res):

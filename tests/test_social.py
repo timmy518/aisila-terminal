@@ -20,3 +20,10 @@ class SocialCatalogTests(unittest.TestCase):
         self.assertEqual(sum(s.startswith(TRUTH) for s in prefixes), 3)
         self.assertEqual(sum(s.startswith(TG) for s in prefixes), 0 if public else 75)
         self.assertEqual(len(prefixes), 488 if public else 563)
+
+
+class SocialTextTests(unittest.TestCase):
+    def test_text(self):
+        from social.text import _social_text
+        self.assertEqual(_social_text("<a>A</a><br /> B &amp; C"), "A B & C")
+        self.assertEqual(_social_text(None), "")

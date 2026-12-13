@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.114 — 2026-12-13
+
+### Changed
+
+- Moved social text cleanup to `social.text`. Checked rich text, entities and blank posts.
+
 ## 0.1.113 — 2026-12-13
 
 ### Changed
