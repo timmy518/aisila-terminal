@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.788 — 2026-12-13
+
+### Changed
+
+- Moved maritime catalog layers to `monitoring.maritime.catalog`. Verified registration and reuse of the existing shared state.
+
 ## 0.1.787 — 2026-12-13
 
 ### Changed

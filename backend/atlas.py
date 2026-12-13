@@ -39,10 +39,9 @@ import ioc_tide  # 동아시아 해안 조위계(IOC 해수면 감시 1분 자�
 from monitoring.cache import ERRORS, MEM, cached
 from monitoring.config import conf
 from monitoring.http import BROWSER, fetch
-from monitoring.records import inside, stamp, table
+from monitoring.records import stamp, table
 from monitoring.usgs import live_quakes
 from monitoring.warnings import live_kma_warn
-from monitoring.bounds import bbox
 from monitoring.datasets.storage import SETS, read_set, set_path
 from monitoring.traffic.layers import live_incidents_kr, live_roadworks_kr
 from monitoring.traffic.feeds import live_disaster_kr, live_hazmat_kr
@@ -66,43 +65,18 @@ from monitoring.topics.social import live_social
 from monitoring.locations.indicator_map import live_wb
 from monitoring.locations.country import live_country
 from monitoring.topics.person import live_person
-from monitoring.datasets.listings import heavy, sanctions, ship_listed
 from monitoring.aviation.pacing import OPENSKY
 from monitoring.aviation.overview import live_world
-from monitoring.aviation.rows import SANC_SEEN
 from monitoring.aviation.layers import live_flights, live_mil
 from monitoring.aviation.legs import live_track
 from monitoring.aviation.details import live_flight
 from monitoring.aviation.summary import live_hot_airports
-from monitoring.maritime.types import ship_kind
 from monitoring.maritime.records import AIS
 from monitoring.maritime.layers import live_ships
 from monitoring.maritime.details import live_ship
+from monitoring.maritime.catalog import live_dark, live_sanctioned
 router = APIRouter(prefix="/atlas")
 register_datasets()
-def live_sanctioned(q):
-    """제재·감시 목록에 있는 배와 항공기 가운데 지금 위치를 내보내고 있는 것. 배는 선박 흐름(열쇠)이 있어야 잡힌다."""
-    now, rows, data = time.time(), [], sanctions()
-    for mmsi, s in list(AIS["ships"].items()):
-        if "lat" not in s or now - s["t"] > 7200: continue
-        hit = ship_listed(mmsi, s.get("imo"))
-        if hit and heavy(hit[1]): rows.append([s["lon"], s["lat"], s.get("name") or hit[0], hit[1], "선박", int(s["t"]), hit[2], s.get("dest", ""), str(mmsi)])
-    for hexid, (seen, row, hit) in list(SANC_SEEN.items()):
-        if now - seen > 1800: SANC_SEEN.pop(hexid, None)
-        else: rows.append([row[0], row[1], row[5] or row[8], hit[1], "항공기", int(seen), hit[2], row[8], hexid])
-    return table(["lon", "lat", "name", "risk", "what", "ts", "link", "note", "id"], rows, known={"ships": len(data.get("mmsi") or {}) + len(data.get("imo") or {}), "planes": len(data.get("reg") or {})}, stream=AIS["state"])
-
-
-def live_dark(q):
-    """움직이던 배 가운데 1~12시간째 소식이 없는 것의 마지막 자리. 수신소 범위를 벗어난 배도 섞인다 (위성 탐지 자료가 아니다)."""
-    now, box, rows = time.time(), bbox(q), []
-    for mmsi, s in list(AIS["ships"].items()):
-        if "lat" not in s or s.get("sog", 0) < 3 or not 3600 <= now - s["t"] <= 43200: continue
-        if not box or inside(s["lon"], s["lat"], box): rows.append([s["lon"], s["lat"], s.get("name", ""), ship_kind(s.get("type")), mmsi, int(s["t"]), s.get("sog", 0), s.get("cog", 0), s.get("dest", "")])
-    rows.sort(key=lambda r: -r[5])
-    return table(["lon", "lat", "name", "kind", "mmsi", "ts", "sog", "cog", "dest"], rows[:3000], stream=AIS["state"])
-
-
 def live_hot_ports(q):
     """항구 둘레(약 7해리)에 있는 배의 수. 선박 흐름(열쇠)으로 받아 둔 것을 센다."""
     now, grid = time.time(), {}

@@ -1223,3 +1223,12 @@ class MonitoringMaritimeDetailsTests(unittest.TestCase):
             self.assertEqual(d.live_ship({}), {"mmsi": 0})
             data = d.live_ship({"mmsi": 1})
             self.assertEqual((data["name"], data["trail"]), ("Example", [[1, 2]]))
+
+
+class MonitoringMaritimeCatalogTests(unittest.TestCase):
+    def test_catalog(self):
+        from monitoring.maritime import catalog, records
+        from atlas import LIVE
+        self.assertIs(catalog.AIS, records.AIS)
+        for handler in (catalog.live_sanctioned, catalog.live_dark):
+            self.assertIn(handler, LIVE.values())
