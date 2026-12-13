@@ -23,7 +23,6 @@ import threading
 import time
 import zipfile
 from datetime import datetime, timedelta
-from urllib.parse import urlparse
 
 from fastapi import APIRouter, HTTPException, Request
 
@@ -75,6 +74,7 @@ from monitoring.maritime.layers import live_ships
 from monitoring.maritime.details import live_ship
 from monitoring.maritime.catalog import live_dark, live_sanctioned
 from monitoring.maritime.ports import live_hot_ports
+from monitoring.topics.article_titles import _slug
 router = APIRouter(prefix="/atlas")
 register_datasets()
 def live_gpsjam(q):
@@ -94,13 +94,6 @@ def live_gpsjam(q):
 # ================================================================ 분쟁·사건
 GD = {"events": {}, "files": set(), "thread": None, "seen": 0.0, "last": ""}  # GDELT 15분 파일에서 추린 사건들
 GD_KIND = {"14": "시위", "17": "강압", "18": "폭력", "19": "교전", "20": "대량 폭력"}
-def _slug(url):
-    part = next((p for p in reversed(urlparse(url).path.split("/")) if re.search(r"[A-Za-z]{4}", p)), "")
-    words = re.sub(r"\.(html?|php|aspx?)$", "", part)
-    words = re.sub(r"[-_+]+", " ", re.sub(r"\b\d{5,}\b", " ", words)).strip()
-    return (words[:1].upper() + words[1:110]) if len(words) > 12 else urlparse(url).netloc
-
-
 def _gd_file(name):
     res = fetch(f"http://data.gdeltproject.org/gdeltv2/{name}.export.CSV.zip", timeout=40)
     with zipfile.ZipFile(io.BytesIO(res.content)) as z: text = z.read(z.namelist()[0]).decode("utf-8", "replace")

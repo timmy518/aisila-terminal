@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.790 — 2026-12-13
+
+### Changed
+
+- Moved article display names to `monitoring.topics.article_titles`. Tested title formatting and a hostname fallback.
+
 ## 0.1.789 — 2026-12-13
 
 ### Changed

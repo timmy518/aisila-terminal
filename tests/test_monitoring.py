@@ -1244,3 +1244,11 @@ class MonitoringMaritimePortsTests(unittest.TestCase):
             self.assertEqual(p.live_hot_ports({})["rows"], [[1, 2, "Port", "XX", 5, 1]])
             ships.pop(1)
             self.assertFalse(p.live_hot_ports({})["rows"])
+
+
+class MonitoringTopicsArticleTitlesTests(unittest.TestCase):
+    def test_article_titles(self):
+        from monitoring.topics.article_titles import _slug
+        base = "https" + "://example.test/"
+        self.assertEqual(_slug(base + "1234"), "example.test")
+        self.assertEqual(_slug(base + "a-long-example-article.html"), "A long example article")
