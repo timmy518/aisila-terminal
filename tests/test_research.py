@@ -659,3 +659,11 @@ class ResearchConsensusTests(unittest.TestCase):
         out={"source":"old"}
         apply_consensus({"consensusOverview":{"priceTarget":30}},out,None)
         self.assertEqual(out,{"source":"old"})
+
+
+class ResearchRatingLabelsTests(unittest.TestCase):
+    def test_rating_labels(self):
+        from research.rating_labels import TR_SITE_ACTION,TR_SITE_RATING
+        self.assertEqual([TR_SITE_ACTION[a] for a in ("upgraded","downgraded","resumed")],["up","down","init"])
+        self.assertEqual(TR_SITE_RATING["moderateSell"],"underperform")
+        self.assertEqual(TR_SITE_RATING["strongBuy"],"strong_buy")

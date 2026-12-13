@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1536 — 2026-12-14
+
+### Changed
+
+- Moved analyst rating labels to `research.rating_labels`. Checked upgrades, downgrades, initiations and recommendation labels.
+
 ## 0.1.1535 — 2026-12-14
 
 ### Changed

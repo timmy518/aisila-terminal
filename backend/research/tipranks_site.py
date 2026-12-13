@@ -5,16 +5,13 @@ from datetime import datetime
 
 from markets.http import SESSION
 from research.nasdaq import nasdaq_symbol
+from research.rating_labels import TR_SITE_ACTION, TR_SITE_RATING
 
 # ---- TipRanks 종목 화면의 자료 파일 (열쇠 없이). 목표가 합의치와 애널리스트별 최근 의견의 1순위 경로
 # 사용자 결정으로 쓴다 (2026-10-05): TipRanks 사이트 약관은 자동 수집을 금지하지만, 개인용·비공개로만 쓴다는 전제로 사용자가 지시했다.
 # 그래서 로그인이나 차단을 돌아가는 짓은 하지 않고, 종목당 3시간에 한 번만, 요청 사이에 간격을 두고 받는다. 거부되면 30분 쉬고 나스닥·Yahoo로 넘어간다
 TR_SITE = {"lock": threading.Lock(), "last": 0.0, "skip": 0.0, "error": None, "ok": 0.0}
 TR_SITE_GAP = 2.0
-TR_SITE_ACTION = {"reiterated": "reit", "maintained": "main", "upgraded": "up", "downgraded": "down", "initiated": "init", "assigned": "init", "resumed": "init"}  # 화면의 RS_ACTION 표기로
-TR_SITE_RATING = {"strongBuy": "strong_buy", "moderateBuy": "buy", "hold": "hold", "moderateSell": "underperform", "strongSell": "sell"}
-
-
 def load_tipranks_site(sym):
     # 게시용에서 웹 자동 수집 중지
     # ticker = nasdaq_symbol(sym)
