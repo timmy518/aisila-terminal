@@ -180,6 +180,7 @@
     "cashflow/theme.js",
     "cashflow/header.html",
     "cashflow/stocks.html",
-    "cashflow/bonds.html"
+    "cashflow/bonds.html",
+    "cashflow/income.html"
   ]
 }

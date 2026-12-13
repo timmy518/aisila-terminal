@@ -1,0 +1,18 @@
+    <div class="panel">
+        <div class="panel-title">
+            <span>기타 자산</span><span class="sub">임대수익 · 연금 등 월 수입 · 이름에 '연금'이 들어가면 연금소득으로 계산</span>
+            <button class="btn btn-add" onclick="addRow('other-container', 'other')">자산 추가</button>
+        </div>
+        <div id="other-container" class="panel-body">
+            <div class="input-row other-row">
+                <input type="text" class="name" placeholder="자산명" value="임대소득">
+                <input type="text" class="val1" placeholder="월 수입 (원)" oninput="formatNumberOnInput(this)">
+                <div class="tax-container">
+                    <label><input type="checkbox" class="apply-tax">세금</label>
+                    <label><input type="checkbox" class="apply-health" checked>건보료</label>
+                </div>
+                <button class="btn btn-remove" onclick="this.parentElement.remove()">삭제</button>
+            </div>
+        </div>
+    </div>
+
