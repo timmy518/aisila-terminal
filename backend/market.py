@@ -40,7 +40,7 @@ from markets.tickers import ticker_key
 from markets.constituents import CONSTITUENTS
 from markets.refresh import map_ttl
 from markets.heatmap import MAP
-from markets.names import NAMES, with_korean
+from markets.names import NAMES
 from markets.tape_symbols import TAPE_STOCKS, TAPE_STOCKS_KR
 from markets.tape_us import TAPE
 from markets.tape_kr import TAPE_KR
@@ -57,10 +57,9 @@ from macro.history import SCORE_FILE, score_history
 from macro.routes import get_macro
 from events.weekly import CALENDAR
 from events.earnings import EARNINGS_MIN_CAP
-from events.massive import CAL_EXTRA
 from events.supplement import _extra_status
-from events.merge import _with_extra
-from events.refresh import CAL, _refresh_calendar
+from events.refresh import CAL
+from events.service import calendar_data
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -77,15 +76,6 @@ router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 경제일정 (이번 주, 미국)
 
 # ---------------------------------------------------------------- 달력: 경제일정·실적 발표·배당락·액면분할 (나스닥 일정표 · 배당락·분할은 Massive 로 보탬)
-
-def calendar_data():
-    if time.time() - CAL["ts"] > 6 * 3600 and not CAL["busy"]:
-        CAL["busy"] = True
-        threading.Thread(target=_refresh_calendar, daemon=True).start()
-    flat = lambda kind: [e for day in sorted(CAL[kind]) for e in CAL[kind][day]]
-    return {"events": flat("econ"), "earnings": with_korean(flat("earn")), "dividends": with_korean(_with_extra(flat("div"), CAL_EXTRA["div"])),
-            "splits": with_korean(_with_extra(CAL["splits"], CAL_EXTRA["splits"])), "loading": CAL["busy"]}
-
 
 # ---------------------------------------------------------------- 한국어 종목명 (네이버 해외주식 목록)
 

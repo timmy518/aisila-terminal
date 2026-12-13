@@ -177,3 +177,15 @@ class EventsRefreshTests(unittest.TestCase):
             self.assertTrue(all(d.weekday() < 5 for d in r.CAL["earn"]))
             self.assertIn(date(2026, 2, 2), r.CAL["econ"])
             self.assertIn(date(2026, 1, 1), r.CAL["div"])
+
+
+class EventsServiceTests(unittest.TestCase):
+    def test_service(self):
+        from events import service as s
+        from unittest.mock import patch
+        with patch.dict(s.CAL, busy=True, ts=0, econ={2: ["b"], 1: ["a"]}, earn={}, div={}, splits=[]), \
+             patch.object(s.threading, "Thread") as th, patch.object(s, "with_korean", side_effect=list):
+            data = s.calendar_data()
+            self.assertEqual(data["events"], ["a", "b"])
+            self.assertTrue(data["loading"])
+            th.assert_not_called()

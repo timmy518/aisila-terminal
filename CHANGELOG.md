@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.91 — 2026-12-13
+
+### Changed
+
+- Moved calendar response assembly to `events.service`. Checked date ordering and reuse during an active refresh.
+
 ## 0.1.90 — 2026-12-13
 
 ### Changed
