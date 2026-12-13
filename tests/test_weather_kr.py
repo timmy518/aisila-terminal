@@ -140,3 +140,25 @@ class WeatherKrUsageTests(unittest.TestCase):
             self.assertTrue(row["stopped"])
             self.assertIs(row["key"],True)
             self.assertNotIn("example",str(row))
+
+
+class WeatherKrIdleShutdownTests(unittest.TestCase):
+    def test_idle_shutdown(self):
+        from weather_kr import ledger as m
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from unittest.mock import patch
+        import json
+        initial={"day":"","calls":0,"bytes":0,"lab_calls":0,"lab_bytes":0,"refused":0,"by":{}}
+        with TemporaryDirectory() as tmp,patch.object(m,"USAGE_FILE",str(Path(tmp)/"sample.json")), \
+             patch.object(m,"USE",initial),patch.object(m,"SAVED",{"at":0}):
+            saved=Path(m.USAGE_FILE)
+            before=json.dumps(dict(initial,day="2025-01-01",calls=321)).encode()
+            saved.write_bytes(before)
+            m._save(True)
+            self.assertEqual(saved.read_bytes(),before)
+            with patch.object(m,"today",return_value="2025-01-01"):
+                m._roll()
+                m.USE["calls"]+=1
+                m._save(True)
+            self.assertEqual(json.loads(saved.read_bytes())["calls"],322)

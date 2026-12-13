@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1211 — 2026-12-14
+
+### Fixed
+
+- Prevented idle shutdown from replacing unread KMA usage with zeroes. Checked that the next request retains and increments the persisted count.
+
 ## 0.1.1210 — 2026-12-14
 
 ### Changed

@@ -24,6 +24,9 @@ def _roll():
 
 
 def _save(force=False):
+    # 호출과 사용량 조회가 없었던 프로세스는 저장된 기록을 아직 읽지 않았다.
+    if not USE["day"]:
+        return
     if not force and time.time() - SAVED["at"] < 5: return
     SAVED["at"] = time.time()
     try:
