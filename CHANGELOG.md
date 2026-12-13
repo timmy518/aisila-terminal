@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.55 — 2026-12-13
+
+### Changed
+
+- Moved the Google tape provider to `markets.tape_google`. Checked sparse responses and the disabled public provider.
+
 ## 0.1.54 — 2026-12-13
 
 ### Changed

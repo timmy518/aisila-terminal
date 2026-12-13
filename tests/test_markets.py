@@ -198,3 +198,20 @@ class MarketsTapeSymbolsTests(unittest.TestCase):
         self.assertTrue(all(s[:6].isdigit() for s in TAPE_STOCKS_KR))
         self.assertIn("AAPL", TAPE_STOCKS)
         self.assertTrue(all(TAPE_STOCKS.values()))
+
+
+class MarketsTapeGoogleTests(unittest.TestCase):
+    def test_tape_google(self):
+        from markets import tape_google as provider
+        from unittest.mock import patch
+        import json
+        with patch.object(provider.SESSION, "post") as post:
+            post.return_value.text = json.dumps([[None, None, json.dumps([[]])]])
+            try:
+                rows = provider._tape_google()
+            except RuntimeError as error:
+                self.assertIn("부족", str(error))
+                post.assert_called_once()
+            else:
+                self.assertEqual(rows, [])
+                post.assert_not_called()
