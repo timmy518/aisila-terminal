@@ -123,6 +123,7 @@
     "terminal/perpetual/streams.js",
     "terminal/perpetual/trades.js",
     "terminal/perpetual/history.js",
-    "terminal/perpetual/session.js"
+    "terminal/perpetual/session.js",
+    "terminal/perpetual/liquidations.js"
   ]
 }

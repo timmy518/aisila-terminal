@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.365 — 2026-12-13
+
+### Changed
+
+- Moved liquidation updates to ui/terminal/perpetual/liquidations.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.364 — 2026-12-13
 
 ### Changed
