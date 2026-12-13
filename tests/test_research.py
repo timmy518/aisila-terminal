@@ -267,3 +267,17 @@ class ResearchDartTests(unittest.TestCase):
                 dart.dart_request("sample")
             self.assertFalse(get.call_args.kwargs["allow_redirects"])
             get.return_value.close.assert_called_once()
+
+
+class ResearchDartCodesTests(unittest.TestCase):
+    def test_dart_codes(self):
+        from research import dart_codes as d
+        from unittest.mock import patch
+        from io import BytesIO
+        from zipfile import ZipFile
+        buf = BytesIO()
+        with ZipFile(buf, "w") as z:
+            z.writestr("CORPCODE.xml", "<r><list><stock_code>001234</stock_code><corp_code>00005678</corp_code></list><list/></r>")
+        with patch.object(d, "dart_request") as request:
+            request.return_value.content = buf.getvalue()
+            self.assertEqual(d.load_dart_codes(), {"001234": "00005678"})

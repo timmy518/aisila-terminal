@@ -28,7 +28,6 @@ from fastapi import APIRouter, HTTPException
 import secret_vault
 from markets.http import SESSION
 from markets.settings import settings
-from markets.cache import Cache
 from research.symbols import RE_SYMBOL, clean_symbol
 from research.cache import STOCK_CACHE, stock_cached
 from markets.hours import KST, _kr_hours, _us_hours, _us_regular
@@ -101,6 +100,7 @@ from research.analyst import load_stock_analyst
 from research.sec import SEC
 from research.filings import load_stock_filings
 from research.dart import dart_request
+from research.dart_codes import DART_CODES
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -218,23 +218,6 @@ FINRA_DAYS, FINRA_LOCK = {}, threading.Lock()  # 'YYYYMMDD' -> 그날 파일 내
 STOCK_POOL = ThreadPoolExecutor(max_workers=12)
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 live_ttl = lambda: 60 if map_ttl() == 120 else 900  # 장중에는 1분, 장이 닫혀 있으면 15분
-
-
-def load_dart_codes():
-    content = dart_request("corpCode.xml").content
-    codes = {}
-    with zipfile.ZipFile(io.BytesIO(content)) as archive, archive.open("CORPCODE.xml") as xml:
-        for _, row in ET.iterparse(xml, events=("end",)):
-            if row.tag != "list": continue
-            stock, corp = row.findtext("stock_code", "").strip(), row.findtext("corp_code", "").strip()
-            if re.fullmatch(r"[0-9]{6}", stock) and re.fullmatch(r"[0-9]{8}", corp):
-                codes[stock] = corp
-            row.clear()
-    if not codes: raise ValueError("OpenDART 상장회사 코드 목록이 비어 있습니다")
-    return codes
-
-
-DART_CODES = Cache("OpenDART 고유번호", load_dart_codes, 86400)
 
 
 def load_dart_filings(sym, page, *, ownership=False):

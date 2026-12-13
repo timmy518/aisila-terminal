@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.173 — 2026-12-13
+
+### Changed
+
+- Moved OpenDART company codes to `research.dart_codes`. Checked ZIP/XML parsing and leading zeros in listed company codes.
+
 ## 0.1.172 — 2026-12-13
 
 ### Changed
