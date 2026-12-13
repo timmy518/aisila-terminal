@@ -626,3 +626,17 @@ class MonitoringWeatherCurrentTests(unittest.TestCase):
             self.assertEqual(c.live_weather({"lat": "37.101", "lon": "127.208"}), {"wind": 12})
             self.assertEqual(request.call_args.kwargs["params"]["longitude"], 127.21)
             self.assertEqual(c.live_weather({}), {})
+
+
+class MonitoringLocationsSearchTests(unittest.TestCase):
+    def test_search(self):
+        from monitoring.locations import search as s
+        from unittest.mock import patch
+        with patch.object(s, "fetch") as request, patch.object(s, "cached", side_effect=lambda key, ttl, fn: fn()):
+            self.assertFalse(s.live_search({"q": " x "})["rows"])
+            request.assert_not_called()
+            request.return_value.json.return_value = {"features": [{"geometry": {"coordinates": [1, 2]},
+                "properties": {"name": "A", "city": "A", "country": "B", "osm_value": "city"}}]}
+            info, = s.live_search({"q": "x" * 80})["rows"]
+            self.assertEqual(info, {"name": "A", "note": "B", "lon": 1, "lat": 2, "kind": "city"})
+            self.assertEqual(request.call_args.kwargs["params"]["q"], "x" * 60)

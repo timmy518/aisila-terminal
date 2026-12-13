@@ -56,6 +56,7 @@ from monitoring.traffic.seoul_layer import live_seoul_acc
 from monitoring.cameras.korea import live_cams_kr
 from monitoring.cameras.windy import live_cams_windy
 from monitoring.weather.current import live_weather
+from monitoring.locations.search import live_search
 router = APIRouter(prefix="/atlas")
 register_datasets()
 from monitoring.paths import ASSET_DIR, SET_DIR
@@ -931,19 +932,6 @@ def live_person(q):
             except Exception: pass
         return out
     return cached(f"person:{ko}:{en}", 1200, make)
-
-
-def live_search(q):
-    """지명 찾기 (photon, OpenStreetMap 자료)."""
-    text = q.get("q", "").strip()[:60]
-    if len(text) < 2: return {"rows": []}
-    def make():
-        rows = []
-        for f in fetch("https://photon.komoot.io/api/", params={"q": text, "limit": 7}, timeout=15).json().get("features") or []:
-            p = f["properties"]
-            rows.append({"name": p.get("name") or "", "note": ", ".join(x for x in (p.get("city"), p.get("state"), p.get("country")) if x and x != p.get("name")), "lon": f["geometry"]["coordinates"][0], "lat": f["geometry"]["coordinates"][1], "kind": p.get("osm_value") or ""})
-        return {"rows": rows}
-    return cached("search:" + text.lower(), 3600, make)
 
 
 LIVE = {"flights": live_flights, "world": live_world, "mil": live_mil, "flight": live_flight, "track": live_track, "ships": live_ships, "sats": live_sats, "launches": live_launches, "quakes": live_quakes, "eonet": live_eonet, "gdacs": live_gdacs,

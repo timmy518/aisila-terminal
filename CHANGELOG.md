@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.741 — 2026-12-13
+
+### Changed
+
+- Moved place search on the map to `monitoring.locations.search`. Tested minimum query length and duplicate place labels.
+
 ## 0.1.740 — 2026-12-13
 
 ### Changed
