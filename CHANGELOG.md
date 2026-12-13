@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1499 — 2026-12-14
+
+### Changed
+
+- Moved active option expiration grouping to options.expirations. Checked exclusion at New York close and call and put ordering by strike.
+
 ## 0.1.1498 — 2026-12-14
 
 ### Changed

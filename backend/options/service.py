@@ -1,5 +1,5 @@
 """옵션 체인 조합."""
-from options.expiration_rows import option_row
+from options.expirations import active_expirations
 from options.interest_only import with_interest_fallback
 from options.interest import fetch_interest
 from options.selection import choose_chain
@@ -9,10 +9,8 @@ from datetime import datetime, timezone
 
 from options.catalog import OPT_FIELDS, OPT_NAMES
 from options.enrichment import _opt_fill, _opt_iv30
-from options.ny_time import _ny_ts
 from options.providers.spot import _opt_spot
 from options.quota import OPT_SRC
-from options.sessions import NY_CLOSE
 
 def load_stock_options(sym):
     """옵션 체인 전체 (출처 넷을 차례대로 · 빈 칸은 서로 채움 — 맨 위 설명). 지표 계산은 화면이 한다"""
@@ -24,14 +22,7 @@ def load_stock_options(sym):
     if not spot: raise RuntimeError("기초자산 값을 받지 못함 (" + OPT_NAMES[used] + ")")
     when = base["when"] or time.time()
     fill = _opt_fill(base["chain"], occ, spot, when) if used != "occ" else {"oi": 0, "iv": 0, "greeks": 0}
-    now, gone, expiries = time.time(), {}, {}
-    for key, r in base["chain"].items():
-        if key[1] not in gone: gone[key[1]] = _ny_ts(datetime.strptime(key[1], "%Y-%m-%d").date(), NY_CLOSE) <= now
-        if gone[key[1]]: continue  # 끝난 만기(그날 16:00 ET 지남) — 직전 장 자료에는 그날·그 뒤 끝난 만기가 들어 있다 (예전 CBOE 체인도 장이 끝나면 그날 만기를 뺐다)
-        row = option_row(r)
-        expiries.setdefault(key[1], {"C": [], "P": []})[key[2]].append(row)
-    if not expiries: raise RuntimeError("남은 만기가 없음 (" + OPT_NAMES[used] + ")")
-    exps = [{"date": day, "calls": sorted(v["C"]), "puts": sorted(v["P"])} for day, v in sorted(expiries.items())]
+    exps = active_expirations(base["chain"], used)
     OPT_SRC[used].update(ok=time.time(), last=sym + " " + str(len(base["chain"])) + "계약")
     if OPT_SRC[used]["pause"] <= time.time(): OPT_SRC[used]["error"] = ""  # 크레딧 과다로 쉬기로 한 글은 남긴다
     session = base["session"].isoformat() if base["session"] else ""

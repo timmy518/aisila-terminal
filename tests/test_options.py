@@ -342,3 +342,23 @@ class OptionsExpirationRowsTests(unittest.TestCase):
         row=[95,1.23456,2,0,None,4,0.123456,None,0.123456,None,1]
         self.assertEqual(option_row(row),[95,1.2346,2,0,0,4,0.1235,0,0.12346,0,1])
         self.assertIsNone(row[4])
+
+
+class OptionsExpirationsTests(unittest.TestCase):
+    def test_expirations(self):
+        from options import expirations as m
+        from unittest.mock import patch
+        from datetime import date
+        end=m._ny_ts(date(2025,1,17),m.NY_CLOSE)
+        def row(k):
+            return [k]+[0]*10
+        chain={("X","2025-01-17","C",k):row(k) for k in (120,85)}
+        chain[("X","2025-01-24","P",90)]=row(90)
+        with patch.object(m.time,"time",return_value=end-1) as now:
+            exp=m.active_expirations(chain,"occ")
+            self.assertEqual([r[0] for r in exp[0]["calls"]],[85,120])
+            now.return_value=end
+            self.assertEqual(len(m.active_expirations(chain,"occ")),1)
+            now.return_value=end+14*86400
+            with self.assertRaisesRegex(RuntimeError,"OCC"):
+                m.active_expirations(chain,"occ")
