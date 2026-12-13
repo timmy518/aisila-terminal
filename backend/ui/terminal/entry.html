@@ -32,23 +32,7 @@
 </head>
 <body>
 
-<header class="topbar">
-    <span class="brand">AISiLa Terminal</span>
-    <span class="clock" id="clock"></span>
-    <nav class="pager" id="pager" aria-label="페이지 이동"></nav>
-    <span class="mkt-status" id="mkt-status"></span>
-    <span class="tools">
-        <button id="btn-names" type="button" title="미국 종목 이름을 한국어/영어로 바꿔 봅니다 (지도, 실적, 달력)">종목명 한</button>
-        <button id="btn-theme" type="button" title="테마 전환">AMBER</button>
-        <button id="btn-full" type="button" title="전체 화면">전체화면</button>
-        <button id="btn-watch" type="button" title="낱말 감시에 걸린 기사 (설정에서 낱말을 등록합니다)" hidden>감시</button>
-        <button id="btn-pop" type="button" title="지금 보는 탭을 새 창으로 엽니다 (다른 모니터에 두고 볼 때). 탭 단추를 Ctrl 누른 채 눌러도 됩니다">새 창</button>
-        <button id="btn-set" type="button" title="설정: 뉴스 묶기 · 낱말 감시 · 단축키 · 기준 시각">설정</button>
-    </span>
-</header>
-
-<div class="ticker"><div class="ticker-track" id="ticker"></div></div>
-
+/* @include terminal/layout/header.html */
 <main id="pages">
     <div id="ana-tabs"></div>  <!-- 분석 탭의 하위 탭 줄 (리서치·매크로·랩·전쟁 — showPage 가 채운다) -->
     <section class="page" id="page-market">

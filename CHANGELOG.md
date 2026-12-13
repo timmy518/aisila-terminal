@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.265 — 2026-12-13
+
+### Changed
+
+- Moved the terminal header markup to ui/terminal/layout/header.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.264 — 2026-12-13
 
 ### Changed

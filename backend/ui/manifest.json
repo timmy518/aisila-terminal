@@ -23,6 +23,7 @@
     "terminal/options/panels.css",
     "terminal/charts/grid.css",
     "terminal/layout/mobile.css",
-    "terminal/settings/dialog.css"
+    "terminal/settings/dialog.css",
+    "terminal/layout/header.html"
   ]
 }
