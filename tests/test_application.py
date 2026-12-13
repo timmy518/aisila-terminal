@@ -1,0 +1,57 @@
+"""Offline HTTP contract, startup and delivery checks for the terminal."""
+import hashlib
+import json
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+import auth
+import claude_tr
+import main
+from version import __version__
+from fastapi.testclient import TestClient
+
+
+class AppTests(unittest.TestCase):
+    def test_routes_and_schema(self):
+        routes = main.app.routes
+        paths = [(r.path, method) for r in routes for method in r.methods]
+        self.assertEqual(len(paths), len(set(paths)))
+        self.assertIn(("/api/mkt/kmap/live", "GET"), paths)
+        self.assertIn(("/api/mkt/atlas/layers", "GET"), paths)
+        self.assertIn(("/api/mkt/stock/{sym}/options", "GET"), paths)
+        self.assertIn(("/api/simulate", "POST"), paths)
+        schema = dict(main.app.openapi())
+        self.assertEqual(schema["info"]["version"], __version__)
+        # Compare the complete contract, normalizing just the release identifier.
+        schema["info"] = dict(schema["info"], version="0.1.0")
+        digest = hashlib.sha256(json.dumps(schema, sort_keys=True).encode()).hexdigest()
+        expected = {
+            86: "8c93f2e3208795408f60bcb80794dbe3624321afe3b72b2b7907353b6a959ae3",
+            81: "af479a881b365ec5718af28981f995f93a0098d58dcf5262f79b613b7c8d07d6",
+        }
+        self.assertEqual(digest, expected[len(routes)])
+
+    def test_auth_and_static_pages(self):
+        client = TestClient(main.app, follow_redirects=False)
+        self.addCleanup(client.close)
+        self.assertEqual(client.get("/login").status_code, 200)
+        self.assertEqual(client.get("/", headers={"accept": "text/html"}).status_code, 302)
+        self.assertEqual(client.get("/api/mkt/status").status_code, 401)
+        with patch.object(auth, "state", side_effect=RuntimeError):
+            self.assertEqual(client.get("/").status_code, 503)
+        client.headers["X-Api-Token"] = auth._api_token()
+        for page in ["/", "/cashflow", "/api/mkt/atlas/file/atlas.js", "/api/mkt/lab/file/lab.js"]:
+            response = client.get(page)
+            self.assertEqual(response.status_code, 200, page)
+            self.assertTrue(response.content)
+        self.assertEqual(client.get("/api/mkt/atlas/file/auth.py").status_code, 404)
+
+    def test_catalog_and_translation_switch(self):
+        root = Path(main.__file__).parent
+        layers = json.loads((root / "atlas_assets/atlas_layers.json").read_text(encoding="utf-8-sig"))
+        ids = [row["id"] for row in layers["layers"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(ids), {86: 104, 81: 98}[len(main.app.routes)])
+        self.assertTrue(claude_tr.stopped())
+

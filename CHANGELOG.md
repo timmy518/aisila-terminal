@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.2 — 2026-12-13
+
+### Changed
+
+- Added isolated tests for API contracts, authentication, static files and map settings using a disposable vault.
+
 ## 0.1.1 — 2026-12-13
 
 ### Changed

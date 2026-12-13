@@ -1,0 +1,79 @@
+"""Run with python -B tests/run.py. Only import app code in a disposable directory."""
+import os
+from pathlib import Path
+import shutil
+import socket
+import sys
+import tempfile
+import threading
+import unittest
+from unittest.mock import patch
+
+HERE = Path(__file__).resolve().parent
+SOURCE = HERE.parent / "backend"
+
+
+def source_files():
+    for folder, dirs, files in os.walk(SOURCE):
+        dirs[:] = [name for name in dirs if name not in {
+            "vendor", "data", "__pycache__", "atlas_data", "@eaDir", ".git"
+        }]
+        for name in files:
+            yield Path(folder) / name
+    for item in ("jp_tsunami/areas.json", "jp_tsunami/areas_nied.json", "jp_quake/points.json"):
+        yield SOURCE / "atlas_data" / item
+
+
+def isolated_app(root):
+    # Do not copy a deployment's settings, login data, caches, or vault.
+    for path in source_files():
+        rel = path.relative_to(SOURCE)
+        if not path.is_file() or path.is_symlink():
+            continue
+        if path.suffix not in {".py", ".js", ".css", ".html", ".json"}:
+            continue
+        target = root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+    data = root / "data"
+    data.mkdir()
+    (data / "claude_off.json").write_text("{}")
+    return {
+        "TERMINAL_DATA_DIR": str(data),
+        "AISILA_MASTER_KEY_FILE": str(data / "test.key"),
+        "AISILA_VAULT_FILE": str(data / "secrets.enc.json"),
+    }
+
+
+def run():
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        env = isolated_app(root)
+        sys.path.insert(0, str(root))
+        connect = socket.socket.connect
+        attempted = []
+
+        def only_local(sock, address):
+            if isinstance(address, tuple) and address[0] in {"127.0.0.1", "::1"}:
+                return connect(sock, address)
+            attempted.append(True)
+            raise AssertionError("network disabled")
+
+        with patch.dict(os.environ, env), patch.object(
+            socket.socket, "connect", only_local
+        ):
+            import secret_vault
+            secret_vault.init_master_key()
+            with patch.object(threading.Thread, "start") as started:
+                import main
+            tests = unittest.defaultTestLoader.discover(str(HERE))
+            result = unittest.TextTestRunner(verbosity=1).run(tests)
+            print(f"{len(main.app.routes)} routes, {started.call_count} workers intercepted at import")
+            if attempted:
+                raise AssertionError("unexpected outbound call")
+            return result.wasSuccessful()
+
+
+if __name__ == "__main__":
+    sys.exit(0 if run() else 1)
+
