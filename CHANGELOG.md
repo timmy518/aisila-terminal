@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1525 — 2026-12-14
+
+### Changed
+
+- Moved local Korean stock name matching to research.search_names. Checked deduplication and result limits in both search scopes.
+
 ## 0.1.1524 — 2026-12-14
 
 ### Changed

@@ -540,3 +540,14 @@ class ResearchSearchKrTests(unittest.TestCase):
             self.assertEqual(len(rows),8)
             self.assertEqual([v["sym"] for v in rows[:2]],["000123.KS","200000.KQ"])
             self.assertEqual(len(seen),8)
+
+
+class ResearchSearchNamesTests(unittest.TestCase):
+    def test_search_names(self):
+        from research.search_names import add_local_names
+        names={str(n):"회사 "+str(n) for n in range(20)}
+        for wide,count in ((False,10),(True,14)):
+            rows=[{"sym":"1"}]
+            add_local_names("회사",names,rows,{"1"},wide)
+            self.assertEqual(len(rows),count)
+            self.assertEqual([r["sym"] for r in rows].count("1"),1)

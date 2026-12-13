@@ -1,4 +1,5 @@
 """종목·지수 검색 API."""
+from research.search_names import add_local_names
 from research.search_kr import add_korean_listings
 import re
 import time
@@ -31,10 +32,7 @@ def search_symbols(q: str = "", scope: str = ""):
     if RE_HANGUL.search(q) or (numeric and research):
         if wide or research:
             add_korean_listings(q, rows, seen)
-        for sym, ko in names.items():  # 미리 받아 둔 미국 종목의 한글 이름에서 찾는다
-            if q in ko and sym not in seen:
-                seen.add(sym); rows.append({"sym": sym, "name": "", "ko": ko, "exch": "", "type": ""})
-                if len(rows) >= (14 if wide else 10): break
+        add_local_names(q, names, rows, seen, wide)
     else:
         res = SESSION.get("https://query1.finance.yahoo.com/v1/finance/search", params={"q": q, "quotesCount": 16 if wide else 10, "newsCount": 0}, timeout=10)
         res.raise_for_status()
