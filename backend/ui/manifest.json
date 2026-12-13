@@ -3,6 +3,7 @@
     "terminal/entry.html",
     "terminal/base/theme.css",
     "terminal/layout/navigation.css",
-    "terminal/layout/panels.css"
+    "terminal/layout/panels.css",
+    "terminal/layout/tabs.css"
   ]
 }

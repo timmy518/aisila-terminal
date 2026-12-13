@@ -1,0 +1,19 @@
+        /* 분석 탭(10-28 사용자 "리서치랑 매크로 그리고 랩 탭을 분석이라는 하나의 탭의 하위탭으로 … 전쟁이라는 하위탭을 신설"): 하위 탭 줄은 #pages 맨 위 하나를 네 페이지가 같이 쓴다 (랩은 화면 파일이 칸을 통째로 다시 그려서 페이지 안에 둘 수 없다) */
+        #ana-tabs { display: none; position: absolute; top: 6px; left: 6px; right: 6px; height: 24px; align-items: center; gap: 2px; padding: 0 6px; background: var(--bg-panel); border: 1px solid var(--border-dim); }
+        #pages.ana > #ana-tabs { display: flex; } #pages.ana > .page { top: 30px; }
+        #page-war.active { display: flex; flex-direction: column; gap: 6px; padding: 6px; }
+        .war-plan { padding: 10px 12px; color: var(--text-bright); font-size: 12px; line-height: 1.7; white-space: normal; } .war-plan p { margin: 0 0 6px; } .war-plan ul { margin: 2px 0 0; padding-left: 18px; } .war-plan .dim { color: var(--text-dim); }
+
+        .col { display: flex; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; }
+        .panel { background: var(--bg-panel); border: 1px solid var(--border-dim); display: flex; flex-direction: column; min-height: 0; }
+        .panel.grow { flex: 1; } .panel.tape { flex: 0 0 34%; }
+        .panel-title { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--border-dim); color: var(--text-accent); font-size: 12px; white-space: nowrap; }
+        .panel-title .sub { color: var(--text-dim); font-size: 11px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .panel-title .right { margin-left: auto; display: flex; gap: 2px; }
+        .panel-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333 transparent; }
+        .chip { background: none; border: 1px solid transparent; color: var(--text-dim); font-size: 11px; padding: 0 6px; }
+        .chip:hover { color: var(--text-bright); }
+        .chip.on { background: var(--text-accent); color: #000; }
+
+        .brk-row, .news-row { display: grid; gap: 8px; padding: 5px 8px; border-bottom: 1px solid var(--line); color: var(--text-bright); text-decoration: none; }
+        .brk-row { grid-template-columns: 44px 34px minmax(0, 1fr); align-items: center; }

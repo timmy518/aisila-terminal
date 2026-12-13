@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.245 — 2026-12-13
+
+### Changed
+
+- Moved analysis tab and filter styles to ui/terminal/layout/tabs.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.244 — 2026-12-13
 
 ### Changed
