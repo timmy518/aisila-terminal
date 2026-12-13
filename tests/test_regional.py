@@ -671,3 +671,14 @@ class RegionalCryptoConcentrationTests(unittest.TestCase):
         with patch.object(c, "binance_daily", side_effect=[[(3, 1)] * n for n in (60, 62, 63, 65)]) as prices:
             self.assertEqual(c.crowding([5] * 120), 0)
             self.assertEqual(prices.call_count, 4)
+
+
+class RegionalCryptoFundingScoreTests(unittest.TestCase):
+    def test_funding_score(self):
+        from regional.crypto import funding_score as f
+        from unittest.mock import patch
+        with patch.object(f, "get") as query:
+            query.return_value.json.return_value = [{"fundingRate": n} for n in range(50)]
+            self.assertEqual(f.funding(), 100)
+            query.return_value.json.return_value.pop()
+            self.assertIsNone(f.funding())

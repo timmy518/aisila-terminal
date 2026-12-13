@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.681 — 2026-12-13
+
+### Changed
+
+- Moved funding rate sentiment to regional.crypto.funding_score. Checked rolling funding averages and minimum sample size.
+
 ## 0.1.680 — 2026-12-13
 
 ### Changed

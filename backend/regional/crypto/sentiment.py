@@ -1,6 +1,7 @@
 """디지털 자산 심리 세부 지표."""
+from regional.crypto.funding_score import funding
 from regional.crypto.concentration import crowding
-from regional.crypto.prices import mean, year
+from regional.crypto.prices import year
 from regional.crypto.prices import momentum, volatility, volume
 import time
 from datetime import datetime, timezone
@@ -38,10 +39,6 @@ def crypto_sentiment():
 
     add("비트코인 쏠림", "최근 30일 비트코인 수익률에서 주요 알트(이더리움·솔라나·BNB·리플) 평균 수익률을 뺀 것. 비트코인만 강하면 알트에서 돈이 빠지는 것이라 공포 쪽 (공식 지수의 '점유율'에 해당)", lambda: crowding(close))
 
-    def funding():
-        f = [float(x["fundingRate"]) for x in get("https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT&limit=1000", timeout=15).json()]
-        week = [mean(f[i - 20:i + 1]) for i in range(20, len(f))]  # 8시간마다 한 번이라 21번이 7일
-        return rank(week[-1], week)
     add("선물 펀딩비", "비트코인 무기한 선물 펀딩비의 7일 평균. 지난 1년 가까이와 견줘 높을수록 롱 쏠림 = 탐욕", funding)
 
     def implied():
