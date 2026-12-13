@@ -1,0 +1,8 @@
+/* 가운데: 차트와 결과 */
+#lab-chart { flex: 1; min-height: 160px; }
+#lab-results { flex: none; max-height: 34%; overflow: auto; border-top: 1px solid var(--border-dim); scrollbar-width: thin; scrollbar-color: #666 #141414; }
+#lab-results table { border-collapse: collapse; font-size: 12px; margin: 6px 8px; }
+#lab-results th, #lab-results td { padding: 2px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+#lab-results th { color: var(--text-dim); font-weight: normal; } #lab-results td:first-child, #lab-results th:first-child { text-align: left; color: var(--text-accent); }
+#lab-results .cap { padding: 5px 8px 0; color: var(--text-dim); font-size: 11px; }
+
