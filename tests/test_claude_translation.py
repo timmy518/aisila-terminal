@@ -68,3 +68,21 @@ class ClaudeTranslationRestoreTests(unittest.TestCase):
             r._load()
             file.assert_called_once()
             self.assertEqual((r.U["usd"],r.U["last_error"]),(1.5,""))
+
+
+class ClaudeTranslationAccountingTests(unittest.TestCase):
+    def test_accounting(self):
+        from claude_translation import accounting as a, models as m
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import json
+        with TemporaryDirectory() as d, patch.object(a,"USAGE_FILE",str(Path(d)/"usage.json")), patch.dict(a.U,loaded=True,month="old",usd=100), \
+             patch.object(a.time,"strftime",return_value="2026-12"):
+            a._count(m.HAIKU,{"input_tokens":1000000},2)
+            a._count(m.HAIKU,{"output_tokens":1000000},1)
+            saved = json.loads(Path(a.USAGE_FILE).read_text(encoding="utf-8"))
+            self.assertEqual(saved["usd"],sum(m.PRICE[m.HAIKU]))
+            self.assertEqual(saved["models"][m.HAIKU]["titles"],3)
+            self.assertEqual(set(saved),set(a.COUNTERS))
+            self.assertFalse(Path(a.USAGE_FILE+".tmp").exists())

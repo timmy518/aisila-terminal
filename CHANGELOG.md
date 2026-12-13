@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1107 — 2026-12-14
+
+### Changed
+
+- Moved translation cost accounting to `claude_translation.accounting`. Checked month rollover, accumulation and replacement of the temporary file.
+
 ## 0.1.1106 — 2026-12-14
 
 ### Changed

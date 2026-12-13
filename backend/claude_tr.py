@@ -29,17 +29,17 @@ market.py 의 번역 엔진 줄(TR_ENGINES) 맨 앞에서 불린다. Claude API 
     claude_mode ("haiku" 기본 · "haiku_gemini" = 10-28 옛 방식 · "mixed" = ②) · claude_haiku_langs (Haiku 를 쓸 언어 목록, 없으면 HAIKU_LANGS) · claude_sonnet_langs (② 에서 늘 Sonnet, 없으면 SONNET_LANGS) · claude_sonnet_market (② 에서 시장 탭을 Sonnet 으로, 기본 true) · claude_month_usd (이달 상한 달러, 0·없음 = 상한 없음)
   - 요청은 requests 로 직접 (사용자 선택 "하이쿠 리퀘스트 방식", anthropic-version 2026-10-21 — temperature 등은 보내지 않는다). 쓴 토큰과 어림 비용은 data/claude_usage.json (달마다)."""
 import json
-import os
 import time
 
 import requests
 import secret_vault
-from claude_translation.files import USAGE_FILE, stopped
-from claude_translation.models import HAIKU, HAIKU_BATCH_REDO, HAIKU_LANGS, PRICE, SONNET, SONNET_LANGS
+from claude_translation.files import stopped
+from claude_translation.models import HAIKU, HAIKU_BATCH_REDO, HAIKU_LANGS, SONNET, SONNET_LANGS
 from claude_translation.scripts import ok
 from claude_translation.numbers import nums_ok, nums_why, prep
-from claude_translation.state import COUNTERS, LOCK, U
+from claude_translation.state import LOCK, U
 from claude_translation.restore import _load
+from claude_translation.accounting import _count
 
 API_URL = "https://api.anthropic.com/v1/messages"
 HAIKU_EXTRA = (" Write every person, team, place and organization name in Hangul the way Korean media do (e.g. Emmanuel Macron=에마뉘엘 마크롱, "
@@ -56,22 +56,6 @@ HAIKU_EXTRA = (" Write every person, team, place and organization name in Hangul
                "Translate common nouns, job titles and ordinary words as words, not as names (e.g. German Bauer=농민, French maire=시장, Spanish juez=판사); "
                "transliterate only real proper names. When a word has several meanings, choose the one that fits a news headline.")
 SCHEMA = {"type": "object", "properties": {"translations": {"type": "array", "items": {"type": "string"}}}, "required": ["translations"], "additionalProperties": False}
-def _count(model, usage, titles):
-    month = time.strftime("%Y-%m")
-    with LOCK:
-        _load()
-        if U["month"] != month: U.update(month=month, usd=0.0, models={}, retries=0, to_next=0, refusals=0, num_haiku=0, num_sonnet=0, num_left=0, batch_redo=0, sonnet_lang=0, sonnet_failed=0)
-        m = U["models"].setdefault(model, {"calls": 0, "titles": 0, "in": 0, "out": 0, "usd": 0.0})
-        i, o = int(usage.get("input_tokens") or 0), int(usage.get("output_tokens") or 0)
-        cost = (i * PRICE[model][0] + o * PRICE[model][1]) / 1e6
-        m["calls"] += 1; m["titles"] += titles; m["in"] += i; m["out"] += o; m["usd"] = round(m["usd"] + cost, 6)
-        U["usd"] = round(U["usd"] + cost, 6)
-        try:
-            with open(USAGE_FILE + ".tmp", "w", encoding="utf-8") as f: json.dump({k: U[k] for k in COUNTERS}, f)
-            os.replace(USAGE_FILE + ".tmp", USAGE_FILE)
-        except OSError: pass
-
-
 RECENT = []  # 최근에 걸린 것 30개 (서버 상태 화면에서 본다 — 무엇이 Sonnet·다음 엔진으로 갔는지)
 
 
