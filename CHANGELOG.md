@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.957 — 2026-12-13
+
+### Changed
+
+- Extract perpetual trade rendering. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.956 — 2026-12-13
 
 ### Changed
