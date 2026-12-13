@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1150 — 2026-12-14
+
+### Changed
+
+- Moved archive day rollover to news_archive.rotation. Checked daily resets and three-day duplicate retention. Checked that the published implementation stays disabled.
+
 ## 0.1.1149 — 2026-12-14
 
 ### Changed

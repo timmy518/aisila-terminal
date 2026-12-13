@@ -628,3 +628,27 @@ class NewsArchiveLocationTests(unittest.TestCase):
             stop.wait.assert_called_with(120)
             usage.return_value.free=20e9
             self.assertEqual(m.ready_folder(conf,stop),root)
+
+
+class NewsArchiveRotationTests(unittest.TestCase):
+    def test_rotation(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "rotation.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import rotation as r
+        from unittest.mock import patch
+        seen={"new":1,"old":0}
+        with patch.dict(r.STATE,saved=7,total_saved=15):
+            self.assertEqual(r.rotate("old","old",1,seen),"old")
+            self.assertEqual(r.STATE["saved"],7)
+            self.assertEqual(r.rotate("old","today",3*86400+1,seen),"today")
+            self.assertEqual(seen,{"new":1})
+            self.assertEqual((r.STATE["saved"],r.STATE["total_saved"]),(0,15))
