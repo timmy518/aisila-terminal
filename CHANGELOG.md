@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.163 — 2026-12-13
+
+### Changed
+
+- Moved the optional TipRanks web source to `research.tipranks_site`. Verified disabled public requests and the local not-found path.
+
 ## 0.1.162 — 2026-12-13
 
 ### Changed
