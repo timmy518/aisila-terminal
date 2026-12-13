@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1089 — 2026-12-14
+
+### Changed
+
+- Moved spelled scale words to `translation_numbers.words`. Checked scale words in English, German and Japanese.
+
 ## 0.1.1088 — 2026-12-14
 
 ### Changed

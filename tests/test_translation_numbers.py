@@ -71,3 +71,11 @@ class TranslationNumbersEastAsianTests(unittest.TestCase):
         self.assertEqual(CJK_BIG["万"],CJK_BIG["萬"])
         self.assertEqual(CJK_SMALL["千"],1000)
         self.assertEqual(LATIN_SCALE["bn"],1e9)
+
+
+class TranslationNumbersWordsTests(unittest.TestCase):
+    def test_words(self):
+        from translation_numbers.words import bare_scales
+        self.assertIn(1e6,bare_scales("two million","en-US"))
+        self.assertIn(1e12,bare_scales("Billion","de"))
+        self.assertEqual(bare_scales("億万","ja"),{1e8,1e4})
