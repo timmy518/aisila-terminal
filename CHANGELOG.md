@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.689 — 2026-12-13
+
+### Changed
+
+- Moved exchange premium calculation to regional.crypto.premium. Checked conversion and fallback when the reference quote is missing.
+
 ## 0.1.688 — 2026-12-13
 
 ### Changed
