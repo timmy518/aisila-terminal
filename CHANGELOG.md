@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1185 — 2026-12-14
+
+### Changed
+
+- Moved login and setup handlers to access_control/forms/sign_in.js. Checked the rendered login and account page against its original bytes.
+
 ## 0.1.1184 — 2026-12-14
 
 ### Changed

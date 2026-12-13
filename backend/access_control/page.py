@@ -13,6 +13,7 @@ PARTS = (
     "sections.js",
     "populate.js",
     "navigation.js",
+    "sign_in.js",
 )
 
 

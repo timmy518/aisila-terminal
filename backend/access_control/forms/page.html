@@ -14,8 +14,7 @@
 <!-- sections.js -->
 <!-- populate.js -->
 <!-- navigation.js -->
-$('#f-login').onsubmit=async(e)=>{e.preventDefault();const r=await post('/auth/login',vals(e.target));if(r.ok)location.replace('/');else msg(r.note||'로그인하지 못했습니다');};
-$('#f-setup').onsubmit=async(e)=>{e.preventDefault();const v=vals(e.target);if(v.pw!==v.pw2)return msg('비밀번호 두 칸이 다릅니다');const r=await post('/auth/setup',v);if(r.ok)location.replace('/');else msg(r.note||'만들지 못했습니다');};
+<!-- sign_in.js -->
 $('#b-mail').onclick=async(e)=>{e.target.disabled=true;const r=await post('/auth/recover');msg(r.note||(r.ok?'보냈습니다':'보내지 못했습니다'),r.ok);setTimeout(()=>{e.target.disabled=false;},5000);};
 $('#f-reset').onsubmit=async(e)=>{e.preventDefault();const v=vals(e.target);if(v.pw!==v.pw2)return msg('비밀번호 두 칸이 다릅니다');const r=await post('/auth/reset',v);if(r.ok)location.replace('/');else msg(r.note||'바꾸지 못했습니다');};
 $('#f-change').onsubmit=async(e)=>{e.preventDefault();const v=vals(e.target);if(v.pw!==v.pw2)return msg('새 비밀번호 두 칸이 다릅니다');const r=await post('/auth/change',v);msg(r.note||(r.ok?'바꿨습니다':'바꾸지 못했습니다'),r.ok);if(r.ok){e.target.elements.pw_now.value=e.target.elements.pw.value=e.target.elements.pw2.value='';st.id=v.id;}};
