@@ -120,6 +120,7 @@
     "terminal/perpetual/connections.js",
     "terminal/perpetual/request.js",
     "terminal/perpetual/hyperliquid.js",
-    "terminal/perpetual/streams.js"
+    "terminal/perpetual/streams.js",
+    "terminal/perpetual/trades.js"
   ]
 }

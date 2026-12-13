@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.362 — 2026-12-13
+
+### Changed
+
+- Moved perpetual book and trade updates to ui/terminal/perpetual/trades.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.361 — 2026-12-13
 
 ### Changed
