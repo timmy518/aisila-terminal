@@ -378,3 +378,19 @@ class ResearchKrShortTests(unittest.TestCase):
             for minute, ttl in [(29, 21600), (30, 1800)]:
                 clock.now.return_value = datetime(2026, 1, 2, 15, minute)
                 self.assertEqual(k._kr_short_ttl(), ttl)
+
+
+class ResearchIntradayTests(unittest.TestCase):
+    def test_intraday(self):
+        from research import intraday as i
+        from unittest.mock import patch
+        for symbol, opening in [("ABC", 570), ("123456.KQ", 540)]:
+            t = opening * 60
+            result = {"meta": {"gmtoffset": 0}, "timestamp": [t, t + 300, t + 86400],
+                      "indicators": {"quote": [{"volume": [2, 3, 8], "close": [1, 2, 3]}]}}
+            with patch.object(i.SESSION, "get") as get:
+                get.return_value.json.return_value = {"chart": {"result": [result]}}
+                data = i.load_stock_intraday(symbol)
+                self.assertEqual(data["opening"], opening)
+                self.assertEqual(data["avg"][:2], [2, 5])
+                self.assertEqual(data["today"][:2], [8, None])

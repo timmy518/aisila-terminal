@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.182 — 2026-12-13
+
+### Changed
+
+- Moved intraday volume curves to `research.intraday`. Checked market-specific opens and empty future intervals.
+
 ## 0.1.181 — 2026-12-13
 
 ### Changed
