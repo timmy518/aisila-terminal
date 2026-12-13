@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.830 — 2026-12-13
+
+### Changed
+
+- Extract line and dot rendering. Verified dots and interruptions across missing observations.
+
 ## 0.1.829 — 2026-12-13
 
 ### Changed
