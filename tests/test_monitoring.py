@@ -1549,3 +1549,13 @@ class MonitoringMaritimeTrailTests(unittest.TestCase):
             extend_trail(ship,100+120*i)
         self.assertEqual(len(ship["trail"]),135)
         self.assertEqual(ship["trail"][2],220)
+
+
+class MonitoringMaritimePositionTests(unittest.TestCase):
+    def test_position(self):
+        from monitoring.maritime.position import apply_position
+        ship={}
+        self.assertFalse(apply_position(ship,{"latitude":91,"longitude":1},{},"PositionReport"))
+        self.assertEqual(ship,{})
+        self.assertTrue(apply_position(ship,{"latitude":12.123456,"longitude":4,"ShipName":"X"},{"Name":" Other ","Cog":360,"Sog":100},"ExtendedClassBPositionReport"))
+        self.assertEqual([ship[x] for x in ("name","lat","lon","sog","cog")],["Other",12.1235,4,99,0])

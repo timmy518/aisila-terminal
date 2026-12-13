@@ -1,9 +1,8 @@
 """선박 수신 기록."""
-from monitoring.maritime.trail import extend_trail
+from monitoring.maritime.position import apply_position
 from monitoring.maritime.small_craft import apply_report
 from monitoring.maritime.static_data import apply_static
 import json
-import time
 
 AIS = {"ships": {}, "thread": None, "seen": 0.0, "state": "열쇠 없음", "count": 0, "bad": ""}  # AISStream에서 받은 배: MMSI -> 마지막 상태
 
@@ -22,12 +21,5 @@ def _ais_take(text):
     elif kind == "StaticDataReport":  # 소형선(B급)의 이름과 선종
         apply_report(ship, p)
     else:
-        if meta.get("latitude") is None or not (-90 <= meta["latitude"] <= 90) or not (-180 <= meta["longitude"] <= 180): return
-        now, cog = time.time(), p.get("Cog") or 0
-        ship.update(lat=round(meta["latitude"], 4), lon=round(meta["longitude"], 4), cog=round(cog) if cog < 360 else 0, sog=round(min(p.get("Sog") or 0, 99), 1), t=now)
-        if meta.get("ShipName"): ship["name"] = meta["ShipName"].strip()
-        if kind == "ExtendedClassBPositionReport":
-            if p.get("Type"): ship["type"] = p["Type"]
-            if (p.get("Name") or "").strip(): ship["name"] = p["Name"].strip()
-        extend_trail(ship, now)
+        if not apply_position(ship, meta, p, kind): return
     AIS["count"] += 1

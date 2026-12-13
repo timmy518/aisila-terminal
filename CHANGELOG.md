@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1600 — 2026-12-14
+
+### Changed
+
+- Moved vessel position updates to monitoring.maritime.position. Verified coordinate limits, rounding, speed caps and extended message names.
+
 ## 0.1.1599 — 2026-12-14
 
 ### Changed
