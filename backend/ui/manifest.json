@@ -284,6 +284,7 @@
     "lab_chart/drawing/lines.js",
     "lab_chart/drawing/series.js",
     "lab_chart/drawing/scale.js",
+    "lab_chart/drawing/grid.js",
     "lab_chart/draw.js",
     "lab_chart/labels.js",
     "lab_chart/hover.js"

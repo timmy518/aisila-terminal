@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.857 — 2026-12-13
+
+### Changed
+
+- Extract lab pane grid and axis labels. Checked label slots, colors and grid bounds on shared panes.
+
 ## 0.1.856 — 2026-12-13
 
 ### Changed
