@@ -648,3 +648,17 @@ class OptionsIv30Tests(unittest.TestCase):
         self.assertEqual(_opt_iv30([a],99,when),30)
         self.assertIsNone(_opt_iv30([dict(a,date="2025-01-02")],99,when))
         self.assertIsNone(_opt_iv30([dict(a,puts=[])],99,when))
+
+
+class OptionsGreeksTests(unittest.TestCase):
+    def test_greeks(self):
+        from options import greeks as m
+        from unittest.mock import patch
+        key=("X","2030-02-15","C",100)
+        values=[100,1,3,0,0,None,None,0.3,None,0.7,0.8]
+        count={"iv":0,"greeks":0}
+        with patch.object(m,"_bs_iv",return_value=0.35) as iv,patch.object(m,"_bs_greeks",return_value=(0.5,0.1,0.4,0.2)):
+            m.fill_greeks(key,values,101,0.1,count)
+            iv.assert_called_once_with("C",101,100,0.1,2.0)
+            self.assertEqual(values[6:],[0.35,0.3,0.1,0.7,0.8])
+            self.assertEqual(count,{"iv":1,"greeks":1})

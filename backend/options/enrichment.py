@@ -1,6 +1,6 @@
 """옵션 누락값 보완과 30일 변동성 보간."""
 
-from options.pricing import _bs_greeks, _bs_iv
+from options.greeks import fill_greeks
 from options.maturity import years_remaining
 from options.iv30 import _opt_iv30
 
@@ -19,13 +19,7 @@ def _opt_fill(chain, occ, spot, when):
         if key[1] not in years: years[key[1]] = years_remaining(key[1], when)  # 만기마다 한 번
         T = years[key[1]]
         if T <= 0: continue
-        if r[6] is None and r[1] > 0 and r[2] > 0:
-            r[6] = _bs_iv(key[2], spot, key[3], T, (r[1] + r[2]) / 2)
-            if r[6]: n["iv"] += 1
-        if r[6]:
-            g = _bs_greeks(key[2], spot, key[3], T, r[6])
-            r[7], r[8], r[9], r[10] = (r[7] if r[7] is not None else g[0]), g[1], (r[9] if r[9] is not None else g[2]), (r[10] if r[10] is not None else g[3])
-            n["greeks"] += 1
+        fill_greeks(key, r, spot, T, n)
     return n
 
 

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1522 — 2026-12-14
+
+### Changed
+
+- Moved implied volatility and Greek completion to options.greeks. Checked use of mid prices and preservation of existing delta, theta and vega.
+
 ## 0.1.1521 — 2026-12-14
 
 ### Changed
