@@ -1,4 +1,5 @@
 """종목별 재무·시세 요약."""
+from research.korean_quote import korean_quote
 from research.session_label import session_label
 from research.earnings_history import earnings_history
 import requests
@@ -8,7 +9,7 @@ from markets.names import NAMES
 from markets.tickers import ticker_key
 from research.cache import stock_cached
 from research.korean import load_kr_basic
-from research.values import _num, _raw
+from research.values import _raw
 from research.yahoo import yahoo_summary
 
 def load_stock_summary(sym):
@@ -25,18 +26,7 @@ def load_stock_summary(sym):
     quarters, years, dates = earnings_history(d)
     state, ext = session_label(price)
     if kr:
-        price = dict(price)
-        px, diff = _num(basic.get("closePrice")), _num(basic.get("compareToPreviousClosePrice"))
-        if px is not None:
-            price.update(regularMarketPrice=px, regularMarketChange=diff,
-                         regularMarketPreviousClose=px - diff if diff is not None else None,
-                         regularMarketChangePercent=None)
-            percent = _num(basic.get("fluctuationsRatio"))
-            if percent is not None: price["regularMarketChangePercent"] = percent / 100
-            state = {"OPEN": "REGULAR", "CLOSE": "CLOSED"}.get(basic.get("marketStatus"), state)
-        if _raw(price, "regularMarketPrice") is None:
-            raise ValueError("국내 시세를 받지 못했습니다")
-        price.update(exchangeName=basic.get("stockExchangeName"), currency="KRW")
+        price, state = korean_quote(price, basic, state)
     return {
         "sym": sym, "name": price.get("longName") or price.get("shortName") or sym, "ko": basic.get("stockName") if kr else (NAMES.get() or {}).get(ticker_key(sym), ""),
         "exchange": price.get("exchangeName"), "type": price.get("quoteType"), "currency": price.get("currency"), "state": state,

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1530 — 2026-12-14
+
+### Changed
+
+- Moved Korean price and previous close to research.korean_quote. Checked price precedence, percentage conversion, input preservation and missing prices.
+
 ## 0.1.1529 — 2026-12-14
 
 ### Changed

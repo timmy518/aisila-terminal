@@ -593,3 +593,16 @@ class ResearchSessionLabelTests(unittest.TestCase):
         for state,expected in (("PREPRE","pre"),("PRE","pre"),("REGULAR",""),("POSTPOST","post"),("CLOSED","post"),("","")):
             self.assertEqual(session_label({"marketState":state}),(state,expected))
         self.assertEqual(session_label({}),("",""))
+
+
+class ResearchKoreanQuoteTests(unittest.TestCase):
+    def test_korean_quote(self):
+        from research.korean_quote import korean_quote
+        original={"regularMarketPrice":110}
+        quote,state=korean_quote(original,{"closePrice":"120","compareToPreviousClosePrice":"-5","fluctuationsRatio":"-4%","marketStatus":"OPEN"},"CLOSED")
+        self.assertEqual(state,"REGULAR")
+        self.assertEqual((quote["regularMarketPrice"],quote["regularMarketPreviousClose"],quote["regularMarketChangePercent"]),(120,125,-0.04))
+        self.assertEqual(original,{"regularMarketPrice":110})
+        self.assertEqual(korean_quote(original,{},"CLOSED")[0]["regularMarketPrice"],110)
+        with self.assertRaises(ValueError):
+            korean_quote({},{},"")
