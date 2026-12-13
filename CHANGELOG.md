@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1305 — 2026-12-14
+
+### Changed
+
+- Moved traffic feed request caching to `traffic_kr.read`. Verified cache reuse regardless of parameter order and refetching on expiry.
+
 ## 0.1.1304 — 2026-12-14
 
 ### Fixed

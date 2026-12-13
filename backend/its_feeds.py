@@ -7,38 +7,18 @@
   재난 7일치 약 20건(침수 D03·하천범람 D04·땅꺼짐 D06·화재(산불) D07, 위치는 점 'X Y' 또는 WKT 'POLYGON((…))', 시험 글이 섞임) ·
   위험물질 차량 사고 약 160건(6월 것부터 쌓여 있고, 끝났다는 표시가 없는 옛것이 많다 → 최근 것만) ·
   교통예측은 본선 구간(sectionId)마다 그 구간과 우회도로 링크들의 시간대별 예측 속도 (구간 1·10·30은 있고 60은 없음)."""
-from traffic_kr.provider import fetch
 import json
 import os
 import re
-import threading
 import time
 from datetime import datetime, timedelta, timezone
 
 
 from traffic_kr.feed_errors import FeedError
-from traffic_kr.feed_state import ERRORS, GUARD, LOCKS, MEM
+from traffic_kr.feed_state import ERRORS
+from traffic_kr.read import get
 
 KST = timezone(timedelta(hours=9))
-def get(api, use, params, keep):
-    """국가교통정보센터 한 번 (같은 물음은 keep초 붙잡는다) → 항목 목록. 못 받으면 FeedError 또는 its_quota.QuotaStop"""
-    mark = (api, tuple(sorted((k, str(v)) for k, v in params.items())))
-    hit = MEM.get(mark)
-    if hit and time.time() - hit[0] < keep: return hit[1]
-    with GUARD: lock = LOCKS.setdefault(mark, threading.Lock())  # 같은 물음끼리만 줄을 세운다 — 다른 구간의 예측은 동시에 받는다 (2026-10-18 길 찾기 빠르게)
-    with lock:
-        hit = MEM.get(mark)
-        if hit and time.time() - hit[0] < keep: return hit[1]
-        items = fetch(api, use, params)
-        now = time.time()
-        for old in [k for k, v in MEM.items() if now - v[0] > 7200]: del MEM[old]
-        with GUARD:
-            for old in [k for k, l in LOCKS.items() if k not in MEM and k != mark and not l.locked()]: del LOCKS[old]
-        MEM[mark] = (now, items)
-        ERRORS.pop(api, None)
-        return items
-
-
 def _num(v):
     try: return float(v)
     except (TypeError, ValueError): return None

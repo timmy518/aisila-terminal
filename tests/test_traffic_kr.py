@@ -244,3 +244,18 @@ class TrafficKrProviderPrivacyTests(unittest.TestCase):
                     self.assertFalse(value in text or quote(value,safe="") in text)
                     if code=="17":
                         self.assertIn("17",text)
+
+
+class TrafficKrReadTests(unittest.TestCase):
+    def test_read(self):
+        from traffic_kr import read as m
+        from unittest.mock import patch
+        with patch.object(m,"MEM",{}),patch.object(m,"LOCKS",{}),patch.object(m,"ERRORS",{"sample":"old"}), \
+             patch.object(m,"fetch",side_effect=[[1],[2]]) as fetch,patch.object(m.time,"time",return_value=100) as clock:
+            self.assertEqual(m.get("sample","map",{"a":1,"b":2},60),[1])
+            self.assertNotIn("sample",m.ERRORS)
+            clock.return_value=159
+            self.assertEqual(m.get("sample","map",{"b":2,"a":1},60),[1])
+            fetch.assert_called_once()
+            clock.return_value=160
+            self.assertEqual(m.get("sample","map",{"a":1,"b":2},60),[2])
