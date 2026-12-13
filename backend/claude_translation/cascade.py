@@ -1,4 +1,5 @@
 """Haiku 후 Sonnet 재번역."""
+from claude_translation.languages import split_languages
 import time
 
 from claude_translation.batch import review_batch
@@ -7,7 +8,6 @@ from claude_translation.client import _ask
 from claude_translation.format import HAIKU_EXTRA
 from claude_translation.history import note
 from claude_translation.models import HAIKU, SONNET
-from claude_translation.modes import _haiku_langs
 from claude_translation.numbers import nums_ok
 from claude_translation.retry_note import record_retry
 from claude_translation.retry_numbers import retry_numbers
@@ -17,13 +17,7 @@ from claude_translation.state import LOCK, U
 def _translate_haiku_sonnet(titles, conf, lang_of, base_prompt, key, fails=None):
     """haiku 방식 (12-03 기본): Haiku 허용 언어·언어 모르는 제목은 Haiku, 언어는 아는데 허용 밖은 Sonnet. Haiku 검사에 걸린 것도 Sonnet.
     Sonnet 도 못 한 것(글자 검사·거절·깨진 답)은 None + fails → market.py 가 제미나이 → Apps Script 로 (그리고 48시간 Claude 를 건너뜀)"""
-    hl = _haiku_langs(conf)
-    out = [None] * len(titles)
-    idx = [i for i, t in enumerate(titles) if t not in lang_of or lang_of.get(t) in hl]
-    picked = set(idx)
-    sonnet = [i for i in range(len(titles)) if i not in picked]  # 언어는 아는데 Haiku 허용 밖 → 처음부터 Sonnet
-    if sonnet:
-        with LOCK: U["sonnet_lang"] += len(sonnet)
+    out, idx, sonnet = split_languages(titles, conf, lang_of)
     herr = error = None
     if idx:
         try:

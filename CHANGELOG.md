@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1553 — 2026-12-14
+
+### Changed
+
+- Moved language-based model selection to claude_translation.languages. Checked allowed languages, unknown titles, direct assignments and counters.
+
 ## 0.1.1552 — 2026-12-14
 
 ### Changed

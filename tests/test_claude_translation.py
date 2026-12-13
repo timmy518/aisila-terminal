@@ -281,3 +281,13 @@ class ClaudeTranslationEntryTests(unittest.TestCase):
                 dual.assert_called_once()
                 mixed.assert_called_once()
         self.assertTrue(all(callable(getattr(t,name)) for name in t.__all__))
+
+
+class ClaudeTranslationLanguagesTests(unittest.TestCase):
+    def test_languages(self):
+        from claude_translation import languages as m
+        from unittest.mock import patch
+        with patch.dict(m.U,sonnet_lang=0):
+            result=m.split_languages(["a","b","c","d"],{"claude_haiku_langs":["en"]},{"a":"fr","b":"en","d":"ja"})
+            self.assertEqual(result,([None]*4,[1,2],[0,3]))
+            self.assertEqual(m.U["sonnet_lang"],2)
