@@ -1105,3 +1105,17 @@ class MonitoringAviationAirportsTests(unittest.TestCase):
         with patch.object(a, "read_set", return_value={"rows": airports}), patch.object(a, "cached", side_effect=lambda k, t, fn: fn()):
             self.assertEqual(a._near_airport(1, 2), "ABC")
             self.assertEqual(a._near_airport(7, 6), "")
+
+
+class MonitoringAviationLegsTests(unittest.TestCase):
+    def test_legs(self):
+        from monitoring.aviation import legs as l
+        from fastapi import HTTPException
+        from unittest.mock import patch
+        with patch.object(l, "_trace_day", return_value=[]), patch.object(l, "cached", side_effect=lambda k, t, fn: fn()):
+            self.assertEqual(l.past_legs("sample"), [])
+        with patch.object(l, "past_legs", return_value=[{"start": 1, "end": 5, "path": [1]}]):
+            with self.assertRaises(HTTPException):
+                l.live_track({})
+            self.assertEqual(l.live_track({"hex": "a", "time": 5}), {"track": [1]})
+            self.assertEqual(l.live_track({"hex": "a", "time": 6}), {"track": []})

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.778 — 2026-12-13
+
+### Changed
+
+- Moved flight history intervals to `monitoring.aviation.legs`. Tested empty histories, missing IDs and interval bounds.
+
 ## 0.1.777 — 2026-12-13
 
 ### Changed
