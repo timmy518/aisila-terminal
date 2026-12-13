@@ -24,29 +24,7 @@
 /* @include terminal/perpetual/orderbook.css */
 /* @include terminal/search/symbols.css */
 /* @include terminal/research/panels.css */
-        /* 파생 페이지: 미국 상장 옵션 */
-        #page-deriv.active { display: flex; flex-direction: column; gap: 6px; padding: 6px; }
-        .op-bar .right { margin-left: auto; display: flex; gap: 10px; align-items: center; }
-        .op-bar { display: flex; align-items: center; gap: 12px; padding: 5px 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border-dim); }
-        .op-bar select, .op-sim select, .op-sim input { height: 24px; background: var(--bg-base); color: var(--text-bright); border: 1px solid var(--border-dim); font: inherit; padding: 0 4px; }
-        #op-head b { color: var(--text-bright); font-weight: normal; font-size: 15px; margin: 0 6px; } #op-head span { color: var(--text-accent); } #op-head small { color: var(--text-dim); font-size: 11px; margin-left: 8px; }
-        #op-head em { color: var(--text-accent); font-style: normal; font-size: 11px; margin-left: 8px; } #op-head em .chip { padding: 0 6px; margin-left: 4px; font-size: 11px; }  /* 옵션 자료가 일부만 왔을 때 (12-08) */
-        .op-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px 6px; }
-        #op-main { overflow: hidden; }
-        .op-plot { flex: 1 1 0; min-height: 180px; }
-        .op-split { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; } .op-split > div { display: flex; flex-direction: column; min-height: 0; min-width: 0; } .op-split > div + div { border-left: 1px solid var(--border-dim); }
-        .op-note { flex: none; padding: 3px 8px; color: var(--text-dim); font-size: 11px; border-top: 1px solid var(--line); }
-        .op-table { flex: 1 1 0; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #666 #141414; }  /* 줄이 수백 개라 스크롤 막대가 눈에 띄어야 한다 */
-        .op-table tr.atm td { border-top: 1px solid var(--text-accent); border-bottom: 1px solid var(--text-accent); } .op-table tr.atm td.k { background: var(--text-accent); color: #000; font-weight: bold; }
-        .op-table table { width: 100%; border-collapse: collapse; white-space: nowrap; }
-        .op-table th { position: sticky; top: 0; background: var(--bg-panel); color: var(--text-dim); font-size: 11px; font-weight: normal; text-align: right; padding: 3px 8px; border-bottom: 1px solid var(--border-dim); }
-        .op-table td { text-align: right; padding: 2px 8px; border-bottom: 1px solid var(--line); }
-        .op-table th:first-child, .op-table td:first-child { text-align: left; }
-        .op-table tr.pick { cursor: pointer; } .op-table tr.pick:hover td { background: #141414; } .op-table tr.sel td { background: #1b1b1b; }
-        .op-table td.k { text-align: center; color: var(--text-accent); background: #101010; } .op-table td.itm { background: rgba(255, 176, 0, .07); } .op-table th.c { text-align: center; }
-        .op-sim { flex: none; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--border-dim); }
-        .op-leg { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; } .op-leg input { width: 56px; } .op-leg small { color: var(--text-dim); font-size: 11px; }
-
+/* @include terminal/options/panels.css */
         /* 차트 페이지 */
         #page-charts.active { display: flex; flex-direction: column; }
         .charts-bar, .charts-edit { flex: none; display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-bottom: 1px solid var(--border-dim); flex-wrap: wrap; }

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.261 — 2026-12-13
+
+### Changed
+
+- Moved options analysis styles to ui/terminal/options/panels.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.260 — 2026-12-13
 
 ### Changed
