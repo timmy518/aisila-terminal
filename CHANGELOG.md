@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1371 — 2026-12-14
+
+### Changed
+
+- Moved JMA tsunami geometry checks to `coastal.japan.geometry`. Checked label and line bounds, collapsed segments and invalid extents.
+
 ## 0.1.1370 — 2026-12-14
 
 ### Changed

@@ -669,3 +669,12 @@ class CoastalIocTideTests(unittest.TestCase):
         self.assertIs(m.suspect,candidates.suspect)
         self.assertIs(m.state,snapshot.state)
         self.assertIs(m.LAYERS,layer.LAYERS)
+
+
+class CoastalJapanGeometryTests(unittest.TestCase):
+    def test_geometry(self):
+        from coastal.japan.geometry import _valid_area
+        data={"name":"sample","bbox":[130,30,135,35],"label":[132,31],"lines":[[[131,32],[132,33]]]}
+        self.assertTrue(_valid_area(data))
+        for bad in (dict(data,bbox=[0,0,1,1]),dict(data,label=[136,32]),dict(data,lines=[[[132,30],[132,30]]]),dict(data,lines=[])):
+            self.assertFalse(_valid_area(bad))
