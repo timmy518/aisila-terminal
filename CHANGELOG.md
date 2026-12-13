@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1156 — 2026-12-14
+
+### Changed
+
+- Kept the live archive worker and state linked while verifying the public edition never registers collection.
+
 ## 0.1.1155 — 2026-12-14
 
 ### Changed

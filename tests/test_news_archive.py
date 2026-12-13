@@ -772,3 +772,15 @@ class NewsArchiveWorkerTests(unittest.TestCase):
             self.assertEqual(w.STATE["queue"],0)
             pack.assert_not_called()
             self.assertIn(20,[c.args[0] for c in stop.wait.call_args_list])
+
+
+class NewsArchiveEntryTests(unittest.TestCase):
+    def test_entry(self):
+        import market_jobs,main,news_backup
+        if len(main.app.routes)==81:
+            self.assertIsNone(market_jobs.backup)
+            self.assertFalse(hasattr(news_backup,"run"))
+        else:
+            from news_archive import state, worker
+            self.assertIs(news_backup.STATE,state.STATE)
+            self.assertIs(news_backup.run,worker.run)
