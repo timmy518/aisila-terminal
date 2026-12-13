@@ -329,3 +329,13 @@ class MacroScoreBreadthTests(unittest.TestCase):
         b={"above20":70,"adv":0,"dec":0,"total":0}
         self.assertEqual(breadth_score(b,"d20")[2],5)
         self.assertEqual(breadth_score(b,"d1")[2],1)
+
+
+class MacroScoreCreditTests(unittest.TestCase):
+    def test_score_credit(self):
+        from macro.score_credit import credit_score
+
+        r={"HYG":0.5,"IEF":0}
+        self.assertNotIn("스프레드",credit_score(r,None,1)[3])
+        self.assertIn("0.00%",credit_score(r,{"hy_spread":0},1)[3])
+        self.assertEqual(credit_score(r,None,1)[2],4)

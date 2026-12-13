@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1581 — 2026-12-14
+
+### Changed
+
+- Moved credit spread scores to macro.score_credit. Checked omitted and zero spreads and inclusive score thresholds.
+
 ## 0.1.1580 — 2026-12-14
 
 ### Changed

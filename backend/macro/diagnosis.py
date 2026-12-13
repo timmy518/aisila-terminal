@@ -1,4 +1,5 @@
 """시장 진단 점수."""
+from macro.score_credit import credit_score
 from macro.score_breadth import breadth_score
 from macro.score_consumer import consumer_score
 from macro.score_tech import tech_score
@@ -20,11 +21,7 @@ def _diagnose(fomc, gauges, breadth, indicators, period):
     if breadth:
         parts.append(breadth_score(breadth, period))
     if gauges:
-        gap = r["HYG"] - r["IEF"]
-        spread = f" 스프레드는 {indicators['hy_spread']:.2f}%p." if indicators and indicators.get("hy_spread") is not None else ""
-        note = "신용 위험을 꺼리지 않는 분위기입니다." if gap > 0.5 * k else "신용 위험을 피하는 움직임이 있습니다." if gap < -0.5 * k else "신용 시장은 잠잠합니다."
-        parts.append(("credit", "하이일드", _grade(gap, cuts(-1.5, -0.5, 0.5, 1.5)),
-                      f"하이일드 채권(HYG)이 국채(IEF)보다 {gap:+.1f}%p.{spread} {note}"))
+        parts.append(credit_score(r, indicators, k))
         world = (r["EFA"] + r["EEM"]) / 2
         note = "미국이 해외보다 강합니다." if r["SPY"] - world > k else "해외가 미국보다 강합니다." if r["SPY"] - world < -k else "미국과 해외가 비슷하게 움직입니다."
         parts.append(("global", "글로벌", _grade(world, cuts(-3, -1, 1, 3)),
