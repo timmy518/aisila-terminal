@@ -118,16 +118,7 @@
 /* @include terminal/news/folding.js */
 /* @include terminal/news/translate.js */
 /* @include terminal/news/market.js */
-    let newsSoon = 0;
-    async function loadNews() {
-        const data = await getJSON('/api/mkt/news');
-        news = data.items;
-        watchScan(news); asOf('news-count', data.ts);
-        renderNews();
-        // 서버가 새 제목을 번역하는 중이면 30초를 기다리지 않고 5초 뒤에 다시 받는다 (새로고침 없이 번역된 제목이 뜨게)
-        clearTimeout(newsSoon);
-        if (data.translating) newsSoon = setTimeout(() => { if (!document.hidden && onPage('market')) loadNews().catch((err) => console.warn(err)); }, 5000);
-    }
+/* @include terminal/news/request.js */
 
     // ---------------------------------------------------------------- 뉴스 탭: 주제와 관계없이 모든 속보와 실시간 뉴스
     // 시장 탭은 증시와 관련된 것만 보여주고, 여기서는 서버가 모은 기사를 전부 본다 (연예·스포츠, 국내 일반 기사 포함. 일정·운세·날씨 같은 안내와 상품 홍보만 빠진다)
