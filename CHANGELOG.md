@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1500 — 2026-12-14
+
+### Changed
+
+- Moved option provider success tracking to options.success. Checked preservation of quota notices and removal of expired provider errors.
+
 ## 0.1.1499 — 2026-12-14
 
 ### Changed

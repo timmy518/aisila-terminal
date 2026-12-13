@@ -362,3 +362,15 @@ class OptionsExpirationsTests(unittest.TestCase):
             now.return_value=end+14*86400
             with self.assertRaisesRegex(RuntimeError,"OCC"):
                 m.active_expirations(chain,"occ")
+
+
+class OptionsSuccessTests(unittest.TestCase):
+    def test_success(self):
+        from options import success as m
+        from unittest.mock import patch
+        with patch.object(m.time,"time",return_value=100),patch.dict(m.OPT_SRC["marketdata"],pause=200,error="quota") as state:
+            m.track_success("marketdata","X",{1:None})
+            self.assertEqual((state["ok"],state["error"],state["last"]),(100,"quota","X 1계약"))
+            state["pause"]=100
+            m.track_success("marketdata","X",{})
+            self.assertEqual(state["error"],"")
