@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1119 — 2026-12-14
+
+### Changed
+
+- Moved two-model headline fallback to `claude_translation.cascade`. Verified language routing, failed item retry, budget recheck and stable output ordering.
+
 ## 0.1.1118 — 2026-12-14
 
 ### Changed

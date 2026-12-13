@@ -237,3 +237,18 @@ class ClaudeTranslationSingleTests(unittest.TestCase):
                 h._translate_haiku(*args,only=True)
             self.assertFalse(failed)
             self.assertEqual(h.U["to_next"],1)
+
+
+class ClaudeTranslationCascadeTests(unittest.TestCase):
+    def test_cascade(self):
+        from claude_translation import cascade as c
+        from unittest.mock import patch
+        failed = set()
+        args = (["one","two","three"],{"claude_haiku_langs":["en"]},{"one":"en","two":"fr","three":"en"},"","sample",failed)
+        with patch.dict(c.U,sonnet_lang=0,sonnet_failed=0),patch.object(c,"_ask",side_effect=[["가","bad"],["나","다"]]) as ask, \
+             patch.object(c,"_check_cap") as cap, patch.object(c,"record_retry"):
+            self.assertEqual(c._translate_haiku_sonnet(*args),["가","나","다"])
+            cap.assert_called_once()
+            self.assertEqual([v.args[2] for v in ask.call_args_list],[["one","three"],["two","three"]])
+            self.assertEqual(c.U["sonnet_lang"],1)
+            self.assertFalse(failed)
