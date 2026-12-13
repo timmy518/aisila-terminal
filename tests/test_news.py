@@ -173,3 +173,15 @@ class NewsParseTests(unittest.TestCase):
         items, _, _ = parse_entries(root, (None, "sample", "en", "general", 60), {}, 1767225600)
         item, = items
         self.assertEqual((item["lang"], item["title"], item["src"]), ("ko", "경제", "다음뉴스"))
+
+
+class NewsResponseTests(unittest.TestCase):
+    def test_response(self):
+        from news.response import defer_response
+        from unittest.mock import Mock
+        state = {"blocked": 20}
+        self.assertTrue(defer_response(Mock(status_code=404), state, 0, 60))
+        self.assertEqual(state["next"], 21600)
+        self.assertTrue(defer_response(Mock(status_code=429, headers={}), state, 0, 60))
+        self.assertEqual(state["next"], 900)
+        self.assertFalse(defer_response(Mock(status_code=200), state, 0, 60))

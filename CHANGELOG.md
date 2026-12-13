@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.143 — 2026-12-13
+
+### Changed
+
+- Moved feed retry timing to news.response. Checked capped retries and missing rate-limit headers.
+
 ## 0.1.142 — 2026-12-13
 
 ### Changed
