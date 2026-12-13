@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.466 — 2026-12-13
+
+### Fixed
+
+- Removed provider error text and retained only the digest for rejected-key comparisons. Mock responses verified suppression of repeated attempts and reconnection after a credential change.
+
 ## 0.1.465 — 2026-12-13
 
 ### Changed

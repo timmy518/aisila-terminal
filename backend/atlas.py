@@ -7,6 +7,7 @@
 새 출처를 더하려면 함수를 하나 만들어 LIVE나 SETS에 한 줄 넣고, atlas_layers.json에 레이어를 한 줄 적는다.
 열쇠가 필요한 출처는 data/settings.json에서 읽는다(KEYS). 열쇠가 비어 있으면 그 출처만 건너뛴다.
 점 자료는 {"cols": [...], "rows": [[...]]} 모양으로 내보낸다. 앞의 두 칸은 언제나 경도, 위도."""
+from credential_tags import _key_tag
 from ui.static import asset_response
 import csv
 import html
@@ -571,7 +572,7 @@ def ship_kind(code):  # AIS 선종 번호 -> 묶음 이름
 AIS_TYPES = ["PositionReport", "StandardClassBPositionReport", "ExtendedClassBPositionReport", "LongRangeAisBroadcastMessage", "ShipStaticData", "StaticDataReport"]
 def _ais_take(text):
     m = json.loads(text)
-    if m.get("error"): raise PermissionError(str(m["error"])[:80])
+    if m.get("error"): raise PermissionError("AISStream 요청 거절")
     meta, body = m.get("MetaData") or {}, m.get("Message") or {}
     mmsi = meta.get("MMSI")
     if not mmsi: return
@@ -620,8 +621,8 @@ def _ais_run(key):
                 if time.time() - pruned > 300:
                     pruned = time.time()
                     for mmsi in [k for k, s in list(AIS["ships"].items()) if pruned - s.get("t", pruned) > 43200]: AIS["ships"].pop(mmsi, None)  # 12시간 넘게 소식이 없으면 잊는다
-        except PermissionError as e:
-            AIS["state"], AIS["bad"] = f"열쇠를 받아 주지 않음: {e}", key
+        except PermissionError:
+            AIS["state"], AIS["bad"] = "열쇠를 받아 주지 않음", _key_tag(key)
             break
         except Exception as e:
             dropped = 0 if AIS["count"] > before else dropped + 1  # 아무것도 못 받고 끊긴 횟수
@@ -679,7 +680,7 @@ def live_ships(q):
     """배의 위치. 열쇠 없이는 핀란드 근해(Digitraffic)뿐이고, aisstream_key가 있으면 전 세계 흐름을 받아 둔다."""
     key, box, now, rows = conf("aisstream_key"), bbox(q), time.time(), {}
     AIS["seen"] = now
-    if key and key != AIS["bad"] and not AIS["thread"]:
+    if key and _key_tag(key) != AIS["bad"] and not AIS["thread"]:
         AIS["thread"] = threading.Thread(target=_ais_run, args=(key,), daemon=True)
         AIS["thread"].start()
     try:
