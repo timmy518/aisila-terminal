@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.666 — 2026-12-13
+
+### Fixed
+
+- Read explicit time positions from Eurostat mappings. Tested reordered keys as well as arrays.
+
 ## 0.1.665 — 2026-12-13
 
 ### Changed

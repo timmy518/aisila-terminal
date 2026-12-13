@@ -501,3 +501,15 @@ class RegionalEuropeEurostatTests(unittest.TestCase):
         with patch.object(e, "get") as query:
             query.return_value.json.return_value = data
             self.assertEqual(e.eurostat("test", ""), [("2024", 1), ("2026", 3)])
+
+
+class RegionalEurostatOrderTests(unittest.TestCase):
+    def test_eurostat_order(self):
+        from regional.europe import eurostat as e
+        from unittest.mock import patch
+        with patch.object(e, "get") as query:
+            for index in [{"2025": 1, "2024": 0}, ["2024", "2025"]]:
+                query.return_value.json.return_value = {
+                    "dimension": {"time": {"category": {"index": index}}}, "value": {"0": 3, "1": 4},
+                }
+                self.assertEqual(e.eurostat("test", ""), [("2024", 3), ("2025", 4)])
