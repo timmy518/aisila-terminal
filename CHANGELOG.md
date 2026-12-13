@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.822 — 2026-12-13
+
+### Changed
+
+- Extract per-symbol market subscriptions. Verified daily-only fallback, delayed ticks, polling and disposal.
+
 ## 0.1.821 — 2026-12-13
 
 ### Fixed

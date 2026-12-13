@@ -190,6 +190,28 @@ module.exports = async function chartSession(parts) {
     assert.equal(pollRace.latest().close, 110);
     pollRace.stop();
 
+    const daily = mount(parts, yahoo, 'm', {}, () => ({rows, tf: 'D'}));
+    await settle();
+    assert.equal(daily.events.tick, undefined);
+    assert.equal(daily.tasks.size, 0);
+    daily.stop();
+    let misses = 0;
+    const fallback = mount(parts, {kind: 'bnf', sym: 'TEST', alts: [yahoo]}, 'm', {},
+        () => ++misses === 1 ? [] : {rows});
+    await settle();
+    assert.equal(misses, 2);
+    assert.equal(fallback.sockets.length, 0);
+    assert.equal(typeof fallback.events.tick, 'function');
+    fallback.stop();
+    let deliver;
+    const cancelled = mount(parts, {kind: 'bn', sym: 'TEST'}, 'm', {},
+        () => new Promise(resolve => {deliver = resolve;}));
+    await settle();
+    cancelled.stop();
+    deliver([[t * 1000, 10, 12, 9, 11, 3]]);
+    await settle();
+    assert.equal(cancelled.sockets.length, 0);
+
     let failures = 0;
     const failed = mount(parts, {kind: 'none', sym: 'NONE'}, 'D', {onFail: () => failures++});
     await settle();
