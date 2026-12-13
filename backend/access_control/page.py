@@ -10,6 +10,7 @@ PARTS = (
     "change.html",
     "mail.html",
     "shared.js",
+    "sections.js",
 )
 
 
