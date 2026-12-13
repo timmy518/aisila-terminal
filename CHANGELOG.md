@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1347 — 2026-12-14
+
+### Changed
+
+- Moved Korean tide station updates to `coastal.korea.refresh`. Verified partial success, aggregate errors and release of the busy flag.
+
 ## 0.1.1346 — 2026-12-14
 
 ### Changed

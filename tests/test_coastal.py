@@ -369,3 +369,19 @@ class CoastalKoreaStationTests(unittest.TestCase):
             row=lookup("sample")
             self.assertFalse(marker in str(row))
             self.assertEqual(row["state"],"nodata")
+
+
+class CoastalKoreaRefreshTests(unittest.TestCase):
+    def test_refresh(self):
+        from coastal.korea import refresh as m
+        from unittest.mock import patch
+        state={"at":0,"base":None,"base_at":0,"busy":True}
+        with patch.object(m,"STATE",state),patch.object(m,"STATIONS",{"a":("a",128,37),"b":("b",128,36)}), \
+             patch.object(m,"baseline",return_value={"p999":{"a":1}}),patch.object(m.time,"sleep"), \
+             patch.object(m,"station",side_effect=[{"error":"unavailable"},{"error":""},{"error":"a"},{"error":"b"}]):
+            m.refresh()
+            self.assertFalse(state["busy"])
+            self.assertEqual(state["error"],"")
+            self.assertEqual(set(state["rows"]),{"a","b"})
+            m.refresh()
+            self.assertEqual(state["error"],"b")

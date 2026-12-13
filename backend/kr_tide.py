@@ -16,7 +16,6 @@
   공식 쓰나미 정보)가 있을 때만 '쓰나미 의심 후보'(over). 근거가 없으면 '조위 이상'(anom) — 풍랑·부진동으로도 이만큼 커진다. 알림도 over 만 센다.
   관측소 80km 안 풍랑·강풍 특보는 표시만(기준은 그대로). 규칙과 값은 tsunami_gate.py.
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다)."""
-from coastal.korea.station import station
 from coastal.candidates import candidates
 import threading
 import time
@@ -27,25 +26,8 @@ from coastal.policy import EVERY_S, FACTOR, RUN_MIN
 from coastal.smoothing import med3
 from coastal.residuals import residual
 from coastal.description import how
-from coastal.korea.stations import STATIONS
 from coastal.korea.state import LOCK, STATE
-from coastal.korea.baseline import baseline
-
-def refresh():
-    try:
-        base = baseline().get("p999", {}) if STATE["base_at"] < time.time() - 3600 or not STATE["base"] else STATE["base"].get("p999", {})
-        STATE["base_at"] = time.time()
-        rows, err = {}, ""
-        for code, (name, lon, lat) in STATIONS.items():
-            r = station(code, name, lon, lat, base)
-            if r["error"]:
-                err = r["error"]
-            rows[code] = r
-            time.sleep(0.3)
-        with LOCK: STATE.update(at=time.time(), rows=rows, error=err if all(x["error"] for x in rows.values()) else "")
-    finally:
-        STATE["busy"] = False
-
+from coastal.korea.refresh import refresh
 
 def state():
     """지금 상태 (5분 보관). 오래됐으면 뒤에서 새로 받기 시작하고, 받아 둔 것을 바로 돌려준다"""
