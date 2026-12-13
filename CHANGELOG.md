@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.5 — 2026-12-13
+
+### Changed
+
+- Added English setup instructions and checked the server version against both changelogs.
+
 ## 0.1.4 — 2026-12-13
 
 ### Changed
