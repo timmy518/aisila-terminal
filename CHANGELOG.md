@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.313 — 2026-12-13
+
+### Changed
+
+- Moved Korean market map loading to ui/terminal/heatmap/korean_data.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.312 — 2026-12-13
 
 ### Changed

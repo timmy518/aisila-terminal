@@ -71,6 +71,7 @@
     "terminal/heatmap/request.js",
     "terminal/heatmap/venues.js",
     "terminal/heatmap/korean_ticks.js",
-    "terminal/heatmap/korean_status.js"
+    "terminal/heatmap/korean_status.js",
+    "terminal/heatmap/korean_data.js"
   ]
 }
