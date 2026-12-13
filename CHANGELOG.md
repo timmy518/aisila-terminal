@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.387 — 2026-12-13
+
+### Changed
+
+- Moved research symbol and value formatting to ui/terminal/research/values.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.386 — 2026-12-13
 
 ### Changed
