@@ -773,3 +773,12 @@ class MonitoringWeatherAlertsTests(unittest.TestCase):
             send.return_value.content = xml.encode()
             row, = a.live_gdacs({})["rows"]
             self.assertEqual(row[:5], [2, 1, "A", "", 1767225600])
+
+
+class MonitoringWeatherFiresTests(unittest.TestCase):
+    def test_fires(self):
+        from monitoring.weather import fires as f
+        from unittest.mock import patch
+        with patch.object(f, "fetch") as send, patch.object(f, "cached", side_effect=lambda k, t, make: make()):
+            send.return_value.text = "confidence,latitude,longitude,frp\nl,3,4,9\nh,1,2,3\nn,1.01,2.01,5.5\n"
+            self.assertEqual(f.live_fires({})["rows"], [[2, 1, 5.5, 2]])
