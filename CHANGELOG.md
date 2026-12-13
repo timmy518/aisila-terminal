@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.68 — 2026-12-13
+
+### Changed
+
+- Moved the Treasury yield curve to `macro.curve`. Checked minimum history and the prior-month trading observation.
+
 ## 0.1.67 — 2026-12-13
 
 ### Changed

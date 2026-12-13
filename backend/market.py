@@ -51,6 +51,7 @@ from macro.meetings import FOMC_DATES
 from macro.futures import FOMC
 from macro.gauges import GAUGES
 from macro.assets import ASSETS
+from macro.curve import CURVE
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -61,22 +62,6 @@ router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 미국주식 체결 테이프 (예비 경로)
 
 # ---------------------------------------------------------------- 매크로 (P3): 경제지표, 금리 전망, 계량기
-
-CURVE_POINTS = [("DGS1MO", "1개월"), ("DGS3MO", "3개월"), ("DGS6MO", "6개월"), ("DGS1", "1년"), ("DGS2", "2년"),
-                ("DGS5", "5년"), ("DGS10", "10년"), ("DGS30", "30년")]
-
-
-def load_curve():
-    """미 국채 수익률 곡선(현재와 약 한 달 전)과 장단기 금리차 추이."""
-    start = (datetime.now(timezone.utc) - timedelta(days=400)).strftime("%Y-%m-%d")
-    data = fred_series([sid for sid, _ in CURVE_POINTS] + ["T10Y2Y", "T10Y3M"], start)
-    if any(len(data[sid]) < 23 for sid, _ in CURVE_POINTS): raise RuntimeError("국채 금리 자료 부족")
-    last = lambda sid, back=1: data[sid][-back][1]
-    return {"asof": data["DGS10"][-1][0],
-            "points": [{"name": name, "now": last(sid), "month": last(sid, 22)} for sid, name in CURVE_POINTS],  # 22거래일 전 ≈ 한 달 전
-            "spread2y": {"value": last("T10Y2Y"), "spark": [v for _, v in data["T10Y2Y"]]},
-            "spread3m": {"value": last("T10Y3M")}}
-
 
 def load_liquidity():
     """순유동성 = 연준 총자산 - 재무부 일반계정 - 역레포 (조 달러). 늘면 시중에 돈이 풀리는 방향으로 읽는다."""
@@ -3658,7 +3643,6 @@ def load_social():
 
 # ---------------------------------------------------------------- 엔드포인트
 
-CURVE = Cache("금리곡선", load_curve, 3600, keep="fred_curve.json")
 LIQUIDITY = Cache("유동성", load_liquidity, 6 * 3600, keep="fred_liquidity.json")
 RECESSION = Cache("침체신호", load_recession, 6 * 3600, keep="fred_recession.json")
 FEARGREED = Cache("공포탐욕", load_feargreed, 1800)

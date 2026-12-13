@@ -118,3 +118,16 @@ class MacroAssetsTests(unittest.TestCase):
             result = a.load_assets()
             self.assertEqual(result["assets"][0]["ytd"], 25)
             self.assertEqual(result["vol"][0]["chg"], -1)
+
+
+class MacroCurveTests(unittest.TestCase):
+    def test_curve(self):
+        from macro import curve as c
+        from unittest.mock import patch
+        data = {key: [(str(i), i) for i in range(23)] for key in [name for name, _ in c.CURVE_POINTS] + ["T10Y2Y", "T10Y3M"]}
+        with patch.object(c, "fred_series", return_value=data):
+            point = c.load_curve()["points"][0]
+            self.assertEqual((point["now"], point["month"]), (22, 1))
+            data["DGS10"].pop()
+            with self.assertRaises(RuntimeError):
+                c.load_curve()
