@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1586 — 2026-12-14
+
+### Changed
+
+- Moved US dividend history fallback to cashflow.us_history. Verified the missing-chart guard and precedence of paid dividends over annual metadata.
+
 ## 0.1.1585 — 2026-12-14
 
 ### Changed

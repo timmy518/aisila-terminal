@@ -286,3 +286,23 @@ class CashflowKrHistoryTests(unittest.TestCase):
             self.assertEqual(history_fallback("3",0,False),9)
             self.assertEqual(query.call_args_list,[call("3.KS"),call("3.KQ")])
             stock.history.assert_called_once_with(period="1y")
+
+
+class CashflowUsHistoryTests(unittest.TestCase):
+    def test_us_history(self):
+        from cashflow.us_history import history_fallback
+        from unittest.mock import patch
+        with patch("yfinance.Ticker") as query:
+            self.assertEqual(history_fallback("X",0,30),0)
+            self.assertEqual(history_fallback("Y",9,0),9)
+            query.assert_not_called()
+            stock=query.return_value
+            stock.info={"trailingAnnualDividendRate":5}
+            table=stock.history.return_value
+            table.empty=True
+            self.assertEqual(history_fallback("Z",0,0),5)
+            table.empty,table.columns=False,["Dividends"]
+            table["Dividends"].sum.return_value=7
+            self.assertEqual(history_fallback("Z",0,0),7)
+            query.side_effect=OSError("offline")
+            self.assertEqual(history_fallback("W",0,0),0)
