@@ -5,7 +5,6 @@ import threading
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from vault_store.atomic import _atomic_write_json
 from vault_store.cache import _LOCK, clear_cache
 from vault_store.document import _load_vault_doc
 from vault_store.entries import _decrypt_entry, _encrypt_entry
@@ -13,9 +12,10 @@ from vault_store.format import ALGORITHM, KEY_BYTES, VERSION, VaultError, _now_i
 from vault_store.keys import _key_fingerprint
 from vault_store.master import _load_master_key
 from vault_store.paths import master_key_path, vault_path
+from vault_store.rotation_io import replace_pair
 
 def rotate_master_key():
-    """새 마스터키를 만들고 모든 항목을 새 Nonce로 재암호화해 원자적으로 교체한다."""
+    """새 키로 모든 항목을 검증한 뒤 교체하고, 키 파일 교체가 실패하면 기존 암호문을 복원한다."""
     with _LOCK:
         old_master, old_kid = _load_master_key()
         doc = _load_vault_doc()
@@ -54,13 +54,12 @@ def rotate_master_key():
                 os.chmod(ktmp, 0o600)
             except OSError:
                 pass
-            _atomic_write_json(vpath, new_doc)
-            os.replace(ktmp, mpath)
+            replace_pair(vpath, new_doc, ktmp, mpath)
         finally:
+            clear_cache()
             if os.path.exists(ktmp):
                 try:
                     os.remove(ktmp)
                 except OSError:
                     pass
-        clear_cache()
         return old_kid, new_kid, len(plain_map)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.428 — 2026-12-13
+
+### Fixed
+
+- Restore the encrypted vault if replacing the master file fails. Retain an encrypted backup upon a second failure. Exercised success and three file error paths with disposable stores.
+
 ## 0.1.427 — 2026-12-13
 
 ### Changed
