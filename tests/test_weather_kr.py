@@ -649,3 +649,14 @@ class WeatherKrCatalogPolicyTests(unittest.TestCase):
         self.assertTrue(RE_VALUE.fullmatch("한글 2025-01"))
         self.assertFalse(RE_VALUE.fullmatch("x"*81))
         self.assertEqual(CAPS["file"],40000000)
+
+
+class WeatherKrCatalogTests(unittest.TestCase):
+    def test_catalog(self):
+        from weather_kr import catalog as m
+        from unittest.mock import patch
+        with patch.object(m,"CAT",{"mtime":None}):
+            catalog=m.catalog()
+            self.assertEqual(len(catalog["items"]),658)
+            self.assertEqual([row[0] for row in catalog["list"]],list(catalog["items"]))
+            self.assertIs(m.catalog()["items"],catalog["items"])

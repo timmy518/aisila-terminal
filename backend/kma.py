@@ -14,7 +14,6 @@
 atlas.py가 끝에서 attach()로 설정 읽기·붙잡기 함수를 넘겨주고 LIVE와 router를 가져간다. 응답 꼴은 2026-10-12에 실제 응답을 받아 확인했다."""
 import html
 import json
-import os
 import re
 import threading
 import time
@@ -24,7 +23,6 @@ from datetime import datetime, timedelta
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 
-from weather_kr.paths import CATALOG_FILE
 from weather_kr.errors import KmaError
 from weather_kr.hooks import attach, conf
 from weather_kr.clock import KST, kst_now, utc_now, ymd
@@ -65,6 +63,7 @@ from weather_kr.sources.aviation import make_amdar, make_amos
 from weather_kr.sources.upper import make_upper, make_wpf
 from weather_kr.typhoon_layers import live_typ, live_typ_track
 from weather_kr.catalog_policy import CAPS, RE_VALUE, allowed_params
+from weather_kr.catalog import catalog
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -82,19 +81,7 @@ LIVE = {"kma_aws": layer("aws", 180, make_aws, AWS_COLS), "kma_asos": layer("aso
 
 
 # ---------------------------------------------------------------- 5. 자료실: 목록에 있는 API를 대신 불러 준다
-CAT = {"at": 0.0, "mtime": 0.0, "items": {}, "list": []}
 LAB_MEM, LAB_LOCK = {}, threading.Lock()  # 방금 받은 응답을 2분 동안 (같은 것을 두 번 부르지 않게: 표로 보고 → 그림으로 다시 볼 때)
-
-
-# kma_catalog.json의 API 목록 및 요청·응답 명세 출처는 기상청 API허브입니다.
-# https://apihub.kma.go.kr/
-def catalog():
-    try: mtime = os.path.getmtime(CATALOG_FILE)
-    except OSError: raise HTTPException(status_code=404, detail="kma_catalog.json이 없습니다")
-    if mtime != CAT["mtime"]:
-        with open(CATALOG_FILE, "r", encoding="utf-8") as fh: body = json.load(fh)
-        CAT.update(mtime=mtime, items={i["id"]: i for i in body["items"]}, list=[[i["id"], i["cat"], i["sub"], i["group"], i["name"], i["kind"], i["path"].rsplit("/", 1)[-1]] for i in body["items"]])
-    return CAT
 
 
 def guess_table(text, limit=3000):

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1254 — 2026-12-14
+
+### Changed
+
+- Moved KMA catalog loading to `weather_kr.catalog`. Preserved the KMA attribution. Verified 658 entries, identifier order and cache reuse.
+
 ## 0.1.1253 — 2026-12-14
 
 ### Changed
