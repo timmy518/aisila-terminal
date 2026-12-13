@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.162 — 2026-12-13
+
+### Changed
+
+- Moved the official TipRanks client to `research.tipranks`. Checked event-stream decoding and rate-limit errors offline.
+
 ## 0.1.161 — 2026-12-13
 
 ### Changed

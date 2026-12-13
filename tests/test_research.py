@@ -114,3 +114,18 @@ class ResearchInsidersTests(unittest.TestCase):
             a, b = i.load_stock_insider("ABC")["rows"]
             self.assertEqual((a["side"], a["value"]), ("buy", 3750))
             self.assertEqual((b["side"], b["value"]), ("sell", None))
+
+
+class ResearchTipranksTests(unittest.TestCase):
+    def test_tipranks(self):
+        from research import tipranks as t
+        from unittest.mock import patch
+        with patch.object(t.requests, "post") as post:
+            r = post.return_value
+            r.status_code = 200
+            r.headers = {"content-type": "text/event-stream"}
+            r.content = b'data: {"id":2}\ndata: {"id":1, "result":{"structuredContent":{"result":["example"]}}}\n'
+            self.assertEqual(t.tipranks_tool("sample", {}, "example"), ["example"])
+            r.status_code = 429
+            with self.assertRaises(RuntimeError):
+                t.tipranks_tool("sample", {}, "example")
