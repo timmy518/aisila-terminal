@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.85 — 2026-12-13
+
+### Changed
+
+- Moved Massive calendar pagination to `events.massive`. Checked the inter-page delay and rejection of unexpected next-page hosts.
+
 ## 0.1.84 — 2026-12-13
 
 ### Changed

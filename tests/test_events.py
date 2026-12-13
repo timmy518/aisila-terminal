@@ -87,3 +87,22 @@ class EventsNasdaqActionsTests(unittest.TestCase):
             day = date(2026, 1, 1)
             self.assertEqual(a._div_day(day)[0]["pay"], "")
             self.assertEqual(a._splits(day), [])
+
+
+class EventsMassiveTests(unittest.TestCase):
+    def test_massive(self):
+        from events import massive as m
+        from unittest.mock import patch, Mock
+        def response(v, address=None):
+            r = Mock()
+            r.json.return_value = {"results": [v], "next_url": address}
+            return r
+        with patch.object(m.secret_vault, "get_secret", return_value="example"), patch.object(m.time, "sleep") as wait, \
+             patch.dict(m.CAL_EXTRA, calls=0), patch.object(m.SESSION, "get") as get:
+            get.side_effect = [response(1, m.MASSIVE_API + "/next"), response(2), response(3, "https" + "://invalid.test/")]
+            self.assertEqual(m._massive("/sample", {"page": 1}), [1, 2])
+            wait.assert_called_once_with(15)
+            self.assertIsNone(get.call_args.kwargs["params"])
+            with self.assertRaises(RuntimeError):
+                m._massive("/sample", {})
+            self.assertEqual(get.call_count, 3)
