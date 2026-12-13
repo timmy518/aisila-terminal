@@ -271,3 +271,10 @@ class SocialSourcesPartisanTests(unittest.TestCase):
         self.assertEqual(len(expected),1 if public else 34)
         self.assertEqual(sum(url.startswith(TG) for _,url,_,_,_ in expected),0 if public else 33)
         self.assertTrue(all(name and lang and delay>0 for name,_,lang,_,delay in expected))
+
+
+class SocialVisibilityTests(unittest.TestCase):
+    def test_visibility(self):
+        from social import visibility,posts,fetcher
+        self.assertIs(visibility.SocialNoAuth,posts.SocialNoAuth)
+        self.assertIs(visibility.SocialNoAuth,fetcher.SocialNoAuth)

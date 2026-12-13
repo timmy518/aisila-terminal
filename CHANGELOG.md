@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1544 — 2026-12-14
+
+### Changed
+
+- Moved social visibility exception to `social.visibility`. Checked that the parser and fetcher share the same restricted-account exception.
+
 ## 0.1.1543 — 2026-12-14
 
 ### Changed

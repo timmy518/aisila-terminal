@@ -7,16 +7,13 @@ from social.bluesky import _bsky_handle, _bsky_text
 from social.identity import _bsky_did_keep
 from social.platforms import BSKY, TG, TRUTH
 from social.text import _social_text
+from social.visibility import SocialNoAuth
 
 # RE_TG_BLOCK = re.compile(r'<div class="tgme_widget_message_wrap.*?(?=<div class="tgme_widget_message_wrap|\Z)', re.S)
 # RE_TG_TEXT = re.compile(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', re.S)
 # RE_TG_TIME = re.compile(r'<time[^>]*datetime="([^"]+)"')
 # RE_TG_POST = re.compile(r'data-post="([^"]+)"')
 social_plat = lambda url: "tg" if url.startswith(TG) else "truth" if url.startswith(TRUTH) else "bsky" if url.startswith(BSKY) else "rss"
-
-
-class SocialNoAuth(Exception):
-    pass
 
 
 def _social_posts(url, res):
