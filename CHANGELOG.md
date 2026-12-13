@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.354 — 2026-12-13
+
+### Changed
+
+- Moved the tape status display to ui/terminal/tape/header.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.353 — 2026-12-13
 
 ### Changed
