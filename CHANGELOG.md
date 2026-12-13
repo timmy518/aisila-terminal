@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.306 — 2026-12-13
+
+### Changed
+
+- Moved market map subscriptions to ui/terminal/heatmap/streams.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.305 — 2026-12-13
 
 ### Changed
