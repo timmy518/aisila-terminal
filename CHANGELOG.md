@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.926 — 2026-12-13
+
+### Changed
+
+- Extract scenario chart series. Checked the two 121-point curves against a simulated payoff.
+
 ## 0.1.925 — 2026-12-13
 
 ### Changed

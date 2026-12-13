@@ -16,8 +16,7 @@
     function simDraw() {
         const d = opData, S = d.spot, legs = sim.legs.filter((l) => l.kind !== 'S');
         const end = setSimulationDay(d, legs);
-        const xs = [], atEnd = [], atDay = [];
-        for (let i = 0; i <= 120; i++) { const X = S * (0.7 + i * 0.005); xs.push(X); atEnd.push(simPnl(X, end)); atDay.push(simPnl(X, sim.day)); }
+        const {xs, atEnd, atDay} = simulationCurves(S, end);
         // 손익분기·최대 손익은 더 넓은 범위에서 찾는다
         const wide = []; for (let i = 0; i <= 600; i++) { const X = S * i * 0.005; wide.push([X, simPnl(X, end)]); }
         const even = [];
