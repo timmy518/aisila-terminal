@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1457 — 2026-12-14
+
+### Changed
+
+- Isolated market dashboard registration in terminal_app.market. Checked both normal setup and a missing optional module.
+
 ## 0.1.1456 — 2026-12-14
 
 ### Changed

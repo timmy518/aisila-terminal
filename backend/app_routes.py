@@ -1,15 +1,10 @@
 """Wire optional APIs independently so one unavailable data source cannot hide the rest."""
 
+from terminal_app.market import register_market
+
 
 def install(app, workers):
-    # 시장 대시보드 API. 여기서 오류가 나도 현금흐름 기능은 그대로 동작하도록 분리
-    try:
-        from market import router as market_router
-        app.include_router(market_router)
-        import market_jobs
-        market_jobs.register(workers)
-    except Exception as e:
-        print(f"[market] 모듈 로딩 실패: {e}")
+    register_market(app, workers)
 
     # 랩 탭(통계 분석 도구)은 lab.py에 따로 있다. 거기서 문제가 생겨도 나머지 화면은 그대로 돌게 한다
     try:
