@@ -7,6 +7,7 @@
 새 출처를 더하려면 함수를 하나 만들어 LIVE나 SETS에 한 줄 넣고, atlas_layers.json에 레이어를 한 줄 적는다.
 열쇠가 필요한 출처는 data/settings.json에서 읽는다(KEYS). 열쇠가 비어 있으면 그 출처만 건너뛴다.
 점 자료는 {"cols": [...], "rows": [[...]]} 모양으로 내보낸다. 앞의 두 칸은 언제나 경도, 위도."""
+from monitoring.access.live import router as access_live
 from monitoring.access.static import router as access_static
 from monitoring.access.tiles import router as access_tiles
 from monitoring.cameras.routes import router as cameras_routes
@@ -19,7 +20,7 @@ import os
 import threading
 import time
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter
 
 import kma as kma_hub  # 기상청 API허브: 호출 예산, 대한민국 탭의 기상청 레이어, 자료실 (kma.py)
 import its_quota  # 국가교통정보센터 호출의 달 단위 셈과 멈춤 — 지도·길 찾기·CCTV 연구 수집이 열쇠 하나를 같이 쓴다 (its_quota.py, 2026-10-16 · API별 2026-10-17)
@@ -37,6 +38,7 @@ from monitoring.aviation.pacing import OPENSKY
 from monitoring.maritime.records import AIS
 from monitoring.topics.archives import GD
 from monitoring.registry import LIVE
+from monitoring.access.live import LIVE
 router = APIRouter(prefix="/atlas")
 register_datasets()
 # 기상청 API허브 (kma.py): 설정 읽기·붙잡기를 같이 쓰고, 레이어 자료(live/kma_…)와 자료실 주소(/atlas/kma/…)를 여기에 붙인다
@@ -56,21 +58,7 @@ LIVE.update(ioc_tide.LAYERS)  # live/ioc_tide — 일본·대한민국 탭 '동�
 # ================================================================ 내보내기
 router.include_router(traffic_usage)
 
-@router.get("/live/{name}")
-def get_live(name: str, request: Request):
-    if name not in LIVE: raise HTTPException(status_code=404, detail="없는 자료")
-    q = {k: v for k, v in request.query_params.items() if k != "_by"}
-    if name == "cams_kr" and request.headers.get("x-api-token"): q["_by"] = "cctv"  # 스크립트(내 PC의 CCTV 연구 수집)가 부른 것 — 국가교통정보센터 이달 한도에서 먼저 멈춘다
-    try: return LIVE[name](q)
-    except HTTPException: raise
-    except Exception as e:
-        if isinstance(e, its_quota.QuotaStop) or str(e).startswith("QuotaStop: "):  # 한도로 멈춘 까닭은 그대로 보여 준다 (열쇠·주소가 없는 글)
-            text = str(e)[len("QuotaStop: "):] if str(e).startswith("QuotaStop: ") else str(e)
-            ERRORS[name] = f"{time.strftime('%H:%M')} {text[:140]}"
-            raise HTTPException(status_code=503, detail=f"{name}: {text}")
-        ERRORS[name] = f"{time.strftime('%H:%M')} {type(e).__name__}: {str(e)[:100]}"
-        raise HTTPException(status_code=502, detail=f"{name}: 받지 못했습니다 ({type(e).__name__})")
-
+router.include_router(access_live)
 
 router.include_router(access_settings)
 

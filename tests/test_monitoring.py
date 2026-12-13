@@ -1316,3 +1316,25 @@ class MonitoringRegistryTests(unittest.TestCase):
         self.assertTrue({"weather", "news", "kma_warn", "jp_jma", "kr_tide", "ioc_tide"} <= LIVE.keys())
         for name in ("gpsjam", "frontline", "jp_shake", "jp_eew"):
             self.assertEqual(name in LIVE, len(main.app.routes) == 86)
+
+
+class MonitoringAccessLiveTests(unittest.TestCase):
+    def test_live(self):
+        from monitoring.access import live as a
+        from fastapi import HTTPException
+        from types import SimpleNamespace
+        from unittest.mock import patch, Mock
+        req = SimpleNamespace(query_params={"_by": "ignored", "term": "test"}, headers={})
+        fetch = Mock(return_value={"ok": True})
+        with patch.dict(a.LIVE, cams_kr=fetch), patch.dict(a.ERRORS, clear=True):
+            a.get_live("cams_kr", req)
+            fetch.assert_called_once_with({"term": "test"})
+            req.headers["x-api-token"] = "fixture"
+            a.get_live("cams_kr", req)
+            fetch.assert_called_with({"term": "test", "_by": "cctv"})
+            for name, failure, code in [("missing", None, 404), ("cams_kr", a.its_quota.QuotaStop("limit"), 503),
+                                        ("cams_kr", RuntimeError("upstream"), 502)]:
+                fetch.side_effect = failure
+                with self.assertRaises(HTTPException) as result:
+                    a.get_live(name, req)
+                self.assertEqual(result.exception.status_code, code)

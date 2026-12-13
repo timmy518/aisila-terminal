@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.796 — 2026-12-13
+
+### Changed
+
+- Moved the map data dispatch endpoint to `monitoring.access.live`. Checked unknown names, caller classification, upstream errors and quota exhaustion.
+
 ## 0.1.795 — 2026-12-13
 
 ### Changed
