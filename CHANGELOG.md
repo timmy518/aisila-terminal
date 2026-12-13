@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1340 — 2026-12-14
+
+### Changed
+
+- Moved Korean tide calendar days to `coastal.korea.clock`. Checked the prior Korean calendar day across a year boundary.
+
 ## 0.1.1339 — 2026-12-14
 
 ### Changed

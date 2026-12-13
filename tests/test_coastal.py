@@ -274,3 +274,15 @@ class CoastalKoreaStationsTests(unittest.TestCase):
         for name,lon,lat in STATIONS.values():
             self.assertTrue(name)
             self.assertTrue(120<lon<135 and 30<lat<40)
+
+
+class CoastalKoreaClockTests(unittest.TestCase):
+    def test_clock(self):
+        from coastal.korea import clock as m
+        from datetime import datetime
+        from unittest.mock import patch
+        with patch.object(m,"datetime") as clock:
+            clock.now.return_value=datetime(2025,1,1,0,30,tzinfo=m.KST)
+            self.assertEqual(m.kday(1),"20241231")
+            self.assertEqual(m.kday(),"20250101")
+            clock.now.assert_called_with(m.KST)

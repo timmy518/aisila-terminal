@@ -25,7 +25,7 @@ import os
 import threading
 import time
 import urllib.parse
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 
 import requests
 
@@ -37,9 +37,8 @@ from coastal.smoothing import med3
 from coastal.residuals import residual
 from coastal.description import how
 from coastal.korea.stations import SHOW_ONLY, STATIONS
+from coastal.korea.clock import KST, kday
 
-KST = timezone(timedelta(hours=9))  # 관측 시각·날짜는 한국 시각 (컨테이너 시계가 UTC여도)
-kday = lambda back=0: (datetime.now(KST) - timedelta(days=back)).strftime("%Y%m%d")
 URL = "https://apis.data.go.kr/1192136/dtRecent/GetDTRecentApiService"
 HTTP = requests.Session()
 HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)"})
