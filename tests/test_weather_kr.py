@@ -549,3 +549,16 @@ class WeatherKrSourcesNorthTests(unittest.TestCase):
              patch.object(m,"kst_now",return_value=datetime(2025,1,1,11)):
             m.make_nko()
             self.assertEqual(source.call_args.args[1]["tm"],"202501010900")
+
+
+class WeatherKrSourcesMarineTests(unittest.TestCase):
+    def test_marine(self):
+        from weather_kr.sources import marine as m
+        from unittest.mock import patch
+        from datetime import datetime
+        with patch.object(m,"hub_text",return_value="") as source, \
+             patch.object(m,"kst_now",side_effect=[datetime(2025,1,1,10),datetime(2025,1,1,9)]):
+            m.make_sea()
+            m.make_kship()
+            self.assertEqual([c.args[2] for c in source.call_args_list],["sea","kship","kship"])
+            self.assertEqual(source.call_args.args[1]["tm"],"202501010900")

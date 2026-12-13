@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1246 — 2026-12-14
+
+### Changed
+
+- Moved KMA domestic marine requests to `weather_kr.sources.marine`. Checked the previous-hour retry for empty ship observations.
+
 ## 0.1.1245 — 2026-12-14
 
 ### Changed

@@ -44,8 +44,8 @@ from weather_kr.observations.road import ROAD_COLS
 from weather_kr.observations.dust import PM_COLS
 from weather_kr.observations.uv import UV_COLS
 from weather_kr.observations.north import NKO_COLS
-from weather_kr.observations.sea import SEA_COLS, parse_sea
-from weather_kr.observations.ships import KSHIP_COLS, parse_kship
+from weather_kr.observations.sea import SEA_COLS
+from weather_kr.observations.ships import KSHIP_COLS
 from weather_kr.observations.gts_ships import GSHIP_COLS, parse_gts_ship
 from weather_kr.observations.gts_buoys import GBUOY_COLS, parse_gts_buoy
 from weather_kr.observations.airports import AMOS_COLS, parse_amos
@@ -60,6 +60,7 @@ from weather_kr.sources.visibility import make_cloud, make_vis
 from weather_kr.sources.roads import make_road
 from weather_kr.sources.environment import make_pm10, make_uv
 from weather_kr.sources.north import make_nko
+from weather_kr.sources.marine import make_kship, make_sea
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -69,13 +70,6 @@ router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
 # ---------------------------------------------------------------- 4. 레이어: 응답 글 → 표 (읽는 함수는 받기와 떼어 두어 본보기 응답으로 시험할 수 있다)
 # ---------------------------------------------------------------- 레이어: 받기 (붙잡는 시간은 자료가 새로 나오는 주기에 맞춘다. 화면이 그 레이어를 볼 때만 불린다)
-def make_sea(): return parse_sea(hub_text(T01 + "sea_obs.php", {"stn": "0", "help": "0"}, "sea"))
-def make_kship():
-    """정시를 기준으로 그 앞 한 시간의 자료를 준다 (분 단위 시각을 주면 비어 온다). 이번 정시 것이 아직 없으면 그 앞 정시 것"""
-    for back in (0, 60):
-        body = parse_kship(hub_text(T01 + "kma_kship.php", {"tm": ymd(kst_now(back, 60)), "stn": "0", "help": "0"}, "kship"))
-        if body["rows"]: return body
-    return body
 def make_gts_ship(): return parse_gts_ship(hub_text(T01 + "gts_ship.php", {"tm": ymd(utc_now(20, 60)), "dtm": "1", "help": "0"}, "gts_ship", cap=6_000_000))
 def make_gts_buoy(): return parse_gts_buoy(hub_text(T01 + "gts_buoy.php", {"tm": ymd(utc_now(20, 60)), "dtm": "1", "stn": "", "help": "0"}, "gts_buoy", cap=6_000_000))
 def make_lgt(): return parse_lgt(hub_text(T01 + "lgt_kma_nx1.php", {"tm1": ymd(kst_now(60)), "tm2": ymd(kst_now()), "help": "0"}, "lgt"))
