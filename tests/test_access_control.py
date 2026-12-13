@@ -59,3 +59,21 @@ class AccessControlSecretsTests(unittest.TestCase):
             read.assert_not_called()
             self.assertEqual(a.setting("theme"),"light")
             self.assertEqual(a.setting("auth.secret"),"temporary")
+
+
+class AccessControlBootstrapTests(unittest.TestCase):
+    def test_bootstrap(self):
+        from access_control import bootstrap as b
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp,patch.object(b,"DATA_DIR",tmp),patch.object(b,"CODE_FILE",str(Path(tmp)/"setup")), \
+             patch.object(b,"load",return_value={}) as read,patch.object(b.secret_vault,"set_many") as save, \
+             patch.object(b,"_session_secret",return_value="present"),patch.object(b,"_api_token",return_value="present"):
+            self.assertEqual(b.state(),{})
+            first=Path(b.CODE_FILE).read_bytes()
+            b.state()
+            self.assertTrue(first and Path(b.CODE_FILE).read_bytes()==first)
+            read.return_value={"user":{"id":"sample"}}
+            self.assertEqual(b.state(),read.return_value)
+            save.assert_not_called()

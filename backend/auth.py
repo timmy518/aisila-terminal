@@ -25,27 +25,12 @@ from fastapi import Body, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 import secret_vault
-from access_control.paths import CODE_FILE, DATA_DIR
+from access_control.paths import CODE_FILE
 from access_control.policy import COOKIE, DAYS, ITER, RE_HOST, RE_ID, RE_MAIL, SMTP_OF
 from access_control.state import FAILS, LOCK, MAILS, RESET, TESTS
 from access_control.account_file import load, save
 from access_control.secrets import _api_token, _session_secret, setting
-
-def state():
-    """서명 열쇠와 스크립트용 표가 없으면 암호화 볼트에 만들어 둔다. 계정이 없으면 설정 코드 파일도 만든다"""
-    s = load()
-    if _session_secret() and _api_token() and s.get("user"): return s
-    with LOCK:
-        s = load()
-        need = {}
-        if not _session_secret(): need["auth.secret"] = secrets.token_hex(32)
-        if not _api_token(): need["auth.api_token"] = secrets.token_hex(24)
-        if need: secret_vault.set_many(need)
-        if not s.get("user") and not os.path.exists(CODE_FILE):
-            os.makedirs(DATA_DIR, exist_ok=True)
-            with open(CODE_FILE, "w", encoding="utf-8") as f: f.write(secrets.token_hex(4) + "\n")
-        return s
-
+from access_control.bootstrap import state
 
 def same(a, b): return hmac.compare_digest(str(a).encode("utf-8"), str(b).encode("utf-8"))  # 글자 그대로 견주면 한글이 섞인 값에서 오류가 난다
 def digest(password, salt): return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), ITER).hex()

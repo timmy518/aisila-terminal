@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1162 — 2026-12-14
+
+### Changed
+
+- Moved account initialization to `access_control.bootstrap`. Checked first-run code reuse and absence of writes for initialized accounts.
+
 ## 0.1.1161 — 2026-12-14
 
 ### Changed
