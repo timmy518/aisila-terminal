@@ -1367,3 +1367,43 @@ class MonitoringMountTests(unittest.TestCase):
         entries = Counter(r.path for r in router.routes)
         for name in ["live/{name}", "status", "layers", "its/usage", "set/{name}", "cam", "file/{name}", "keys"]:
             self.assertEqual(entries["/atlas/" + name], 1)
+
+
+class MonitoringErrorPrivacyTests(unittest.TestCase):
+    def test_error_privacy(self):
+        from monitoring import cache as c
+        from monitoring.access import live
+        from monitoring.datasets import storage
+        from monitoring.topics import updates
+        from fastapi import HTTPException
+        from types import SimpleNamespace
+        from unittest.mock import Mock,patch
+        from secrets import token_hex
+        marker=token_hex(12)
+        failure=RuntimeError("QuotaStop: "+marker)
+        request=SimpleNamespace(query_params={},headers={})
+        with patch.dict(c.ERRORS,clear=True),patch.dict(c.FAILED,clear=True),patch.dict(c.MEM,clear=True), \
+             patch.dict(live.LIVE,sample=Mock(side_effect=failure)),patch.object(storage,"make_set",side_effect=failure):
+            make=Mock(side_effect=failure)
+            for _ in range(2):
+                with self.assertRaises(RuntimeError):
+                    c.cached("sample:test",30,make)
+            make.assert_called_once()
+            with self.assertRaises(HTTPException) as result:
+                live.get_live("sample",request)
+            self.assertEqual(result.exception.status_code,502)
+            self.assertFalse(marker in result.exception.detail)
+            storage._remake("sample")
+            with patch.dict(updates.GD,seen=1000),patch.object(updates,"fetch",side_effect=failure),patch.object(updates,"time") as clock:
+                clock.time.side_effect=[1000,2000]
+                updates._gd_run()
+            self.assertIn("conflict",c.ERRORS)
+            self.assertFalse(marker in str(c.ERRORS) or marker in str(c.FAILED))
+            limited=Mock(side_effect=live.its_quota.QuotaStop("sample limit"))
+            live.LIVE["sample"]=lambda q:c.cached("limited",30,limited)
+            for _ in range(2):
+                with self.assertRaises(HTTPException) as result:
+                    live.get_live("sample",request)
+                self.assertEqual(result.exception.status_code,503)
+                self.assertIn("sample limit",result.exception.detail)
+            limited.assert_called_once()

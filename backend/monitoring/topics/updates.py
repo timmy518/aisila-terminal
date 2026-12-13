@@ -22,7 +22,7 @@ def _gd_run():
             GD["last"], limit = newest, time.time() - 86400
             for key in [k for k, e in list(GD["events"].items()) if e[4] < limit]: GD["events"].pop(key, None)
             ERRORS.pop("conflict", None)
-        except Exception as e: ERRORS["conflict"] = f"{time.strftime('%H:%M')} {type(e).__name__}: {str(e)[:100]}"
+        except Exception as e: ERRORS["conflict"] = f"{time.strftime('%H:%M')} {type(e).__name__}"
         time.sleep(300)
     GD["thread"] = None
 

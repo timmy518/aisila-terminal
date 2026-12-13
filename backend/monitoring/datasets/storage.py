@@ -27,7 +27,7 @@ def make_set(name):
 
 def _remake(name):
     try: make_set(name); ERRORS.pop("set " + name, None)
-    except Exception as e: ERRORS["set " + name] = f"{time.strftime('%H:%M')} {type(e).__name__}: {str(e)[:100]}"
+    except Exception as e: ERRORS["set " + name] = f"{time.strftime('%H:%M')} {type(e).__name__}"
     finally: BUILDING.discard(name)
 
 

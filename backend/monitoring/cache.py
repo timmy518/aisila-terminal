@@ -2,6 +2,8 @@
 import threading
 import time
 
+from its_quota import QuotaStop
+
 MEM, LOCKS, GUARD, ERRORS, FAILED = {}, {}, threading.Lock(), {}, {}  # 캐시: 이름 -> (받은 시각, 값) · 방금 실패한 것: 이름 -> (시각, 사유)
 
 
@@ -12,11 +14,17 @@ def cached(key, ttl, make):
         hit, now = MEM.get(key), time.time()
         if hit and now - hit[0] < ttl: return hit[1]
         bad = FAILED.get(key)
-        if bad and now - bad[0] < 30 and not hit: raise RuntimeError(bad[1])
+        if bad and now - bad[0] < 30 and not hit:
+            if bad[1] == "QuotaStop":
+                raise QuotaStop(bad[2])
+            raise RuntimeError(bad[1])
         try: value = make()
         except Exception as e:
-            ERRORS[key.split(":")[0]] = f"{time.strftime('%H:%M')} {type(e).__name__}: {str(e)[:100]}"
-            FAILED[key] = (now, f"{type(e).__name__}: {str(e)[:80]}")
+            # 요청 예외에는 주소·인증값이 들어갈 수 있다. 내부 한도 안내만 보관한다.
+            kind = type(e).__name__
+            quota = str(e)[:140] if isinstance(e, QuotaStop) else ""
+            ERRORS[key.split(":")[0]] = f"{time.strftime('%H:%M')} {quota or kind}"
+            FAILED[key] = (now, kind, quota)
             if len(FAILED) > 300: FAILED.clear()
             if not hit: raise
             MEM[key] = (now - ttl + min(60, ttl), hit[1])

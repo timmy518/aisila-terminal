@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1314 — 2026-12-14
+
+### Fixed
+
+- Stopped retaining raw upstream exception text in monitoring status and failed requests. Verified that internal quota messages and HTTP 503 survive retries.
+
 ## 0.1.1313 — 2026-12-14
 
 ### Changed

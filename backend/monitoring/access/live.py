@@ -17,9 +17,9 @@ def get_live(name: str, request: Request):
     try: return LIVE[name](q)
     except HTTPException: raise
     except Exception as e:
-        if isinstance(e, its_quota.QuotaStop) or str(e).startswith("QuotaStop: "):  # 한도로 멈춘 까닭은 그대로 보여 준다 (열쇠·주소가 없는 글)
-            text = str(e)[len("QuotaStop: "):] if str(e).startswith("QuotaStop: ") else str(e)
+        if isinstance(e, its_quota.QuotaStop):  # 한도로 멈춘 까닭은 그대로 보여 준다 (열쇠·주소가 없는 글)
+            text = str(e)
             ERRORS[name] = f"{time.strftime('%H:%M')} {text[:140]}"
             raise HTTPException(status_code=503, detail=f"{name}: {text}")
-        ERRORS[name] = f"{time.strftime('%H:%M')} {type(e).__name__}: {str(e)[:100]}"
+        ERRORS[name] = f"{time.strftime('%H:%M')} {type(e).__name__}"
         raise HTTPException(status_code=502, detail=f"{name}: 받지 못했습니다 ({type(e).__name__})")
