@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1008 — 2026-12-13
+
+### Changed
+
+- Moved Korean map quote caching to `kmap.quote_cache`. Tested membership changes and preserved fallback values across failed refreshes.
+
 ## 0.1.1007 — 2026-12-13
 
 ### Changed

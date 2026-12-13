@@ -161,3 +161,18 @@ class KmapHistoryTests(unittest.TestCase):
             send.return_value.json.return_value = {"A": {"timestamp": [None, 57000, 67000], "close": [1, 2, None]}}
             self.assertEqual(h.yahoo_daily(["A"]*21), {"A": [("1970-01-02", 2)]})
             self.assertEqual(send.call_count, 2)
+
+
+class KmapQuoteCacheTests(unittest.TestCase):
+    def test_quote_cache(self):
+        from kmap import quote_cache as c
+        from unittest.mock import patch, Mock
+        with patch.dict(c.ASKED, clear=True), patch.dict(c.HIST, key=(100, 8)), patch.dict(c.QUOTES, key=(100, 5)), \
+             patch.object(c.time, "time", return_value=120), patch("builtins.print"):
+            load = Mock(side_effect=RuntimeError())
+            self.assertEqual(c._cached(c.QUOTES, "key", 30, load), (100, 5))
+            load.assert_not_called()
+            c._fresh_if_changed("key", ["A"])
+            self.assertEqual(c._cached(c.QUOTES, "key", 30, load), (0, 5))
+            load.assert_called_once_with()
+            self.assertEqual(c.HIST["key"], (0, 8))
