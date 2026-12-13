@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.446 — 2026-12-13
+
+### Changed
+
+- Moved cash flow chart defaults to ui/cashflow/palette.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.445 — 2026-12-13
 
 ### Changed
