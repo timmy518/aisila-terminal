@@ -71,3 +71,15 @@ class WeatherKrQuotaPolicyTests(unittest.TestCase):
             self.assertLess(LAB[key],STOP[key])
             self.assertLess(STOP[key],LIMIT[key])
         self.assertLess(LAB["minute"],PER_MINUTE)
+
+
+class WeatherKrCountersTests(unittest.TestCase):
+    def test_counters(self):
+        from weather_kr import counters as m
+        from collections import deque
+        self.assertIsInstance(m.RECENT,deque)
+        self.assertIsNot(m.RECENT,m.RECENT_LAB)
+        with m.USE_LOCK:
+            self.assertIn("calls",m.USE)
+            self.assertIn("lab_bytes",m.USE)
+            self.assertIn("by",m.USE)

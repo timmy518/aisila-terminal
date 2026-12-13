@@ -20,7 +20,6 @@ import re
 import threading
 import time
 import xml.etree.ElementTree as ET
-from collections import deque
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -32,6 +31,7 @@ from weather_kr.errors import KmaError
 from weather_kr.hooks import attach, cached, conf
 from weather_kr.clock import KST, epoch, kst_now, today, utc_now, ymd
 from weather_kr.quota_policy import LAB, LIMIT, PER_MINUTE, STOP
+from weather_kr.counters import RECENT, RECENT_LAB, SAVED, USE, USE_LOCK
 
 router = APIRouter(prefix="/kma")
 HUB = "https://apihub.kma.go.kr"
@@ -41,10 +41,6 @@ HTTP = requests.Session()
 
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
 # ---------------------------------------------------------------- 1. 호출 예산
-USE = {"day": "", "calls": 0, "bytes": 0, "lab_calls": 0, "lab_bytes": 0, "by": {}, "refused": 0, "last_error": ""}
-USE_LOCK, RECENT, RECENT_LAB, SAVED = threading.Lock(), deque(), deque(), {"at": 0.0}
-
-
 def _roll():
     """날짜(한국 시각)가 바뀌었으면 계수기를 새로. 처음 불릴 때는 파일에 남은 오늘 치를 이어받는다"""
     day = today()

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1207 — 2026-12-14
+
+### Changed
+
+- Moved KMA usage counters to `weather_kr.counters`. Verified independent sliding windows and the common lock.
+
 ## 0.1.1206 — 2026-12-14
 
 ### Changed
