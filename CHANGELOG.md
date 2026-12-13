@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.312 — 2026-12-13
+
+### Changed
+
+- Moved Korean map status rendering to ui/terminal/heatmap/korean_status.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.311 — 2026-12-13
 
 ### Changed
