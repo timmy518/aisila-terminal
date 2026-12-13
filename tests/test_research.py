@@ -65,3 +65,17 @@ class ResearchYahooSessionTests(unittest.TestCase):
             session.get.return_value.text = "<html>"
             with self.assertRaises(RuntimeError):
                 y._yahoo_session(renew=True)
+
+
+class ResearchYahooTests(unittest.TestCase):
+    def test_yahoo(self):
+        from research import yahoo as y
+        from unittest.mock import Mock, patch
+        session, ok = Mock(), Mock(status_code=200)
+        ok.json.return_value = {"quoteSummary": {"result": [{"data": 7}]}}
+        session.get.side_effect = [Mock(status_code=401), ok, Mock(status_code=404)]
+        with patch.object(y, "_yahoo_session", return_value=(session, "example")) as acquire:
+            self.assertEqual(y.yahoo_summary("ABC", "price"), {"data": 7})
+            self.assertEqual([c.kwargs["renew"] for c in acquire.call_args_list], [False, True])
+            with self.assertRaises(RuntimeError):
+                y.yahoo_summary("NONE", "price")

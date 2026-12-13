@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.158 — 2026-12-13
+
+### Changed
+
+- Moved Yahoo research requests to `research.yahoo`. Checked a single renewal and missing ticker handling.
+
 ## 0.1.157 — 2026-12-13
 
 ### Changed
