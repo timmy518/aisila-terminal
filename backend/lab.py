@@ -3,13 +3,13 @@
 자료 하나의 이름은 "소스:코드"다. 예) yahoo:^KS11, fred:GS10, dbn:BIS/WS_CBPOL/M.KR, wb:KR/NY.GDP.MKTP.KD.ZG
 새 소스를 추가하려면 src_○○(code) 함수를 만들어 SOURCES에 넣는다. 함수는 series(...)가 만든 dict를 돌려주면 된다.
 자주 쓰는 자료의 목록은 lab_catalog.json에 있고 요청마다 다시 읽으므로, 목록에 항목을 더하는 것은 서버를 다시 켜지 않아도 된다."""
+from series_lab.symbol_search import symbol_rows
 from ui.static import asset_response
 import re
 
 import requests
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
-from series_lab.request import BROWSER
 from series_lab.providers import SOURCES
 from series_lab.catalog import catalog
 from series_lab.cache import load_series
@@ -35,12 +35,7 @@ def search(q: str = ""):
     q = q.strip()[:60]
     if len(q) < 2: return {"rows": []}
     rows = []
-    try:
-        res = requests.get("https://query2.finance.yahoo.com/v1/finance/search", params={"q": q, "quotesCount": 12, "newsCount": 0}, headers=BROWSER, timeout=10)
-        for item in res.json().get("quotes") or []:
-            if item.get("symbol"): rows.append({"key": f"yahoo:{item['symbol']}", "name": item.get("longname") or item.get("shortname") or item["symbol"],
-                                                "note": " · ".join(x for x in (item.get("quoteType"), item.get("exchDisp")) if x)})
-    except Exception: pass
+    rows.extend(symbol_rows(q))
     try:
         res = requests.get("https://api.db.nomics.world/v22/search", params={"q": q, "limit": 8}, timeout=10)
         for doc in (res.json().get("results") or {}).get("docs") or []:

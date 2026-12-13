@@ -169,3 +169,14 @@ class SeriesLabConcurrentTests(unittest.TestCase):
             self.assertEqual(len(c.CACHE),120)
             gc.collect()
             self.assertEqual(len(c.LOCKS),0)
+
+
+class SeriesLabSymbolSearchTests(unittest.TestCase):
+    def test_symbol_search(self):
+        from series_lab import symbol_search as s
+        from unittest.mock import patch
+        with patch.object(s.requests,"get") as get:
+            get.return_value.json.return_value = {"quotes":[{},{"symbol":"ABC","shortname":"X","exchDisp":"Y"}]}
+            self.assertEqual(s.symbol_rows("ABC"),[{"key":"yahoo:ABC","name":"X","note":"Y"}])
+            get.side_effect=OSError()
+            self.assertEqual(s.symbol_rows("ABC"),[])

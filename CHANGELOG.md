@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1073 — 2026-12-14
+
+### Changed
+
+- Moved lab symbol search to series_lab.symbol_search. Checked symbol filtering, label fallback and exchange names.
+
 ## 0.1.1072 — 2026-12-14
 
 ### Fixed
