@@ -418,3 +418,13 @@ class ResearchKrNewsTests(unittest.TestCase):
             get.return_value.json.return_value = [{"items": [entry, dict(entry, articleId="invalid"), dict(entry, datetime="")] }]
             row, = k.korean_news("111111.KS")
             self.assertEqual((row["title"], row["lang"]), ("A & B", "ko"))
+
+
+class ResearchNewsTests(unittest.TestCase):
+    def test_news(self):
+        from research import news as n
+        from unittest.mock import patch
+        with patch.object(n, "_rss_items", return_value=[{"title": "Same", "ts": 10, "src": "Test"}]), \
+             patch.object(n, "korean_news", return_value=["local"]):
+            self.assertEqual(n.load_stock_news("111111.KS"), ["local"])
+            self.assertEqual(len(n.load_stock_news("ABC")), 1)

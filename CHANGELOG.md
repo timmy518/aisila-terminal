@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.185 — 2026-12-13
+
+### Changed
+
+- Moved stock news aggregation to `research.news`. Checked cross-feed deduplication and domestic routing.
+
 ## 0.1.184 — 2026-12-13
 
 ### Changed

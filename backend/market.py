@@ -2,7 +2,6 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
-from research.kr_news import korean_news
 from research.ratings import router as research_ratings
 from translation.routes import router as translation_routes
 from social.routes import router as social_routes
@@ -51,30 +50,13 @@ from events.weekly import CALENDAR
 from events.supplement import _extra_status
 from events.refresh import CAL
 from events.service import calendar_data
-from news.scripts import RE_HANGUL, RE_OTHER_SCRIPT
+from news.scripts import RE_HANGUL
 from translation.claude import claude_tr
 from translation.engines import TR, _tr_configured, _tr_ready
 from translation.cache import TR_CACHE_MAX, _tr_cache
 from social.service import SOCIAL
 from news.sources.schedule import FAST, NORMAL, SLOW
-from news.sources.search import (
-    GN,
-    GN_AR,
-    GN_JA,
-    GN_KO,
-    GN_Q_CRYPTO,
-    GN_Q_KO_CRYPTO,
-    GN_Q_KO_FLASH,
-    GN_Q_KO_MARKET,
-    GN_Q_MARKET,
-    GN_Q_WORLD,
-    GN_RU,
-    GN_TAIL,
-    GN_ZH_CN,
-    GN_ZH_TW,
-    gn_search,
-)
-from news.sources.exceptions import GN_BLOCK
+from news.sources.search import GN_AR, GN_JA, GN_KO, GN_Q_CRYPTO, GN_Q_KO_CRYPTO, GN_Q_KO_FLASH, GN_Q_KO_MARKET, GN_Q_MARKET, GN_Q_WORLD, GN_RU, GN_ZH_CN, GN_ZH_TW, gn_search
 from news.catalog import FEEDS, include_local_sources
 from news.feed import FEED_STATE
 from news.service import NEWS, NEWS_SCOPE
@@ -92,11 +74,10 @@ from research.sec import SEC
 from research.filings import load_stock_filings
 from research.dart_filings import load_dart_filings
 from research.ownership import dart_ownership_changes
-from research.workers import STOCK_POOL, _safe
 from research.short_interest import load_stock_short
 from research.kr_short import _kr_short_ttl, load_kr_short
 from research.intraday import live_ttl, load_stock_intraday
-from research.rss import _rss_items
+from research.news import load_stock_news
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -211,22 +192,6 @@ def get_status():
 # 종목 하나의 시세·애널리스트·공매도·내부자·공시·뉴스·장중 거래량·옵션 체인. 화면이 종목을 열 때만 받고, 종목별로 잠깐씩 기억해 둔다.
 
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
-def load_stock_news(sym):
-    if RE_KR_TICKER.fullmatch(sym):
-        return korean_news(sym)
-    feeds = [(f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={quote(sym)}&region=US&lang=en-US", "Yahoo Finance"),
-             (f"{GN}/search?q={quote(sym + ' stock when:7d')}&{GN_TAIL}", None)]
-    items, seen = [], set()
-    for batch in STOCK_POOL.map(lambda feed: _safe(lambda: _rss_items(*feed), []), feeds):
-        for it in batch:
-            key = re.sub(r"\W+", "", it["title"]).lower()
-            if key in seen or (it["src"] in GN_BLOCK) or RE_OTHER_SCRIPT.search(it["title"]): continue
-            seen.add(key)
-            items.append({**it, "lang": "ko" if RE_HANGUL.search(it["title"]) else "en"})
-    if not items: raise RuntimeError("종목 뉴스 없음")
-    return sorted(items, key=lambda i: -i["ts"])[:40]
-
-
 SEARCH_CACHE = {}
 
 
