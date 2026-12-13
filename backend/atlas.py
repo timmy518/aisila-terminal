@@ -55,6 +55,7 @@ from monitoring.traffic.feeds import live_disaster_kr, live_hazmat_kr
 from monitoring.traffic.seoul_layer import live_seoul_acc
 from monitoring.cameras.korea import live_cams_kr
 from monitoring.cameras.windy import live_cams_windy
+from monitoring.weather.current import live_weather
 router = APIRouter(prefix="/atlas")
 register_datasets()
 from monitoring.paths import ASSET_DIR, SET_DIR
@@ -930,11 +931,6 @@ def live_person(q):
             except Exception: pass
         return out
     return cached(f"person:{ko}:{en}", 1200, make)
-
-
-def live_weather(q):
-    lat, lon = round(num(q.get("lat"), 37.5), 2), round(num(q.get("lon"), 127.0), 2)
-    return cached(f"weather:{lat}:{lon}", 900, lambda: fetch("https://api.open-meteo.com/v1/forecast", params={"latitude": lat, "longitude": lon, "current": "temperature_2m,wind_speed_10m,wind_direction_10m,weather_code,precipitation,cloud_cover"}).json().get("current") or {})
 
 
 def live_search(q):

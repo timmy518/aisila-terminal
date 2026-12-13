@@ -615,3 +615,14 @@ class MonitoringCamerasWindyTests(unittest.TestCase):
                 row, = w.live_cams_windy({"r": str(start)})["rows"]
                 self.assertEqual(row[:5], [20, 10, "", "img", "sample"])
                 self.assertTrue(request.call_args.kwargs["params"]["nearby"].endswith("," + str(end)))
+
+
+class MonitoringWeatherCurrentTests(unittest.TestCase):
+    def test_current(self):
+        from monitoring.weather import current as c
+        from unittest.mock import patch
+        with patch.object(c, "fetch") as request, patch.object(c, "cached", side_effect=lambda key, ttl, fn: fn()):
+            request.return_value.json.side_effect = [{"current": {"wind": 12}}, {}]
+            self.assertEqual(c.live_weather({"lat": "37.101", "lon": "127.208"}), {"wind": 12})
+            self.assertEqual(request.call_args.kwargs["params"]["longitude"], 127.21)
+            self.assertEqual(c.live_weather({}), {})

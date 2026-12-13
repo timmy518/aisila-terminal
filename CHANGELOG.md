@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.740 — 2026-12-13
+
+### Changed
+
+- Moved current conditions on the map to `monitoring.weather.current`. Verified coordinate rounding and missing conditions.
+
 ## 0.1.739 — 2026-12-13
 
 ### Changed
