@@ -595,3 +595,15 @@ class RegionalCryptoFlowsTests(unittest.TestCase):
             query.return_value.json.return_value = [{"date": i + 1, "tvl": (31 - i) * 1e9} for i in range(31)]
             row = flows.flow("test", "test", "test", lambda d: d["tvl"], "test")[0]
             self.assertEqual((row["dir"], row["spark"][-1], len(row["spark"])), (-1, 1, 11))
+
+
+class RegionalCryptoPerformanceTests(unittest.TestCase):
+    def test_performance(self):
+        from regional.crypto import performance as p
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(p, "get") as query:
+            query.return_value.json.return_value = [{"id": "bitcoin", "symbol": "btc", "price_change_percentage_7d_in_currency": 2.356}]
+            row = p.crypto_perf({})["rows"][0]
+            self.assertEqual(row["sym"], "BTC")
+            self.assertEqual(row["vals"], [None, 2.36, None, None])

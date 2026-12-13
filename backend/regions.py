@@ -53,8 +53,9 @@ from regional.china.indicators import cn_cards
 from regional.china.rates import cn_curve, cn_rate_rows
 from regional.europe.rates import eu_curve, eu_rate_rows
 from regional.europe.indicators import eu_cards
-from regional.crypto.symbols import COINS, GECKO, SECTORS
+from regional.crypto.symbols import GECKO, SECTORS
 from regional.crypto.summary import crypto_cards
+from regional.crypto.performance import crypto_perf
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -172,15 +173,6 @@ def crypto_gauge(ctx):
                 + f" (평균 {round(sum(p['score'] for p in parts) / len(parts))}). 소셜 반응과 검색량은 무료 자료가 없어 빠졌고, 계산 방식이 달라 공식 지수와 값이 어긋날 수 있습니다.")
     return {"kind": "gauge", "sub": "0에 가까울수록 공포 · 100에 가까울수록 탐욕", "groups": [{"name": "크립토", "source": "alternative.me (종합 점수)", **fg, "parts": parts, "foot": foot,
             "why": "세부 항목은 공개되지 않습니다 (변동성·거래량·소셜 반응·비트코인 점유율·검색량을 합쳐 만든 지수)"}]}
-
-
-def crypto_perf(ctx):
-    rows = memo("gecko_markets", 300, lambda: get(GECKO + "coins/markets?vs_currency=usd&ids=" + ",".join(c for c, _ in COINS) + "&per_page=50&page=1&sparkline=false&price_change_percentage=24h,7d,30d,1y", timeout=15).json())
-    by = {r["id"]: r for r in rows}
-    out = [{"name": name, "sym": (by[c].get("symbol") or "").upper(), "vals": [None if by[c].get(f"price_change_percentage_{k}_in_currency") is None else round(by[c][f"price_change_percentage_{k}_in_currency"], 2) for k in ("24h", "7d", "30d", "1y")]}
-           for c, name in COINS if c in by]
-    if not out: raise RuntimeError("코인 시세를 받지 못함")
-    return {"kind": "perf", "sub": "코인게코 · 달러 기준", "cols": ["1일", "7일", "30일", "1년"], "rows": out}
 
 
 def crypto_sectors(ctx):

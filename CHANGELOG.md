@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.674 — 2026-12-13
+
+### Changed
+
+- Moved digital asset performance to `regional.crypto.performance`. Checked missing periods and rounded changes.
+
 ## 0.1.673 — 2026-12-13
 
 ### Changed
