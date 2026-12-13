@@ -237,3 +237,15 @@ class KmapPollQuotesTests(unittest.TestCase):
             self.assertEqual(len(push.call_args.args[0]), 1)
             self.assertEqual(p.LIVE["last"]["A"][0], 1)
             self.assertEqual(p._rest_once(), [])
+
+
+class KmapPollLoopTests(unittest.TestCase):
+    def test_poll_loop(self):
+        from kmap import poll_loop as p
+        from unittest.mock import patch
+        with patch.dict(p.LIVE, polls=2, rows=3, thread=True, rest_syms=4), patch.object(p, "_viewing", side_effect=[True,False]), \
+             patch.object(p, "_kr_open", return_value=True), patch.object(p, "_receiving", return_value=True), \
+             patch.object(p.toss, "conf", return_value=True), patch.object(p, "_rest_once", return_value=[1,2]), patch.object(p.time, "sleep") as nap:
+            p._rest_loop()
+            nap.assert_called_once()
+            self.assertEqual([p.LIVE[k] for k in ("polls","rows","rest_syms","thread")], [3,5,0,None])

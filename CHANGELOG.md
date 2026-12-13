@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1014 — 2026-12-13
+
+### Changed
+
+- Moved the supplemental quote loop to `kmap.poll_loop`. Checked polling and shutdown when the last viewer leaves.
+
 ## 0.1.1013 — 2026-12-13
 
 ### Changed
