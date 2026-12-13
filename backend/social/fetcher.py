@@ -1,8 +1,8 @@
 """소셜 계정 조회."""
+from social.freshness import schedule_next
 from social.records import post_records
 from social.response import handled_response
 from social.request import request_posts
-import random
 import time
 
 from markets.http import SESSION
@@ -30,5 +30,4 @@ def _fetch_social(feed):
         state["next"], state["error"] = now + 300, (type(e).__name__ + ": " + str(e))[:200]
         return
     items = post_records(posts, name, url, lang, grp, now)
-    cond = {"If-None-Match": res.headers.get("ETag"), "If-Modified-Since": res.headers.get("Last-Modified")}
-    state.update(items=items, cond={k: v for k, v in cond.items() if v}, error=None, next=now + every * random.uniform(0.85, 1.15))
+    schedule_next(res, state, items, now, every)

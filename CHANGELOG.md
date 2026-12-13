@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1552 — 2026-12-14
+
+### Changed
+
+- Moved social refresh scheduling to social.freshness. Checked sparse conditional headers, success state and jittered polling intervals.
+
 ## 0.1.1551 — 2026-12-14
 
 ### Changed

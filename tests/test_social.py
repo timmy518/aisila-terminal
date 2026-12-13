@@ -363,3 +363,17 @@ class SocialRecordsTests(unittest.TestCase):
         posts=[("title"*100,url,ts),("@sample xx",url,ts),(url,url,ts),("old",url,"2024-01-01T00:00:00Z"),("bad","other",ts),("late",url,"2026-01-01T00:00:00Z")]
         row,=post_records(posts,"name",url,"en","sample",1735689600)
         self.assertEqual((len(row["title"]),row["plat"],row["ts"]),(400,"rss",1735689600))
+
+
+class SocialFreshnessTests(unittest.TestCase):
+    def test_freshness(self):
+        from social import freshness as m
+        from unittest.mock import patch,Mock
+        state={"error":"old"}
+        with patch.object(m.random,"uniform",return_value=1.1) as random:
+            m.schedule_next(Mock(headers={"ETag":"a"}),state,["test"],100,50)
+            self.assertEqual(state["cond"],{"If-None-Match":"a"})
+            self.assertEqual(state["items"],["test"])
+            self.assertIsNone(state["error"])
+            self.assertAlmostEqual(state["next"],155)
+            random.assert_called_once_with(0.85,1.15)
