@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.639 — 2026-12-13
+
+### Changed
+
+- Moved Korean macro indicators to `regional.korea.indicators`. Checked partial releases alongside inflation and export series.
+
 ## 0.1.638 — 2026-12-13
 
 ### Changed

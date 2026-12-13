@@ -158,3 +158,14 @@ class RegionalKoreaRatesTests(unittest.TestCase):
             self.assertEqual(len(rows), 9)
             self.assertEqual(rows[0]["value"], "1.50%")
             self.assertEqual(rows[-1]["value"], "0.00%p")
+
+
+class RegionalKoreaIndicatorsTests(unittest.TestCase):
+    def test_indicators(self):
+        from regional.korea import indicators as i
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        rows = [{"KEYSTAT_NAME": "한국은행 기준금리", "DATA_VALUE": "3.5", "CYCLE": "202502"}]
+        with patch.dict(MEMO, clear=True), patch.object(i, "ecos", return_value=rows), \
+             patch.object(i, "ecos_series", return_value=[("202402", 100), ("202502", 125)]):
+            self.assertEqual([v["value"] for v in i.kr_cards({})["items"]], ["3.50%", "25.0%", "+25.0%"])
