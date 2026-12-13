@@ -33,3 +33,17 @@ Thumbs.db
 /navcore.so
 !atlas_assets/
 !atlas_assets/**
+
+# Previous UI entries may remain on a mounted installation until its next restart.
+/terminal.html
+/index.html
+/lab.js
+/lab.css
+/lab_chart.js
+/lab_formula.js
+/lab_formula2.js
+/atlas_assets/atlas.js
+/atlas_assets/atlas.css
+/atlas_assets/atlas_alert.js
+/atlas_assets/atlas_kma.js
+/atlas_assets/atlas_quake.js

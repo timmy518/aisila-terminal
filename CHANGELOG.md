@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.617 — 2026-12-13
+
+### Changed
+
+- Exclude superseded UI files from image builds and isolated test copies. The existing installation can keep its old files until restart.
+
 ## 0.1.616 — 2026-12-13
 
 ### Added

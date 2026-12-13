@@ -1,5 +1,6 @@
 """Run with python -B tests/run.py. Only import app code in a disposable directory."""
 import os
+import json
 from pathlib import Path
 import shutil
 import socket
@@ -14,12 +15,15 @@ SOURCE = HERE.parent / "backend"
 
 
 def source_files():
+    replaced = set(json.loads((SOURCE / "ui/manifest.json").read_bytes()))
     for folder, dirs, files in os.walk(SOURCE):
         dirs[:] = [name for name in dirs if name not in {
             "vendor", "data", "__pycache__", "atlas_data", "@eaDir", ".git"
         }]
         for name in files:
-            yield Path(folder) / name
+            path = Path(folder) / name
+            if path.relative_to(SOURCE).as_posix() not in replaced:
+                yield path
     for item in ("jp_tsunami/areas.json", "jp_tsunami/areas_nied.json", "jp_quake/points.json"):
         yield SOURCE / "atlas_data" / item
 
