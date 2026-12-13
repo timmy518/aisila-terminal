@@ -994,3 +994,16 @@ class CoastalBuoysSnapshotTests(unittest.TestCase):
             clock.return_value=1359
             self.assertIs(m.dart_state(),second)
             self.assertEqual(station.call_count,2)
+
+
+class CoastalBuoysLayerTests(unittest.TestCase):
+    def test_layer(self):
+        from coastal.buoys import layer as m
+        from unittest.mock import patch
+        sample=dict(lon=140,lat=34,mode="event",id="1",name="sample",error="",h=100,dev=1,ts=500,since=300)
+        with patch.object(m,"dart_state",return_value=[sample]):
+            data=m.layer_dart({})
+            row,=data["rows"]
+            self.assertEqual(len(row),len(data["cols"]))
+            self.assertEqual(row[2],"감지")
+            self.assertEqual(row[-3:],[1,500,300])

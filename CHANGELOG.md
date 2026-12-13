@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1396 — 2026-12-14
+
+### Changed
+
+- Moved DART map markers to `coastal.buoys.layer`. Verified marker labels, deviation values and timestamp order.
+
 ## 0.1.1395 — 2026-12-14
 
 ### Changed
