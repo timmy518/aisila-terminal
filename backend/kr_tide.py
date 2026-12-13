@@ -16,49 +16,25 @@
   공식 쓰나미 정보)가 있을 때만 '쓰나미 의심 후보'(over). 근거가 없으면 '조위 이상'(anom) — 풍랑·부진동으로도 이만큼 커진다. 알림도 over 만 센다.
   관측소 80km 안 풍랑·강풍 특보는 표시만(기준은 그대로). 규칙과 값은 tsunami_gate.py.
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다)."""
-from coastal.korea.history import baseline_series
 from coastal.candidates import candidates
 from coastal.duration import trailing_minutes
-from coastal.calibration import calibrate
 from coastal.failures import problem
-import json
-import os
 import threading
 import time
 from datetime import datetime
 
 
 import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
-from coastal.paths import BASE_FILE, SETTINGS_FILE
+from coastal.paths import SETTINGS_FILE
 from coastal.policy import EVERY_S, FACTOR, RUN_MIN
 from coastal.smoothing import med3
 from coastal.residuals import residual
 from coastal.description import how
 from coastal.korea.stations import SHOW_ONLY, STATIONS
-from coastal.korea.clock import KST, kday
+from coastal.korea.clock import KST
 from coastal.korea.state import LOCK, STATE
 from coastal.korea.recent import series
-
-def baseline():
-    """관측소마다 p999 (지난 이틀) — 하루 한 번. 파일에 남겨 재시작 뒤에도 쓴다"""
-    b = STATE["base"]
-    if b is None:
-        try:
-            with open(BASE_FILE, encoding="utf-8") as f: b = json.load(f); STATE["base"] = b
-        except (OSError, ValueError): b = None
-    if b and b.get("day") == kday(): return b
-    out = {"day": kday(), "p999": {}, "how": "지난 이틀 1분 조위 · 3점 중앙값 · [t-105,t-15] 2차식 → 15분 어긋남 최대의 상위 0.1%"}
-    for code in STATIONS:
-        y = baseline_series(code)
-        value = calibrate(y, residual)
-        if value is not None:
-            out["p999"][code] = value
-    if out["p999"]:
-        os.makedirs(os.path.dirname(BASE_FILE), exist_ok=True)
-        with open(BASE_FILE, "w", encoding="utf-8") as f: json.dump(out, f, ensure_ascii=False, indent=1)
-        STATE["base"] = out
-    return out
-
+from coastal.korea.baseline import baseline
 
 def refresh():
     try:

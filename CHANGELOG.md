@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1345 — 2026-12-14
+
+### Changed
+
+- Moved Korean tide baseline persistence to `coastal.korea.baseline`. Verified saved baselines, same-day reuse and restart recovery in temporary storage.
+
 ## 0.1.1344 — 2026-12-14
 
 ### Changed

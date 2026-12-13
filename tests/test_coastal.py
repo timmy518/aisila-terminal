@@ -333,3 +333,19 @@ class CoastalKoreaHistoryTests(unittest.TestCase):
              patch.object(m,"fetch",side_effect=[[("b",2),("a",1)],[("b",3),("c",4)]]) as fetch:
             self.assertEqual(m.baseline_series("sample"),[1,3,4])
             self.assertEqual([c.args[1] for c in fetch.call_args_list],[2,1])
+
+
+class CoastalKoreaBaselineTests(unittest.TestCase):
+    def test_baseline(self):
+        from coastal.korea import baseline as m
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp,patch.object(m,"BASE_FILE",str(Path(tmp)/"test.json")),patch.object(m,"STATE",{"base":None}), \
+             patch.object(m,"STATIONS",{"sample":()}),patch.object(m,"kday",return_value="20250101"),patch.object(m,"calibrate",return_value=1.5), \
+             patch.object(m,"baseline_series",return_value=[1]) as source:
+            self.assertEqual(m.baseline()["p999"],{"sample":1.5})
+            self.assertEqual(m.baseline()["day"],"20250101")
+            m.STATE["base"]=None
+            self.assertEqual(m.baseline()["p999"]["sample"],1.5)
+            source.assert_called_once()
