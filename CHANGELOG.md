@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.927 — 2026-12-13
+
+### Changed
+
+- Extract scenario boundaries and break-even points. Verified interpolation across zero and bounds of the display range.
+
 ## 0.1.926 — 2026-12-13
 
 ### Changed

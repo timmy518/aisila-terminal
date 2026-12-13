@@ -17,11 +17,7 @@
         const d = opData, S = d.spot, legs = sim.legs.filter((l) => l.kind !== 'S');
         const end = setSimulationDay(d, legs);
         const {xs, atEnd, atDay} = simulationCurves(S, end);
-        // 손익분기·최대 손익은 더 넓은 범위에서 찾는다
-        const wide = []; for (let i = 0; i <= 600; i++) { const X = S * i * 0.005; wide.push([X, simPnl(X, end)]); }
-        const even = [];
-        for (let i = 1; i < wide.length; i++) if ((wide[i - 1][1] < 0) !== (wide[i][1] < 0)) even.push(wide[i - 1][0] + (wide[i][0] - wide[i - 1][0]) * (0 - wide[i - 1][1]) / (wide[i][1] - wide[i - 1][1]));
-        const slope = simPnl(S * 5, end) - simPnl(S * 4.9, end), values = wide.map((p) => p[1]), hi = Math.max(...values), lo = Math.min(...values);
+        const {even, slope, hi, lo} = simulationBounds(S, end);
         const cost = sim.legs.reduce((t, l) => t + l.q * (l.kind === 'S' ? 1 : 100) * simEntry(l), 0);
         // 수익 확률: 만기 주가가 로그정규분포(등가격 IV)를 따른다고 볼 때 손익이 0보다 클 확률
         const atm = legs.length ? optAtm(d.expiries[legs[0].exp], S) : null, iv = atm && atm.iv ? atm.iv : 0.3, T = Math.max(end, 0.5) / 365;
