@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.323 — 2026-12-13
+
+### Changed
+
+- Moved regional macro updates to ui/terminal/macro/region_updates.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.322 — 2026-12-13
 
 ### Changed
