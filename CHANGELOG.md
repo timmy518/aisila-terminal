@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.504 — 2026-12-13
+
+### Changed
+
+- Moved lab chart horizontal labels to ui/lab_chart/labels.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.503 — 2026-12-13
 
 ### Changed

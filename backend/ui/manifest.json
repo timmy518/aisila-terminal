@@ -238,6 +238,7 @@
     "lab_chart/viewport.js",
     "lab_chart/series.js",
     "lab_chart/ranges.js",
-    "lab_chart/draw.js"
+    "lab_chart/draw.js",
+    "lab_chart/labels.js"
   ]
 }
