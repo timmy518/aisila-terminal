@@ -54,3 +54,11 @@ class NewsKoreanTests(unittest.TestCase):
         self.assertEqual(_ko_default("", ["경제/기업"], "general"), "market")
         self.assertEqual(_ko_default("", ["정치"], "general"), "politics")
         self.assertEqual(_ko_default("", ["정치"], "crypto"), "crypto")
+
+
+class NewsCategoriesTests(unittest.TestCase):
+    def test_categories(self):
+        from news.categories import item_cat
+        self.assertEqual(item_cat("[사진] 결과", "", ["스포츠"], "ko", "general"), (None, False))
+        self.assertEqual(item_cat("Sample", "", [], "en", "general"), ("general", True))
+        self.assertEqual(item_cat("Sample", "", [], "fr", "general"), ("general", False))

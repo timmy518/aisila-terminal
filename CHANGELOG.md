@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.100 — 2026-12-13
+
+### Changed
+
+- Moved story visibility decisions to `news.categories`. Checked photo captions and language-specific visibility.
+
 ## 0.1.99 — 2026-12-13
 
 ### Changed
