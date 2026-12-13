@@ -139,6 +139,7 @@
     "terminal/options/state.js",
     "terminal/options/controller.js",
     "terminal/options/summary.js",
-    "terminal/options/strikes.js"
+    "terminal/options/strikes.js",
+    "terminal/options/volatility.js"
   ]
 }

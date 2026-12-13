@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.381 — 2026-12-13
+
+### Changed
+
+- Moved volatility skew and term structure to ui/terminal/options/volatility.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.380 — 2026-12-13
 
 ### Changed
