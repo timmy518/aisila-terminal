@@ -162,6 +162,7 @@
     "terminal/tape/korean_data.js",
     "terminal/tape/fallback.js",
     "terminal/tape/header.js",
+    "terminal/tape/ticker_stream.js",
     "terminal/tape/crypto.js",
     "terminal/perpetual/instruments.js",
     "terminal/perpetual/format.js",

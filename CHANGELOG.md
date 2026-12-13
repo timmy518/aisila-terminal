@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.953 — 2026-12-13
+
+### Changed
+
+- Extract crypto ticker connections. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.952 — 2026-12-13
 
 ### Changed
