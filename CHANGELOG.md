@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1054 — 2026-12-14
+
+### Changed
+
+- Moved the US quote fallback worker to `broker.us_loop`. Checked request expiry, live channel capacity and fallback quote injection.
+
 ## 0.1.1053 — 2026-12-14
 
 ### Changed

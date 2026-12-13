@@ -382,3 +382,22 @@ class BrokerStreamTests(unittest.TestCase):
                 self.assertEqual(s.TOKEN["value"],"" if code=="401" else "stub")
                 self.assertFalse(s.SUBS["kr"])
                 self.assertFalse(s.DECL["kr"])
+
+
+class BrokerUsLoopTests(unittest.TestCase):
+    def test_us_loop(self):
+        from broker import us_loop as u
+        from unittest.mock import patch, Mock
+        import yahoo_relay as relay
+        stop = Mock()
+        stop.is_set.side_effect = [False,True]
+        rows = [("B",10,4,100000)]
+        with patch.object(u, "WS_MAX",1), patch.object(u,"conf",return_value=True), patch.object(u.time,"time",return_value=100), \
+             patch.dict(relay.WANTED,{"ABC-A":99,"B":98,"OLD":20,"000001.KS":95},clear=True), patch.object(u,"sessions"), \
+             patch.object(u,"session_of",return_value="dayMarket"), patch.object(u,"usage",return_value=0), patch.object(u,"us_priority",side_effect=sorted), \
+             patch.dict(u.US_WANT),patch.dict(u.US,rest_at=0),patch.dict(u.STREAMS["us"],state="받는 중",subscribed=1), \
+             patch.object(u,"us_rest",return_value=rows) as query, patch.object(relay,"inject") as inject:
+            u.us_loop(stop)
+            self.assertEqual(u.US_WANT, {"codes":{"ABC.A":"ABC-A"},"at":100})
+            query.assert_called_once_with(["B"])
+            inject.assert_called_once_with(rows, "toss-day")
