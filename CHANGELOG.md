@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1113 — 2026-12-14
+
+### Changed
+
+- Moved translation usage reporting to `claude_translation.status`. Checked mode, rounding, paused status and an independent recent history list.
+
 ## 0.1.1112 — 2026-12-14
 
 ### Changed

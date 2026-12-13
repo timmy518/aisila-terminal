@@ -153,3 +153,15 @@ class ClaudeTranslationClientTests(unittest.TestCase):
                 self.assertIsNone(c._ask(c.HAIKU,"",["a"],"fixture"))
                 self.assertIsNone(c._ask(c.HAIKU,"",["a"],"fixture"))
                 self.assertEqual((count.call_count,c.U["refusals"]),(3,1))
+
+
+class ClaudeTranslationStatusTests(unittest.TestCase):
+    def test_status(self):
+        from claude_translation import status as s
+        from unittest.mock import patch
+        with patch.dict(s.U,loaded=True,usd=1.23456),patch.dict(s.MODE_NOW),patch.object(s,"RECENT",[{"kind":"example"}]):
+            result = s.status({"claude_mode":"haiku_only"})
+            self.assertTrue(result["mode"].startswith("haiku_only"))
+            self.assertTrue(result["stopped"])
+            self.assertEqual(result["month_usd"],1.2346)
+            self.assertIsNot(result["recent"],s.RECENT)
