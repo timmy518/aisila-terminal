@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1001 — 2026-12-13
+
+### Changed
+
+- Moved Korean sector membership assembly to `kmap.sector_source`. Tested sector sizes, membership and capitalization for unclassified stocks.
+
 ## 0.1.1000 — 2026-12-13
 
 ### Changed

@@ -39,3 +39,19 @@ class KmapTransportTests(unittest.TestCase):
         self.assertIsInstance(HTTP, requests.Session)
         self.assertTrue(HTTP.headers["User-Agent"].startswith("Mozilla/"))
         self.assertTrue(NAVER_RT)
+
+
+class KmapSectorSourceTests(unittest.TestCase):
+    def test_sector_source(self):
+        from kmap import sector_source as m
+        from unittest.mock import patch
+        with patch.dict(m.SECT), patch.object(m.toss, "get") as read:
+            read.side_effect = [
+                {"sectors": [{"sectorId": 1, "depth": 0, "name": "S"}]},
+                {"stocks": [{"symbol": "A", "marketCapitalization": "4"}]},
+                [{"symbol": "A"}, {"symbol": "B"}], [], [{"symbol": "B", "sharesOutstanding": 3}], [{"symbol": "B", "lastPrice": 5}],
+            ]
+            result = m.build_sectors()
+            self.assertEqual(result["members"]["A"]["d0"], ["1"])
+            self.assertEqual(result["sectors"]["1"]["cap"], 4)
+            self.assertEqual(result["extra_caps"], {"B": 15})
