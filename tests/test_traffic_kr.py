@@ -60,3 +60,14 @@ class TrafficKrSettingsTests(unittest.TestCase):
             settings.return_value={"its_month_limit":99999999,"its_month_seed":{"month":"2025-01","trafficInfo":40}}
             self.assertEqual(m.limit(),m.DEFAULT_LIMIT)
             self.assertEqual(m.seed()["trafficInfo"],40)
+
+
+class TrafficKrTotalsTests(unittest.TestCase):
+    def test_totals(self):
+        from traffic_kr import totals as m
+        from unittest.mock import patch
+        with patch.object(m,"seed",return_value={"at":"2025-01-02 11:15","a":30}), \
+             patch.object(m,"USE",{"api":{"a":20,"b":5},"api_h":{"010210":{"a":15},"010211":{"a":4},"010212":{"a":1}}}):
+            self.assertEqual(m.used("a"),35)
+            self.assertEqual(m.used("b"),5)
+            self.assertEqual(m.used("other"),0)

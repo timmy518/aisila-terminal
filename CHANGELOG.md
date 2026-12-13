@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1292 — 2026-12-14
+
+### Changed
+
+- Moved traffic API monthly totals to `traffic_kr.totals`. Verified that manually entered totals include only subsequent hourly buckets.
+
 ## 0.1.1291 — 2026-12-14
 
 ### Changed
