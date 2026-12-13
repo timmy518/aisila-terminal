@@ -470,3 +470,12 @@ class SeismicMonitorStatusRouteTests(unittest.TestCase):
         self.assertEqual([r.path for r in jp_quake.router.routes],["/jp/quake/"+p for p in ["now","points","img/{kind}/{t}","static/{name}","status"]])
         with patch.object(m,"status",return_value={"synced":True}):
             self.assertEqual(m.get_status(),{"synced":True})
+
+
+class SeismicMonitorIntensityTests(unittest.TestCase):
+    def test_intensity(self):
+        if not _monitor_code(self, "intensity"):
+            return
+        from seismic.monitor.intensity import rt_class
+        values=[0.49,0.5,1.5,2.5,3.5,4.5,5,5.5,6,6.5]
+        self.assertEqual(list(map(rt_class,values)),["0","1","2","3","4","5약","5강","6약","6강","7"])

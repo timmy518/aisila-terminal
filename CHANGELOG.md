@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1430 — 2026-12-14
+
+### Changed
+
+- Moved instrumental intensity classes to `seismic.monitor.intensity`. Checked intensity labels and the split levels for five and six.
+
 ## 0.1.1429 — 2026-12-14
 
 ### Changed

@@ -24,6 +24,7 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.stations import PTS
 # from seismic.monitor.frames import shake_at
+# from seismic.monitor.intensity import rt_class
 
 # router = APIRouter(prefix="/jp/quake")
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
@@ -38,11 +39,6 @@ LAYERS = {"jp_jma": layer_jma}
 # # ---------------------------------------------------------------- 관제 탭 일본 레이어 '지진' 묶음 (2026-10-26 사용자 "레이어로도 되게끔 기능을 복사")
 # # 지진 창과 같은 값을 레이어 목록의 레이어로도 낸다 — atlas.py 의 LIVE 에 붙는다 (live/jp_shake · live/jp_eew · live/jp_jma). 지진 창은 그대로 둔다.
 # VP, VS = 6.0, 3.5  # km/초. P파·S파 원의 어림 속도 (지진 창과 같다)
-# def rt_class(v):
-#     """실시간 진도 → 진도 계급 (지진 창의 rtClass 와 같다)"""
-#     return "0" if v < 0.5 else "1" if v < 1.5 else "2" if v < 2.5 else "3" if v < 3.5 else "4" if v < 4.5 else "5약" if v < 5.0 else "5강" if v < 5.5 else "6약" if v < 6.0 else "6강" if v < 6.5 else "7"
-
-
 # def layer_shake(q):
 #     """레이어 '실시간 진도' — 진도 1 이상(실시간 진도 0.5 이상)과 오르는 중인 관측점"""
 #     cols = ["lon", "lat", "v", "shindo", "name", "pref", "code", "rising"]
