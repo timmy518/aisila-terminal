@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.626 — 2026-12-13
+
+### Changed
+
+- Moved regional display formats to `regional.formats`. Tested signed values, scale and quarter, week, month and day labels.
+
 ## 0.1.625 — 2026-12-13
 
 ### Changed

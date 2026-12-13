@@ -28,3 +28,13 @@ class RegionalMemoTests(unittest.TestCase):
             self.assertEqual(m.memo("sample", 10, load), 7)
             with self.assertRaises(RuntimeError):
                 m.memo("other", 10, load)
+
+
+class RegionalFormatsTests(unittest.TestCase):
+    def test_formats(self):
+        from regional.formats import sign, cls, usd, period
+        self.assertEqual([cls(n) for n in (-1, 0, 1)], ["down", "flat", "up"])
+        self.assertEqual(sign(3.2, 1, "%"), "+3.2%")
+        self.assertEqual(usd(-1e12), "-1.00조 달러")
+        self.assertEqual([period(v) for v in ("2025-Q1", "2025W02", "202503", "2025-03-10", "20250310")],
+                         ["25년 1분기", "25년 2주", "25년 3월", "3/10", "3/10"])
