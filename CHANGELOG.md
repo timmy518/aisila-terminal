@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.685 — 2026-12-13
+
+### Changed
+
+- Moved digital asset derivatives panels to `regional.crypto.derivatives`. Checked partial availability across two contracts and several indicators.
+
 ## 0.1.684 — 2026-12-13
 
 ### Changed

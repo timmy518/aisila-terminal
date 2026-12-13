@@ -713,3 +713,20 @@ class RegionalCryptoGaugeTests(unittest.TestCase):
              patch.object(g, "crypto_sentiment", side_effect=RuntimeError), patch("builtins.print"):
             row = g.crypto_gauge({})["groups"][0]
             self.assertEqual((row["score"], row["parts"], row["foot"]), (38, [], ""))
+
+
+class RegionalCryptoDerivativesTests(unittest.TestCase):
+    def test_derivatives(self):
+        from regional.crypto.derivatives import crypto_deriv
+        from regional.memo import MEMO
+        from regional.http import HTTP
+        from unittest.mock import Mock, patch
+        def answer(url, **kw):
+            if "premiumIndex" not in url:
+                raise ValueError()
+            response = Mock()
+            response.json.return_value = {"lastFundingRate": "0.0001"}
+            return response
+        with patch.dict(MEMO, clear=True), patch.object(HTTP, "get", side_effect=answer), patch("builtins.print"):
+            rows = crypto_deriv({})["rows"]
+            self.assertEqual([r["value"] for r in rows], ["0.0100%", "0.0100%"])
