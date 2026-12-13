@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.47 — 2026-12-13
+
+### Changed
+
+- Moved sector returns to `markets.sectors`. Checked partial history and missing quotes.
+
 ## 0.1.46 — 2026-12-13
 
 ### Changed

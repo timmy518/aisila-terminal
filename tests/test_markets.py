@@ -101,3 +101,15 @@ class MarketsQuotesTests(unittest.TestCase):
             for loader in (quotes.load_daily, quotes.load_weekly):
                 self.assertEqual(loader()["A"], [1, 2])
             self.assertEqual([c.args[1:] for c in fetcher.call_args_list], [("1d", "5m"), ("3mo", "1d"), ("1y", "1wk")])
+
+
+class MarketsSectorsTests(unittest.TestCase):
+    def test_sectors(self):
+        from markets import sectors
+        from unittest.mock import patch
+        with patch.object(sectors, "yahoo_spark", return_value={"XLK": {"close": [100, None, 115]}}) as quotes:
+            row, = sectors.load_sectors()
+            self.assertEqual((row["d1"], row["d5"], row["d20"]), (15, None, None))
+            quotes.return_value = {}
+            with self.assertRaises(RuntimeError):
+                sectors.load_sectors()
