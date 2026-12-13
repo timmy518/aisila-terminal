@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1273 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami message requests to `weather_kr.tsunami.delivery`. Checked the query interval and maximum response size with an offline transport.
+
 ## 0.1.1272 — 2026-12-14
 
 ### Changed

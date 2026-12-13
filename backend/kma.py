@@ -18,13 +18,12 @@ from weather_kr.catalog_route import router as weather_kr_catalog_route
 from weather_kr.usage_route import router as weather_kr_usage_route
 import threading
 import time
-from datetime import datetime, timedelta
 
 from fastapi import APIRouter
 
 from weather_kr.errors import KmaError
 from weather_kr.hooks import attach, conf
-from weather_kr.clock import KST, kst_now, ymd
+from weather_kr.clock import kst_now, ymd
 from weather_kr.usage import usage
 from weather_kr.transport import T01
 from weather_kr.tables import table
@@ -59,21 +58,14 @@ from weather_kr.sources.events import make_eqk, make_lgt
 from weather_kr.sources.aviation import make_amdar, make_amos
 from weather_kr.sources.upper import make_upper, make_wpf
 from weather_kr.typhoon_layers import live_typ, live_typ_track
-from weather_kr.tsunami.policy import (
-    TSU_EVERY,
-    TSU_LATEST,
-    TSU_MSG,
-    TSU_MSG_EVERY,
-    TSU_MSG_GAP,
-    TSU_WINDOW_S,
-)
+from weather_kr.tsunami.policy import TSU_EVERY, TSU_LATEST, TSU_MSG_EVERY, TSU_MSG_GAP, TSU_WINDOW_S
 from weather_kr.tsunami.state import TSU, TSU_LOCK
 from weather_kr.tsunami.clean import tsu_fail
 from weather_kr.tsunami.times import tsu_current, tsu_when
 from weather_kr.tsunami.bulletins import parse_tsunami
 from weather_kr.tsunami.levels import TSU_CAT, TSU_KO, tsu_level
 from weather_kr.tsunami.coast import tsu_places
-from weather_kr.tsunami.messages import parse_tsunami_msgs
+from weather_kr.tsunami.delivery import tsunami_messages
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -101,13 +93,6 @@ router.include_router(weather_kr_item_route)
 TSU_BOX = (117.0, 28.0, 139.5, 43.5)  # 대한민국 탭 지도가 갈 수 있는 범위(atlas.js REGIONS) — 진앙이 이 밖이면 자동 확대·알림 자리로 쓰지 않는다
 TSU_COAST = (128.3, 34.4, 131.0, 38.7)  # 경보·주의보인데 해안 구역을 못 찾았을 때 볼 곳 — 한국 동해안·남동 해안 (알림 띠 자동 확대의 바탕 범위와 같다)
 TSU_COLS = ["lon", "lat", "name", "b", "kind", "what", "area", "msg", "loc", "mag", "eq", "ts", "text", "state"]
-
-
-def tsunami_messages():
-    """통보문 (어제·오늘 발표 — 오늘 기준 3일 전까지만 물을 수 있어 넉넉하다). 24시간 안의 발표가 있을 때만 부른다"""
-    now = datetime.now(KST)
-    params = {"pageNo": "1", "numOfRows": "30", "dataType": "JSON", "fromTmFc": (now - timedelta(days=1)).strftime("%Y%m%d"), "toTmFc": now.strftime("%Y%m%d")}
-    return parse_tsunami_msgs(hub_text(TSU_MSG, params, "tsunami_msg", cap=2_000_000))
 
 
 def tsu_hold(recs):

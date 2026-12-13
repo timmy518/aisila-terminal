@@ -866,3 +866,16 @@ class WeatherKrTsunamiMessagesTests(unittest.TestCase):
         for text in ('{"response":{"header":{"resultCode":"99"}}}',"bad"):
             with self.assertRaises(m.KmaError):
                 m.parse_tsunami_msgs(text)
+
+
+class WeatherKrTsunamiDeliveryTests(unittest.TestCase):
+    def test_delivery(self):
+        from weather_kr.tsunami import delivery as m
+        from datetime import datetime
+        from unittest.mock import patch
+        with patch.object(m,"hub_text",return_value="{}") as send:
+            self.assertEqual(m.tsunami_messages(),[])
+            query=send.call_args.args[1]
+            start,end=(datetime.strptime(query[key],"%Y%m%d") for key in ("fromTmFc","toTmFc"))
+            self.assertEqual((end-start).days,1)
+            self.assertEqual(send.call_args.kwargs["cap"],2000000)
