@@ -225,6 +225,7 @@
     "terminal/research/header.js",
     "terminal/research/chart.js",
     "terminal/research/targets.js",
+    "terminal/research/rating_controls.js",
     "terminal/research/ratings.js",
     "terminal/research/option_overview.js",
     "terminal/research/profile.js",
