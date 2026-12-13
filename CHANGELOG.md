@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.212 — 2026-12-13
+
+### Changed
+
+- Moved research provider diagnostics to research.status. Checked provider cooldowns and credential presence flags.
+
 ## 0.1.211 — 2026-12-13
 
 ### Changed

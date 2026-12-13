@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from research.status import research_status
 from streaming.status import stream_status
 from translation.status import translation_status
 from events.status import calendar_status
@@ -53,9 +54,6 @@ from news.catalog import FEEDS, include_local_sources
 from news.feed import FEED_STATE
 from news.service import NEWS, NEWS_SCOPE
 from translation.continuous import _translate_always
-from research.tipranks import TIPRANKS, tipranks_key
-from research.tipranks_site import TR_SITE
-from research.sec import SEC
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -127,10 +125,7 @@ def get_status():
     from market_jobs import backup
     status["뉴스백업"] = {k: (round(v, 1) if isinstance(v, float) else v) for k, v in backup.STATE.items()} if backup else "게시본에서 원문 수집 중지"  # 국내 뉴스 백업 (news_backup.py). today 뒤의 수는 오늘 치
     status.update(stream_status(now))
-    status["TipRanks"] = {"site_last_ok_sec": round(now - TR_SITE["ok"]) if TR_SITE["ok"] else None, "site_resting": TR_SITE["skip"] > now, "site_error": TR_SITE["error"],
-                          "key_set": bool(tipranks_key()), "cached_symbols": len(TIPRANKS["cache"]), "usage": TIPRANKS["usage"], "error": TIPRANKS["error"]}
-    status["SEC"] = {"contact_set": secret_vault.has_secret("sec_contact"), "last_ok_sec": round(now - SEC["ok"]) if SEC["ok"] else None,
-                     "resting_min": max(0, round((SEC["skip"] - now) / 60)), "refused": SEC["fails"], "error": SEC["error"]}  # 공시 직접 조회. 연락처가 없거나 실패하면 나스닥 경유
+    status.update(research_status(now))
     status["보안볼트"] = secret_vault.status()
     status["피드"] = {"total": len(FEEDS), "with_items": sum(1 for s in FEED_STATE.values() if s["items"]),
                     "filtered_out": sum(s.get("dropped", 0) for s in FEED_STATE.values()),  # 지금 피드에 있는 기사 중 아예 버린 수 (안내·홍보·외국어판)

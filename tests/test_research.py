@@ -499,3 +499,17 @@ class ResearchHeadlinesTests(unittest.TestCase):
             self.assertEqual(data["items"][0]["ko"], "번역")
             self.assertNotIn("ko", items[0])
             tr.assert_called_once_with(["title"])
+
+
+class ResearchStatusTests(unittest.TestCase):
+    def test_status(self):
+        from research import status as s
+        from unittest.mock import patch
+        with patch.dict(s.TR_SITE, skip=1001, ok=950), patch.dict(s.SEC, skip=1120, ok=0, fails=3), \
+             patch.object(s, "tipranks_key", return_value="sample"), patch.object(s.secret_vault, "has_secret", return_value=False):
+            data = s.research_status(1000)
+            self.assertTrue(data["TipRanks"]["site_resting"])
+            self.assertTrue(data["TipRanks"]["key_set"])
+            self.assertNotIn("sample", str(data))
+            self.assertEqual(data["SEC"]["resting_min"], 2)
+            self.assertIsNone(data["SEC"]["last_ok_sec"])
