@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.487 — 2026-12-13
+
+### Changed
+
+- Moved the lab formula sidebar to ui/lab/sidebar.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.486 — 2026-12-13
 
 ### Changed
