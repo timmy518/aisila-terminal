@@ -37,3 +37,17 @@ class VaultStorePathsTests(unittest.TestCase):
         with patch.dict(p.os.environ,AISILA_MASTER_KEY_FILE="",AISILA_VAULT_FILE="",TERMINAL_DATA_DIR=""),patch.object(p.os.path,"isfile",return_value=True):
             self.assertEqual(v.master_key_path(),p.CONTAINER_MASTER_PATH)
             self.assertEqual(Path(v.vault_path()),Path(p.BASE)/"data"/"secrets.enc.json")
+
+
+class VaultStoreCacheTests(unittest.TestCase):
+    def test_cache(self):
+        import secret_vault as v
+        from vault_store import cache as c
+        from unittest.mock import patch
+        with patch.dict(c._KEY_CACHE,key=object()), patch.dict(c._VAULT_CACHE,doc={"v":1}):
+            self.assertIs(v.clear_cache,c.clear_cache)
+            with c._LOCK:
+                v.clear_cache()
+            self.assertIsNone(c._KEY_CACHE["key"])
+            self.assertIsNone(c._VAULT_CACHE["doc"])
+            self.assertIsNone(c._VAULT_CACHE["stamp"])

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.415 — 2026-12-13
+
+### Changed
+
+- Moved vault caches and locking to `vault_store.cache`. Checked cache invalidation under the shared reentrant lock.
+
 ## 0.1.414 — 2026-12-13
 
 ### Changed
