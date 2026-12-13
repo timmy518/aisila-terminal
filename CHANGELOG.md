@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1411 — 2026-12-14
+
+### Changed
+
+- Moved local station distances to `seismic.monitor.distance`. Checked identical coordinates, latitude offsets and symmetry.
+
 ## 0.1.1410 — 2026-12-14
 
 ### Changed

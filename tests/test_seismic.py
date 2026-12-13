@@ -191,3 +191,14 @@ class SeismicMonitorPicturesTests(unittest.TestCase):
             self.assertEqual(get.call_count,2)
             self.assertEqual(len(m.PICS),122)
             self.assertNotIn(("rt","00000000000000"),m.PICS)
+
+
+class SeismicMonitorDistanceTests(unittest.TestCase):
+    def test_distance(self):
+        if not _monitor_code(self, "distance"):
+            return
+        from seismic.monitor.distance import km
+        a,b=(35,138),(36,139)
+        self.assertEqual(km(a,a),0)
+        self.assertAlmostEqual(km(a,(36,138)),111.32)
+        self.assertAlmostEqual(km(a,b),km(b,a))

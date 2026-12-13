@@ -27,6 +27,7 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.clock import CLOCK, now_t
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.pictures import IMG, picture
+# from seismic.monitor.distance import km
 
 # router = APIRouter(prefix="/jp/quake")
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
@@ -44,11 +45,6 @@ LAYERS = {"jp_jma": layer_jma}
 
 
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
-# def km(a, b):  # (위도, 경도) 둘 사이 거리 km (가까운 거리용 어림)
-#     k = math.cos(math.radians((a[0] + b[0]) / 2))
-#     return math.hypot((a[0] - b[0]) * 111.32, (a[1] - b[1]) * 111.32 * k)
-
-
 # def points():
 #     """관측점 목록과 NEAR_KM 안 이웃 (처음 한 번 읽는다)"""
 #     if PTS["list"] is None and not PTS["error"]:
