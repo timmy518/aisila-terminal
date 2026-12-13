@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.379 — 2026-12-13
+
+### Changed
+
+- Moved option summaries and expiry tables to ui/terminal/options/summary.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.378 — 2026-12-13
 
 ### Changed

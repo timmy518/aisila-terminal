@@ -137,6 +137,7 @@
     "terminal/options/exposure.js",
     "terminal/options/labels.js",
     "terminal/options/state.js",
-    "terminal/options/controller.js"
+    "terminal/options/controller.js",
+    "terminal/options/summary.js"
   ]
 }
