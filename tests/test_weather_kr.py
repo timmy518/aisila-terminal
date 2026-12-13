@@ -837,3 +837,11 @@ class WeatherKrTsunamiBulletinsTests(unittest.TestCase):
         self.assertTrue(records[1]["local"])
         self.assertEqual(m.parse_tsunami("<info>등록된 내용이 없습니다.</info>"),([],"등록된 내용이 없습니다."))
         self.assertEqual(m.parse_tsunami(other.replace("시험","A & B"))[0][0]["msg"],"A & B")
+
+
+class WeatherKrTsunamiLevelsTests(unittest.TestCase):
+    def test_levels(self):
+        from weather_kr.tsunami import levels as m
+        for record,level in [({"warn":"a","adv":"b"},3),({"adv":"a","warn_off":"b"},2),({"msg":"경보 해제"},0),({"msg":"정보"},1)]:
+            self.assertEqual(m.tsu_level(record),level)
+            self.assertIn(level,m.TSU_KO)

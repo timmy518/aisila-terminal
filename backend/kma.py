@@ -73,6 +73,7 @@ from weather_kr.tsunami.state import TSU, TSU_LOCK
 from weather_kr.tsunami.clean import tsu_clean, tsu_fail
 from weather_kr.tsunami.times import tsu_current, tsu_epoch, tsu_when
 from weather_kr.tsunami.bulletins import parse_tsunami
+from weather_kr.tsunami.levels import TSU_CAT, TSU_KO, tsu_level
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -97,8 +98,6 @@ router.include_router(weather_kr_catalog_route)
 router.include_router(weather_kr_item_route)
 
 # ---------------------------------------------------------------- 6. 지진해일 특보·정보 (기상청 공식 발표)
-TSU_KO = {3: "지진해일경보", 2: "지진해일주의보", 1: "지진해일정보", 0: "지진해일특보 해제"}  # 단계 → 이름 (레이어 색·사건 목록 이름표가 이 이름을 쓴다)
-TSU_CAT = (("warn", 3, "경보"), ("adv", 2, "주의보"), ("warn_off", 0, "경보 해제"), ("adv_off", 0, "주의보 해제"))  # 지역 칸 → (단계, 표지 글)
 TSU_BOX = (117.0, 28.0, 139.5, 43.5)  # 대한민국 탭 지도가 갈 수 있는 범위(atlas.js REGIONS) — 진앙이 이 밖이면 자동 확대·알림 자리로 쓰지 않는다
 TSU_COAST = (128.3, 34.4, 131.0, 38.7)  # 경보·주의보인데 해안 구역을 못 찾았을 때 볼 곳 — 한국 동해안·남동 해안 (알림 띠 자동 확대의 바탕 범위와 같다)
 # 특보는 해안 구역 이름으로 나온다 → 구역 이름의 낱말로 그 해안의 대략 자리에 찍는다(기상청이 경계를 주지 않는다 — 기상특보 레이어와 같은 방식).
@@ -113,17 +112,6 @@ TSU_ZONES = [
     (("충남북부",), 126.30, 36.80), (("충남남부",), 126.50, 36.25), (("전북북부",), 126.62, 35.95), (("전북남부",), 126.48, 35.55), (("인천", "경기"), 126.55, 37.38),
     (("강원",), 128.95, 37.78), (("경북",), 129.43, 36.40), (("경남",), 128.40, 34.86), (("전남",), 126.90, 34.55), (("전북",), 126.55, 35.75), (("충남",), 126.35, 36.55), (("제주",), 126.53, 33.38)]
 TSU_COLS = ["lon", "lat", "name", "b", "kind", "what", "area", "msg", "loc", "mag", "eq", "ts", "text", "state"]
-
-
-def tsu_level(r):
-    """기록 → 단계: 3 경보 · 2 주의보 · 1 정보 · 0 해제. 경보·주의보 지역 칸을 먼저 보고, 비었으면 해제 지역 칸·정보 종류 이름으로"""
-    if r.get("warn"): return 3
-    if r.get("adv"): return 2
-    msg = r.get("msg") or ""
-    if "해제" in msg or r.get("warn_off") or r.get("adv_off"): return 0
-    if "경보" in msg: return 3
-    if "주의보" in msg: return 2
-    return 1
 
 
 def tsu_places(text):

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1270 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami bulletin classification to `weather_kr.tsunami.levels`. Checked existing precedence across area warnings, advisories, cancellations and reports.
+
 ## 0.1.1269 — 2026-12-14
 
 ### Changed
