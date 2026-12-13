@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.10 — 2026-12-13
+
+### Changed
+
+- Moved chain enrichment and 30-day IV to `options.enrichment`. Compared 192 chain inputs and checked zero values and empty expiries.
+
 ## 0.1.9 — 2026-12-13
 
 ### Changed

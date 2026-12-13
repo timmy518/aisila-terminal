@@ -46,3 +46,14 @@ class ContractTests(unittest.TestCase):
         expected = ("SPXW", "2027-01-15", "P", 4500.125)
         self.assertEqual(_opt_parse_occ_symbol("O:SPXW  270115P04500125"), expected)
         self.assertIsNone(_opt_parse_occ_symbol("SPXW270115#04500125"))
+
+
+class EnrichmentTests(unittest.TestCase):
+    def test_preserve_observed_values(self):
+        from options.enrichment import _opt_fill, _opt_iv30
+
+        key = ("X", "2026-12-18", "C", 100)
+        row = [100, 1, 2, 1, 2, 0, .25, .4, 0, 0, 0]
+        self.assertEqual(_opt_fill({key: row}, {key: 40}, 100, 0), {"oi": 0, "iv": 0, "greeks": 0})
+        self.assertEqual(row[5:], [0, .25, .4, 0, 0, 0])
+        self.assertIsNone(_opt_iv30([], 100, 0))

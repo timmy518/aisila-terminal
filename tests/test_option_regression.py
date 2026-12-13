@@ -6,8 +6,7 @@ import itertools
 import json
 import unittest
 
-import market
-from options import contracts, pricing, sessions
+from options import contracts, enrichment, pricing, sessions
 
 
 def samples():
@@ -24,8 +23,8 @@ def samples():
         key=('TEST',exp,k,100)
         rows={key:[100,bid,6,5,9,oi,iv,None,gamma,None,None]}
         when=dt.datetime(2026,11,17,16,tzinfo=dt.timezone.utc).timestamp()
-        stats=market._opt_fill(rows,{key:42},spot,when)
-        interpolation=market._opt_iv30([dict(date=exp,calls=list(rows.values()),puts=list(rows.values()))],spot,when)
+        stats=enrichment._opt_fill(rows,{key:42},spot,when)
+        interpolation=enrichment._opt_iv30([dict(date=exp,calls=list(rows.values()),puts=list(rows.values()))],spot,when)
         cases['chain'].append((stats,rows,interpolation))
     return cases
 
