@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.641 — 2026-12-13
+
+### Changed
+
+- Moved Korean market breadth and flows to `regional.korea.flows`. Checked the breadth count and signed flow values.
+
 ## 0.1.640 — 2026-12-13
 
 ### Changed

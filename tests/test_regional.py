@@ -182,3 +182,16 @@ class RegionalKoreaNaverTests(unittest.TestCase):
             self.assertEqual(n.naver_rt("index", ["A"])["A"]["n"], 1)
             self.assertEqual(n.naver_fx(), {"price": 1300, "ratio": -0.2, "at": "12:34:56"})
             self.assertEqual(n.naver("test"), {"value": 3})
+
+
+class RegionalKoreaFlowsTests(unittest.TestCase):
+    def test_flows(self):
+        from regional.korea import flows as f
+        from unittest.mock import patch
+        quote = {"upDownStockInfo": {"riseCount": "1,002", "fallCount": "100"},
+                 "dealTrendInfo": {"foreignValue": "+1,000", "institutionalValue": "-4", "bizdate": "20250131"}}
+        with patch.object(f, "naver", return_value=quote):
+            panel = f.kr_flow({})
+            self.assertEqual(len(panel["rows"]), 6)
+            self.assertEqual([r["cls"] for r in panel["rows"][:3]], ["up", "up", "down"])
+            self.assertIn("1/31", panel["sub"])
