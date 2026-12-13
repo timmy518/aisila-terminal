@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.711 — 2026-12-13
+
+### Changed
+
+- Moved map resource entries to `monitoring.datasets.resources`. Verified deduplication across multiple queries.
+
 ## 0.1.710 — 2026-12-13
 
 ### Changed

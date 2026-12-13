@@ -243,3 +243,13 @@ class MonitoringDatasetsInstitutionsTests(unittest.TestCase):
         with patch.object(i, "GOV_KINDS", [("sample", "test")]), patch.object(i, "sparql", return_value=[item, {}, item]), \
              patch.object(i.time, "sleep"):
             self.assertEqual(i.build_gov()["rows"], [[0, 0, "Example", "test", "", "sample"]])
+
+
+class MonitoringDatasetsResourcesTests(unittest.TestCase):
+    def test_resources(self):
+        from monitoring.datasets import resources as r
+        from unittest.mock import patch
+        item = {"x": "test/sample", "en": "Example", "coord": "Point(0 0)"}
+        with patch.object(r, "RES_KINDS", [("sample", "test")]), patch.object(r, "sparql", return_value=[item, item]), \
+             patch("time.sleep"):
+            self.assertEqual(len(r.build_resources()["rows"]), 1)

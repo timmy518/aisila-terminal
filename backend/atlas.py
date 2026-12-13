@@ -56,8 +56,9 @@ from monitoring.datasets.airports import build_airports
 from monitoring.datasets.plants import build_plants
 from monitoring.datasets.ports import build_ports
 from monitoring.datasets.cables import build_cables, build_landing
-from monitoring.datasets.wikidata import _point, sparql
+from monitoring.datasets.wikidata import sparql
 from monitoring.datasets.institutions import build_gov
+from monitoring.datasets.resources import build_resources
 router = APIRouter(prefix="/atlas")
 from monitoring.paths import ASSET_DIR, SET_DIR
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
@@ -152,23 +153,6 @@ def build_cams():
     for name, fn in (("미국", usa), ("런던", london), ("핀란드", finland), ("홍콩", hongkong), ("뉴질랜드", newzealand), ("아이슬란드", iceland), ("캐나다 BC", canada_bc), ("스페인", spain)): source(name, fn)
     if not rows: raise RuntimeError("카메라 목록을 하나도 받지 못함: " + ", ".join(errors))
     return table(["lon", "lat", "name", "kind", "url", "src", "iso"], rows, errors=errors)
-
-
-RES_KINDS = [("Q211748", "유전"), ("Q12353044", "정유 시설"), ("Q15709854", "LNG 터미널")]
-def build_resources():
-    """전략 자원: 유전·정유 시설·LNG 터미널과, 여러 언어판 위키에 실릴 만큼 알려진 광산 (Wikidata)."""
-    rows, seen = [], set()
-    def take(found, kind):
-        for b in found:
-            at, name = _point(b.get("coord")), b.get("ko") or b.get("en")
-            if at and name and b["x"] not in seen:
-                seen.add(b["x"]); rows.append([at[0], at[1], name, kind, b.get("iso") or ""])
-    base = "?x wdt:P625 ?coord . OPTIONAL { ?x wdt:P17 ?c . ?c wdt:P297 ?iso } OPTIONAL { ?x rdfs:label ?ko FILTER(lang(?ko) = 'ko') } OPTIONAL { ?x rdfs:label ?en FILTER(lang(?en) = 'en') }"
-    for qid, kind in RES_KINDS:
-        take(sparql("SELECT ?x ?ko ?en ?coord ?iso WHERE { ?x wdt:P31 wd:%s . %s }" % (qid, base)), kind)
-        time.sleep(1.5)
-    take(sparql("SELECT ?x ?ko ?en ?coord ?iso WHERE { ?x wdt:P31 wd:Q820477 ; wikibase:sitelinks ?n . FILTER(?n >= 3) %s }" % base), "광산")
-    return table(["lon", "lat", "name", "kind", "iso"], rows)
 
 
 def build_embassies():
