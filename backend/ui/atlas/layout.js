@@ -5,21 +5,7 @@
             initAtlasOverlays();
             booted = true; drawZones();
             applyRegion(false, true); setRelief(state.relief);
-            // 이전 버전에서 다른 화면을 열면서 잠시 꺼 둔 레이어만 복원한다.
-            if (Array.isArray(state.nsHold)) {
-                for (const id of state.nsHold) {
-                    const l = layer(id);
-                    if (l && allowed(l)) state.on[id] = true;
-                }
-            }
-            delete state.nsHold;
-            delete state.epiTab;
-            for (const selected of [state.on, ...Object.values(state.sel)]) {
-                if (selected) delete selected.outbreaks;
-            }
-            save();
-            conf.layers.forEach((l) => { if (state.on[l.id]) turn(l, true); });
-            renderLayers();
+            restoreAtlasLayers();
         });
         map.on('moveend', () => { const c = map.getCenter(); /* 보던 자리는 전세계 탭의 것만 기억한다 */ if (state.region === 'world') state.view = { center: [+c.lng.toFixed(3), +c.lat.toFixed(3)], zoom: +map.getZoom().toFixed(2) }; save(); clearTimeout(moveTimer); moveTimer = setTimeout(() => tick(true), 500); syncWeather(); });
         map.on('mousemove', hover); map.on('mouseout', () => { el('map-tip').hidden = true; });
