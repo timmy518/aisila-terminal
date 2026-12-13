@@ -109,3 +109,9 @@ class SourceCatalogTests(unittest.TestCase):
             *feeds.AFRICA_AMERICAS,
             *feeds.RESTORED_SOURCES,
         ])
+
+    def test_policy(self):
+        from news.sources import policy as feeds
+        self.check_rows([
+            *feeds.POLICY_NEWS,
+        ])

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.137 — 2026-12-13
+
+### Changed
+
+- Moved 38 diplomatic and regional sources. Verified the original order, source, language and refresh interval.
+
 ## 0.1.136 — 2026-12-13
 
 ### Changed
