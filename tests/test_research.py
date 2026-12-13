@@ -677,3 +677,12 @@ class ResearchTargetMeanTests(unittest.TestCase):
         self.assertEqual(target_mean(models,"ABC"),(summary,106))
         with self.assertRaises(RuntimeError):
             target_mean(models,"X")
+
+
+class ResearchRatingOrderTests(unittest.TestCase):
+    def test_rating_order(self):
+        from research.rating_order import rating_order
+        data={"stocks_extra":[{"_id":"abc","analysts":{"ratings":["b","a"]}}],"ratings":[{"_id":"a","date":"2025"},{"_id":"b","date":"2024"},{"_id":"c","date":"2026"}]}
+        ratings,shown=rating_order(data,"ABC")
+        self.assertEqual([r["_id"] for r in ratings],["c","a","b"])
+        self.assertEqual(shown,{"b":0,"a":1})

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1538 — 2026-12-14
+
+### Changed
+
+- Moved analyst rating order to research.rating_order. Checked display positions and chronological fallback.
+
 ## 0.1.1537 — 2026-12-14
 
 ### Changed

@@ -1,4 +1,5 @@
 """TipRanks 웹 조회 경계."""
+from research.rating_order import rating_order
 from research.target_mean import target_mean
 import threading
 import time
@@ -29,10 +30,7 @@ def load_tipranks_site(sym):
     # con, mean = target_mean(models, ticker)
     # experts = {e.get("_id"): e for e in models.get("experts") or []}
     # rows = []
-    # # TipRanks 화면에 나오는 순서 그대로 (최신순이고, 같은 날짜 안의 순서도 그쪽이 정해 준 대로). 그 순서표에 없는 것은 날짜순으로 뒤에 붙인다
-    # extra = next((s for s in models.get("stocks_extra") or [] if str(s.get("_id", "")).upper() == ticker), {})
-    # shown = {key: n for n, key in enumerate((extra.get("analysts") or {}).get("ratings") or [])}
-    # ratings = sorted(models.get("ratings") or [], key=lambda r: r.get("date") or "", reverse=True)
+    # ratings, shown = rating_order(models, ticker)
     # for r in sorted(ratings, key=lambda r: shown.get(r.get("_id"), len(shown))):
     #     who = experts.get((r.get("expert") or {}).get("uid")) or {}
     #     if who.get("aiModel") or not who.get("firm"): continue  # AI 모델 이름으로 올라온 의견은 뺀다 (합의치에도 들어가지 않는다)
