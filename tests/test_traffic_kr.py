@@ -114,3 +114,17 @@ class TrafficKrDebitTests(unittest.TestCase):
                 m.take("map","b")
             self.assertEqual(state["calls"],1)
             save.assert_called_once()
+
+
+class TrafficKrRefusalTests(unittest.TestCase):
+    def test_refusal(self):
+        from traffic_kr import refusal as m
+        from unittest.mock import Mock
+        sample=Mock()
+        sample.json.return_value={"header":{"resultCode":"4001"}}
+        self.assertTrue(m.is_refusal(sample))
+        sample.json.side_effect=ValueError()
+        sample.text="4001 한도"
+        self.assertTrue(m.is_refusal(sample))
+        sample.text="offline"
+        self.assertFalse(m.is_refusal(sample))

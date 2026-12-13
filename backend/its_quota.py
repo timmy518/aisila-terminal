@@ -21,16 +21,7 @@ from traffic_kr.settings import limit, seed
 from traffic_kr.totals import used
 from traffic_kr.ledger import _roll, _save
 from traffic_kr.debit import take
-
-def is_refusal(res):
-    """그쪽 답이 '월간 호출 한도 초과'인가 (resultCode 4001 — 2026-10-16에 HTTP 401로 왔다)"""
-    try:
-        head = (res.json() or {}).get("header") or {}
-        if str(head.get("resultCode")) == "4001": return True
-    except Exception: pass
-    try: return "4001" in res.text[:3000] and "한도" in res.text[:3000]
-    except Exception: return False
-
+from traffic_kr.refusal import is_refusal
 
 def refused(api=""):
     """그쪽이 '월간 한도 초과'라고 답했을 때: 그 API를 한 시간 동안 부르지 않는다 (그 뒤 한 번 다시 묻는다). api가 없으면 모두"""

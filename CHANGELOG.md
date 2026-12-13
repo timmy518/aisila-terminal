@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1295 — 2026-12-14
+
+### Changed
+
+- Moved traffic quota refusal parsing to `traffic_kr.refusal`. Verified JSON and plain text quota messages, including unrelated errors.
+
 ## 0.1.1294 — 2026-12-14
 
 ### Changed
