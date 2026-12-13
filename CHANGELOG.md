@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.219 — 2026-12-13
+
+### Changed
+
+- Separated report assembly from HTTP handling. Compared every field against the prior implementation across 58 synthetic portfolios with fixed quotes.
+
 ## 0.1.218 — 2026-12-13
 
 ### Changed
