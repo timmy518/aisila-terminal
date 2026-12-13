@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.121 — 2026-12-13
+
+### Changed
+
+- Moved social request pacing to `social.pacing`. Checked that a paused host receives no requests.
+
 ## 0.1.120 — 2026-12-13
 
 ### Changed

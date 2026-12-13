@@ -118,3 +118,17 @@ class SocialFetcherTests(unittest.TestCase):
                 send.reset_mock()
                 f._fetch_social(("test", f.TG + "example", "en", "test", 120))
                 send.assert_not_called()
+
+
+class SocialPacingTests(unittest.TestCase):
+    def test_pacing(self):
+        from social import pacing as p
+        from social.platforms import BSKY
+        from unittest.mock import patch
+        state = {}
+        with patch.dict(p.SOCIAL_STATE, {BSKY: state}), patch.dict(p.SOCIAL_SEM, clear=True), \
+             patch.dict(p.SOCIAL_PAUSE, {"bsky.app": 500}), patch.object(p.time, "time", return_value=300), \
+             patch.object(p, "_fetch_social") as send:
+            p._fetch_social_paced(("name", BSKY, "en", "test", 120))
+            self.assertEqual(state["next"], 500)
+            send.assert_not_called()
