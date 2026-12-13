@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.593 — 2026-12-13
+
+### Changed
+
+- Moved earthquake panel styling to ui/atlas_quake/style.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.592 — 2026-12-13
 
 ### Changed
