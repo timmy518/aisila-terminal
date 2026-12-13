@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.107 — 2026-12-13
+
+### Changed
+
+- Moved translation engine availability to `translation.engines`. Checked the Claude stop switch, exclusive mode, cooldown and malformed results.
+
 ## 0.1.106 — 2026-12-13
 
 ### Changed
