@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.150 — 2026-12-13
+
+### Changed
+
+- Moved continuous translation scheduling to `translation.continuous`. Checked off mode and deduplication across news and social sources.
+
 ## 0.1.149 — 2026-12-13
 
 ### Changed

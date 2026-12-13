@@ -137,3 +137,22 @@ class TranslationServiceTests(unittest.TestCase):
             configured.return_value = ["apps-script"]
             self.assertEqual(s.translations_for(["title"]), {"cached": "기억"})
             thread.assert_not_called()
+
+
+class TranslationContinuousTests(unittest.TestCase):
+    def test_continuous(self):
+        from translation import continuous as c
+        from unittest.mock import patch
+        entry = {"title": "test", "lang": "en", "ts": 10}
+        with patch.dict(c.TR_ALWAYS), patch.dict(c.TR, busy=False, giveup={}, claude_no={}), patch.dict(c.NEWS_ALL, items=[entry]), \
+             patch.object(c, "settings", return_value={}) as settings, patch.object(c, "_tr_cache", return_value={}), \
+             patch.object(c.NEWS, "get", return_value=[entry]), patch.object(c.SOCIAL, "get", return_value=[entry]), \
+             patch.object(c, "translations_for") as send:
+            seen = {"old": 0}
+            c._always_tick(seen, 500000)
+            self.assertEqual(seen, {})
+            settings.return_value = {"translate_always": True}
+            c._always_tick(seen, 500000)
+            self.assertEqual(c.TR_ALWAYS["waiting"], 1)
+            c._always_tick(seen, 500000 + c.TR_ALWAYS_WAIT)
+            send.assert_called_once_with(["test"])
