@@ -62,6 +62,7 @@ from monitoring.weather.current import live_weather
 from monitoring.locations.search import live_search
 from monitoring.access.settings import KEYS
 from monitoring.weather.events import live_eonet
+from monitoring.weather.alerts import live_gdacs
 router = APIRouter(prefix="/atlas")
 register_datasets()
 from monitoring.paths import SET_DIR
@@ -566,21 +567,6 @@ def live_launches(q):
                          (pad.get("location") or {}).get("name") or pad.get("name") or "", (r.get("launch_service_provider") or {}).get("name") or "", ((r.get("mission") or {}).get("description") or "")[:300]])
         return table(["lon", "lat", "name", "status", "ts", "place", "who", "text"], rows)
     return cached("launches", 3600, make)
-
-
-GDACS_KO = {"EQ": "지진", "TC": "열대 저기압", "FL": "홍수", "VO": "화산", "DR": "가뭄", "WF": "산불"}
-def live_gdacs(q):
-    def make():
-        ns = {"geo": "http://www.w3.org/2003/01/geo/wgs84_pos#", "gdacs": "http://www.gdacs.org"}
-        rows = []
-        for item in ET.fromstring(fetch("https://www.gdacs.org/xml/rss.xml", timeout=60).content).iter("item"):
-            lat, lon = num(item.findtext("geo:Point/geo:lat", None, ns)), num(item.findtext("geo:Point/geo:long", None, ns))
-            if lat is None or lon is None: continue
-            kind = item.findtext("gdacs:eventtype", "", ns)
-            rows.append([round(lon, 3), round(lat, 3), item.findtext("title") or "", GDACS_KO.get(kind, kind), rfc_time(item.findtext("pubDate") or ""), item.findtext("link") or "",
-                         item.findtext("gdacs:alertlevel", "", ns), item.findtext("gdacs:country", "", ns)])
-        return table(["lon", "lat", "name", "kind", "ts", "link", "level", "country"], rows)
-    return cached("gdacs", 900, make)
 
 
 def live_fires(q):

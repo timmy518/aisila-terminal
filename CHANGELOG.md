@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.749 — 2026-12-13
+
+### Changed
+
+- Moved GDACS advisories to `monitoring.weather.alerts`. Tested XML namespaces, skipped locations and publication times.
+
 ## 0.1.748 — 2026-12-13
 
 ### Changed

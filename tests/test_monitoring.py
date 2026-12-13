@@ -760,3 +760,16 @@ class MonitoringWeatherEventsTests(unittest.TestCase):
                                                                 "categories": [{"id": "test"}]}]}
             row, = e.live_eonet({})["rows"]
             self.assertEqual(row[:4], [3, 4, "A", "test"])
+
+
+class MonitoringWeatherAlertsTests(unittest.TestCase):
+    def test_alerts(self):
+        from monitoring.weather import alerts as a
+        from unittest.mock import patch
+        xml = ('<items xmlns:g="http' + '://www.w3.org/2003/01/geo/wgs84_pos#">'
+               '<item/><item><title>A</title><g:Point><g:lat>1</g:lat><g:long>2</g:long></g:Point>'
+               '<pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate></item></items>')
+        with patch.object(a, "fetch") as send, patch.object(a, "cached", side_effect=lambda k, t, make: make()):
+            send.return_value.content = xml.encode()
+            row, = a.live_gdacs({})["rows"]
+            self.assertEqual(row[:5], [2, 1, "A", "", 1767225600])
