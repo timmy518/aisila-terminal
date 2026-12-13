@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1512 — 2026-12-14
+
+### Changed
+
+- Moved Tradytics pagination and partial results to options.providers.tradytics_pages. Checked alternate response shapes, cursors, first-page errors and partial datasets.
+
 ## 0.1.1511 — 2026-12-14
 
 ### Changed

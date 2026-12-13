@@ -532,3 +532,14 @@ class OptionsProvidersTradyticsLimitsTests(unittest.TestCase):
             with self.assertRaises(m.OptSkip):
                 m.check_limits(404,{},st)
             self.assertIsNone(m.check_limits(200,{},st))
+
+
+class OptionsProvidersTradyticsPagesTests(unittest.TestCase):
+    def test_tradytics_pages(self):
+        from options.providers.tradytics_pages import fetch_pages
+        from unittest.mock import Mock
+        fetch=Mock(side_effect=[{"data":{"rows":[{"a":1},None],"next_cursor":"two"}},{"data":[{"b":2}],"pagination":{"next_cursor":"three"},"meta":{"as_of":"2025-01-01"}},RuntimeError("limit")])
+        self.assertEqual(fetch_pages("X","mock",fetch),([{"a":1},{"b":2}],"limit","2025-01-01"))
+        self.assertEqual([c.args[0].get("cursor") for c in fetch.call_args_list],[None,"two","three"])
+        with self.assertRaises(RuntimeError):
+            fetch_pages("X","mock",Mock(side_effect=RuntimeError("limit")))
