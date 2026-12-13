@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.642 — 2026-12-13
+
+### Changed
+
+- Moved Korean sector leaders and laggards to `regional.korea.sectors`. Checked omission of empty values and selection of both tails.
+
 ## 0.1.641 — 2026-12-13
 
 ### Changed

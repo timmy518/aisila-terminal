@@ -43,20 +43,14 @@ from regional.calendar_time import KST
 from regional.growth import yoy
 from regional.korea.rates import kr_curve, kr_rate_rows
 from regional.korea.indicators import kr_cards
-from regional.korea.naver import naver, naver_fx, naver_rt
+from regional.korea.naver import naver_fx, naver_rt
 from regional.korea.flows import kr_flow
+from regional.korea.sectors import kr_sectors
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
 
 # ---------------------------------------------------------------- 한국: 한국은행 ECOS(열쇠) + 네이버 + Yahoo
-
-def kr_sectors(ctx):
-    groups = naver("stocks/industry?page=1&pageSize=100").get("groups") or []
-    rows = sorted(({"name": g["name"], "vals": [float(g["changeRate"])], "tip": f"오름 {g.get('riseCount')} · 내림 {g.get('fallCount')} · 종목 {g.get('totalCount')}"} for g in groups if g.get("changeRate") not in (None, "")), key=lambda r: -r["vals"][0])
-    if not rows: raise RuntimeError("네이버에서 받지 못함")
-    return {"kind": "bars", "sub": f"네이버 업종 {len(rows)}개 중 위·아래 8개씩", "unit": "%", "cols": ["1일"], "rows": rows[:8] + rows[-8:] if len(rows) > 16 else rows}
-
 
 # ---- 한국의 실시간 값 (네이버). 지수·환율·종목은 장중에 몇 초마다 바뀐다. 금리(ECOS)는 하루에 한 번, 경제지표는 달마다라 실시간이 없다
 

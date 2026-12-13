@@ -195,3 +195,12 @@ class RegionalKoreaFlowsTests(unittest.TestCase):
             self.assertEqual(len(panel["rows"]), 6)
             self.assertEqual([r["cls"] for r in panel["rows"][:3]], ["up", "up", "down"])
             self.assertIn("1/31", panel["sub"])
+
+
+class RegionalKoreaSectorsTests(unittest.TestCase):
+    def test_sectors(self):
+        from regional.korea import sectors as s
+        from unittest.mock import patch
+        rows = [{"name": str(i), "changeRate": i} for i in range(20)] + [{"changeRate": None}]
+        with patch.object(s, "naver", return_value={"groups": rows}):
+            self.assertEqual([r["vals"][0] for r in s.kr_sectors({})["rows"]], list(range(19, 11, -1)) + list(range(7, -1, -1)))
