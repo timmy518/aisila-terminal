@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.555 — 2026-12-13
+
+### Changed
+
+- Moved map layer rendering to ui/atlas/render.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.554 — 2026-12-13
 
 ### Changed

@@ -301,6 +301,7 @@
     "atlas/base.js",
     "atlas/weather.js",
     "atlas/globe.js",
-    "atlas/symbols.js"
+    "atlas/symbols.js",
+    "atlas/render.js"
   ]
 }
