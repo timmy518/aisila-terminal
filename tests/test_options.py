@@ -237,3 +237,20 @@ class OptionsRoutesTests(unittest.TestCase):
         with self.assertRaises(HTTPException):
             options_put_key({"name": "not-a-provider"})
         self.assertTrue(all(type(value) is bool for value in options_status()["keys"].values()))
+
+
+class OptionsMarketdataErrorsTests(unittest.TestCase):
+    def test_marketdata_errors(self):
+        from options.providers import marketdata as m
+        from unittest.mock import patch, Mock
+        from urllib.parse import quote
+        sample="sample value/with?query"
+        for status in (401,403,404,500):
+            result=Mock(status_code=status,headers={})
+            result.json.return_value={"errmsg":sample+" "+quote(sample,safe="")}
+            with self.subTest(status=status),patch.object(m.secret_vault,"get_secret",return_value=sample),patch.object(m.SESSION,"get",return_value=result),patch.dict(m.OPT_SRC["marketdata"],pause=0,error=""):
+                with self.assertRaises((RuntimeError,m.OptSkip)) as exc:
+                    m._opt_marketdata("X",("X",))
+                self.assertIn(str(status),str(exc.exception))
+                self.assertNotIn("sample",str(exc.exception))
+                self.assertNotIn("sample",str(m.OPT_SRC["marketdata"]))

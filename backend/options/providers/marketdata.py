@@ -29,6 +29,7 @@ def _opt_marketdata(code, roots):
         try: body = res.json()
         except ValueError: body = None
         body = body if isinstance(body, dict) else {}
+        # 오류 본문은 재조회할 거래일 판정에만 쓰고 상태와 로그에 싣지 않는다.
         msg = str(body.get("errmsg") or "")[:160]
         if res.status_code in (200, 203) and body.get("s") == "ok":  # 203 = 그쪽 캐시가 준 것(200 과 같다)
             got = _md_parse(body, roots)
@@ -50,9 +51,9 @@ def _opt_marketdata(code, roots):
             raise RuntimeError("오늘 크레딧을 다 씀 — 미 동부 9:30(한국 " + datetime.fromtimestamp(st["pause"], KST).strftime("%H:%M") + ")에 다시")
         if res.status_code in (401, 403):
             st["pause"] = time.time() + 1800
-            raise RuntimeError("열쇠가 맞지 않음 (HTTP " + str(res.status_code) + ") " + msg)
-        if body.get("s") == "no_data" or res.status_code == 404: raise OptSkip("그 종목 옵션 없음 " + msg)
-        raise RuntimeError(("HTTP " + str(res.status_code) + " " + msg).strip())
+            raise RuntimeError(f"열쇠가 맞지 않음 (HTTP {res.status_code})")
+        if body.get("s") == "no_data" or res.status_code == 404: raise OptSkip(f"그 종목 옵션 없음 (HTTP {res.status_code})")
+        raise RuntimeError(f"HTTP {res.status_code}")
     raise RuntimeError("열린 날짜를 찾지 못함")
 
 

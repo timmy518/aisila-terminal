@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.409 — 2026-12-13
+
+### Fixed
+
+- Kept provider message parsing for date selection while omitting raw error bodies from option diagnostics. Tested authentication, missing-data and server errors with synthetic values.
+
 ## 0.1.408 — 2026-12-13
 
 ### Changed
