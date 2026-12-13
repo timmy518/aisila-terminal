@@ -28,45 +28,17 @@ from fastapi import APIRouter
 import toss
 from kmap.values import INDEXES, _num
 from kmap.clock import KST, _kr_open, _ms_day, _today
-from kmap.files import CONS_FILE, DATA_DIR, SECT_FILE
+from kmap.files import CONS_FILE, DATA_DIR
 from kmap.transport import HTTP, NAVER_RT
-from kmap.sector_source import SECT, build_sectors
+from kmap.sector_source import SECT
+from kmap.sector_cache import ensure_sectors
 
 router = APIRouter(prefix="/api/mkt")
-SECT_TTL, SECT_RETRY = 20 * 3600, 600  # 업종 자료를 다시 받는 간격 · 실패하면 10분 뒤 다시
-SECT_LOCK = threading.Lock()
 QUOTES, HIST = {}, {}  # idx -> (받은 시각, {종목: …}) — 가격은 짧게, 일봉은 3시간
 Q_LOCK = threading.Lock()
 
 
 # ---------------------------------------------------------------- 업종 (토스 섹터, 하루 한 번)
-
-def _refresh_sectors():
-    try:
-        data = build_sectors()
-        os.makedirs(DATA_DIR, exist_ok=True)
-        with open(SECT_FILE + ".tmp", "w", encoding="utf-8") as f: json.dump(data, f, ensure_ascii=False)
-        os.replace(SECT_FILE + ".tmp", SECT_FILE)
-        SECT.update(data=data, error=None, progress="")
-    except Exception as e:  # 토스 열쇠가 없거나 막혔으면 그대로 알린다 (옛 자료가 있으면 그것으로 그린다)
-        SECT.update(error=(type(e).__name__ + ": " + str(e))[:200], progress="")
-        print("[kr_map] 업종 받기 실패:", SECT["error"], flush=True)
-    finally:
-        SECT["busy"] = False
-
-
-def ensure_sectors():
-    """자료가 없거나 하루가 지났으면 뒤에서 다시 받는다(요청은 기다리지 않는다 — 처음 한 번은 섹터 수만큼 불러 1~2분 걸릴 수 있다)."""
-    with SECT_LOCK:
-        if SECT["data"] is None:
-            try:
-                with open(SECT_FILE, encoding="utf-8") as f: SECT["data"] = json.load(f)
-            except (OSError, ValueError): pass
-        stale = SECT["data"] is None or time.time() - (SECT["data"] or {}).get("ts", 0) > SECT_TTL
-        if stale and not SECT["busy"] and time.time() - SECT["tried"] > (SECT_RETRY if SECT["error"] else 0):
-            SECT.update(busy=True, tried=time.time(), progress="시작")
-            threading.Thread(target=_refresh_sectors, daemon=True).start()
-
 
 # ---------------------------------------------------------------- 구성 종목 (운용사 ETF 구성 종목, 6시간마다)
 # 출처: 삼성자산운용 KODEX 누리집의 상품 화면이 띄우는 구성 종목(PDF) 자료 — 국내 ETF 는 구성 종목을 날마다 공시한다.

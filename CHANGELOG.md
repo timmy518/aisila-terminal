@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1002 — 2026-12-13
+
+### Changed
+
+- Moved Korean sector cache management to `kmap.sector_cache`. Tested first load, temporary file cleanup and suppression of duplicate refreshes.
+
 ## 0.1.1001 — 2026-12-13
 
 ### Changed

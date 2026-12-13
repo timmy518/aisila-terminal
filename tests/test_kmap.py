@@ -55,3 +55,25 @@ class KmapSectorSourceTests(unittest.TestCase):
             self.assertEqual(result["members"]["A"]["d0"], ["1"])
             self.assertEqual(result["sectors"]["1"]["cap"], 4)
             self.assertEqual(result["extra_caps"], {"B": 15})
+
+
+class KmapSectorCacheTests(unittest.TestCase):
+    def test_sector_cache(self):
+        from kmap import sector_cache as m
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as tmp, patch.dict(m.SECT, data=None, tried=0, error=None, busy=False), \
+             patch.object(m, "DATA_DIR", tmp), patch.object(m, "SECT_FILE", str(Path(tmp, "sample.json"))), \
+             patch.object(m, "build_sectors", return_value={"ts": 1000}), patch.object(m.time, "time", return_value=1500) as now, \
+             patch.object(m.threading, "Thread") as thread:
+            m._refresh_sectors()
+            self.assertFalse(Path(m.SECT_FILE + ".tmp").exists())
+            m.SECT["data"] = None
+            m.ensure_sectors()
+            thread.assert_not_called()
+            self.assertEqual(m.SECT["data"], {"ts": 1000})
+            now.return_value += m.SECT_TTL
+            m.ensure_sectors()
+            m.ensure_sectors()
+            thread.return_value.start.assert_called_once()
