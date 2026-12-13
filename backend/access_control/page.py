@@ -15,6 +15,7 @@ PARTS = (
     "navigation.js",
     "sign_in.js",
     "recovery.js",
+    "actions.js",
 )
 
 

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1187 — 2026-12-14
+
+### Changed
+
+- Moved account settings and logout handlers to access_control/forms/actions.js. Checked the rendered login and account page against its original bytes.
+
 ## 0.1.1186 — 2026-12-14
 
 ### Changed

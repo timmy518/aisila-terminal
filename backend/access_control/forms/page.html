@@ -16,9 +16,6 @@
 <!-- navigation.js -->
 <!-- sign_in.js -->
 <!-- recovery.js -->
-$('#f-change').onsubmit=async(e)=>{e.preventDefault();const v=vals(e.target);if(v.pw!==v.pw2)return msg('새 비밀번호 두 칸이 다릅니다');const r=await post('/auth/change',v);msg(r.note||(r.ok?'바꿨습니다':'바꾸지 못했습니다'),r.ok);if(r.ok){e.target.elements.pw_now.value=e.target.elements.pw.value=e.target.elements.pw2.value='';st.id=v.id;}};
-$('#f-mail').onsubmit=async(e)=>{e.preventDefault();const r=await post('/auth/mail',vals(e.target));if(r.ok){st=await (await fetch('/auth/state',{cache:'no-store'})).json();mailForm();e.target.elements.pw_now.value='';}msg(r.note||(r.ok?'저장했습니다':'저장하지 못했습니다'),r.ok);};
-$('#b-test').onclick=async(e)=>{e.target.disabled=true;msg('보내는 중…',true);const r=await post('/auth/mailtest');msg(r.note||(r.ok?'보냈습니다':'보내지 못했습니다'),r.ok);setTimeout(()=>{e.target.disabled=false;},5000);};
-$('#b-out').onclick=async()=>{await post('/auth/logout');location.replace('/login');};$('#b-home').onclick=()=>{location.href='/';};
+<!-- actions.js -->
 start();
 </script></body></html>
