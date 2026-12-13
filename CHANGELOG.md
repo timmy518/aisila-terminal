@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.815 — 2026-12-13
+
+### Changed
+
+- Extract exchange trade and candle decoding. Verified candle and trade messages from simulated exchange connections.
+
 ## 0.1.814 — 2026-12-13
 
 ### Changed

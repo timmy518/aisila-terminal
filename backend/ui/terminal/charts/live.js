@@ -45,17 +45,7 @@
                                 [{ type: 'candle', coin: live.sym, interval: iv }, { type: 'trades', coin: live.sym }].forEach((subscription) => ws.send(JSON.stringify({ method: 'subscribe', subscription })));
                                 ping = setInterval(() => { if (ws.readyState === 1) ws.send('{"method":"ping"}'); }, 45000);  // 조용하면 1분 뒤 끊기므로
                             };
-                            ws.onmessage = (ev) => {
-                                const msg = JSON.parse(ev.data);
-                                if (live.kind === 'hl') {
-                                    if (msg.channel === 'trades') (msg.data || []).forEach((t) => { if (t.coin === live.sym) onDeal(+t.px); });
-                                    else if (msg.channel === 'candle' && msg.data && msg.data.s === live.sym && msg.data.i === iv) onBar(msg.data.t / 1000, +msg.data.o, +msg.data.h, +msg.data.l, +msg.data.c, +msg.data.v);
-                                    return;
-                                }
-                                const d = msg.data; if (!d) return;
-                                if (d.e === 'aggTrade') onDeal(+d.p);
-                                else if (d.k) onBar(d.k.t / 1000, +d.k.o, +d.k.h, +d.k.l, +d.k.c, +d.k.v);
-                            };
+                            ws.onmessage = ev => readCryptoEvent(live, iv, ev, onBar, onDeal);
                             ws.onclose = () => { clearInterval(ping); if (!dead) { say('다시 붙는 중', false); setTimeout(open, 3000); } };
                             ws.onerror = () => ws.close();
                             stops.push(() => { ws.onclose = null; clearInterval(ping); ws.close(); });
