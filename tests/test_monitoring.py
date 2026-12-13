@@ -587,3 +587,17 @@ class MonitoringTrafficSeoulLayerTests(unittest.TestCase):
             row, = data["rows"]
             self.assertEqual((data["lost"], row[2]), (1, "공사 · 작업 중"))
             self.assertEqual(len(l.live_seoul_acc({"raw": "1"})["raw"]), 4000)
+
+
+class MonitoringCamerasKoreaTests(unittest.TestCase):
+    def test_korea(self):
+        from monitoring.cameras import korea as c
+        from unittest.mock import patch
+        with patch.object(c, "conf", return_value="demo"), patch.object(c, "its") as request, \
+             patch.object(c, "cached", side_effect=lambda key, ttl, call: call()):
+            self.assertEqual(c.live_cams_kr({"w": 10, "s": 20, "e": 11, "n": 21})["rows"], [])
+            request.assert_not_called()
+            request.return_value.json.return_value = {"response": {"data": {"coordx": 127, "coordy": 37.5, "cctvurl": "sample"}}}
+            result = c.live_cams_kr({"w": 125, "s": 35, "e": 130, "n": 39})
+            self.assertEqual([r[3:5] for r in result["rows"]], [["hls", "sample"]] * 2)
+            self.assertEqual([c.kwargs["type"] for c in request.call_args_list], ["ex", "its"])

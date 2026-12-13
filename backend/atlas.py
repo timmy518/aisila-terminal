@@ -50,10 +50,10 @@ from monitoring.usgs import live_quakes
 from monitoring.warnings import live_kma_warn
 from monitoring.bounds import bbox
 from monitoring.datasets.storage import SETS, ensure_set, read_set, set_path
-from monitoring.traffic.national import its
 from monitoring.traffic.layers import live_incidents_kr, live_roadworks_kr
 from monitoring.traffic.feeds import live_disaster_kr, live_hazmat_kr
 from monitoring.traffic.seoul_layer import live_seoul_acc
+from monitoring.cameras.korea import live_cams_kr
 router = APIRouter(prefix="/atlas")
 register_datasets()
 from monitoring.paths import ASSET_DIR, SET_DIR
@@ -929,24 +929,6 @@ def live_person(q):
             except Exception: pass
         return out
     return cached(f"person:{ko}:{en}", 1200, make)
-
-
-def live_cams_kr(q):
-    """한국 고속도로·국도 CCTV (국가교통정보센터). 열쇠(its_kr_key)가 있어야 하고, 보고 있는 범위만 받는다. 영상 주소는 잠깐만 살아 있다."""
-    key, box = conf("its_kr_key"), bbox(q)
-    if not key: return table(["lon", "lat", "name", "kind", "url", "src", "iso"], [], need="its_kr_key")
-    if not box: return table(["lon", "lat", "name", "kind", "url", "src", "iso"], [])
-    box = [round(max(124.0, box[0]), 1), round(max(33.0, box[1]), 1), round(min(132.0, box[2]), 1), round(min(39.0, box[3]), 1)]
-    if box[0] >= box[2] or box[1] >= box[3]: return table(["lon", "lat", "name", "kind", "url", "src", "iso"], [])
-    def make():
-        rows = []
-        for road, label in (("ex", "고속도로"), ("its", "국도")):
-            body = its("cctvInfo", key, use=q.get("_by") or "map", type=road, cctvType="4", minX=box[0], maxX=box[2], minY=box[1], maxY=box[3]).json()
-            data = (body.get("response") or {}).get("data") or []
-            for c in data if isinstance(data, list) else [data]:
-                if c.get("coordx") and c.get("cctvurl"): rows.append([round(float(c["coordx"]), 4), round(float(c["coordy"]), 4), c.get("cctvname") or "", "hls", c["cctvurl"], f"국가교통정보센터 {label}", "KR"])
-        return table(["lon", "lat", "name", "kind", "url", "src", "iso"], rows)
-    return cached("cams_kr:" + ",".join(map(str, box)), 240, make)
 
 
 def live_cams_windy(q):

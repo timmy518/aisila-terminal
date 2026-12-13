@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.738 — 2026-12-13
+
+### Changed
+
+- Moved domestic traffic cameras to `monitoring.cameras.korea`. Checked the geographic bounds, road classes and camera field order.
+
 ## 0.1.737 — 2026-12-13
 
 ### Changed
