@@ -464,3 +464,23 @@ class CoastalIocStateTests(unittest.TestCase):
         self.assertIsNot(i.LOCK,k.LOCK)
         self.assertIsNot(i.STATE,k.STATE)
         self.assertIn("list",i.STATE)
+
+
+class CoastalIocProviderTests(unittest.TestCase):
+    def test_provider(self):
+        from coastal.ioc import provider as m
+        from secrets import token_hex
+        from unittest.mock import patch
+        value=token_hex(16)
+        with patch.object(m,"HTTP") as client,patch.object(m,"key",side_effect=["",value,value]):
+            with self.assertRaises(m.TideError):
+                m.get("/sample",{})
+            client.get.assert_not_called()
+            response=client.get.return_value
+            response.status_code=403
+            with self.assertRaises(m.TideError) as err:
+                m.get("/sample",{})
+            self.assertFalse(value in str(err.exception))
+            response.status_code=200
+            response.json.return_value=[{"status":1}]
+            self.assertEqual(m.get("/sample",{}),[{"status":1}])

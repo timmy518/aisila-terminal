@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1356 — 2026-12-14
+
+### Changed
+
+- Moved IOC requests to `coastal.ioc.provider`. Checked missing configuration, refused requests and successful JSON retrieval offline.
+
 ## 0.1.1355 — 2026-12-14
 
 ### Changed

@@ -17,42 +17,25 @@
 from coastal.candidates import candidates
 from coastal.duration import trailing_minutes
 from coastal.calibration import calibrate
-from coastal.failures import TideError, problem
+from coastal.failures import problem
 import json
 import os
 import threading
 import time
 from datetime import datetime, timedelta, timezone
 
-import requests
 
 from coastal.description import how as describe
 from coastal.paths import SETTINGS_FILE
 from coastal.policy import FACTOR, RUN_MIN
 from coastal.residuals import residual as observations_residual
 from coastal.smoothing import med3
-import secret_vault
 import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
 from coastal.ioc.directory import DIR
 from coastal.ioc.rules import BOX, EVERY_S, GAP_FILL, LATE_S, LIST_FRESH_H, MAX_RATE, utcday
 from coastal.ioc.labels import COUNTRY_KO, NAME_KO
 from coastal.ioc.state import LOCK, STATE
-
-API = "https://api.ioc-sealevelmonitoring.org/v2"
-HTTP = requests.Session()
-HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)", "Accept": "application/json"})
-def key():
-    return secret_vault.get_secret("ioc_slsmf_key")
-
-
-def get(path, params):
-    k = key()
-    if not k: raise TideError("열쇠 없음 (ioc_slsmf_key)")
-    res = HTTP.get(API + path, params=params, headers={"X-API-KEY": k}, timeout=90)
-    if res.status_code in (401, 403): raise TideError(f"HTTP {res.status_code} · 열쇠를 확인 (gauges_API 승인 · api.php 의 v2 열쇠)")
-    if res.status_code != 200: raise TideError(f"HTTP {res.status_code}")
-    return res.json()
-
+from coastal.ioc.provider import get, key
 
 def stations():
     """쓸 관측소 — 하루 한 번 목록을 받아 고른다. 파일에 남겨 재시작 뒤에도 쓰고, 받지 못하면 전 목록 그대로"""
