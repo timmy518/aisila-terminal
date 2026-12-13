@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1038 — 2026-12-14
+
+### Changed
+
+- Moved the broker stream transport to `broker.socket`. Tested fragmented reads, control frames and all three length encodings offline.
+
 ## 0.1.1037 — 2026-12-14
 
 ### Changed

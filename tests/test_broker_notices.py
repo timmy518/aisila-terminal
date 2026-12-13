@@ -37,7 +37,7 @@ class BrokerNoticesHttpTests(unittest.TestCase):
 class BrokerNoticesStreamTests(unittest.TestCase):
     def test_stream(self):
         from broker.notices import response_code
-        import toss as wire
+        from broker import socket as wire
         import toss as events
         import json
         from unittest.mock import patch

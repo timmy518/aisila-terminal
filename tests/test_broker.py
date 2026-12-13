@@ -174,3 +174,23 @@ class BrokerChannelsTests(unittest.TestCase):
         for store in (c.SUBS,c.DECL,c.STREAMS):
             self.assertIsNot(store["kr"],store["us"])
         self.assertEqual(c.WS_MAX,100)
+
+
+class BrokerSocketTests(unittest.TestCase):
+    def test_socket(self):
+        from broker.socket import WS
+        from unittest.mock import Mock
+        from threading import Lock
+        s = WS.__new__(WS)
+        s.sock = Mock()
+        s.lock, s.parts = Lock(), []
+        for n in (1,126,65536):
+            s.send(b"x"*n)
+            data = s.sock.sendall.call_args.args[0]
+            s.buf = data[:-1]
+            self.assertIsNone(s._frame())
+            s.buf += data[-1:]
+            self.assertEqual(s._frame(),(128,1,b"x"*n))
+        s.buf = bytes([1,1,65,137,1,1,128,1,66])
+        self.assertEqual(s.recv(),"AB")
+        self.assertEqual(s.sock.sendall.call_args.args[0][0],138)
