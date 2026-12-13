@@ -939,3 +939,14 @@ class MonitoringTopicsSocialTests(unittest.TestCase):
             out = s.live_social({})
             self.assertFalse(out["bluesky"])
             self.assertEqual(out["mastodon"][0]["uses"], 5)
+
+
+class MonitoringLocationsIndicatorsTests(unittest.TestCase):
+    def test_indicators(self):
+        from monitoring.locations import indicators as i
+        from unittest.mock import patch
+        with patch.object(i, "WB_IND", [("a", "first", "%"), ("b", "other", "x")]), \
+             patch.object(i, "cached", side_effect=lambda k, ttl, fn: fn()), patch.object(i, "fetch") as send:
+            send.return_value.json.return_value = [{}, [{"indicator": {"id": "a"}, "value": 0, "date": "2024"},
+                                                {"indicator": {"id": "b"}, "value": None}]]
+            self.assertEqual(i.wb_country("XX"), [{"name": "first", "unit": "%", "value": 0, "year": "2024"}])

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.764 — 2026-12-13
+
+### Changed
+
+- Moved World Bank country indicators to `monitoring.locations.indicators`. Checked that zeros survive while missing values are omitted with their metadata.
+
 ## 0.1.763 — 2026-12-13
 
 ### Changed
