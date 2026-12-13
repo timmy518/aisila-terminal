@@ -41,6 +41,7 @@ from markets.quotes import QUOTES, SERIES
 from markets.sectors import SECTOR
 from markets.tickers import ticker_key
 from markets.constituents import CONSTITUENTS
+from markets.refresh import map_ttl
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -60,13 +61,6 @@ def load_map():
         rows.append({**s, "price": c[-1], "d1": chg(1), "d5": chg(5), "d20": chg(20)})
     if len(rows) < 300: raise RuntimeError(f"종목 시세 부족: {len(rows)}개")
     return rows
-
-
-def map_ttl():
-    """지도 갱신 주기(초). 일봉 기준이라 미국 정규장이 열린 동안에만 자주 돈다."""
-    utc = datetime.now(timezone.utc)
-    in_session = utc.weekday() < 5 and 13 * 60 <= utc.hour * 60 + utc.minute <= 21 * 60 + 30  # 서머타임과 무관하게 정규장을 덮는 범위
-    return 120 if in_session else 1800
 
 
 # ---------------------------------------------------------------- 미국주식 체결 테이프 (예비 경로)

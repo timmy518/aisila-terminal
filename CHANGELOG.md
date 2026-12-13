@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.51 — 2026-12-13
+
+### Changed
+
+- Moved the US market map refresh window to `markets.refresh`. Checked weekday and weekend refresh intervals with a fixed clock.
+
 ## 0.1.50 — 2026-12-13
 
 ### Changed

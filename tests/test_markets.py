@@ -153,3 +153,14 @@ class MarketsConstituentsTests(unittest.TestCase):
             self.assertEqual([r["sym"] for r in rows], tickers)
             self.assertEqual(rows[0]["sector"], "금융")
             self.assertEqual(sum(r["w"] for r in rows), 100)
+
+
+class MarketsRefreshTests(unittest.TestCase):
+    def test_refresh(self):
+        from markets import refresh
+        from datetime import datetime, timezone
+        from unittest.mock import patch
+        with patch.object(refresh, "datetime") as clock:
+            for day, expected in [(2, 120), (3, 1800)]:
+                clock.now.return_value = datetime(2026, 1, day, 15, tzinfo=timezone.utc)
+                self.assertEqual(refresh.map_ttl(), expected)
