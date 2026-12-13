@@ -25,18 +25,11 @@ from fastapi import Body, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 import secret_vault
-from access_control.paths import CODE_FILE, DATA_DIR, SETTINGS_FILE
+from access_control.paths import CODE_FILE, DATA_DIR
 from access_control.policy import COOKIE, DAYS, ITER, RE_HOST, RE_ID, RE_MAIL, SMTP_OF
 from access_control.state import FAILS, LOCK, MAILS, RESET, TESTS
 from access_control.account_file import load, save
-
-def _session_secret():
-    return secret_vault.get_secret("auth.secret", strict=True)
-
-
-def _api_token():
-    return secret_vault.get_secret("auth.api_token", strict=True)
-
+from access_control.secrets import _api_token, _session_secret, setting
 
 def state():
     """서명 열쇠와 스크립트용 표가 없으면 암호화 볼트에 만들어 둔다. 계정이 없으면 설정 코드 파일도 만든다"""
@@ -56,14 +49,6 @@ def state():
 
 def same(a, b): return hmac.compare_digest(str(a).encode("utf-8"), str(b).encode("utf-8"))  # 글자 그대로 견주면 한글이 섞인 값에서 오류가 난다
 def digest(password, salt): return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), ITER).hex()
-def setting(name):
-    if secret_vault.is_secret_key(name):
-        return secret_vault.get_secret(name)
-    try:
-        with open(SETTINGS_FILE, "r", encoding="utf-8") as f: return str(json.load(f).get(name) or "").strip()
-    except Exception: return ""
-
-
 def sign(s, payload):
     raw = base64.urlsafe_b64encode(json.dumps(payload, separators=(",", ":")).encode()).decode().rstrip("=")
     return raw + "." + hmac.new(bytes.fromhex(_session_secret()), raw.encode(), hashlib.sha256).hexdigest()

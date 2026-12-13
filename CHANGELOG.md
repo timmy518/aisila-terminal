@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1161 — 2026-12-14
+
+### Changed
+
+- Moved account secret and preference access to `access_control.secrets`. Checked strict secret lookups and trimming of ordinary settings.
+
 ## 0.1.1160 — 2026-12-14
 
 ### Changed

@@ -44,3 +44,18 @@ class AccessControlAccountFileTests(unittest.TestCase):
             Path(a.AUTH_FILE).write_text("[]",encoding="utf-8")
             with self.assertRaises(ValueError):
                 a.load()
+
+
+class AccessControlSecretsTests(unittest.TestCase):
+    def test_secrets(self):
+        from access_control import secrets as a
+        from unittest.mock import patch,mock_open,call
+        import auth
+        self.assertIs(auth._api_token,a._api_token)
+        with patch.object(a.secret_vault,"get_secret",return_value="temporary") as get,patch("builtins.open",mock_open(read_data='{"theme":" light "}')) as read:
+            a._session_secret()
+            a._api_token()
+            self.assertEqual(get.call_args_list,[call("auth.secret",strict=True),call("auth.api_token",strict=True)])
+            read.assert_not_called()
+            self.assertEqual(a.setting("theme"),"light")
+            self.assertEqual(a.setting("auth.secret"),"temporary")
