@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.227 — 2026-12-13
+
+### Changed
+
+- Replaced four positional totals with a per-request report. Verified independent lists and totals across simulations.
+
 ## 0.1.226 — 2026-12-13
 
 ### Changed

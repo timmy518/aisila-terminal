@@ -82,10 +82,11 @@ class CashflowManualTests(unittest.TestCase):
         from cashflow.manual import add_manual
         from cashflow.models import ManualAsset
         asset = ManualAsset(asset_type="deposit", name="sample", principal=100, annual_rate=0.1, payment_frequency=12)
-        totals, details = dict.fromkeys(range(1, 15), 0), []
-        values = {"domestic_krw": 0, "total_krw": 0, "domestic_breakdown": []}
-        tracking = dict(financial_income_pre_tax=0, health_qual_income=0, health_prem_income=0)
-        add_manual([asset], totals, details, values, tracking)
+        from cashflow.report import Report
+        report = Report()
+        totals, values = report.monthly_cashflow, report.asset_summary
+        details = report.detailed_monthly
+        add_manual([asset], report)
         self.assertEqual(values["total_krw"], 100)
         self.assertEqual(details[0]["data"][-1], 10)
         self.assertEqual(sum(totals.values()), 10)
@@ -96,10 +97,22 @@ class CashflowStocksTests(unittest.TestCase):
         from cashflow.stocks import add_stocks
         from cashflow.models import StockAsset
         items = [StockAsset(ticker="test", shares=2, market=code) for code in ("US", "KR")]
-        totals, details = dict.fromkeys(range(1, 15), 0), []
-        values = dict(domestic_krw=0, foreign_usd=0, total_krw=0, domestic_breakdown=[], foreign_breakdown=[])
-        tracking = dict(financial_income_pre_tax=0, health_qual_income=0, health_prem_income=0)
-        add_stocks(items, 1000, lambda t: (4, 1), lambda t: (10000, 500), totals, details, values, tracking)
+        from cashflow.report import Report
+        report = Report()
+        totals, values = report.monthly_cashflow, report.asset_summary
+        details = report.detailed_monthly
+        add_stocks(items, 1000, lambda t: (4, 1), lambda t: (10000, 500), report)
         self.assertEqual(values["total_krw"], 28000)
         self.assertEqual([totals[k] for k in (3, 4, 12, 14)], [500, 500, 1000, 0])
         self.assertEqual(details[1]["name"], "TEST (세전)")
+
+
+class CashflowIsolationTests(unittest.TestCase):
+    def test_totals_are_per_request(self):
+        from cashflow.report import Report
+        first, second = Report(), Report()
+        first.monthly_cashflow[1] = 100
+        first.asset_summary["domestic_breakdown"].append({})
+        self.assertEqual(first.as_dict()["total_annual_cashflow"], 100)
+        self.assertEqual(second.as_dict()["total_annual_cashflow"], 0)
+        self.assertEqual(second.asset_summary["domestic_breakdown"], [])
