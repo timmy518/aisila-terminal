@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.333 — 2026-12-13
+
+### Changed
+
+- Moved chart layout preferences and widgets to ui/terminal/charts/widgets.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.332 — 2026-12-13
 
 ### Changed
