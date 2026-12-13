@@ -24,7 +24,7 @@ from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 
-from weather_kr.paths import CATALOG_FILE, STN_FILE
+from weather_kr.paths import CATALOG_FILE
 from weather_kr.errors import KmaError
 from weather_kr.hooks import attach, cached, conf
 from weather_kr.clock import KST, epoch, kst_now, utc_now, ymd
@@ -34,8 +34,8 @@ from weather_kr.text import by_comma, by_space, data_lines, text_of
 from weather_kr.values import f, temp, turn
 from weather_kr.tables import odd, table
 from weather_kr.hub import hub, hub_text
-from weather_kr.stations_text import parse_stations, place
-from weather_kr.stations_air import parse_air_stations
+from weather_kr.stations_text import place
+from weather_kr.stations import stations
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -43,41 +43,6 @@ router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 2. 받기
 # ---------------------------------------------------------------- 글 읽기 도구
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
-STN_SRC = {"SFC": ("/api/typ01/url/stn_inf.php", {"inf": "SFC", "stn": "", "help": "0"}), "AWS": ("/api/typ01/url/stn_inf.php", {"inf": "AWS", "stn": "", "help": "0"}),
-           "UPP": ("/api/typ01/url/stn_inf.php", {"inf": "UPP", "stn": "", "help": "0"}), "NKO": ("/api/typ01/url/stn_inf.php", {"inf": "NKO", "stn": "", "help": "0"}),
-           "UV": ("/api/typ01/url/stn_inf.php", {"inf": "UV", "stn": "", "help": "0"}), "WPF": ("/api/typ01/url/stn_wpf.php", {"stn": "0", "raw": "0", "help": "0"}),
-           "AIR": ("/api/typ02/openApi/SfcYearlyInfoService/getrAirStnLstTbl", {"pageNo": "1", "numOfRows": "200", "dataType": "JSON", "year": "2016"})}
-STN, STN_BAD, STN_LOCK = {}, {}, threading.Lock()
-
-
-def stations(kind):
-    """지점 표를 돌려준다. 한 주가 지났으면 다시 받고, 못 받으면 전에 받은 것을 쓴다. 받지 못한 직후 10분은 다시 부르지 않는다(호출을 아낀다)"""
-    with STN_LOCK:
-        if not STN:
-            try:
-                with open(STN_FILE, "r", encoding="utf-8") as fh: STN.update(json.load(fh))
-            except Exception: pass
-        hit, now = STN.get(kind), time.time()
-        if hit and hit.get("rows") and now - hit.get("at", 0) < 7 * 86400: return hit["rows"]
-        if now - STN_BAD.get(kind, 0) < 600: return (hit or {}).get("rows") or {}
-        path, params = STN_SRC[kind]
-        try:
-            if kind != "AIR": params = {**params, "tm": ymd(kst_now())}
-            text = hub_text(path, params, "stn")
-            rows = parse_air_stations(text) if kind == "AIR" else parse_stations(text)
-            if not rows: raise KmaError("지점 정보를 읽지 못했습니다")
-        except KmaError:
-            STN_BAD[kind] = now
-            return (hit or {}).get("rows") or {}
-        STN[kind] = {"at": now, "rows": rows}
-        try:
-            tmp = STN_FILE + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as fh: json.dump(STN, fh, ensure_ascii=False)
-            os.replace(tmp, STN_FILE)
-        except Exception: pass
-        return rows
-
-
 # ---------------------------------------------------------------- 4. 레이어: 응답 글 → 표 (읽는 함수는 받기와 떼어 두어 본보기 응답으로 시험할 수 있다)
 AWS_COLS = ["lon", "lat", "name", "ta", "hm", "ws", "wd", "to", "rn15", "rn60", "rnday", "ps", "td", "ts", "stn"]
 def parse_aws(text, stn, sfc=None):

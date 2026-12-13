@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1219 — 2026-12-14
+
+### Changed
+
+- Moved KMA station refresh to `weather_kr.stations`. Verified station reuse, stale data retention and refresh backoff after a simulated failure.
+
 ## 0.1.1218 — 2026-12-14
 
 ### Changed

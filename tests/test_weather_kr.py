@@ -246,3 +246,18 @@ class WeatherKrStationsAirTests(unittest.TestCase):
         sample={"result":[{"stn_id":10,"lon":128,"lat":35,"stn_ko":"공항"},{"stn_id":11,"lon":128}]}
         self.assertEqual(parse_air_stations(json.dumps(sample)),{"10":[128,35,"공항"]})
         self.assertEqual(parse_air_stations("{"),{})
+
+
+class WeatherKrStationsTests(unittest.TestCase):
+    def test_stations(self):
+        from weather_kr import stations as m
+        from unittest.mock import patch
+        table={"1":[127,35,"관측소"]}
+        with patch.object(m,"STN",{"AWS":{"rows":table,"at":1000000}}),patch.object(m,"STN_BAD",{}), \
+             patch.object(m.time,"time",return_value=1000000),patch.object(m,"hub_text",side_effect=m.KmaError()) as fetch:
+            self.assertEqual(m.stations("AWS"),table)
+            fetch.assert_not_called()
+            m.STN["AWS"]["at"]=0
+            self.assertEqual(m.stations("AWS"),table)
+            self.assertEqual(m.stations("AWS"),table)
+            fetch.assert_called_once()
