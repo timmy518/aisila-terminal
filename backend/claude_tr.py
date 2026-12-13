@@ -30,7 +30,6 @@ market.py 의 번역 엔진 줄(TR_ENGINES) 맨 앞에서 불린다. Claude API 
   - 요청은 requests 로 직접 (사용자 선택 "하이쿠 리퀘스트 방식", anthropic-version 2026-10-21 — temperature 등은 보내지 않는다). 쓴 토큰과 어림 비용은 data/claude_usage.json (달마다)."""
 import json
 import os
-import threading
 import time
 
 import requests
@@ -39,6 +38,7 @@ from claude_translation.files import USAGE_FILE, stopped
 from claude_translation.models import HAIKU, HAIKU_BATCH_REDO, HAIKU_LANGS, PRICE, SONNET, SONNET_LANGS
 from claude_translation.scripts import ok
 from claude_translation.numbers import nums_ok, nums_why, prep
+from claude_translation.state import COUNTERS, LOCK, U
 
 API_URL = "https://api.anthropic.com/v1/messages"
 HAIKU_EXTRA = (" Write every person, team, place and organization name in Hangul the way Korean media do (e.g. Emmanuel Macron=에마뉘엘 마크롱, "
@@ -55,10 +55,6 @@ HAIKU_EXTRA = (" Write every person, team, place and organization name in Hangul
                "Translate common nouns, job titles and ordinary words as words, not as names (e.g. German Bauer=농민, French maire=시장, Spanish juez=판사); "
                "transliterate only real proper names. When a word has several meanings, choose the one that fits a news headline.")
 SCHEMA = {"type": "object", "properties": {"translations": {"type": "array", "items": {"type": "string"}}}, "required": ["translations"], "additionalProperties": False}
-LOCK = threading.Lock()
-U = {"month": "", "usd": 0.0, "models": {}, "retries": 0, "to_next": 0, "refusals": 0, "num_haiku": 0, "num_sonnet": 0, "num_left": 0, "batch_redo": 0,
-     "sonnet_lang": 0, "sonnet_failed": 0, "last_error": "", "loaded": False}  # sonnet_lang: 허용 밖 언어라 Sonnet 으로 보낸 제목 · sonnet_failed: Sonnet 도 검사·거절로 못 해 다음 엔진으로 (12-03)
-COUNTERS = ("month", "usd", "models", "retries", "to_next", "refusals", "num_haiku", "num_sonnet", "num_left", "batch_redo", "sonnet_lang", "sonnet_failed")
 def _load():
     if U["loaded"]: return
     U["loaded"] = True

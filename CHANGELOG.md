@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1105 — 2026-12-14
+
+### Changed
+
+- Moved translation usage state to `claude_translation.state`. Checked persisted counters and transient fields.
+
 ## 0.1.1104 — 2026-12-14
 
 ### Changed

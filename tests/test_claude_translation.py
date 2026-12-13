@@ -48,3 +48,12 @@ class ClaudeTranslationNumbersTests(unittest.TestCase):
             self.assertEqual(n.prep("1 crore"),"1 crore")
             self.assertTrue(n.nums_ok("2 million","2억",None))
             self.assertEqual(n.nums_why("a","b","en"),"")
+
+
+class ClaudeTranslationStateTests(unittest.TestCase):
+    def test_state(self):
+        from claude_translation import state as s
+        self.assertTrue(set(s.COUNTERS)<=s.U.keys())
+        self.assertNotIn("last_error",s.COUNTERS)
+        self.assertNotIn("loaded",s.COUNTERS)
+        self.assertIn("refusals",s.COUNTERS)
