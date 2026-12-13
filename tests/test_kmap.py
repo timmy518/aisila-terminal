@@ -30,3 +30,12 @@ class KmapFilesTests(unittest.TestCase):
         import secret_vault
         self.assertNotEqual(SECT_FILE, CONS_FILE)
         self.assertEqual({Path(p).parent for p in (SECT_FILE, CONS_FILE)}, {Path(secret_vault.data_dir())})
+
+
+class KmapTransportTests(unittest.TestCase):
+    def test_transport(self):
+        from kmap.transport import HTTP, NAVER_RT
+        import requests
+        self.assertIsInstance(HTTP, requests.Session)
+        self.assertTrue(HTTP.headers["User-Agent"].startswith("Mozilla/"))
+        self.assertTrue(NAVER_RT)

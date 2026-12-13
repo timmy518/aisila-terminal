@@ -23,20 +23,16 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from urllib.parse import quote
 
-import requests
 from fastapi import APIRouter
 
 import toss
 from kmap.values import INDEXES, _num
 from kmap.clock import KST, _kr_open, _ms_day, _today
 from kmap.files import CONS_FILE, DATA_DIR, SECT_FILE
+from kmap.transport import HTTP, NAVER_RT
 
 router = APIRouter(prefix="/api/mkt")
 SECT_TTL, SECT_RETRY = 20 * 3600, 600  # 업종 자료를 다시 받는 간격 · 실패하면 10분 뒤 다시
-HTTP = requests.Session()
-HTTP.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"})
-NAVER_RT = "https://polling.finance.naver.com/api/realtime/domestic/stock/"
-
 SECT = {"data": None, "busy": False, "error": None, "tried": 0.0, "progress": ""}
 SECT_LOCK = threading.Lock()
 QUOTES, HIST = {}, {}  # idx -> (받은 시각, {종목: …}) — 가격은 짧게, 일봉은 3시간

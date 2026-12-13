@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1000 — 2026-12-13
+
+### Changed
+
+- Moved the Korean map HTTP session to `kmap.transport`. Verified session sharing and the configured user agent.
+
 ## 0.1.999 — 2026-12-13
 
 ### Changed
