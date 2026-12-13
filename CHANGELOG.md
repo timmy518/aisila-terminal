@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.592 — 2026-12-13
+
+### Changed
+
+- Moved earthquake panel state to ui/atlas_quake/state.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.591 — 2026-12-13
 
 ### Changed

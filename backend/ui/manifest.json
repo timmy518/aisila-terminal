@@ -347,6 +347,7 @@
   ],
   "atlas_assets/atlas_quake.js": [
     "atlas_quake/entry.js",
-    "atlas_quake/config.js"
+    "atlas_quake/config.js",
+    "atlas_quake/state.js"
   ]
 }
