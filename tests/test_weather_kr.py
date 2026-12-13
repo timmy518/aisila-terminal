@@ -879,3 +879,18 @@ class WeatherKrTsunamiDeliveryTests(unittest.TestCase):
             start,end=(datetime.strptime(query[key],"%Y%m%d") for key in ("fromTmFc","toTmFc"))
             self.assertEqual((end-start).days,1)
             self.assertEqual(send.call_args.kwargs["cap"],2000000)
+
+
+class WeatherKrTsunamiHoldTests(unittest.TestCase):
+    def test_hold(self):
+        from weather_kr.tsunami import hold as m
+        from unittest.mock import patch
+        with patch.object(m,"TSU",{"hold":None}):
+            bulletin={"issued":100,"adv":"a"}
+            m.tsu_hold([bulletin])
+            self.assertIsNot(m.TSU["hold"],bulletin)
+            m.tsu_hold([{"issued":110,"msg":"정보"}])
+            m.tsu_hold([{"issued":99,"msg":"해제"}])
+            self.assertEqual(m.TSU["hold"],bulletin)
+            m.tsu_hold([{"issued":120,"msg":"해제"}])
+            self.assertIsNone(m.TSU["hold"])

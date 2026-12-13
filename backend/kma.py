@@ -66,6 +66,7 @@ from weather_kr.tsunami.bulletins import parse_tsunami
 from weather_kr.tsunami.levels import TSU_CAT, TSU_KO, tsu_level
 from weather_kr.tsunami.coast import tsu_places
 from weather_kr.tsunami.delivery import tsunami_messages
+from weather_kr.tsunami.hold import tsu_hold
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -93,15 +94,6 @@ router.include_router(weather_kr_item_route)
 TSU_BOX = (117.0, 28.0, 139.5, 43.5)  # 대한민국 탭 지도가 갈 수 있는 범위(atlas.js REGIONS) — 진앙이 이 밖이면 자동 확대·알림 자리로 쓰지 않는다
 TSU_COAST = (128.3, 34.4, 131.0, 38.7)  # 경보·주의보인데 해안 구역을 못 찾았을 때 볼 곳 — 한국 동해안·남동 해안 (알림 띠 자동 확대의 바탕 범위와 같다)
 TSU_COLS = ["lon", "lat", "name", "b", "kind", "what", "area", "msg", "loc", "mag", "eq", "ts", "text", "state"]
-
-
-def tsu_hold(recs):
-    """새로 받은 최근 발표로 붙잡아 둘 특보를 고친다: 경보·주의보(단계 2 이상)면 그것을 붙잡고, 해제(단계 0)면 놓는다. 정보(단계 1)는 붙잡은 것을 그대로 둔다"""
-    r, h = (recs or [None])[0], TSU.get("hold")
-    if not r or (h and r["issued"] < h["issued"]): return
-    lvl = tsu_level(r)
-    if lvl >= 2: TSU["hold"] = dict(r)
-    elif lvl == 0: TSU["hold"] = None
 
 
 def tsunami_refresh():

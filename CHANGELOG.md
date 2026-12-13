@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1274 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami active bulletin retention to `weather_kr.tsunami.hold`. Verified that later observations and older cancellations cannot replace an active bulletin.
+
 ## 0.1.1273 — 2026-12-14
 
 ### Changed
