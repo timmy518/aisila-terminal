@@ -106,3 +106,19 @@ class EventsMassiveTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 m._massive("/sample", {})
             self.assertEqual(get.call_count, 3)
+
+
+class EventsDividendsTests(unittest.TestCase):
+    def test_dividends(self):
+        from datetime import date
+        from events import dividends as d
+        from unittest.mock import patch
+        day = date(2026, 1, 1)
+        rows = [dict(ticker="AA", ex_dividend_date=day.isoformat(), cash_amount=amount, currency=currency)
+                for amount, currency in [(1.2, "USD"), (0.3, "USD"), (4, "EUR")]]
+        with patch.object(d, "_massive", return_value=rows) as request:
+            row, = d._massive_divs(day, day, {"AA": "Test"})
+            self.assertEqual(row["rate"], 1.5)
+            request.return_value = []
+            with self.assertRaises(RuntimeError):
+                d._massive_divs(day, day, {})

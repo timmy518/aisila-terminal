@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.86 — 2026-12-13
+
+### Changed
+
+- Moved Massive dividend normalization to `events.dividends`. Checked same-day dividends, currency filtering and empty responses.
+
 ## 0.1.85 — 2026-12-13
 
 ### Changed
