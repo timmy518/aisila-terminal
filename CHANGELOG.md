@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.915 — 2026-12-13
+
+### Changed
+
+- Extract atlas map creation and initial bounds. Verified initialization in both regional and world views.
+
 ## 0.1.914 — 2026-12-13
 
 ### Added

@@ -1,9 +1,5 @@
     function build() {
-        const box = regionOf(state.region)[2];  // 대한민국·일본 탭으로 열면 그 나라 전체가 보이게 시작한다
-        map = new maplibregl.Map(Object.assign({ container: 'at-map', style: 'https://tiles.openfreemap.org/styles/dark', keyboard: false, maxPitch: 75, attributionControl: { compact: true } },
-            box ? { bounds: box, fitBoundsOptions: { padding: fitPad() } } : { center: state.view.center, zoom: state.view.zoom }));
-        map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
-        map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
+        createAtlasMap();
         map.on('load', () => {
             worldLayers = map.getStyle().layers.map((l) => ({ id: l.id, vis: (l.layout && l.layout.visibility) || 'visible' }));
             ['z-base', 'z-raster', 'z-fill', 'z-line'].forEach((id) => map.addLayer({ id, type: 'background', paint: { 'background-opacity': 0 } }));  // 겹치는 차례를 지키는 자리표: 바탕 그림 < 겹침 그림 < 면 < 선 < 점
