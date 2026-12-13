@@ -86,3 +86,18 @@ class MarketsUniverseTests(unittest.TestCase):
         self.assertEqual(len(set(ALL_SYMBOLS)), len(ALL_SYMBOLS))
         self.assertIn("^GSPC", ALL_SYMBOLS)
         self.assertIn("KRW=X", ALL_SYMBOLS)
+
+
+class MarketsQuotesTests(unittest.TestCase):
+    def test_quotes(self):
+        from markets import quotes
+        from unittest.mock import patch
+        prices = {"A": {"fulldayPrice": 3, "close": [1, None, 2], "chartPreviousClose": 1},
+                  "B": {"close": [None]}}
+        with patch.object(quotes, "yahoo_spark", return_value=prices) as fetcher:
+            rows = quotes.load_quotes()
+            self.assertEqual(rows["A"], {"price": 3, "prev": 1, "spark": [1, 2]})
+            self.assertIsNone(rows["B"]["price"])
+            for loader in (quotes.load_daily, quotes.load_weekly):
+                self.assertEqual(loader()["A"], [1, 2])
+            self.assertEqual([c.args[1:] for c in fetcher.call_args_list], [("1d", "5m"), ("3mo", "1d"), ("1y", "1wk")])

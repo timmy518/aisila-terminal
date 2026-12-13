@@ -37,6 +37,7 @@ from markets.hours import KST, _kr_hours, _us_hours, _us_regular
 from markets.spark import yahoo_spark
 from markets.series import _closes, _thin
 from markets.universe import ALL_SYMBOLS, MARKETS
+from markets.quotes import QUOTES, SERIES
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -46,33 +47,6 @@ router = APIRouter(prefix="/api/mkt")
 SECTORS = [("XLK", "기술", 33), ("XLF", "금융", 13), ("XLC", "커뮤니케이션", 10), ("XLY", "경기소비재", 10),
            ("XLV", "헬스케어", 9), ("XLI", "산업재", 8), ("XLP", "필수소비재", 5), ("XLE", "에너지", 3),
            ("XLU", "유틸리티", 3), ("XLB", "소재", 2), ("XLRE", "리츠·부동산", 2)]
-
-
-def quote_ttl():
-    """시세 갱신 주기(초). 주말에는 크립토 말고는 움직이지 않으므로 느리게 돈다."""
-    utc = datetime.now(timezone.utc)
-    weekend = utc.weekday() == 5 or (utc.weekday() == 6 and utc.hour < 21)  # 금요일 마감 ~ 일요일 선물 개장 (UTC 근사)
-    return 60 if weekend else 10
-
-
-def load_quotes():
-    out = {}
-    for sym, v in yahoo_spark(ALL_SYMBOLS, "1d", "5m").items():
-        closes = _closes(v)
-        out[sym] = {
-            "price": v.get("fulldayPrice") or (closes[-1] if closes else None),
-            "prev": v.get("previousClose") or v.get("chartPreviousClose"),
-            "spark": _thin(closes),
-        }
-    return out
-
-
-def load_daily():
-    return {sym: _thin(_closes(v)) for sym, v in yahoo_spark(ALL_SYMBOLS, "3mo", "1d").items()}
-
-
-def load_weekly():
-    return {sym: _thin(_closes(v)) for sym, v in yahoo_spark(ALL_SYMBOLS, "1y", "1wk").items()}
 
 
 def load_sectors():
@@ -4168,8 +4142,6 @@ def load_social():
 
 # ---------------------------------------------------------------- 엔드포인트
 
-QUOTES = Cache("시세", load_quotes, quote_ttl)
-SERIES = {"1d": Cache("일봉", load_daily, 900), "1wk": Cache("주봉", load_weekly, 3600)}
 SECTOR = Cache("섹터", load_sectors, 30)
 CONSTITUENTS = Cache("구성종목", load_constituents, 86400)
 MAP = Cache("시장지도", load_map, map_ttl)

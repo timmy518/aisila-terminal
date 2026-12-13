@@ -448,8 +448,8 @@ def live_now(region):
     def load():
         out = g_quotes(list(dict.fromkeys(i for i in ids if isinstance(i, tuple))))
         try:
-            market = M()
-            quotes, at = market.QUOTES.get() or {}, market.QUOTES.ts
+            from markets.quotes import QUOTES
+            quotes, at = QUOTES.get() or {}, QUOTES.ts
             for sym in {i for i in ids if isinstance(i, str)}:
                 q = quotes.get(sym)
                 if q and q.get("price") and q.get("prev"): out[sym] = {"price": q["price"], "pct": (q["price"] / q["prev"] - 1) * 100, "at": at, "name": sym}

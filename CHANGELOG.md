@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.46 — 2026-12-13
+
+### Changed
+
+- Moved quote and price history caches to `markets.quotes`. Checked closing price precedence, missing values and history intervals.
+
 ## 0.1.45 — 2026-12-13
 
 ### Changed
