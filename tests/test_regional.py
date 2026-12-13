@@ -822,3 +822,21 @@ class RegionalCryptoEtfTests(unittest.TestCase):
                 query.assert_not_called()
             else:
                 self.assertEqual(rows, [{"name": "03/01", "vals": [-12.3]}])
+
+
+class RegionalWeekTests(unittest.TestCase):
+    def test_week(self):
+        from regional import week as w
+        from datetime import datetime, timedelta
+        from unittest.mock import patch
+        now = datetime(2025, 1, 1, 13, tzinfo=w.KST)
+        def entry(impact, country, hours):
+            return {"impact": impact, "country": country, "title": "test", "date": (now + timedelta(hours=hours)).isoformat()}
+        events = [entry("Holiday", "GBP", 8), entry("High", "EUR", -1), entry("High", "EUR", -13),
+                  entry("High", "USD", 3), entry("Low", "CHF", 1), entry("High", "GBP", 193)]
+        with patch.object(w, "ff_events", return_value=events), patch.object(w, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = now
+            rows = w.week_panel("eu")["rows"]
+            self.assertEqual(len(rows), 2)
+            self.assertTrue(rows[0]["name"].startswith("✓"))
+            self.assertEqual(rows[1]["value"], "휴장")

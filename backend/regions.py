@@ -18,7 +18,6 @@ from markets.cache import Cache
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
 
 from fastapi import APIRouter, HTTPException
 
@@ -26,7 +25,6 @@ from regional.http import get
 from regional.memo import memo
 from regional.closes import closes
 from regional.performance import sector_panel
-from regional.calendar_time import KST
 from regional.korea.rates import kr_curve, kr_rate_rows
 from regional.korea.indicators import kr_cards
 from regional.korea.flows import kr_flow
@@ -54,6 +52,7 @@ from regional.crypto.gauge import crypto_gauge
 from regional.crypto.derivatives import crypto_deriv
 from regional.crypto.network import crypto_premium
 from regional.crypto.etf import crypto_etf
+from regional.week import week_panel
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -77,32 +76,6 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 지역별 구성: (칸 이름표, 제목, 너비(6칸 중), 만드는 함수)
 
 # ---------------------------------------------------------------- 이번 주 일정 (ForexFactory 주간 일정을 통화로 거른다) · 미 국채 경매 (TreasuryDirect 공개 API, 열쇠 없음) — 2026-10-11
-FF_WEEK = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"  # 다음 주 파일(nextweek)은 없다 (404, 2026-10-11 확인). 몇 번 연달아 부르면 429를 주므로 30분 붙잡는다
-CAL_CCY = {"kr": ("KRW",), "jp": ("JPY",), "cn": ("CNY",), "eu": ("EUR", "GBP", "CHF"), "us": ("USD",)}
-WDAY = "월화수목금토일"
-
-
-def ff_events():
-    """이번 주의 일정 (일요일에는 지난 주 파일이 남아 있을 수 있다). 30분 붙잡음"""
-    return memo("ff_events", 1800, lambda: get(FF_WEEK, timeout=10).json())
-
-
-def week_panel(region):
-    """그 지역 통화의 중요·보통 일정을 한국 시각으로. 지난 것은 앞에 ✓"""
-    now, rows = datetime.now(KST), []
-    for e in ff_events():
-        if e.get("country") not in CAL_CCY[region] or e.get("impact") not in ("High", "Medium", "Holiday"): continue
-        try: at = datetime.fromisoformat(e["date"]).astimezone(KST)
-        except Exception: continue
-        if at < now - timedelta(hours=12) or at > now + timedelta(days=8): continue
-        level = {"High": "중요", "Medium": "보통", "Holiday": "휴일"}[e["impact"]]
-        rows.append((at, {"name": f"{'✓ ' if at < now else ''}{WDAY[at.weekday()]} {at:%m/%d %H:%M} {e['title']}", "value": e.get("forecast") or ("휴장" if e["impact"] == "Holiday" else "–"),
-                          "chg": f"이전 {e['previous']}" if e.get("previous") else "", "cls": "flat", "note": f"{level} · 한국 시각 · 예상 {e.get('forecast') or '–'} · 이전 {e.get('previous') or '–'}"}))
-    rows.sort(key=lambda r: r[0])
-    sub = "ForexFactory 주간 일정 · 중요·보통만 · 한국 시각" + (f" · {len(rows)}건" if rows else " · 이번 주에 잡힌 주요 일정이 없습니다")
-    return {"kind": "rows", "sub": sub, "rows": [r for _, r in rows]}
-
-
 TD_API = "https://www.treasurydirect.gov/TA_WS/securities/"
 TYPE_KO = {"Bill": "단기 국채", "Note": "국채", "Bond": "장기 국채", "TIPS": "물가연동국채", "FRN": "변동금리채", "CMB": "현금관리채"}
 term_ko = lambda term: str(term or "").replace("-Year", "년").replace("-Week", "주").replace("-Month", "개월").replace("-Day", "일")

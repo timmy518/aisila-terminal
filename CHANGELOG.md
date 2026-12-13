@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.693 — 2026-12-13
+
+### Changed
+
+- Moved regional weekly events to `regional.week`. Checked time conversion, currency filters, holidays and impact levels.
+
 ## 0.1.692 — 2026-12-13
 
 ### Changed
