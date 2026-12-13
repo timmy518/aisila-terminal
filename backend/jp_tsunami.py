@@ -21,10 +21,11 @@ from fastapi import APIRouter
 from coastal.japan.areas import areas
 from coastal.japan.client import HTTP, TSU_LIST
 from coastal.japan.state import CACHE, LOCK
-from coastal.japan.codes import EAST_SEA, INIT_KO, KIND, WARN, ko
+from coastal.japan.codes import EAST_SEA, KIND, WARN, ko
 from coastal.japan.values import epoch, items, kind_of, txt
 from coastal.japan.heights import _num, height_text
 from coastal.japan.detail import detail
+from coastal.japan.observed import observed
 
 router = APIRouter(prefix="/jp/quake")
 def tsunami_state():
@@ -93,20 +94,6 @@ def tsunami_state():
         for key in ("obs", "offshore"): st[key].sort(key=lambda o: -(o.get("h") or 0))
         CACHE["state"] = (time.time(), st)
         return st
-
-
-def observed(d, eid):
-    """VTSE51·VTSE52 의 관측점: Tsunami/Observation/Item/Station"""
-    out = []
-    for it in items((((d.get("Body") or {}).get("Tsunami") or {}).get("Observation") or {}).get("Item")):
-        area = txt((it.get("Area") or {}).get("Name"))
-        for s in items(it.get("Station")):
-            fh, mh = s.get("FirstHeight") or {}, s.get("MaxHeight") or {}
-            h = height_text(mh.get("TsunamiHeight"))
-            out.append({"name": txt(s.get("Name")), "en": txt(s.get("enName")), "code": txt(s.get("Code")), "area": area, "sensor": txt(s.get("Sensor")),
-                        "first": epoch(fh.get("ArrivalTime")), "init": INIT_KO.get(txt(fh.get("Initial")), txt(fh.get("Initial"))), "fcond": ko(txt(fh.get("Condition"))),
-                        "max_at": epoch(mh.get("DateTime")), "height": h, "h": _num(h), "cond": ko(txt(mh.get("Condition"))), "eid": eid})
-    return out
 
 
 def estimated(d, eid):

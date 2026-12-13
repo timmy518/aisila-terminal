@@ -781,3 +781,18 @@ class CoastalJapanDetailTests(unittest.TestCase):
             a=m.detail("sample.json")
             self.assertIs(a,m.detail("sample.json"))
             client.get.assert_called_once_with(m.TSU_DATA+"sample.json",timeout=15)
+
+
+class CoastalJapanObservedTests(unittest.TestCase):
+    def test_observed(self):
+        from coastal.japan.observed import observed
+        station={"Name":"sample","Code":"101","FirstHeight":{"ArrivalTime":"2025-01-01T09:00:00+09:00","Initial":"押し"},
+                 "MaxHeight":{"TsunamiHeight":"0.3","Condition":"観測中"}}
+        item={"Area":{"Name":"area"},"Station":station}
+        body={"Body":{"Tsunami":{"Observation":{"Item":item}}}}
+        row,=observed(body,"e1")
+        self.assertEqual((row["area"],row["code"],row["height"],row["h"]),("area","101","0.3m",0.3))
+        self.assertEqual(row["first"],1735689600)
+        self.assertEqual(row["cond"],"관측 중")
+        item["Station"]=[station,station]
+        self.assertEqual(len(observed(body,"e1")),2)

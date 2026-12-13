@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1380 — 2026-12-14
+
+### Changed
+
+- Moved JMA tsunami observations to `coastal.japan.observed`. Verified single and multiple stations, arrival time and height handling.
+
 ## 0.1.1379 — 2026-12-14
 
 ### Changed
