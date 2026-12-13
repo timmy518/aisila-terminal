@@ -54,6 +54,7 @@
     "terminal/quotes/format.js",
     "terminal/quotes/ticker.js",
     "terminal/quotes/request.js",
-    "terminal/quotes/live.js"
+    "terminal/quotes/live.js",
+    "terminal/streams/sources.js"
   ]
 }

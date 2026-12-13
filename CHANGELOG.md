@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.296 — 2026-12-13
+
+### Changed
+
+- Moved tick source precedence to ui/terminal/streams/sources.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.295 — 2026-12-13
 
 ### Changed
