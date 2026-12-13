@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.524 — 2026-12-13
+
+### Changed
+
+- Moved extended formula return helpers to ui/lab_formula2/returns.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.523 — 2026-12-13
 
 ### Changed

@@ -2,15 +2,7 @@
 // 화면 없이도 돌아간다: node에서 require('./lab_formula2.js')로 시험할 수 있다.
 (function (root) {
     'use strict';
-    const F = typeof module !== 'undefined' && module.exports ? require('./lab_formula.js') : root.LabFormula;
-    const { def, isSeries, alignTo, freqOf, PER_YEAR, indexAt } = F;
-    const { mean, sd, variance, quantile, pearson, ols, tcdf, betainc, lgamma, sum, covar } = F.stats;
-    const { ok, mk, map, roll, roll2, shiftCalc, pairs, vals, table, sorted } = F.tools;
-    const S = (f) => (s) => f(vals(s));
-    const ppy = (s) => PER_YEAR[freqOf(s)] || 252;  // 한 해의 칸 수 (일 252, 주 52, 월 12 …)
-    // 가격 자료 → 단순 수익률(소수). 빈값은 건너뛴다
-    const rets = (s) => { const t = [], v = []; let prev = NaN; s.v.forEach((x, i) => { if (!ok(x)) return; if (ok(prev) && prev !== 0) { t.push(s.t[i]); v.push(x / prev - 1); } prev = x; }); return mk(t, v, s); };
-    const retPairs = (a, b) => pairs(rets(a), rets(b));
+/* @include lab_formula2/returns.js */
 
     // ---------------------------------------------------------------- 분포 함수
     function gammainc(a, x) {  // 정규화 하부 불완전 감마 P(a, x)
