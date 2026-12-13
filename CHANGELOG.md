@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1153 — 2026-12-14
+
+### Changed
+
+- Moved the archive photo policy to news_archive.photo. Checked invalid values, disabled resizing and the one-attempt rule with a mock. Checked that the published implementation stays disabled.
+
 ## 0.1.1152 — 2026-12-14
 
 ### Changed

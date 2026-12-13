@@ -698,3 +698,26 @@ class NewsArchiveQueueTests(unittest.TestCase):
         enqueue(lambda:items+items,10,seen,queue)
         self.assertEqual(seen,{"old":0,"b":10})
         self.assertEqual((len(queue),queue[0]["id"],queue[-1]["id"]),(4000,1,"b"))
+
+
+class NewsArchivePhotoTests(unittest.TestCase):
+    def test_photo(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "photo.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import photo as p
+        from unittest.mock import patch
+        with patch.dict(p.STATE),patch.object(p.pictures,"Image",None),patch.object(p.pictures,"load_pillow") as setup:
+            self.assertEqual(p.photo_policy({"news_backup_photo_px":-1},False),(0,False))
+            setup.assert_not_called()
+            self.assertEqual(p.photo_policy({"news_backup_photo_px":"bad"},False),(1440,True))
+            self.assertEqual(p.photo_policy({"news_backup_photo_px":960},True),(960,True))
+            setup.assert_called_once_with(install=True)
