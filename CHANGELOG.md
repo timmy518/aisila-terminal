@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.190 — 2026-12-13
+
+### Changed
+
+- Moved the stock news endpoint to `research.headlines`. Checked English-only translation and preservation of the source cache.
+
 ## 0.1.189 — 2026-12-13
 
 ### Changed

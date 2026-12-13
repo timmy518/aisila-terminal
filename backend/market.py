@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from research.headlines import router as research_headlines
 from research.volume_routes import router as research_volume_routes
 from research.disclosures import router as research_disclosures
 from research.overview import router as research_overview
@@ -26,7 +27,6 @@ from fastapi import APIRouter, HTTPException
 import secret_vault
 from markets.http import SESSION
 from markets.settings import settings
-from research.cache import stock_cached
 from markets.hours import _kr_hours, _us_hours, _us_regular
 from markets.universe import ALL_SYMBOLS
 from markets.quotes import QUOTES, SERIES
@@ -53,7 +53,7 @@ from events.supplement import _extra_status
 from events.refresh import CAL
 from events.service import calendar_data
 from translation.claude import claude_tr
-from translation.engines import TR, _tr_configured, _tr_ready
+from translation.engines import TR, _tr_configured
 from translation.cache import TR_CACHE_MAX, _tr_cache
 from social.service import SOCIAL
 from news.sources.schedule import FAST, NORMAL, SLOW
@@ -62,14 +62,11 @@ from news.catalog import FEEDS, include_local_sources
 from news.feed import FEED_STATE
 from news.service import NEWS, NEWS_SCOPE
 from translation.dispatch import TR_CLAUDE_NO_SEC
-from translation.service import translations_for
 from translation.continuous import TR_ALWAYS, _translate_always
 from markets.instruments import RE_KR_TICKER, RE_US_TICKER
-from research.korean import research_symbol
 from research.tipranks import TIPRANKS, tipranks_key
 from research.tipranks_site import TR_SITE
 from research.sec import SEC
-from research.news import load_stock_news
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -195,18 +192,6 @@ router.include_router(research_volume_routes)
 
 from options.routes import router as options_router
 router.include_router(options_router)
-
-
-@router.get("/stock/{sym}/news")
-def get_stock_news(sym: str):
-    items = stock_cached("뉴스", research_symbol(sym), load_stock_news, 300)
-    titles = [i["title"] for i in items if i["lang"] == "en"]
-    conf = settings()
-    on = _tr_configured(conf)
-    done = translations_for(titles) if on else {}  # 종목을 열었을 때만 그 종목 뉴스 제목을 번역한다
-    working = on and (TR["busy"] or bool(_tr_ready(conf)))
-    return {"items": [{**i, "ko": done[i["title"]]} if i["title"] in done else i for i in items],
-            "translating": working and any(t not in done for t in titles)}
 
 
 # 실시간 시세 합류. 여러 무료 출처가 주는 새 값을 한 줄로 모아 화면에 넘긴다 (화면은 /trades를 끊임없이 이어 받는다).
@@ -405,6 +390,8 @@ def _poll_run(name, once, is_open, closed_note, is_busy):
 POLL["google"]["state"] = "게시용에서 꺼짐"
 POLLERS = {"naver": (_naver_once, _kr_hours, "국내 장이 닫혀 쉬는 중", lambda: True)}
 
+
+router.include_router(research_headlines)
 
 @router.get("/trades")
 def get_trades(after: int = 0, syms: str = "", tape: str = ""):

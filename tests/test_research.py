@@ -485,3 +485,17 @@ class ResearchVolumeRoutesTests(unittest.TestCase):
             self.assertIs(cache.call_args.args[2], v.load_kr_short)
             v.get_stock_intraday("123456")
             self.assertEqual(cache.call_args.args[3](), 60)
+
+
+class ResearchHeadlinesTests(unittest.TestCase):
+    def test_headlines(self):
+        from research import headlines as h
+        from unittest.mock import patch
+        items = [{"title": "title", "lang": "en"}, {"title": "제목", "lang": "ko"}]
+        with patch.object(h, "stock_cached", return_value=items), patch.object(h, "settings", return_value={}), \
+             patch.object(h, "_tr_configured", return_value=["apps-script"]), patch.object(h, "_tr_ready", return_value=[]), \
+             patch.object(h, "translations_for", return_value={"title": "번역"}) as tr:
+            data = h.get_stock_news("abc")
+            self.assertEqual(data["items"][0]["ko"], "번역")
+            self.assertNotIn("ko", items[0])
+            tr.assert_called_once_with(["title"])
