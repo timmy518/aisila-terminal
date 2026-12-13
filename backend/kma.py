@@ -26,7 +26,7 @@ from fastapi.responses import Response
 
 from weather_kr.paths import CATALOG_FILE
 from weather_kr.errors import KmaError
-from weather_kr.hooks import attach, cached, conf
+from weather_kr.hooks import attach, conf
 from weather_kr.clock import KST, kst_now, utc_now, ymd
 from weather_kr.usage import usage
 from weather_kr.transport import T01
@@ -53,7 +53,7 @@ from weather_kr.observations.upper import UPPER_COLS
 from weather_kr.observations.wind_profile import WPF_COLS
 from weather_kr.observations.lightning import LGT_COLS
 from weather_kr.observations.quakes import EQK_COLS, parse_eqk
-from weather_kr.observations.typhoons import TYP_COLS, parse_typ, parse_typ_names
+from weather_kr.observations.typhoons import TYP_COLS
 from weather_kr.sources.surface import make_asos, make_aws
 from weather_kr.sources.visibility import make_cloud, make_vis
 from weather_kr.sources.roads import make_road
@@ -64,6 +64,7 @@ from weather_kr.sources.gts import make_gts_buoy, make_gts_ship
 from weather_kr.sources.events import make_eqk, make_lgt
 from weather_kr.sources.aviation import make_amdar, make_amos
 from weather_kr.sources.upper import make_upper, make_wpf
+from weather_kr.sources.typhoons import make_typ
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -73,13 +74,6 @@ router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
 # ---------------------------------------------------------------- 4. 레이어: 응답 글 → 표 (읽는 함수는 받기와 떼어 두어 본보기 응답으로 시험할 수 있다)
 # ---------------------------------------------------------------- 레이어: 받기 (붙잡는 시간은 자료가 새로 나오는 주기에 맞춘다. 화면이 그 레이어를 볼 때만 불린다)
-def make_typ():
-    """지금 살아 있는 태풍의 지나온 길과 예측 (지난 12시간 안에 발표된 것). 이름은 올해 태풍 목록에서"""
-    names = cached("kma:typ_names", 21600, lambda: parse_typ_names(hub_text(T01 + "typ_lst.php", {"YY": str(utc_now().year), "disp": "0", "help": "0"}, "typ")))
-    points, track = parse_typ(hub_text(T01 + "typ_now.php", {"tm": ymd(utc_now()), "mode": "1", "disp": "0", "help": "0"}, "typ"), names)
-    return {"points": points, "track": track}
-
-
 def live_typ(q):
     if not conf("kma_key"): return table(TYP_COLS, [], need="kma_key")
     return guarded("typ", 1800, make_typ)["points"]

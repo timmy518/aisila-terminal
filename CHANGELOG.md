@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1251 — 2026-12-14
+
+### Changed
+
+- Moved KMA typhoon requests to `weather_kr.sources.typhoons`. Checked the name cache lifetime and combined track and observation results.
+
 ## 0.1.1250 — 2026-12-14
 
 ### Changed

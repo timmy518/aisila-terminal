@@ -614,3 +614,15 @@ class WeatherKrSourcesUpperTests(unittest.TestCase):
             m.make_wpf()
             self.assertEqual([c.args[0] for c in lookup.call_args_list],["UPP","WPF"])
             self.assertEqual([c.args[1]["tm"] for c in source.call_args_list[:2]],["202501010000","202412311200"])
+
+
+class WeatherKrSourcesTyphoonsTests(unittest.TestCase):
+    def test_typhoons(self):
+        from weather_kr.sources import typhoons as m
+        from unittest.mock import patch
+        with patch.object(m,"hub_text",return_value="") as source,patch.object(m,"cached",side_effect=lambda _,ttl,load:load()) as cache:
+            result=m.make_typ()
+            self.assertEqual(result["points"]["rows"],[])
+            self.assertEqual(result["track"]["features"],[])
+            self.assertEqual(cache.call_args.args[:2],("kma:typ_names",21600))
+            self.assertEqual(source.call_count,2)
