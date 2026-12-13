@@ -3,6 +3,7 @@
 자료 하나의 이름은 "소스:코드"다. 예) yahoo:^KS11, fred:GS10, dbn:BIS/WS_CBPOL/M.KR, wb:KR/NY.GDP.MKTP.KD.ZG
 새 소스를 추가하려면 src_○○(code) 함수를 만들어 SOURCES에 넣는다. 함수는 series(...)가 만든 dict를 돌려주면 된다.
 자주 쓰는 자료의 목록은 lab_catalog.json에 있고 요청마다 다시 읽으므로, 목록에 항목을 더하는 것은 서버를 다시 켜지 않아도 된다."""
+from app_paths import BASE
 from ui.static import asset_response
 import csv
 import io
@@ -18,7 +19,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 
 router = APIRouter(prefix="/lab")
-BASE = os.path.dirname(os.path.abspath(__file__))
+
 BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
 EPOCH = date(1970, 1, 1)
 RE_KEY = re.compile(r"^([a-z]{2,8}):([A-Za-z0-9^=.\-_/@&,% ]{1,120})$")

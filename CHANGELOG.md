@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.411 — 2026-12-13
+
+### Changed
+
+- Extracted the application base path and verified that catalog lookup resolves next to the server entry point.
+
 ## 0.1.410 — 2026-12-13
 
 ### Fixed
