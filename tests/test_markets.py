@@ -272,3 +272,15 @@ class MarketsInstrumentsTests(unittest.TestCase):
         self.assertIsNone(RE_US_TICKER.fullmatch("BRK.B"))
         self.assertTrue(RE_KR_TICKER.fullmatch("005930.KS"))
         self.assertIsNone(RE_KR_TICKER.fullmatch("12345.KQ"))
+
+
+class MarketsCacheStatusTests(unittest.TestCase):
+    def test_cache_status(self):
+        from markets import cache_status as c
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        item = SimpleNamespace(name="test", ts=890, saved=910, error=None, ttl=lambda: 60)
+        with patch.object(c, "QUOTES", item):
+            self.assertEqual(c.cache_status(1000)["test"], {"age_sec": 110, "ttl_sec": 60, "saved_age_sec": 90, "error": None})
+            item.ts = item.saved = 0
+            self.assertEqual(c.cache_status(1000)["test"], {"age_sec": None, "ttl_sec": 60, "error": None})

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.215 — 2026-12-13
+
+### Changed
+
+- Moved market cache diagnostics to markets.cache_status. Verified cache age, retention and optional persisted age.
+
 ## 0.1.214 — 2026-12-13
 
 ### Fixed

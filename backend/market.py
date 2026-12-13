@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from markets.cache_status import cache_status
 from news.status import feed_status
 from research.status import research_status
 from streaming.status import stream_status
@@ -28,31 +29,13 @@ from fastapi import APIRouter
 
 import secret_vault
 from markets.settings import settings
-from markets.quotes import QUOTES, SERIES
-from markets.sectors import SECTOR
-from markets.constituents import CONSTITUENTS
-from markets.heatmap import MAP
-from markets.names import NAMES
-from markets.tape_us import TAPE
-from markets.tape_kr import TAPE_KR
-from macro.indicators import INDICATOR
-from macro.meetings import FOMC_DATES
-from macro.futures import FOMC
-from macro.gauges import GAUGES
-from macro.assets import ASSETS
-from macro.curve import CURVE
-from macro.liquidity import LIQUIDITY
-from macro.sentiment import FEARGREED
-from macro.recession import RECESSION
 from macro.history import SCORE_FILE, score_history
-from events.weekly import CALENDAR
 from events.service import calendar_data
 from translation.engines import TR, _tr_configured
 from social.service import SOCIAL
 from news.sources.schedule import FAST, NORMAL, SLOW
 from news.sources.search import GN_AR, GN_JA, GN_KO, GN_Q_CRYPTO, GN_Q_KO_CRYPTO, GN_Q_KO_FLASH, GN_Q_KO_MARKET, GN_Q_MARKET, GN_Q_WORLD, GN_RU, GN_ZH_CN, GN_ZH_TW, gn_search
 from news.catalog import include_local_sources
-from news.service import NEWS
 from translation.continuous import _translate_always
 
 router = APIRouter(prefix="/api/mkt")
@@ -117,8 +100,7 @@ router.include_router(translation_routes)
 def get_status():
     """소스별 마지막 갱신 시각과 오류. NAS에서 외부 접속이 되는지 확인할 때 쓴다."""
     now = time.time()
-    caches = [QUOTES, *SERIES.values(), SECTOR, CONSTITUENTS, MAP, TAPE, TAPE_KR, INDICATOR, FOMC_DATES, FOMC, GAUGES, CURVE, LIQUIDITY, RECESSION, FEARGREED, ASSETS, NAMES, CALENDAR, NEWS]
-    status ={c.name: {"age_sec": round(now - c.ts) if c.ts else None, "ttl_sec": c.ttl(), "error": c.error, **({"saved_age_sec": round(now - c.saved)} if c.saved else {})} for c in caches}
+    status = cache_status(now)
     status.update(calendar_status(now))
     status.update(translation_status(now, settings()))
     status["점수기록"] = {"file": SCORE_FILE, "rows": len(score_history())}
