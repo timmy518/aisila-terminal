@@ -398,3 +398,14 @@ class SocialInitialQueueTests(unittest.TestCase):
             m.initialize_feeds(feeds,states,10)
             self.assertEqual([states[row[1]]["next"] for row in feeds],[13,10,999])
             self.assertEqual(states[feeds[-1][1]],{"next":999})
+
+
+class SocialDueFeedsTests(unittest.TestCase):
+    def test_due_feeds(self):
+        from social.due_feeds import reserve_due
+        feeds=[("X","A"),("Y","B")]
+        states={"A":{"next":80},"B":{"next":81}}
+        self.assertEqual(reserve_due(feeds,states,80),[feeds[0]])
+        self.assertEqual(reserve_due(feeds,states,80),[])
+        self.assertEqual(states["A"]["next"],680)
+        self.assertEqual(reserve_due(feeds,states,81),[feeds[1]])

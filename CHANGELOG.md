@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1619 — 2026-12-14
+
+### Changed
+
+- Moved social refresh reservations to social.due_feeds. Checked inclusive due times and suppression of repeat submissions.
+
 ## 0.1.1618 — 2026-12-14
 
 ### Changed
