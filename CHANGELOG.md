@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.782 — 2026-12-13
+
+### Changed
+
+- Moved incoming vessel records to `monitoring.maritime.records`. Checked missing identifiers, source errors and synthetic names.
+
 ## 0.1.781 — 2026-12-13
 
 ### Changed

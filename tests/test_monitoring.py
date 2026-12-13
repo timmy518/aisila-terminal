@@ -1146,3 +1146,19 @@ class MonitoringMaritimeTypesTests(unittest.TestCase):
         self.assertEqual(len(SHIP_COLS), 11)
         for code, label in [(None, "기타"), ("30", "어선"), (60, "여객선"), (69, "여객선"), (70, "화물선"), (89, "유조선"), (90, "기타")]:
             self.assertEqual(ship_kind(code), label)
+
+
+class MonitoringMaritimeRecordsTests(unittest.TestCase):
+    def test_records(self):
+        from monitoring.maritime import records as r
+        from unittest.mock import patch
+        import json
+        with patch.dict(r.AIS, ships={}, count=0):
+            r._ais_take("{}")
+            self.assertEqual(r.AIS["count"], 0)
+            with self.assertRaises(PermissionError):
+                r._ais_take('{"error":"unavailable"}')
+            r._ais_take(json.dumps({"MessageType": "ShipStaticData", "MetaData": {"MMSI": 1},
+                                    "Message": {"ShipStaticData": {"Name": " Example "}}}))
+            self.assertEqual(r.AIS["ships"][1]["name"], "Example")
+            self.assertEqual(r.AIS["count"], 1)
