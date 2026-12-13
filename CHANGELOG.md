@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.320 — 2026-12-13
+
+### Changed
+
+- Moved yield curve and liquidity views to ui/terminal/macro/yields.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.319 — 2026-12-13
 
 ### Changed

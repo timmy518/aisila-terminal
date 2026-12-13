@@ -78,6 +78,7 @@
     "terminal/macro/state.js",
     "terminal/macro/score.js",
     "terminal/macro/indicators.js",
-    "terminal/macro/meetings.js"
+    "terminal/macro/meetings.js",
+    "terminal/macro/yields.js"
   ]
 }
