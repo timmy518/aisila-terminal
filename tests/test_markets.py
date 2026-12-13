@@ -189,3 +189,12 @@ class MarketsNamesTests(unittest.TestCase):
         with patch.object(names.NAMES, "get", return_value={"BRKB": "비"}):
             self.assertEqual(names.with_korean(rows), [dict(rows[0], ko="비"), dict(rows[1], ko="")])
         self.assertNotIn("ko", rows[0])
+
+
+class MarketsTapeSymbolsTests(unittest.TestCase):
+    def test_tape_symbols(self):
+        from markets.tape_symbols import TAPE_STOCKS, TAPE_STOCKS_KR
+        self.assertEqual(len({s[:6] for s in TAPE_STOCKS_KR}), 40)
+        self.assertTrue(all(s[:6].isdigit() for s in TAPE_STOCKS_KR))
+        self.assertIn("AAPL", TAPE_STOCKS)
+        self.assertTrue(all(TAPE_STOCKS.values()))

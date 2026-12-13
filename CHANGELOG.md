@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.54 — 2026-12-13
+
+### Changed
+
+- Moved ticker tape symbol lists to `markets.tape_symbols`. Checked exchange labels and the 40 distinct Korean issue codes.
+
 ## 0.1.53 — 2026-12-13
 
 ### Changed
