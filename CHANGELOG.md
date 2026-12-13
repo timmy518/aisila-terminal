@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.699 — 2026-12-13
+
+### Changed
+
+- Consolidated regional HTTP handlers after moving sources and caches. Checked responses for unknown regions and unavailable data.
+
 ## 0.1.698 — 2026-12-13
 
 ### Changed

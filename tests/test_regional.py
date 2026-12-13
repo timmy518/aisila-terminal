@@ -923,3 +923,18 @@ class RegionalLiveTests(unittest.TestCase):
                 now.return_value = 500 + ttl
                 l.live_data(name, None)
                 self.assertEqual(request.call_count, 2)
+
+
+class RegionalRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from fastapi import HTTPException
+        from unittest.mock import Mock, patch
+        import regions
+        for fn in (regions.get_region_live, regions.get_region):
+            with self.assertRaises(HTTPException) as error:
+                fn("invalid")
+            self.assertEqual(error.exception.status_code, 404)
+        with patch.object(regions, "snapshot", return_value=(None, Mock(error="failed"))):
+            with self.assertRaises(HTTPException) as error:
+                regions.get_region("jp")
+            self.assertEqual(error.exception.status_code, 503)
