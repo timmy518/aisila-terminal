@@ -420,3 +420,12 @@ class WeatherKrObservationsAirportsTests(unittest.TestCase):
         self.assertEqual(row[3:8],[650,400,100,-1.2,-9])
         self.assertEqual(row[10:14],[3.2,180,0,7])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsAircraftTests(unittest.TestCase):
+    def test_aircraft(self):
+        from weather_kr.observations import aircraft as m
+        result=m.parse_amdar("202501011200,128,37,1100,-10,270,10,0,0,A,0,AAA,BBB")
+        row,=result["rows"]
+        self.assertEqual(row[2:9],["AAA→BBB 1100m",1100,-10,5.1,270,90,"상승"])
+        self.assertEqual(len(row),len(result["cols"]))

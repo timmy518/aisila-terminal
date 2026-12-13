@@ -30,8 +30,8 @@ from weather_kr.hooks import attach, cached, conf
 from weather_kr.clock import KST, epoch, kst_now, utc_now, ymd
 from weather_kr.usage import usage
 from weather_kr.transport import CGI, T01
-from weather_kr.text import by_comma, by_space, data_lines, text_of
-from weather_kr.values import f, temp, turn
+from weather_kr.text import by_space, data_lines, text_of
+from weather_kr.values import f, turn
 from weather_kr.tables import odd, table
 from weather_kr.hub import hub, hub_text
 from weather_kr.stations import stations
@@ -49,6 +49,7 @@ from weather_kr.observations.ships import KSHIP_COLS, parse_kship
 from weather_kr.observations.gts_ships import GSHIP_COLS, parse_gts_ship
 from weather_kr.observations.gts_buoys import GBUOY_COLS, parse_gts_buoy
 from weather_kr.observations.airports import AMOS_COLS, parse_amos
+from weather_kr.observations.aircraft import AMDAR_COLS, parse_amdar
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -123,21 +124,6 @@ def parse_typ_names(text):
     for t in by_space(text):
         if len(t) >= 7 and t[0].isdigit() and t[1].isdigit(): out[f"{t[0]}-{t[1]}"] = f"제{t[1]}호 태풍 {t[6]}"
     return out
-
-
-AMDAR_COLS = ["lon", "lat", "name", "ht", "ta", "ws", "wd", "to", "phase", "ts"]
-def parse_amdar(text):
-    """항공기 관측(AMDAR): TM(UTC), LON, LAT, HT(m), TA, WD, WS(노트), -, -, ST, RL, 출발, 도착"""
-    rows = []
-    for c in by_comma(text):
-        if len(c) < 7: continue
-        lon, lat = f(c[1], -181), f(c[2], -91)
-        if lon is None or lat is None: continue
-        wd, ws, ht = f(c[5]), f(c[6]), f(c[3], -1000)
-        route = "→".join(x for x in (c[11] if len(c) > 11 else "", c[12] if len(c) > 12 else "") if x and x != "NULL")
-        rows.append([lon, lat, f"{route or '항공기 관측'} {int(ht) if ht is not None else '?'}m", ht, temp(c[4]), None if ws is None else round(ws * 0.5144, 1), wd, turn(wd),
-                     {"A": "상승", "D": "하강", "E": "수평 이동"}.get(c[9] if len(c) > 9 else "", c[9] if len(c) > 9 else ""), epoch(c[0], timezone.utc)])
-    return table(AMDAR_COLS, rows[-4000:], note=odd(text, rows))
 
 
 LEVELS = (850, 700, 500, 300, 200, 100)

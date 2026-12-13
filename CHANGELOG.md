@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1235 — 2026-12-14
+
+### Changed
+
+- Moved KMA aircraft observation parsing to `weather_kr.observations.aircraft`. Verified wind conversion, flight phase and route labels.
+
 ## 0.1.1234 — 2026-12-14
 
 ### Changed
