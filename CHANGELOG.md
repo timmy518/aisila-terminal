@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1090 — 2026-12-14
+
+### Changed
+
+- Moved translated currency markers to `translation_numbers.currency`. Verified won amounts, source currency markers and other currencies.
+
 ## 0.1.1089 — 2026-12-14
 
 ### Changed

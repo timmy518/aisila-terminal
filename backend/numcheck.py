@@ -13,6 +13,7 @@ from translation_numbers.scales import COMMA_DECIMAL, PHRASES, SCALE_ALL, SCALE_
 from translation_numbers.patterns import CONJ, LINKS, NUM, RANGE, SYM, WORD
 from translation_numbers.east_asian import CJK_BIG, CJK_SMALL, LATIN_SCALE
 from translation_numbers.words import bare_scales
+from translation_numbers.currency import OTHER_CUR, WON_AMOUNT, WON_SRC
 
 IMPERIAL = {"feet", "foot", "ft", "mile", "miles", "mph", "pound", "pounds", "lb", "lbs", "ounce", "ounces", "oz", "gallon", "gallons", "inch", "inches", "yard", "yards",
             "fahrenheit", "°f"}  # 번역이 미터법으로 바꿔 쓰는 단위 — 이 수는 견주지 않는다 ('mi'는 포르투갈어 백만이라 뺐다)
@@ -94,11 +95,6 @@ def src_values(src, lang):
 def close(a, b, scaled):
     if a == b: return True
     return scaled and a > 0 and abs(a - b) / max(a, b) <= 0.03
-
-
-WON_AMOUNT = re.compile(r"\d(?:[\d,.]|\s?[조억만천])*\s?원(?![가-힣])")  # 번역의 '16조 원' · '13억 원'
-WON_SRC = re.compile(r"₩|krw|\bwon\b|원|ウォン|韓元|韩元|вон", re.I)  # 원문이 원화를 말하는가 (영어 'won'(이겼다)도 걸리지만 그러면 검사를 건너뛸 뿐)
-OTHER_CUR = re.compile(r"[$€£¥₹₽₺₱₦₪₫฿]|円|元|\brs\.?\s?\d|rupee|\byen\b|dollar|euro|pound|peso|рубл|руб\.|dirham|درهم|ريال|ریال|تومان|रुपये|रुपए|ரூ|lira|\blei\b|zł|forint|koruna|\breais?\b|baht|บาท|naira|shekel|frank|franc", re.I)
 
 
 def check(src, ko, lang):

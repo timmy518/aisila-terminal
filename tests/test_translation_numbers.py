@@ -79,3 +79,12 @@ class TranslationNumbersWordsTests(unittest.TestCase):
         self.assertIn(1e6,bare_scales("two million","en-US"))
         self.assertIn(1e12,bare_scales("Billion","de"))
         self.assertEqual(bare_scales("億万","ja"),{1e8,1e4})
+
+
+class TranslationNumbersCurrencyTests(unittest.TestCase):
+    def test_currency(self):
+        from translation_numbers.currency import WON_AMOUNT, WON_SRC, OTHER_CUR
+        self.assertTrue(WON_AMOUNT.search("30억 원"))
+        self.assertTrue(WON_SRC.search("KRW 300"))
+        self.assertTrue(OTHER_CUR.search("$300"))
+        self.assertFalse(WON_AMOUNT.search("30 원인"))
