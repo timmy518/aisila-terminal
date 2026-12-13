@@ -49,6 +49,7 @@
     "terminal/settings/dialog.js",
     "terminal/settings/broker_state.js",
     "terminal/settings/broker_form.js",
+    "terminal/settings/broker_fields.js",
     "terminal/settings/broker.js",
     "terminal/settings/services.js",
     "terminal/settings/events.js",
