@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.807 — 2026-12-13
+
+### Changed
+
+- Extract unavailable chart feedback. Preserved symbol fallback order and failure callbacks.
+
 ## 0.1.806 — 2026-12-13
 
 ### Changed
