@@ -1,0 +1,4 @@
+    def('zscore', '표준화', C2, '(값 − 평균) ÷ 표준편차', ['s:자료'], 'series', (s) => { const a = vals(s), m = mean(a), d = sd(a); return map(s, (v) => (v - m) / d); });
+    def('minmax', '정규화', C2, '최소를 0, 최대를 1로', ['s:자료'], 'series', (s) => { const a = vals(s), lo = Math.min(...a), hi = Math.max(...a); return map(s, (v) => (v - lo) / (hi - lo)); });
+    def('rank', '순위', C2, '작은 값부터 매긴 순위', ['s:자료'], 'series', (s) => { const idx = s.v.map((v, i) => i).filter((i) => ok(s.v[i])), r = ranks(idx.map((i) => s.v[i])), out = s.v.map(() => NaN); idx.forEach((i, k) => { out[i] = r[k]; }); return mk(s.t, out, s); });
+    def('pctrank', '백분위순위', C2, '전체에서 몇 % 위치인지 (0~100)', ['s:자료'], 'series', (s) => { const a = sorted(vals(s)); return map(s, (v) => { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] <= v) lo = m + 1; else hi = m; } return lo / a.length * 100; }); });

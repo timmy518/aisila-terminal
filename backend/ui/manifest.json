@@ -308,6 +308,7 @@
     "lab_formula/descriptive.js",
     "lab_formula/changes.js",
     "lab_formula/reference.js",
+    "lab_formula/normalization.js",
     "lab_formula/transforms.js",
     "lab_formula/rolling.js",
     "lab_formula/correlation.js",

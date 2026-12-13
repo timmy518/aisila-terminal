@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.864 — 2026-12-13
+
+### Changed
+
+- Extract series normalization and ranks. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.863 — 2026-12-13
 
 ### Changed
