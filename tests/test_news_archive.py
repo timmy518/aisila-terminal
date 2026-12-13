@@ -596,3 +596,35 @@ class NewsArchiveSaveTests(unittest.TestCase):
             self.assertEqual(Path(folder,ok["파일"]).read_bytes(),b"preview")
             self.assertEqual((skipped["파일"],skipped["id"]),("","skip"))
             self.assertEqual((s.STATE["saved"],s.STATE["skipped"]),(1,1))
+
+
+class NewsArchiveLocationTests(unittest.TestCase):
+    def test_location(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "location.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import location as m
+        from tempfile import TemporaryDirectory
+        from unittest.mock import Mock,patch
+        stop=Mock()
+        with TemporaryDirectory() as root,patch.dict(m.STATE),patch.object(m.shutil,"disk_usage") as usage:
+            conf={"news_backup_dir":root}
+            self.assertIsNone(m.ready_folder(dict(conf,news_backup=False),stop))
+            stop.wait.assert_called_once_with(30)
+            self.assertIsNone(m.ready_folder(conf,stop))
+            stop.wait.assert_called_with(60)
+            usage.assert_not_called()
+            (Path(root)/m.MARKER).touch()
+            usage.return_value.free=19e9
+            self.assertIsNone(m.ready_folder(conf,stop))
+            stop.wait.assert_called_with(120)
+            usage.return_value.free=20e9
+            self.assertEqual(m.ready_folder(conf,stop),root)

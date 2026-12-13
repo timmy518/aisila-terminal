@@ -24,16 +24,15 @@ def start(get_items, settings):
 # 안전 장치: 백업 폴더에 '_백업 안내.txt'가 있어야만 쓴다 (엉뚱한 폴더가 이어졌을 때 거기에 쌓지 않으려고).
 # 받는 속도: 기사마다 한 번, 같은 서버는 3초에 한 번 이하 (한 서버를 같이 쓰는 사이트들은 한데 묶어 센다). 막는 사이트는 30분 쉬고(계속 막으면 두 배씩, 길어도 12시간) 그 기사는 목록에만 남긴다 (우회하지 않는다).
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
+# from news_archive.location import ready_folder
 # from news_archive import pictures
 # import os
-# import shutil
 # import time
 # from urllib.parse import urlparse
 
 # from news_archive.clock import KST, clock_of, day_of, folder_of
 # from news_archive.state import HOST_NEXT, HOST_REST, STATE
 # from news_archive.hosts import server_of
-# from news_archive.names import MARKER
 # from news_archive.index import index_add, index_rows
 # from news_archive.packing import pack_raw
 # from news_archive.save import save_item
@@ -49,14 +48,9 @@ def start(get_items, settings):
 #     while not stop.is_set():
 #         try:
 #             conf = settings() or {}
-#             root = str(conf.get("news_backup_dir") or "/news_backup")
-#             STATE["dir"] = root
-#             if conf.get("news_backup") is False: STATE["state"] = "꺼 둠 (news_backup: false)"; stop.wait(30); continue
-#             if not os.path.isdir(root): STATE["state"] = "백업 폴더가 이어져 있지 않음 (docker-compose의 볼륨)"; stop.wait(60); continue
-#             if not os.path.exists(os.path.join(root, MARKER)): STATE["state"] = f"이 폴더에 '{MARKER}'가 없어 쓰지 않음 (엉뚱한 폴더가 이어진 것일 수 있음)"; stop.wait(60); continue
-#             free = shutil.disk_usage(root).free / 1e9
-#             STATE["free_gb"] = round(free)
-#             if free < float(conf.get("news_backup_min_free_gb") or 20): STATE["state"] = f"남은 공간 {free:.0f}GB — 멈춤"; stop.wait(120); continue
+#             root = ready_folder(conf, stop)
+#             if root is None:
+#                 continue
 #             now = time.time()
 #             day = day_of(now)
 #             if day != today:  # 날이 바뀌면 그날의 셈을 새로 한다

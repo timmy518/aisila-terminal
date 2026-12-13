@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1149 — 2026-12-14
+
+### Changed
+
+- Moved archive location checks to news_archive.location. Tested the directory marker, disk space check and pause durations. Checked that the published implementation stays disabled.
+
 ## 0.1.1148 — 2026-12-14
 
 ### Changed
