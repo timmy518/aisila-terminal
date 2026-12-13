@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.257 — 2026-12-13
+
+### Changed
+
+- Moved perpetual contract list and statistic styles to ui/terminal/perpetual/symbols.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.256 — 2026-12-13
 
 ### Changed
