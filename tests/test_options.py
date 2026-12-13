@@ -258,7 +258,7 @@ class OptionsMarketdataErrorsTests(unittest.TestCase):
 
 class OptionsTradyticsErrorsTests(unittest.TestCase):
     def test_tradytics_errors(self):
-        from options.providers import tradytics as m
+        from options.providers import tradytics_client as m
         from unittest.mock import patch,Mock
         from urllib.parse import quote
         sample="sample value/with?query"
@@ -502,3 +502,16 @@ class OptionsProvidersMarketdataErrorsTests(unittest.TestCase):
             self.assertEqual(st["pause"],1900)
             with self.assertRaises(m.OptSkip):
                 m.raise_error(404,{},st,350)
+
+
+class OptionsProvidersTradyticsClientTests(unittest.TestCase):
+    def test_tradytics_client(self):
+        from options.providers import tradytics_client as m
+        from unittest.mock import patch
+        from requests import Timeout
+        with patch.dict(m.TRADY,last=100),patch.object(m.time,"time",return_value=105),patch.object(m.time,"sleep") as pause,patch.dict(m.OPT_SRC["tradytics"],calls=0),patch.object(m.TRADY_SESSION,"get",side_effect=Timeout("sample address")):
+            with self.assertRaises(RuntimeError) as exc:
+                m._trady_get({})
+            self.assertEqual(str(exc.exception),"Timeout")
+            self.assertEqual(m.OPT_SRC["tradytics"]["calls"],1)
+            pause.assert_called_once_with(7.5)

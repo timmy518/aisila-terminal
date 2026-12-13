@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1510 — 2026-12-14
+
+### Changed
+
+- Moved Tradytics request pacing to `options.providers.tradytics_client`. Checked request spacing and omission of addresses in connection diagnostics.
+
 ## 0.1.1509 — 2026-12-14
 
 ### Changed
