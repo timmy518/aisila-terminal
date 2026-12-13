@@ -499,3 +499,18 @@ class WeatherKrSourcesSurfaceTests(unittest.TestCase):
             self.assertEqual([c.args[2] for c in source.call_args_list],["aws","asos"])
             self.assertEqual([c.args[0] for c in lookup.call_args_list],["AWS","SFC","SFC"])
             self.assertTrue(source.call_args.args[1]["tm"].endswith("00"))
+
+
+class WeatherKrSourcesVisibilityTests(unittest.TestCase):
+    def test_visibility(self):
+        from weather_kr.sources import visibility as m
+        from unittest.mock import patch
+        from datetime import datetime
+        with patch.object(m,"hub_text",return_value="") as source,patch.object(m,"stations",return_value={}) as lookup, \
+             patch.object(m,"kst_now",return_value=datetime(2025,1,1,10,15)) as now:
+            m.make_vis()
+            m.make_cloud()
+            self.assertEqual([c.args[2] for c in source.call_args_list],["vis","cloud"])
+            self.assertEqual([c.args[0] for c in lookup.call_args_list],["AWS","SFC"]*2)
+            self.assertEqual(source.call_args.args[1]["tm2"],"202501011015")
+            self.assertEqual([c.args for c in now.call_args_list],[(3,),(3,)])

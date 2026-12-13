@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1242 — 2026-12-14
+
+### Changed
+
+- Moved KMA visibility and cloud requests to `weather_kr.sources.visibility`. Verified station tables and the three-minute delay for observation timestamps.
+
 ## 0.1.1241 — 2026-12-14
 
 ### Changed

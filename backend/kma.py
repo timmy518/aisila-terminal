@@ -29,7 +29,7 @@ from weather_kr.errors import KmaError
 from weather_kr.hooks import attach, cached, conf
 from weather_kr.clock import KST, kst_now, utc_now, ymd
 from weather_kr.usage import usage
-from weather_kr.transport import CGI, T01
+from weather_kr.transport import T01
 from weather_kr.text import text_of
 from weather_kr.values import f
 from weather_kr.tables import table
@@ -38,8 +38,8 @@ from weather_kr.stations import stations
 from weather_kr.layers import guarded, layer
 from weather_kr.observations.aws import AWS_COLS
 from weather_kr.observations.asos import ASOS_COLS
-from weather_kr.observations.visibility import VIS_COLS, parse_vis
-from weather_kr.observations.clouds import CLOUD_COLS, parse_cloud
+from weather_kr.observations.visibility import VIS_COLS
+from weather_kr.observations.clouds import CLOUD_COLS
 from weather_kr.observations.road import ROAD_COLS, parse_road
 from weather_kr.observations.dust import PM_COLS, parse_pm10
 from weather_kr.observations.uv import UV_COLS, parse_uv
@@ -56,6 +56,7 @@ from weather_kr.observations.lightning import LGT_COLS, parse_lgt
 from weather_kr.observations.quakes import EQK_COLS, parse_eqk
 from weather_kr.observations.typhoons import TYP_COLS, parse_typ, parse_typ_names
 from weather_kr.sources.surface import make_asos, make_aws
+from weather_kr.sources.visibility import make_cloud, make_vis
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -74,8 +75,6 @@ def make_kship():
     return body
 def make_gts_ship(): return parse_gts_ship(hub_text(T01 + "gts_ship.php", {"tm": ymd(utc_now(20, 60)), "dtm": "1", "help": "0"}, "gts_ship", cap=6_000_000))
 def make_gts_buoy(): return parse_gts_buoy(hub_text(T01 + "gts_buoy.php", {"tm": ymd(utc_now(20, 60)), "dtm": "1", "stn": "", "help": "0"}, "gts_buoy", cap=6_000_000))
-def make_vis(): return parse_vis(hub_text(CGI + "nph-aws2_min_vis", {"tm2": ymd(kst_now(3)), "stn": "0", "disp": "0", "help": "0"}, "vis"), stations("AWS"), stations("SFC"))
-def make_cloud(): return parse_cloud(hub_text(CGI + "nph-aws2_min_cloud", {"tm2": ymd(kst_now(3)), "stn": "0", "disp": "0", "help": "0"}, "cloud"), stations("AWS"), stations("SFC"))
 def make_road(): return parse_road(hub_text(T01 + "road_stn_obs.php", {"mode": "3", "tm1": ymd(kst_now(10, 10)), "var": "2", "disp": "1", "help": "0"}, "road"))
 def make_lgt(): return parse_lgt(hub_text(T01 + "lgt_kma_nx1.php", {"tm1": ymd(kst_now(60)), "tm2": ymd(kst_now()), "help": "0"}, "lgt"))
 def make_eqk(): return parse_eqk(hub_text(T01 + "eqk_list.php", {"tm1": ymd(kst_now(30 * 1440)), "tm2": ymd(kst_now()), "disp": "0", "help": "0"}, "eqk"))
