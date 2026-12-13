@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.367 — 2026-12-13
+
+### Changed
+
+- Moved perpetual book and tape rendering to ui/terminal/perpetual/orderbook.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.366 — 2026-12-13
 
 ### Changed
