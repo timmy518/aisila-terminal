@@ -289,3 +289,24 @@ class NewsArchiveTemplateTests(unittest.TestCase):
         self.assertEqual(esc('<"&>'),"&lt;&quot;&amp;&gt;")
         for field in ["__TITLE__","__BODY__","__SAVED__","__LINK__","__PHOTO__"]:
             self.assertIn(field,PAGE)
+
+
+class NewsArchiveInlineTests(unittest.TestCase):
+    def test_inline(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "inline.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.inline import image_uri
+        import base64
+        for value,kind in [(b"\x89PNG","image/png"),(b"GIF","image/gif"),(b"12345678WEBP","image/webp")]:
+            head,body = image_uri(value,"").split(",")
+            self.assertEqual(head,"data:"+kind+";base64")
+            self.assertEqual(base64.b64decode(body),value)

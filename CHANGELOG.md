@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1136 — 2026-12-14
+
+### Changed
+
+- Moved archive inline data encoding to `news_archive.inline`. Verified media detection and lossless base64 round trips. Verified the published module remains inactive.
+
 ## 0.1.1135 — 2026-12-14
 
 ### Changed

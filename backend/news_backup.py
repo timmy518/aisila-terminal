@@ -48,6 +48,7 @@ def start(get_items, settings):
 # from news_archive.markup import _soup
 # from news_archive.body import body_lines
 # from news_archive.template import PAGE, esc
+# from news_archive.inline import image_uri
 
 # # 사진을 줄여 담는 데 Pillow를 쓴다. 컨테이너 이미지에 없으면 이 폴더의 vendor에 받아 둔 것을 쓰고, 그것도 없으면 서버가 한 번 받아 둔다
 # # (PyPI의 Pillow 10.4.0, 약 5MB. 이미지를 다시 빌드하지 않아도 재시작만으로 켜지게 하려는 것). 끝내 못 구하면 사진을 받은 그대로 담는다
@@ -82,12 +83,6 @@ def start(get_items, settings):
 # RAW_DIR, INDEX = "_원문 묶음", "_목록.csv"
 # INDEX_COLS = ["게시 시각", "언론사", "제목", "원문 주소", "파일", "결과", "크기(KB)", "id"]
 # # ---------------------------------------------------------------- 본문 추리기
-
-# def image_uri(body, kind):
-#     if not kind.startswith("image/"):
-#         kind = "image/png" if body[:4] == b"\x89PNG" else "image/gif" if body[:3] == b"GIF" else "image/webp" if body[8:12] == b"WEBP" else "image/jpeg"
-#     return "data:" + kind + ";base64," + base64.b64encode(body).decode()
-
 
 # def shrink(body, kind, max_w):
 #     """사진을 가로 max_w까지 줄여 다시 담는다. 돌려주는 것: (내용, 종류). 움직이는 그림은 그대로 두고, 줄여도 4분의 1 이상 작아지지 않거나 읽지 못하면 받은 것을 그대로 쓴다.
