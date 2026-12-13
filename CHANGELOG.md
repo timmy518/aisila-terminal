@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1445 — 2026-12-14
+
+### Changed
+
+- Moved Japanese earthquake and tsunami notification assembly to `seismic.alerts.japan`. Checked bulletin order and the exclusion of the private relay from the public feed.
+
 ## 0.1.1444 — 2026-12-14
 
 ### Changed

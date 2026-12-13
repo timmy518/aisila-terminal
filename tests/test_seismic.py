@@ -683,3 +683,16 @@ class SeismicAlertsJmaTsunamiTests(unittest.TestCase):
             state.side_effect=ValueError()
             m.append_tsunami(out,100)
             self.assertEqual(len(out),2)
+
+
+class SeismicAlertsJapanTests(unittest.TestCase):
+    def test_japan(self):
+        import main
+        from seismic.alerts import japan as m
+        from unittest.mock import patch
+        private=len(main.app.routes)==86
+        self.assertEqual(hasattr(m,"append_early"),private)
+        def add(tag):
+            return lambda out,now:out.append(tag)
+        with patch.object(m,"append_early",create=True,side_effect=add("first")),patch.object(m,"append_quakes",side_effect=add("observed")),patch.object(m,"append_tsunami",side_effect=add("coast")):
+            self.assertEqual(m.jp_items(1),(["first"] if private else [])+["observed","coast"])

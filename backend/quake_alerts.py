@@ -13,8 +13,6 @@
   GET /quake/kr_impact → 기상청 국외 지진 정보(7일) — 일본 지진 카드의 '한국 영향'
   레이어 live/kr_quake_jma — 한반도 주변 지진 가운데 일본 기상청도 발표한 것: 일본 기상청 진원(표지) ↔ 한국 기상청 진원(선), 규모·일본 진도 비교
   레이어 live/jp_jma 덮어쓰기 — 일본 지진마다 한국 기상청 국외 지진 정보(국내 영향)를 'kr' 칸에 붙인다"""
-from seismic.alerts.jma_tsunami import append_tsunami
-from seismic.alerts.jma_quakes import append_quakes
 import math
 import time
 
@@ -25,23 +23,15 @@ import ioc_tide
 import kr_tide
 import tsunami_gate  # 조위계 쓰나미 근거 — 지진·공식 정보 (2026-11-02)
 from monitoring.kr_quakes import kma_quakes
-# from seismic.monitor.alerts import append_early
 from seismic.alerts.rules import RULES
 from seismic.alerts.korean_tsunami import kr_tsunami_items
 from seismic.alerts.korean_quakes import kr_items
+from seismic.alerts.japan import jp_items
 
 router = APIRouter(prefix="/quake")
 def km(a, b):  # (위도, 경도)
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
     return 6371 * 2 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
-
-
-def jp_items(now):
-    out = []
-    # append_early(out, now)
-    append_quakes(out, now)
-    append_tsunami(out, now)
-    return out
 
 
 def tide_items(now):
