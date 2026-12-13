@@ -1,8 +1,8 @@
 """Haiku 후 Sonnet 재번역."""
+from claude_translation.cascade_result import finish_cascade
 from claude_translation.sonnet_results import review_sonnet
 from claude_translation.haiku_results import apply_haiku
 from claude_translation.languages import split_languages
-import time
 
 from claude_translation.batch import review_batch
 from claude_translation.budget import _check_cap
@@ -11,7 +11,6 @@ from claude_translation.format import HAIKU_EXTRA
 from claude_translation.history import note
 from claude_translation.models import HAIKU, SONNET
 from claude_translation.retry_numbers import retry_numbers
-from claude_translation.state import LOCK, U
 
 def _translate_haiku_sonnet(titles, conf, lang_of, base_prompt, key, fails=None):
     """haiku 방식 (12-03 기본): Haiku 허용 언어·언어 모르는 제목은 Haiku, 언어는 아는데 허용 밖은 Sonnet. Haiku 검사에 걸린 것도 Sonnet.
@@ -38,9 +37,4 @@ def _translate_haiku_sonnet(titles, conf, lang_of, base_prompt, key, fails=None)
             again = review_sonnet(titles, sonnet, got, lang_of, out, fails)
             if again:
                 error = retry_numbers(titles, again, lang_of, base_prompt, key, out, error)
-    err = herr if herr is not None else error
-    if err is not None:
-        with LOCK: U["last_error"] = f"{time.strftime('%H:%M:%S')} {err}"
-        if not any(x is not None for x in out): raise err  # 하나도 못 했으면 엔진 실패로 (market.py 가 잠시 쉬고 제미나이로). 일부라도 했으면 그것은 돌려준다
-    with LOCK: U["to_next"] += sum(1 for x in out if x is None)
-    return out
+    return finish_cascade(out, herr, error)

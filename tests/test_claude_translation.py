@@ -317,3 +317,16 @@ class ClaudeTranslationSonnetResultsTests(unittest.TestCase):
             self.assertEqual((retry,failed,out),([2],{0},[None,"결과","숫자"]))
             self.assertEqual(m.U["sonnet_failed"],1)
             note.assert_called_once()
+
+
+class ClaudeTranslationCascadeResultTests(unittest.TestCase):
+    def test_cascade_result(self):
+        from claude_translation import cascade_result as m
+        from unittest.mock import patch
+        with patch.dict(m.U,to_next=0,last_error=""):
+            self.assertEqual(m.finish_cascade(["ok",None],None,RuntimeError("sample")),["ok",None])
+            self.assertEqual(m.U["to_next"],1)
+            self.assertTrue(m.U["last_error"])
+            with self.assertRaisesRegex(ValueError,"first"):
+                m.finish_cascade([None],ValueError("first"),RuntimeError("second"))
+            self.assertEqual(m.U["to_next"],1)

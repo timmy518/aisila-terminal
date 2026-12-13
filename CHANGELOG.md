@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1556 — 2026-12-14
+
+### Changed
+
+- Moved cascade completion handling to claude_translation.cascade_result. Checked partial results, missing counts and exception priority when no translation succeeds.
+
 ## 0.1.1555 — 2026-12-14
 
 ### Changed
