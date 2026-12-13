@@ -1,4 +1,5 @@
 """Tradytics 요청 간격과 연결."""
+from options.providers.tradytics_limits import check_limits
 import re
 import threading
 import time
@@ -8,7 +9,7 @@ import requests
 
 from markets.http import HEADERS
 from options.quota import OPT_SRC
-from options.values import OptSkip, _i
+from options.values import _i
 
 TRADY = {"lock": threading.Lock(), "last": 0.0}
 TRADY_SESSION = requests.Session()  # Tradytics 는 열쇠가 주소(apiKey)에 들어간다 — 다시 시도 없는 따로 된 연결이라 urllib3 의 'Retrying … 주소' 경고 글이 기록에 남지 않는다
@@ -44,15 +45,5 @@ def _trady_get(params):
     try: body = res.json()
     except ValueError: body = None
     body = body if isinstance(body, dict) else {}
-    err = body.get("error") if isinstance(body.get("error"), dict) else {}
-    if res.status_code == 429:
-        if err.get("code") == "quota_exceeded" or st.get("day_left") == 0:
-            st["pause"] = (time.time() // 86400 + 1) * 86400  # 다음 00:00 UTC
-            raise RuntimeError("오늘 50번을 다 씀 — 00:00 UTC(한국 09:00)에 다시")
-        raise RuntimeError("분당 한도 (429)")
-    if res.status_code in (401, 403):
-        st["pause"] = time.time() + 1800
-        raise RuntimeError(f"열쇠·권한 문제 (HTTP {res.status_code})")
-    if res.status_code == 404: raise OptSkip("그 종목을 안 다룸 (HTTP 404)")
-    if res.status_code != 200: raise RuntimeError("HTTP " + str(res.status_code))
+    check_limits(res.status_code, body, st)
     return body

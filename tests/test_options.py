@@ -515,3 +515,20 @@ class OptionsProvidersTradyticsClientTests(unittest.TestCase):
             self.assertEqual(str(exc.exception),"Timeout")
             self.assertEqual(m.OPT_SRC["tradytics"]["calls"],1)
             pause.assert_called_once_with(7.5)
+
+
+class OptionsProvidersTradyticsLimitsTests(unittest.TestCase):
+    def test_tradytics_limits(self):
+        from options.providers import tradytics_limits as m
+        from unittest.mock import patch
+        st={"day_left":2,"pause":0}
+        with patch.object(m.time,"time",return_value=86402):
+            with self.assertRaisesRegex(RuntimeError,"분당"):
+                m.check_limits(429,{},st)
+            self.assertEqual(st["pause"],0)
+            with self.assertRaisesRegex(RuntimeError,"00:00"):
+                m.check_limits(429,{"error":{"code":"quota_exceeded"}},st)
+            self.assertEqual(st["pause"],2*86400)
+            with self.assertRaises(m.OptSkip):
+                m.check_limits(404,{},st)
+            self.assertIsNone(m.check_limits(200,{},st))

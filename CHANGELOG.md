@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1511 — 2026-12-14
+
+### Changed
+
+- Moved Tradytics rate limit decisions to options.providers.tradytics_limits. Checked per-minute and daily limits, including the next UTC midnight.
+
 ## 0.1.1510 — 2026-12-14
 
 ### Changed
