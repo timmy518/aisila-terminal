@@ -359,6 +359,7 @@
     "atlas_quake/reports.js",
     "atlas_quake/events.js",
     "atlas_quake/zoom.js",
-    "atlas_quake/jma_zoom.js"
+    "atlas_quake/jma_zoom.js",
+    "atlas_quake/notices.js"
   ]
 }

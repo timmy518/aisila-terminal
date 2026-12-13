@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.604 — 2026-12-13
+
+### Changed
+
+- Moved earthquake notices to ui/atlas_quake/notices.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.603 — 2026-12-13
 
 ### Changed
