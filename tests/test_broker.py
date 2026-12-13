@@ -37,3 +37,18 @@ class BrokerPacingTests(unittest.TestCase):
             p.pace("STOCK")
             wait.assert_called_once_with(4)
             self.assertAlmostEqual(group["next"],104.25)
+
+
+class BrokerFeedbackTests(unittest.TestCase):
+    def test_feedback(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from broker import feedback as f, quota
+        with patch.object(quota,"GROUPS",{}), patch.object(f.time,"time",return_value=10), patch.object(f.random,"uniform",return_value=0):
+            g = f.group("STOCK")
+            f.learn("STOCK",SimpleNamespace(status_code=429,headers={"Retry-After":"1.5"}))
+            self.assertEqual(g["pause"],11.5)
+            f.learn("STOCK",SimpleNamespace(status_code=429,headers={"Retry-After":"?"}))
+            self.assertEqual(g["pause"],12)
+            f.learn("STOCK",SimpleNamespace(status_code=200,headers={"X-RateLimit-Limit":"9","X-RateLimit-Remaining":"1","X-RateLimit-Reset":"4"}))
+            self.assertEqual((g["pause"],g["streak"],g["seen"]),(14,0,9))

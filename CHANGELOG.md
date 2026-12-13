@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1027 — 2026-12-13
+
+### Changed
+
+- Moved rate limit feedback to `broker.feedback`. Checked Retry-After, exponential delays and recovery after throttling.
+
 ## 0.1.1026 — 2026-12-13
 
 ### Changed
