@@ -1,7 +1,5 @@
 """뉴스·소셜 번역 순서."""
-from translation.capacity import limit_rejections
-from translation.claude_response import handle_response
-from translation.claude_batch import translate_chunk
+from translation.claude_pass import run_claude
 from translation.accepted import store_titles
 from translation.context import prepare_pass
 from translation.cooldowns import prune_cooldowns
@@ -12,14 +10,11 @@ from translation.local_titles import keep_local
 from translation.queue import pending_titles
 from translation.rejections import active_rejections
 import time
-from concurrent.futures import ThreadPoolExecutor
 
 from markets.settings import settings
 from translation.batches import TR_PER_PASS
 from translation.cache import _tr_cache, _tr_save
-from translation.claude import claude_tr
 from translation.engines import TR, _haiku_only, _tr_fail, _tr_ok, _tr_ready
-from translation.retry_policy import TR_CLAUDE_PAR
 
 def _translate_pending(titles, limit=TR_PER_PASS):
     """번역 한 회차. 10-28 사용자 "소넷을 안쓰고 하이쿠단독에 어려운언어만 제미나이로":
@@ -38,16 +33,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
         rest = list(todo)
         # ① Claude
         if _tr_ready(conf)[:1] == ["claude"]:
-            mine, rest = claude_tr.route([t for t in todo if t not in no], conf, context.lang_of)
-            rest += [t for t in todo if t in no]  # 전에 Claude 가 못 한 제목은 처음부터 제미나이 → Apps Script
-            chunks = context.split(mine)
-
-            def one(chunk):
-                return translate_chunk(chunk, context)
-            with ThreadPoolExecutor(max_workers=TR_CLAUDE_PAR) as pool:
-                for chunk, out, err, fails in pool.map(one, chunks):
-                    rest += handle_response(chunk, out, err, fails, no, new, cache)
-            limit_rejections(no)
+            rest = run_claude(todo, context, no, new, cache)
         # ② 제미나이 → Apps Script. 전용 모드의 미번역 제목은 원문으로 남긴다.
         if only:
             rest = []

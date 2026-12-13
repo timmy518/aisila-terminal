@@ -391,3 +391,19 @@ class TranslationCapacityTests(unittest.TestCase):
             self.assertEqual(rows,{"b":2,"c":3})
             m.limit_rejections(rows)
             self.assertEqual(len(rows),2)
+
+
+class TranslationClaudePassTests(unittest.TestCase):
+    def test_claude_pass(self):
+        from translation import claude_pass as m
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        ctx=SimpleNamespace(conf={},lang_of={},split=lambda keys:[[k] for k in keys])
+        def batch(chunk,context):
+            return chunk,([None] if chunk[0]=="b" else ["결과"]),None,set()
+        with patch.object(m,"claude_tr") as engine,patch.object(m,"translate_chunk",side_effect=batch),patch("translation.accepted._tr_ok"):
+            engine.route.return_value=(["a","b"],["c"])
+            no,new,cache={"d":10},{},{}
+            left=m.run_claude(["a","b","c","d"],ctx,no,new,cache)
+            engine.route.assert_called_once_with(["a","b","c"],ctx.conf,ctx.lang_of)
+            self.assertEqual((left,new,cache),(["c","d","b"],{"a":"결과"},{"a":"결과"}))

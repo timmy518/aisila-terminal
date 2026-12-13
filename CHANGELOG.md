@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1483 — 2026-12-14
+
+### Changed
+
+- Moved primary translation pass to translation.claude_pass. Checked rejected-title bypass, ordered batch results and handoff of untranslated titles.
+
 ## 0.1.1482 — 2026-12-14
 
 ### Changed
