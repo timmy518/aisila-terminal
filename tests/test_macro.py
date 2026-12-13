@@ -89,3 +89,17 @@ class MacroFuturesTests(unittest.TestCase):
             data = f.load_fomc()
             self.assertEqual(data["base"], [4.0, 4.25])
             self.assertEqual(data["path"][0]["odds"], [{"label": "동결", "pct": 100}])
+
+
+class MacroGaugesTests(unittest.TestCase):
+    def test_gauges(self):
+        from macro import gauges as g
+        from unittest.mock import patch
+        prices = {s: {"close": [100] * 60 + [101]} for s in g.GAUGE_SYMBOLS}
+        with patch.object(g, "yahoo_spark", return_value=prices):
+            data = g.load_gauges()
+            self.assertEqual(data["ret"]["SPY"]["d1"], 1)
+            self.assertEqual(data["spark"]["tech"], [1] * 60)
+            prices["SPY"]["close"].pop()
+            with self.assertRaises(RuntimeError):
+                g.load_gauges()

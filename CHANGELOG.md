@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.66 — 2026-12-13
+
+### Changed
+
+- Moved relative strength gauges to `macro.gauges`. Checked the 61-observation threshold and 60-point ratio history.
+
 ## 0.1.65 — 2026-12-13
 
 ### Changed

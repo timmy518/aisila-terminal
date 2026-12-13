@@ -34,7 +34,7 @@ from research.cache import STOCK_CACHE, stock_cached
 from options.values import _f
 from markets.hours import KST, _kr_hours, _us_hours, _us_regular
 from markets.spark import yahoo_spark
-from markets.series import _closes, _thin
+from markets.series import _thin
 from markets.universe import ALL_SYMBOLS
 from markets.quotes import QUOTES, SERIES
 from markets.sectors import SECTOR
@@ -50,6 +50,7 @@ from macro.fred import fred_series
 from macro.indicators import INDICATOR
 from macro.meetings import FOMC_DATES
 from macro.futures import FOMC
+from macro.gauges import GAUGES
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -60,21 +61,6 @@ router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 미국주식 체결 테이프 (예비 경로)
 
 # ---------------------------------------------------------------- 매크로 (P3): 경제지표, 금리 전망, 계량기
-
-GAUGE_SYMBOLS = ["SPY", "QQQ", "SPXT", "EFA", "EEM", "XLY", "XLP", "HYG", "IEF"]
-
-
-def load_gauges():
-    raw = yahoo_spark(GAUGE_SYMBOLS, "6mo", "1d")
-    closes = {s: _closes(raw.get(s, {})) for s in GAUGE_SYMBOLS}
-    if any(len(c) < 61 for c in closes.values()): raise RuntimeError("계량기용 시세 부족")
-    ret = lambda s, n: round((closes[s][-1] / closes[s][-1 - n] - 1) * 100, 2)
-    ratio = lambda a, b: [round(x / y, 4) for x, y in zip(closes[a][-60:], closes[b][-60:])]
-    stamps = raw["SPY"].get("timestamp") or []
-    asof = datetime.fromtimestamp(stamps[-1], timezone.utc).date().isoformat() if stamps else None  # 마지막 거래일
-    return {"asof": asof, "ret": {s: {"d1": ret(s, 1), "d20": ret(s, 20)} for s in GAUGE_SYMBOLS},
-            "spark": {"tech": ratio("QQQ", "SPXT"), "consumer": ratio("XLY", "XLP"), "credit": ratio("HYG", "IEF"), "global": ratio("SPY", "EFA")}}
-
 
 # 자산군 성적표: (종목, 이름)
 ASSET_CLASSES = [("SPY", "S&P 500"), ("QQQ", "나스닥 100"), ("IWM", "미국 소형주"), ("EFA", "선진국 주식"), ("EEM", "신흥국 주식"),
@@ -3710,7 +3696,6 @@ def load_social():
 
 # ---------------------------------------------------------------- 엔드포인트
 
-GAUGES = Cache("계량기", load_gauges, lambda: 300 if map_ttl() == 120 else 1800)
 CURVE = Cache("금리곡선", load_curve, 3600, keep="fred_curve.json")
 LIQUIDITY = Cache("유동성", load_liquidity, 6 * 3600, keep="fred_liquidity.json")
 RECESSION = Cache("침체신호", load_recession, 6 * 3600, keep="fred_recession.json")
