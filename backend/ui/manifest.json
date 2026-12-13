@@ -266,6 +266,7 @@
   "lab_formula2.js": [
     "lab_formula2/entry.js",
     "lab_formula2/returns.js",
-    "lab_formula2/distributions.js"
+    "lab_formula2/distributions.js",
+    "lab_formula2/tests.js"
   ]
 }
