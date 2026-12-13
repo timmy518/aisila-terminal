@@ -10,6 +10,7 @@ main.py가 `auth.install(app)` 한 줄로 붙인다. 그 뒤로는 로그인하�
 메일: 계정 관리 화면에서 넣는다 → data/auth.json 의 mail (user 보내는 주소 · pass 그 계정의 앱 비밀번호 · to 받을 주소, 비우면 보내는 주소 · host · port, 비우면 주소에 맞춰 고른다).
       화면에서 넣은 것이 없으면 data/settings.json 의 mail_user · mail_pass · mail_to · mail_smtp_host · mail_smtp_port (손으로 적은 것)를 쓴다.
 오류 글에는 비밀번호·코드·열쇠를 싣지 않는다."""
+from access_control.guard import guard
 from access_control.page import PAGE
 import hashlib
 import os
@@ -18,11 +19,11 @@ import secrets
 import time
 
 from fastapi import Body, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse
 
 import secret_vault
 from access_control.paths import CODE_FILE
-from access_control.policy import COOKIE, DAYS, RE_HOST, RE_MAIL, SMTP_OF
+from access_control.policy import COOKIE, RE_HOST, RE_MAIL, SMTP_OF
 from access_control.state import FAILS, LOCK, MAILS, RESET, TESTS
 from access_control.account_file import save
 from access_control.secrets import _api_token, setting
@@ -45,23 +46,7 @@ def install(app):
     except secret_vault.VaultError as e:
         print(f"[auth] 보안 키 저장소 잠김(로그인 차단 유지): {e}")
 
-    @app.middleware("http")
-    async def guard(request: Request, call_next):
-        path = request.url.path
-        if path == "/login" or path.startswith("/auth/"): return await call_next(request)
-        try:
-            s = state()
-            token = request.headers.get("x-api-token")
-            tok = _api_token()
-            if token and tok and same(token, tok): return await call_next(request)
-            mine = session_of(s, request.cookies.get(COOKIE)) if s.get("user") else None
-        except Exception: return JSONResponse({"detail": "로그인 정보를 읽지 못했습니다. 잠시 뒤에 다시 해 주세요"}, status_code=503)  # 읽지 못하면 열어 주지 않는다
-        page = request.method == "GET" and not path.startswith("/api/") and "text/html" in (request.headers.get("accept") or "")
-        if mine is None: return RedirectResponse("/login", status_code=302) if page else JSONResponse({"detail": "로그인이 필요합니다"}, status_code=401)
-        response = await call_next(request)
-        # 쓰는 동안에는 기한이 저절로 늘어난다 — 쪽을 열 때만이 아니라 네비가 부르는 요청에서도, 받은 지 하루가 지났으면 새 쿠키 (10-21: 앱은 한 번 연 쪽에서 오래 머문다)
-        if mine["exp"] - time.time() < DAYS * 86400 - 86400: give_cookie(response, request, s)
-        return response
+    app.middleware("http")(guard)
 
     @app.get("/login", response_class=HTMLResponse)
     async def login_page(): return HTMLResponse(PAGE, headers={"Cache-Control": "no-store"})

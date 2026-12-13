@@ -236,3 +236,21 @@ class AccessControlPageTests(unittest.TestCase):
             script=PAGE.split("<script>")[1].split("</script>")[0]
             checked=subprocess.run([shutil.which("node"),"--check"],input=script.encode(),timeout=20,capture_output=True)
             self.assertEqual(checked.returncode,0,checked.stderr.decode("utf-8","replace"))
+
+
+class AccessControlGuardTests(unittest.TestCase):
+    def test_guard(self):
+        from access_control import guard as g
+        from types import SimpleNamespace
+        from unittest.mock import AsyncMock,patch
+        import asyncio
+        request=SimpleNamespace(url=SimpleNamespace(path="/"),headers={"accept":"text/html"},cookies={},method="GET")
+        next_call=AsyncMock()
+        with patch.object(g,"state",return_value={}),patch.object(g,"_api_token",return_value=""):
+            self.assertEqual(asyncio.run(g.guard(request,next_call)).status_code,302)
+            request.url.path="/api/data"
+            self.assertEqual(asyncio.run(g.guard(request,next_call)).status_code,401)
+            next_call.assert_not_awaited()
+            request.url.path="/login"
+            asyncio.run(g.guard(request,next_call))
+            next_call.assert_awaited_once_with(request)

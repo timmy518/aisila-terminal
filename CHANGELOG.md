@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1188 — 2026-12-14
+
+### Changed
+
+- Moved the account middleware to access_control.guard. Checked protected responses, redirects and refusal when account state is unavailable.
+
 ## 0.1.1187 — 2026-12-14
 
 ### Changed

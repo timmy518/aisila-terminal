@@ -38,7 +38,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(client.get("/login").status_code, 200)
         self.assertEqual(client.get("/", headers={"accept": "text/html"}).status_code, 302)
         self.assertEqual(client.get("/api/mkt/status").status_code, 401)
-        with patch.object(auth, "state", side_effect=RuntimeError):
+        with patch("access_control.guard.state", side_effect=RuntimeError):
             self.assertEqual(client.get("/").status_code, 503)
         client.headers["X-Api-Token"] = auth._api_token()
         for page in ["/", "/cashflow", "/api/mkt/atlas/file/atlas.js", "/api/mkt/lab/file/lab.js"]:
