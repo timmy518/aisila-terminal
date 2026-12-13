@@ -526,3 +526,11 @@ class CoastalIocReadingsTests(unittest.TestCase):
               {"slevel":-999,"stime":"1970-01-01 00:06"},{"slevel":1,"stime":"bad"}]
         self.assertEqual(minute_readings(rows),{5:250.0})
         self.assertEqual(minute_readings({}),{})
+
+
+class CoastalIocInterpolationTests(unittest.TestCase):
+    def test_interpolation(self):
+        from coastal.ioc.interpolation import interpolate
+        self.assertEqual(interpolate({}),([],None))
+        self.assertEqual(interpolate({1:0,7:60}),([0,10,20,30,40,50,60],420))
+        self.assertEqual(interpolate({1:0,8:70}),([0]+[None]*6+[70],480))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1360 — 2026-12-14
+
+### Changed
+
+- Moved IOC gap interpolation to coastal.ioc.interpolation. Checked six- and seven-minute gaps and the last measurement time.
+
 ## 0.1.1359 — 2026-12-14
 
 ### Changed

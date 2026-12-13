@@ -14,6 +14,7 @@
   2026-10-27 잰 p999: 일본 3.6(이시가키지마)~37.7(하코다테) · 부산 29 · 러시아 3.9(페트로파블롭스크)~24.1 · 사이판 39 cm. 노토·미나미토리시마는 그날 자료가 비어 있었다.
 빈 분: 6분 안쪽 빈칸은 앞뒤를 선으로 이어 채운다. 마지막 106분 안에 더 긴 빈칸이 있으면 그 회는 어긋남을 재지 않는다. 마지막 값이 30분 넘게 묵었으면 '늦음'(세지 않는다).
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다). 5분마다 39곳 = 하루 약 11,000건 + 기준 다시 재기 하루 39건."""
+from coastal.ioc.interpolation import interpolate
 from coastal.ioc.readings import minute_readings
 from coastal.candidates import candidates
 from coastal.duration import trailing_minutes
@@ -33,7 +34,7 @@ from coastal.residuals import residual as observations_residual
 from coastal.smoothing import med3
 import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
 from coastal.ioc.directory import DIR
-from coastal.ioc.rules import EVERY_S, GAP_FILL, LATE_S, utcday
+from coastal.ioc.rules import EVERY_S, LATE_S, utcday
 from coastal.ioc.state import LOCK, STATE
 from coastal.ioc.provider import get, key
 from coastal.ioc.stations import stations
@@ -45,14 +46,7 @@ def series(st, minutes):
     if st.get("sensor"): q["includesensors[]"] = st["sensor"]
     rows = get(f"/stations/{st['code']}/data", q)
     m = minute_readings(rows)
-    if not m: return [], None
-    t0, t1 = min(m), max(m)
-    out, last = [], None
-    for t in range(t0, t1 + 1):
-        if t in m: out.append(m[t]); last = t; continue
-        nxt = next((u for u in range(t + 1, min(t + GAP_FILL, t1) + 1) if u in m), None)
-        out.append(m[last] + (m[nxt] - m[last]) * (t - last) / (nxt - last) if last is not None and nxt is not None and nxt - last <= GAP_FILL else None)
-    return out, t1 * 60
+    return interpolate(m)
 
 
 def residual(g):
