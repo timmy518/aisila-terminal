@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.49 — 2026-12-13
+
+### Changed
+
+- Moved ticker normalization to `markets.tickers`. Checked equivalent class suffixes and numeric tickers.
+
 ## 0.1.48 — 2026-12-13
 
 ### Changed

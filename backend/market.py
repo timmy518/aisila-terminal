@@ -40,6 +40,7 @@ from markets.universe import ALL_SYMBOLS, MARKETS
 from markets.quotes import QUOTES, SERIES
 from markets.sectors import SECTOR
 from markets.workbook import _xlsx_rows
+from markets.tickers import ticker_key
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -54,11 +55,6 @@ SECTOR_KO = {"Information Technology": "기술", "Financials": "금융", "Commun
 SPY_HOLDINGS = "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-spy.xlsx"
 # 게시용에서 웹 자동 수집 중지
 # SP500_WIKI = "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies"
-
-
-def ticker_key(ticker):
-    """BRK.B, BRK-B, BRK/B, BRKB를 같은 종목으로 맞춘다."""
-    return re.sub(r"[^A-Z0-9]", "", ticker.upper())
 
 
 def load_constituents():

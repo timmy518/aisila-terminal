@@ -125,3 +125,10 @@ class MarketsWorkbookTests(unittest.TestCase):
             book.writestr("xl/sharedStrings.xml", f'<sst {ns}><si><r><t>A</t></r><r><t>B</t></r></si></sst>')
             book.writestr("xl/worksheets/sheet1.xml", f'<sheet {ns}><row><c r="B1" t="s"><v>0</v></c><c r="AA1"><v>4</v></c></row></sheet>')
         self.assertEqual(_xlsx_rows(stream.getvalue()), [["", "AB"] + [""] * 24 + ["4"]])
+
+
+class MarketsTickersTests(unittest.TestCase):
+    def test_tickers(self):
+        from markets.tickers import ticker_key
+        self.assertEqual({ticker_key(s) for s in ("brk.b", "BRK/B", "BRK-B", "BRKB")}, {"BRKB"})
+        self.assertEqual(ticker_key("005930.KS"), "005930KS")
