@@ -390,3 +390,14 @@ class OptionsProvidersAlpacaClientTests(unittest.TestCase):
             get.return_value.json.return_value=[1]
             self.assertEqual(m._alpaca_get("test",{},{}),{})
             self.assertEqual(state["calls"],5)
+
+
+class OptionsProvidersAlpacaSnapshotsTests(unittest.TestCase):
+    def test_alpaca_snapshots(self):
+        from options.providers.alpaca_snapshots import fetch_snapshots,OptSkip
+        from unittest.mock import Mock
+        fetch=Mock(side_effect=[dict(snapshots={"a":1},next_page_token="next"),dict(snapshots={"a":2,"b":5})])
+        self.assertEqual(fetch_snapshots("X",{},fetch),{"a":2,"b":5})
+        self.assertEqual(fetch.call_args.args[1]["page_token"],"next")
+        with self.assertRaises(OptSkip):
+            fetch_snapshots("X",{},Mock(return_value={}))

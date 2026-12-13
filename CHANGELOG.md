@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1502 — 2026-12-14
+
+### Changed
+
+- Moved Alpaca snapshot pagination to options.providers.alpaca_snapshots. Checked pagination, empty results and later updates to the same contract.
+
 ## 0.1.1501 — 2026-12-14
 
 ### Changed

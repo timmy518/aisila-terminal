@@ -1,4 +1,5 @@
 """Alpaca 옵션 스냅샷과 계약 조회."""
+from options.providers.alpaca_snapshots import fetch_snapshots
 import time
 from datetime import timedelta
 from urllib.parse import quote
@@ -20,15 +21,7 @@ def _opt_alpaca(code, roots):
     if code in OPT_ROOTS: raise OptSkip("지수 옵션은 안 다룸")
     head = {"APCA-API-KEY-ID": kid, "APCA-API-SECRET-KEY": sec}
     session, live, nxt = _live_session()
-    snaps, token = {}, None
-    for _ in range(200):  # 한 번에 1,000계약 — 큰 체인(SPY 1만여 계약)도 수십 번이면 끝난다
-        params = {"feed": "indicative", "limit": 1000}
-        if token: params["page_token"] = token
-        body = _alpaca_get(ALPACA_DATA + "/v1beta1/options/snapshots/" + quote(code), params, head)
-        snaps.update(body.get("snapshots") or {})
-        token = body.get("next_page_token")
-        if not token: break
-    if not snaps: raise OptSkip("그 종목 옵션 없음")
+    snaps = fetch_snapshots(code, head, _alpaca_get)
     today = _ny_now().date()
     oi, token = {}, None
     for _ in range(50):  # 미결제약정은 계약 목록에만 있다 — 날짜를 안 주면 이번 주 만기만 오므로 앞뒤를 준다
