@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1399 — 2026-12-14
+
+### Changed
+
+- Kept compatibility exports for JMA and DART monitoring. Verified route paths and shared area and bulletin functions.
+
 ## 0.1.1398 — 2026-12-14
 
 ### Changed

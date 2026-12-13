@@ -1,24 +1,31 @@
-"""일본 쓰나미 — 관제 탭 일본 지도의 '쓰나미' 레이어와 지진 창의 쓰나미 칸 (2026-10-27 사용자 "1번과 2번 순차적으로 진행하고 2번은 열쇠신청방법을 알려주고 칸 만들어둬").
+"""일본 기상청 쓰나미 발표와 NOAA DART 관측 자료.
 
 ① 공식: 일본 기상청(気象庁) 쓰나미 경보·주의보·예보 — https://www.jma.go.jp/bosai/tsunami/data/list.json 의 발표마다 상세 파일
    · VTSE41 경보·주의보·예보: 예보구역(66곳)마다 종류 · 예상 최대 높이 · 1파 도달 예상 시각(또는 '도달 중으로 추정' 같은 상태)
    · VTSE51 쓰나미 정보: 해안 관측점의 관측 높이 · VTSE52 먼바다 쓰나미 관측: GPS 파랑계·해저 수압계 관측과 그로 어림한 해안 높이
    지진마다 마지막 VTSE41 이 그 지진의 지금 상태다(해제되면 그 발표에서 구역들이 '해제'·'쓰나미 없음'으로 바뀐다).
-   구역 선은 일본 기상청 공식 GIS를 가공한 atlas_data/jp_tsunami/areas.json에서 읽는다. 출처와 가공 내역은 파일 끝에 있다.
+   구역 선은 일본 기상청 공식 GIS를 가공한 atlas_data/jp_tsunami/areas.json에서 읽는다. 출처와 가공 내역은 coastal/japan/areas.py에 있다.
    ※ VTSE51·VTSE52 의 실제 JSON 모양은 아직 실제 발표로 보지 못했다(기상청 XML 구조 Tsunami/Observation/Item/Station 대로 읽고, 이름이 조금 달라도 읽히게 너그럽게 읽는다).
-② NOAA DART 심해 쓰나미 부표 (미국 정부 자료, 자유 이용): 일본 둘레 12곳. 평소 15분 값이 1시간마다 올라오고, 부표가 스스로 해수면 이상을 감지하면
+② NOAA DART 심해 쓰나미 부표 (미국 정부 자료): 일본 둘레 12곳. 평소 15분 값이 1시간마다 올라오고, 부표가 스스로 해수면 이상을 감지하면
    '이벤트 모드'(1분·15초 값, 바로 올라옴)로 바뀐다. 이벤트 모드 여부는 NOAA 부표의 판단 그대로 · 편차(cm)는 앞 3시간 값으로 조석을 어림해 뺀 우리 계산 — 공식 아님.
    파일 앞 8KB(최근 이틀쯤)만 받는다(Range). 화면이 부를 때만, 5분에 한 번(이벤트 모드인 부표가 있으면 1분).
 ③ 해안 조위계는 따로 — 한국 국립해양조사원 kr_tide.py(data_go_kr_key) · 일본·러시아·부산·사이판 IOC 해수면 감시 ioc_tide.py(ioc_slsmf_key). 알림은 quake_alerts.py.
 
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
-  레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
-import math
+  레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)
 
+공식 발표 자료 처리는 coastal.japan, 심해 부표 자료 처리는 coastal.buoys에서 관리한다.
+"""
 from coastal.japan.areas import areas
-from coastal.japan.codes import EAST_SEA
 from coastal.japan.bulletins import tsunami_state
-from coastal.japan.routes import router
+from coastal.japan.codes import EAST_SEA
 from coastal.japan.registry import LAYERS
+from coastal.japan.routes import router
 
-# ---------------------------------------------------------------- NOAA DART 부표
+__all__ = [
+    "EAST_SEA",
+    "LAYERS",
+    "areas",
+    "router",
+    "tsunami_state",
+]

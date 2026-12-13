@@ -1025,3 +1025,13 @@ class CoastalJapanRegistryTests(unittest.TestCase):
         from coastal.japan.layer import layer_tsunami
         from coastal.buoys.layer import layer_dart
         self.assertEqual(LAYERS,{"jp_tsunami":layer_tsunami,"jp_dart":layer_dart})
+
+
+class CoastalJpTsunamiTests(unittest.TestCase):
+    def test_jp_tsunami(self):
+        import jp_tsunami as m
+        from coastal.japan import bulletins,areas,registry
+        self.assertIs(m.tsunami_state,bulletins.tsunami_state)
+        self.assertIs(m.areas,areas.areas)
+        self.assertIs(m.LAYERS,registry.LAYERS)
+        self.assertEqual([r.path for r in m.router.routes],["/jp/quake/tsunami"])
