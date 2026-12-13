@@ -57,8 +57,8 @@ from monitoring.traffic.layers import live_incidents_kr, live_roadworks_kr
 from monitoring.traffic.feeds import live_disaster_kr, live_hazmat_kr
 from monitoring.traffic.categories import acc_kind
 from monitoring.traffic.seoul_http import seoul_raw
-from monitoring.traffic.seoul_data import seoul
 from monitoring.traffic.coordinates import seoul_point
+from monitoring.traffic.seoul_cache import seoul_acc_box, seoul_acc_key
 router = APIRouter(prefix="/atlas")
 register_datasets()
 from monitoring.paths import ASSET_DIR, SET_DIR
@@ -934,18 +934,6 @@ def live_person(q):
             except Exception: pass
         return out
     return cached(f"person:{ko}:{en}", 1200, make)
-
-
-def seoul_acc_key():
-    """서울 돌발 정보 열쇠: 따로 받은 seoul_acc_key가 있으면 그것, 없으면 seoul_key (2026-10-18 사용자: '서울시 실시간 돌발 정보' 신청 — 열쇠가 다르다)"""
-    return conf("seoul_acc_key") or conf("seoul_key")
-
-
-def seoul_acc_box():
-    """AccInfo 원본 {list_total_count, RESULT, row} (2분 붙잡음 — 지도 레이어와 길 찾기의 통제·사고 반영이 같이 쓴다). 열쇠가 없으면 None"""
-    key = seoul_acc_key()
-    if not key: return None
-    return cached("seoul_acc_raw", 120, lambda: seoul(key, "AccInfo", 1, 1000, "xml"))
 
 
 def live_seoul_acc(q):

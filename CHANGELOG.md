@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.736 — 2026-12-13
+
+### Changed
+
+- Moved Seoul incident caching to `monitoring.traffic.seoul_cache`. Tested configuration precedence, cache duration and disabled access.
+
 ## 0.1.735 — 2026-12-13
 
 ### Changed

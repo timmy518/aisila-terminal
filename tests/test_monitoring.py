@@ -558,3 +558,17 @@ class MonitoringTrafficCoordinatesTests(unittest.TestCase):
         self.assertIsNone(seoul_point(0, 0))
         self.assertIsNone(seoul_point("bad", None))
         self.assertAlmostEqual(seoul_point(200000, 450000)[0], 127)
+
+
+class MonitoringTrafficSeoulCacheTests(unittest.TestCase):
+    def test_seoul_cache(self):
+        from monitoring.traffic import seoul_cache as c
+        from unittest.mock import patch
+        with patch.object(c, "conf", return_value=None) as conf, patch.object(c, "cached") as cache, patch.object(c, "seoul") as read:
+            self.assertIsNone(c.seoul_acc_box())
+            cache.assert_not_called()
+            conf.side_effect = [None, "demo"]
+            cache.side_effect = lambda name, ttl, call: call()
+            self.assertIs(c.seoul_acc_box(), read.return_value)
+            self.assertEqual(cache.call_args.args[:2], ("seoul_acc_raw", 120))
+            read.assert_called_once_with("demo", "AccInfo", 1, 1000, "xml")
