@@ -493,3 +493,35 @@ class BrokerStreamRetryTests(unittest.TestCase):
             self.assertEqual(m.retry_delay(TimeoutError(),"new",4),4)
             self.assertEqual(m.retry_delay(m.TossError("stream","401","sample"),"new",1),1)
             self.assertEqual((m.TOKEN["value"],m.TOKEN["until"]),("",0.0))
+
+
+class BrokerDeclarationTests(unittest.TestCase):
+    def test_declaration(self):
+        from broker import declaration as m
+        from unittest.mock import Mock, patch
+        import json
+        with patch.dict(m.SUBS,kr={"A"}),patch.dict(m.DECL),patch.dict(m.STREAMS["kr"],redeclare=False,subscribed=1):
+            ws=Mock()
+            d=m.Declaration("kr")
+            wanted={"B":"TWO","A":"ONE"}
+            d.update(ws,wanted,10)
+            wanted["B"]="changed"
+            self.assertEqual(d.names["B"],"TWO")
+            self.assertEqual(json.loads(ws.send.call_args.args[0]),[{"type":"trade:kr","codes":["A","B"]}])
+            d.update(ws,wanted,11)
+            m.STREAMS["kr"]["redeclare"]=True
+            d.update(ws,wanted,11)
+            self.assertEqual(ws.send.call_count,2)
+            d.reset()
+            d.update(ws,wanted,11.999)
+            self.assertEqual(ws.send.call_count,2)
+            d.update(ws,wanted,12)
+            self.assertEqual(ws.send.call_count,3)
+            ws.send.side_effect=OSError("offline")
+            with self.assertRaises(OSError):
+                d.update(ws,{},13)
+            self.assertEqual((d.sent_at,m.DECL["kr"]),(12,{"A","B"}))
+            ws.send.side_effect=None
+            d.update(ws,{},13)
+            self.assertEqual(ws.send.call_args.args[0],"[]")
+            self.assertEqual((m.SUBS["kr"],m.DECL["kr"],m.STREAMS["kr"]["subscribed"]),(set(),set(),0))

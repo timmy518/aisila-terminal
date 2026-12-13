@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1559 — 2026-12-14
+
+### Changed
+
+- Separated subscription declarations and name mapping per broker connection. Checked reconnect throttling, failed writes, retries and empty subscriptions.
+
 ## 0.1.1558 — 2026-12-14
 
 ### Changed
