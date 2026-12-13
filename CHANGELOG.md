@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.125 — 2026-12-13
+
+### Changed
+
+- Moved per-source news exceptions to `news.sources.exceptions`. Checked publisher aliases, time offsets and feed categories.
+
 ## 0.1.124 — 2026-12-13
 
 ### Changed

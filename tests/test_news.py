@@ -97,3 +97,14 @@ class NewsSourcesSearchTests(unittest.TestCase):
         params = parse_qs(urlparse(url).query)
         self.assertEqual(params["q"], ["환율 시장"])
         self.assertEqual(params["gl"], ["KR"])
+
+
+class NewsSourcesExceptionsTests(unittest.TestCase):
+    def test_exceptions(self):
+        from news.sources import exceptions as e
+        self.assertEqual(e.GN_RENAME["v.daum.net"], "다음뉴스")
+        self.assertIn("MarketBeat", e.GN_BLOCK)
+        self.assertIn(9 * 3600, e.FEED_CLOCK_FIX.values())
+        self.assertTrue(e.NO_DATE_FEEDS)
+        self.assertTrue(e.FLASH_FEEDS)
+        self.assertTrue(e.MIXED_FEEDS)
