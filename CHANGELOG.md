@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.908 — 2026-12-13
+
+### Added
+
+- Exercise last-observation alignment, histograms, curve ordering, correlation labels and missing selections.
+
 ## 0.1.907 — 2026-12-13
 
 ### Changed
