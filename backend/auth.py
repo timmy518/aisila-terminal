@@ -10,6 +10,7 @@ main.py가 `auth.install(app)` 한 줄로 붙인다. 그 뒤로는 로그인하�
 메일: 계정 관리 화면에서 넣는다 → data/auth.json 의 mail (user 보내는 주소 · pass 그 계정의 앱 비밀번호 · to 받을 주소, 비우면 보내는 주소 · host · port, 비우면 주소에 맞춰 고른다).
       화면에서 넣은 것이 없으면 data/settings.json 의 mail_user · mail_pass · mail_to · mail_smtp_host · mail_smtp_port (손으로 적은 것)를 쓴다.
 오류 글에는 비밀번호·코드·열쇠를 싣지 않는다."""
+from access_control.mail_test import auth_mailtest
 from access_control.recover import auth_recover
 from access_control.change import auth_change
 from access_control.logout import auth_logout
@@ -27,20 +28,15 @@ from fastapi import Body, Request
 from fastapi.responses import HTMLResponse
 
 import secret_vault
-from access_control.policy import COOKIE
-from access_control.state import FAILS, LOCK, RESET, TESTS
+from access_control.state import FAILS, LOCK, RESET
 from access_control.secrets import _api_token
 from access_control.bootstrap import state
 from access_control.passwords import check_new, same
 from access_control.user import set_user
-from access_control.session import session_of
 from access_control.request import who
 from access_control.responses import say
 from access_control.throttle import blocked
 from access_control.cookies import give_cookie
-from access_control.mail_config import mail_conf
-from access_control.mail_errors import masked
-from access_control.mail_delivery import send_mail
 
 def install(app):
     try:
@@ -66,21 +62,7 @@ def install(app):
 
     app.post("/auth/recover")(auth_recover)
 
-    @app.post("/auth/mailtest")
-    def auth_mailtest(request: Request):
-        """메일 시험 (로그인한 채로): 잊기 전에 메일이 오는지 확인한다. 1분에 한 번, 하루 열 번까지"""
-        try: s = state()
-        except secret_vault.VaultError: return say(False, "보안 키 저장소를 읽지 못했습니다. 마스터키 마운트를 확인해 주세요", 503)
-        if not s.get("user") or session_of(s, request.cookies.get(COOKIE)) is None: return say(False, "로그인이 필요합니다", 401)
-        now = time.time()
-        with LOCK:
-            TESTS[:] = [t for t in TESTS if now - t < 86400]
-            if TESTS and now - TESTS[-1] < 60: return say(False, "방금 보냈습니다. 1분 뒤에 다시 해 주세요", 429)
-            if len(TESTS) >= 10: return say(False, "오늘은 더 보낼 수 없습니다 (하루 열 번)", 429)
-            TESTS.append(now)
-        err = send_mail("AISiLa Terminal 메일 시험", "AISiLa Terminal 의 메일 시험입니다.\n\n이 메일이 왔다면, 비밀번호를 잊었을 때 로그인 화면의 '비밀번호를 잊었을 때'에서 아이디와 1회용 코드를 이 주소로 받을 수 있습니다.\n")
-        if err: return say(False, err, 502)
-        return say(True, f"{masked(mail_conf()['to'])} 로 시험 메일을 보냈습니다. 받은 편지함(없으면 스팸함)을 확인해 주세요")
+    app.post("/auth/mailtest")(auth_mailtest)
 
     @app.post("/auth/reset")
     def auth_reset(request: Request, body: dict = Body(default={})):

@@ -387,3 +387,21 @@ class AccessControlRecoverTests(unittest.TestCase):
             self.assertEqual(set(m.RESET),{"hash","exp","tries"})
             self.assertEqual(m.auth_recover().status_code,429)
             self.assertEqual(sender.call_count,2)
+
+
+class AccessControlMailTestTests(unittest.TestCase):
+    def test_mail_test(self):
+        from access_control import mail_test as m
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        request=SimpleNamespace(cookies={})
+        with patch.object(m,"TESTS",[]),patch.object(m,"state",return_value={"user":{"id":"sample"}}), \
+             patch.object(m,"session_of",side_effect=[None,{},{}]),patch.object(m,"send_mail",return_value=None) as sender, \
+             patch.object(m,"mail_conf",return_value={"to":"sample@example.com"}):
+            self.assertEqual(m.auth_mailtest(request).status_code,401)
+            result=m.auth_mailtest(request)
+            self.assertEqual(result.status_code,200)
+            self.assertIn("sa****@example.com",result.body.decode())
+            self.assertNotIn("sample@example.com",result.body.decode())
+            self.assertEqual(m.auth_mailtest(request).status_code,429)
+            sender.assert_called_once()

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1197 — 2026-12-14
+
+### Changed
+
+- Moved the mail test endpoint to access_control.mail_test. Verified rejection of anonymous requests, address masking and repeat request limits.
+
 ## 0.1.1196 — 2026-12-14
 
 ### Changed
