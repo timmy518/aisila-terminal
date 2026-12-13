@@ -89,6 +89,7 @@ from news.catalog import FEEDS, include_local_sources
 from news.feed import FEED_STATE
 from news.service import NEWS, NEWS_ALL, NEWS_SCOPE
 from translation.dispatch import TR_CLAUDE_NO_SEC, _translate_pending
+from translation.service import translations_for
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -119,17 +120,6 @@ include_local_sources([
 
 TR_HOLD = 20  # 초. 새 외국어 제목을 번역될 때까지 붙잡아 두는 최대 시간
 TR_FIRST = {}  # 아직 번역 안 된 제목 -> 처음 본 시각 (0 = 이미 원문으로 내보냄)
-def translations_for(titles):
-    """서버 번역이 설정돼 있으면 새 제목을 뒤에서 번역시키고, 지금까지 번역된 것을 돌려준다."""
-    conf = settings()
-    if not _tr_configured(conf): return {}
-    cache = _tr_cache()
-    if not TR["busy"] and _tr_ready(conf) and any(t not in cache for t in titles):
-        TR["busy"] = True
-        threading.Thread(target=_translate_pending, args=(titles,), daemon=True).start()
-    return cache
-
-
 # ---------------------------------------------------------------- 뉴스 (RSS, 제목과 링크만)
 
 

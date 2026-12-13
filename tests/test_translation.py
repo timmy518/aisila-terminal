@@ -124,3 +124,16 @@ class TranslationDispatchTests(unittest.TestCase):
             self.assertEqual(save.call_args.args[0], {"Test": "결과", "123": "123", "한글": "한글", link: d.TR_LINK_KO})
             self.assertFalse(d.TR["busy"])
             self.assertEqual(d.TR["errors"], {})
+
+
+class TranslationServiceTests(unittest.TestCase):
+    def test_service(self):
+        from translation import service as s
+        from unittest.mock import patch
+        with patch.object(s, "settings", return_value={}), patch.object(s, "_tr_configured", return_value=[]) as configured, \
+             patch.object(s, "_tr_cache", return_value={"cached": "기억"}), patch.dict(s.TR, busy=True), \
+             patch.object(s.threading, "Thread") as thread:
+            self.assertEqual(s.translations_for(["title"]), {})
+            configured.return_value = ["apps-script"]
+            self.assertEqual(s.translations_for(["title"]), {"cached": "기억"})
+            thread.assert_not_called()

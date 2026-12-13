@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.149 — 2026-12-13
+
+### Changed
+
+- Moved on-demand translation scheduling to `translation.service`. Checked inactive and busy translator paths.
+
 ## 0.1.148 — 2026-12-13
 
 ### Changed
