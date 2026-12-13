@@ -710,3 +710,18 @@ class SeismicAlertsKoreanTideTests(unittest.TestCase):
             self.assertTrue(row["id"].endswith(":3+"))
             get.return_value=[]
             self.assertEqual(m.tide_items(1000),[])
+
+
+class SeismicAlertsIocTideTests(unittest.TestCase):
+    def test_ioc_tide(self):
+        from seismic.alerts import ioc_tide as m
+        from unittest.mock import patch
+        a=dict(name="a",country="한국",lat=35,lon=129,res=20,basis="test")
+        with patch.object(m.tsunami_gate,"official",return_value="sample"),patch.object(m.ioc_tide,"suspect",return_value=[a]) as get:
+            self.assertEqual(m.ioc_items(1000)[0]["region"],"kr")
+            get.assert_called_once_with(True)
+            get.return_value=[a]+[dict(a,country="일본")]*7
+            row,=m.ioc_items(1000)
+            self.assertEqual(row["region"],"jp")
+            self.assertIn("…",row["body"])
+            self.assertEqual(row["body"].count("일본 a"),5)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1447 — 2026-12-14
+
+### Changed
+
+- Moved East Asian tide notifications to `seismic.alerts.ioc_tide`. Checked the destination map for Korean-only and mixed station observations.
+
 ## 0.1.1446 — 2026-12-14
 
 ### Changed

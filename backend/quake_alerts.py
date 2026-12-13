@@ -19,34 +19,18 @@ import time
 from fastapi import APIRouter
 
 import jp_quake
-import ioc_tide
-import tsunami_gate  # 조위계 쓰나미 근거 — 지진·공식 정보 (2026-11-02)
 from monitoring.kr_quakes import kma_quakes
 from seismic.alerts.rules import RULES
 from seismic.alerts.korean_tsunami import kr_tsunami_items
 from seismic.alerts.korean_quakes import kr_items
 from seismic.alerts.japan import jp_items
 from seismic.alerts.korean_tide import tide_items
+from seismic.alerts.ioc_tide import ioc_items
 
 router = APIRouter(prefix="/quake")
 def km(a, b):  # (위도, 경도)
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
     return 6371 * 2 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
-
-
-def ioc_items(now):
-    """동아시아 해안 조위계 쓰나미 의심 (ioc_tide.py — IOC 해수면 감시). 규칙은 한국 조위와 같다. 한국 관측소만 넘었으면 대한민국 탭, 아니면 일본 탭으로"""
-    try: official = bool(tsunami_gate.official())  # 한국 조위와 같은 판단 (한국 기상청 발표가 먼저, 없으면 일본 기상청)
-    except Exception: official = False
-    over = ioc_tide.suspect(official)
-    if not over: return []
-    hour = time.strftime("%Y%m%d%H", time.localtime(now))
-    lat = sum(r["lat"] for r in over) / len(over); lon = sum(r["lon"] for r in over) / len(over)
-    region = "kr" if all(r["country"] == "한국" for r in over) else "jp"
-    names = " · ".join(r["country"] + " " + r["name"] + " " + format(r["res"], "+.0f") + "cm" for r in over[:6]) + (" …" if len(over) > 6 else "")
-    return [{"id": "ioctide:" + hour + ":" + ("3+" if len(over) >= 3 else str(len(over))), "kind": "ioc_tide", "level": 3, "region": region, "lat": lat, "lon": lon, "ts": int(now),
-             "title": "동아시아 해안 조위 이상 — 쓰나미 의심 " + str(len(over)) + "곳" + (" (공식 쓰나미 정보 있음)" if official else ""),
-             "body": names + " · 근거: " + (over[0].get("basis") or "공식 쓰나미 정보") + " · IOC 해수면 감시 1분 자료, 우리 계산(공식 아님) — 일본 기상청·한국 기상청 발표 확인"}]
 
 
 @router.get("/alerts")
