@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1 — 2026-12-13
+
+### Changed
+
+- Distinguished tsunami boundary sources and checked the official boundaries in both editions.
+
 ## 0.1.0 — 2026-12-13
 
 ### Added
