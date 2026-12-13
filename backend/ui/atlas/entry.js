@@ -8,6 +8,7 @@ const Atlas = (() => {
 /* @include atlas/state.js */
 /* @include atlas/start.js */
 /* @include atlas/setup/map.js */
+/* @include atlas/setup/base.js */
 /* @include atlas/layout.js */
 /* @include atlas/region_controls.js */
 /* @include atlas/quake.js */

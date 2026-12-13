@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.916 — 2026-12-13
+
+### Changed
+
+- Extract atlas base layer ordering and labels. Verified initialization in both regional and world views.
+
 ## 0.1.915 — 2026-12-13
 
 ### Changed

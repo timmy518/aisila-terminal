@@ -393,6 +393,7 @@
     "atlas/state.js",
     "atlas/start.js",
     "atlas/setup/map.js",
+    "atlas/setup/base.js",
     "atlas/layout.js",
     "atlas/region_controls.js",
     "atlas/quake.js",
