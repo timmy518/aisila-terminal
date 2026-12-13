@@ -567,3 +567,32 @@ class NewsArchiveDestinationTests(unittest.TestCase):
             other,target=destination(root,item)
             self.assertEqual(other,name+" (123456)")
             self.assertNotEqual(path,target)
+
+
+class NewsArchiveSaveTests(unittest.TestCase):
+    def test_save(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "save.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import save as s
+        from news_archive.index import index_rows
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        item=dict(src="sample",title="headline",ts=0,id="item",link="stub")
+        with TemporaryDirectory() as root,patch.dict(s.STATE,saved=0,skipped=0), patch.object(s,"fetch",return_value=(b"<html>","text/html","stub")), \
+             patch.object(s,"make_page",return_value=(b"preview",1,"sample")),patch.object(s,"real_link",side_effect=["stub",None]):
+            self.assertEqual(s.save_item(root,item,False),"저장")
+            s.save_item(root,dict(item,id="skip"),False)
+            folder=s.folder_of(root,0)
+            ok,skipped=index_rows(folder)
+            self.assertEqual(Path(folder,ok["파일"]).read_bytes(),b"preview")
+            self.assertEqual((skipped["파일"],skipped["id"]),("","skip"))
+            self.assertEqual((s.STATE["saved"],s.STATE["skipped"]),(1,1))

@@ -24,9 +24,6 @@ def start(get_items, settings):
 # 안전 장치: 백업 폴더에 '_백업 안내.txt'가 있어야만 쓴다 (엉뚱한 폴더가 이어졌을 때 거기에 쌓지 않으려고).
 # 받는 속도: 기사마다 한 번, 같은 서버는 3초에 한 번 이하 (한 서버를 같이 쓰는 사이트들은 한데 묶어 센다). 막는 사이트는 30분 쉬고(계속 막으면 두 배씩, 길어도 12시간) 그 기사는 목록에만 남긴다 (우회하지 않는다).
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
-# from news_archive.destination import destination
-# from news_archive.recovery import failed_item
-# from news_archive.raw import stage_raw
 # from news_archive import pictures
 # import os
 # import shutil
@@ -34,49 +31,16 @@ def start(get_items, settings):
 # from urllib.parse import urlparse
 
 # from news_archive.clock import KST, clock_of, day_of, folder_of
-# from news_archive.state import HOST_BLOCKS, HOST_FAILS, HOST_NEXT, HOST_REST, STATE
+# from news_archive.state import HOST_NEXT, HOST_REST, STATE
 # from news_archive.hosts import server_of
-# from news_archive.download import fetch
-# from news_archive.document import make_page
 # from news_archive.names import MARKER
 # from news_archive.index import index_add, index_rows
-# from news_archive.links import real_link
 # from news_archive.packing import pack_raw
+# from news_archive.save import save_item
 
 # # ---------------------------------------------------------------- 본문 추리기
 
 # # ---------------------------------------------------------------- 저장
-
-# def save_item(root, item, keep_raw, photo_px=1440):
-#     """기사 하나를 받아 저장한다. 돌려주는 것: 결과 글. 목록에도 한 줄 적는다"""
-#     folder = folder_of(root, item["ts"])
-#     os.makedirs(folder, exist_ok=True)
-#     link, name, result, size = real_link(item["link"]), "", "", 0
-#     host = urlparse(link or item["link"]).netloc
-#     try:
-#         if not link: result = "중계 주소라 원문을 받지 못함"
-#         else:
-#             raw, kind, final = fetch(link)
-#             HOST_FAILS.pop(host, None); HOST_BLOCKS.pop(host, None)
-#             if "html" not in kind and b"<html" not in raw[:2000].lower(): raise IOError("HTML이 아님")
-#             page, n_lines, how = make_page(item, raw, final, photo_px)
-#             name, path = destination(folder, item)
-#             with open(path, "wb") as f: f.write(page)
-#             size = len(page)
-#             STATE["out_mb"] += size / 1e6
-#             if keep_raw:
-#                 stage_raw(root, item, raw)
-#             result = "저장" if n_lines else "저장 (본문 없이 제목만)"
-#             STATE["saved"] += 1; STATE["total_saved"] += 1
-#             STATE["last"], STATE["last_at"] = name[:80], time.time()
-#     except Exception as e:
-#         result = failed_item(item, host, e)
-#         if result is None:
-#             return None
-#     if not name and not result.startswith("받지"): STATE["skipped"] += 1
-#     index_add(folder, [clock_of(item["ts"]), item["src"], item["title"], link or item["link"], name + ".html" if name else "", result, size // 1024, item["id"]])
-#     return result
-
 
 # # ---------------------------------------------------------------- 돌리기
 

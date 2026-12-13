@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1148 — 2026-12-14
+
+### Changed
+
+- Moved archive item saving to `news_archive.save`. Checked the saved document, index and skipped result using a temporary folder. Verified the published module remains inactive.
+
 ## 0.1.1147 — 2026-12-14
 
 ### Changed
