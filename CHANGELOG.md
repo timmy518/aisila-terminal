@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.670 — 2026-12-13
+
+### Changed
+
+- Moved digital asset and sector identifiers to `regional.crypto.symbols`. Verified unique category IDs and display names.
+
 ## 0.1.669 — 2026-12-13
 
 ### Changed

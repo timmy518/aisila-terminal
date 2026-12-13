@@ -546,3 +546,12 @@ class RegionalEuropeIndicatorsTests(unittest.TestCase):
              patch("builtins.print"):
             self.assertEqual([r["value"] for r in i.eu_cards({})["items"]], ["3.0%", "5.0%", "+1.1%"])
             self.assertIn("EA20", stats.call_args.args[1])
+
+
+class RegionalCryptoSymbolsTests(unittest.TestCase):
+    def test_symbols(self):
+        from regional.crypto.symbols import COINS, SECTORS
+        self.assertEqual(len(dict(COINS)), len(COINS))
+        self.assertEqual(len(dict(SECTORS)), len(SECTORS))
+        self.assertEqual(dict(COINS)["bitcoin"], "비트코인")
+        self.assertIn("layer-1", dict(SECTORS))
