@@ -40,11 +40,11 @@ import ioc_tide  # 동아시아 해안 조위계(IOC 해수면 감시 1분 자�
 import secret_vault
 from transport.websocket import WebSocket
 from monitoring.cache import ERRORS, MEM, cached
+from monitoring.config import conf
 router = APIRouter(prefix="/atlas")
 BASE = os.path.dirname(os.path.abspath(__file__))
 ASSET_DIR = os.path.join(BASE, "atlas_assets")
 SET_DIR = os.path.join(BASE, "atlas_data")
-SETTINGS_FILE = os.path.join(os.getenv("TERMINAL_DATA_DIR") or os.path.join(BASE, "data"), "settings.json")
 BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
 POLITE = {"User-Agent": "AISiLa-terminal/1.0 (personal dashboard)"}
 RE_FILE = re.compile(r"^atlas[\w.-]*\.(js|css)$")
@@ -53,16 +53,6 @@ KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 �
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
         "kma_key": "한국 기상특보 (기상청 API허브)", "seoul_key": "서울 돌발 정보 (서울 열린데이터광장 TOPIS)", "vworld_key": "대한민국 지도 (브이월드)",
         "ioc_slsmf_key": "쓰나미 감시 — 동아시아 해안 조위계 (IOC 해수면 감시 · 2026-10-27 연결, ioc_tide.py)"}
-def conf(name):
-    if secret_vault.is_secret_key(name):
-        return secret_vault.get_secret(name)
-    def read():
-        try:
-            with open(SETTINGS_FILE, "r", encoding="utf-8") as f: return json.load(f)
-        except Exception: return {}
-    return str(cached("settings", 10, read).get(name) or "").strip()
-
-
 def fetch(url, timeout=30, headers=None, **kw):
     res = requests.get(url, headers=headers or BROWSER, timeout=timeout, **kw)
     res.raise_for_status()

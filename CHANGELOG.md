@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.33 — 2026-12-13
+
+### Changed
+
+- Moved map configuration access to `monitoring.config`. Verified settings and vault lookup separately.
+
 ## 0.1.32 — 2026-12-13
 
 ### Changed
