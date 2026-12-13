@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1131 — 2026-12-14
+
+### Changed
+
+- Moved archive Fusion paragraphs to `news_archive.fusion`. Checked text-only filtering and malformed input. Verified the published module remains inactive.
+
 ## 0.1.1130 — 2026-12-14
 
 ### Changed

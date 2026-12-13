@@ -187,3 +187,23 @@ class NewsArchiveSchemaTests(unittest.TestCase):
         raw = as_script("?")+as_script(json.dumps({"items":[{"articleBody":body}]}))
         self.assertEqual(_described(_soup(raw.encode())),body)
         self.assertEqual(_described(_soup(as_script('{"articleBody":"short"}').encode())),"")
+
+
+class NewsArchiveFusionTests(unittest.TestCase):
+    def test_fusion(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "fusion.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.fusion import _fusion
+        import json
+        parts = [{"type":"text","content":"<span>one</span>"},{"type":"image","content":"two"},{"type":"text","content":"three"}]
+        self.assertEqual(_fusion("Fusion.globalContent="+json.dumps({"content_elements":parts})+";"),["one","three"])
+        self.assertEqual(_fusion("Fusion.globalContent=?"),[])
