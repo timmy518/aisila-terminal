@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.859 — 2026-12-13
+
+### Changed
+
+- Extract lab pane legends. Checked axis names and line wrapping across pane widths.
+
 ## 0.1.858 — 2026-12-13
 
 ### Changed
