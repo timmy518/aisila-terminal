@@ -224,3 +224,16 @@ class MarketsTapeYahooTests(unittest.TestCase):
         data = {"AAA": {"close": [4, None], "chartPreviousClose": 3}, "BBB": {}}
         with patch.object(provider, "yahoo_spark", return_value=data):
             self.assertEqual(provider._tape_yahoo(), [{"sym": "AAA", "price": 4, "prev": 3, "ext": None}])
+
+
+class MarketsTapeUsTests(unittest.TestCase):
+    def test_tape_us(self):
+        from markets import tape_us as tape
+        from unittest.mock import patch
+        live = "google_retry_at" in tape.TAPE_STATE
+        with patch.dict(tape.TAPE_STATE), patch.object(tape, "_tape_google", side_effect=ValueError("test")) as first, \
+             patch.object(tape, "_tape_yahoo", return_value=[{}]), patch("builtins.print"):
+            for _ in range(2):
+                self.assertEqual(tape.load_tape()["source"], "yahoo")
+            self.assertEqual(first.call_count, int(live))
+            self.assertEqual(tape.TAPE.ttl(), 15)

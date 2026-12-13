@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.57 — 2026-12-13
+
+### Changed
+
+- Moved US ticker tape fallback to `markets.tape_us`. Verified cooldown after failure and Yahoo-only operation in the public edition.
+
 ## 0.1.56 — 2026-12-13
 
 ### Changed

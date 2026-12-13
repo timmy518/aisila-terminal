@@ -45,8 +45,7 @@ from markets.refresh import map_ttl
 from markets.heatmap import MAP
 from markets.names import NAMES, with_korean
 from markets.tape_symbols import TAPE_STOCKS, TAPE_STOCKS_KR
-from markets.tape_google import _tape_google
-from markets.tape_yahoo import _tape_yahoo
+from markets.tape_us import TAPE
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -55,23 +54,6 @@ router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 시장 지도 (S&P 500 종목별)
 
 # ---------------------------------------------------------------- 미국주식 체결 테이프 (예비 경로)
-
-TAPE_STATE = {"source": "yahoo"}
-
-def load_tape():
-    # 게시용에서 웹 자동 수집 중지
-    # """구글이 되면 구글, 안 되면 Yahoo 시세 조회로 받는다. 구글이 실패하면 5분 동안은 다시 찔러보지 않는다."""
-    # if time.time() >= TAPE_STATE["google_retry_at"]:
-    #     try:
-    #         rows = _tape_google()
-    #         TAPE_STATE["source"] = "google"
-    #         return {"source": "google", "rows": rows}
-    #     except Exception as e:
-    #         TAPE_STATE["google_retry_at"] = time.time() + 300
-    #         print(f"[market] 구글 파이낸스 조회 실패, Yahoo로 전환: {e}")
-    TAPE_STATE["source"] = "yahoo"
-    return {"source": "yahoo", "rows": _tape_yahoo()}
-
 
 def load_tape_kr():
     """국내 체결 테이프의 기준값 (토스는 부르지 않는다 — 네이버 실시간 시세 한 번에 40종목): 지금 가격 · 전일 종가(= 현재가 − 전일 대비, 부호 있음) ·
@@ -3956,7 +3938,6 @@ def load_social():
 
 # ---------------------------------------------------------------- 엔드포인트
 
-TAPE = Cache("체결예비", load_tape, lambda: 4 if TAPE_STATE["source"] == "google" else 15)  # Yahoo 조회는 요청 수가 많아 느리게
 TAPE_KR = Cache("국내체결기준", load_tape_kr, 30)  # 국내 테이프의 전일 종가·오늘 장 열림 (네이버 한 번에 40종목, 30초)
 INDICATOR =Cache("경제지표", load_indicators, 3600, keep="fred_indicators.json")  # FRED 넷은 마지막 값을 디스크에 (재시작·FRED 장애 때 그 값으로)
 FOMC_DATES = Cache("FOMC일정", load_fomc_dates, 7 * 86400)
