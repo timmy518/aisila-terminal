@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.629 — 2026-12-13
+
+### Changed
+
+- Moved regional realized volatility to `regional.volatility`. Tested insufficient history, constant prices and varying returns.
+
 ## 0.1.628 — 2026-12-13
 
 ### Changed

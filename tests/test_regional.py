@@ -57,3 +57,11 @@ class RegionalClosesTests(unittest.TestCase):
         with patch("markets.spark.yahoo_spark", return_value={"X": {"timestamp": [1, 2], "close": [None, 5]}}) as quote:
             self.assertEqual(closes(["X", "X", "Y"]), {"X": [(2, 5)], "Y": []})
             quote.assert_called_once_with(["X", "Y"], "1y", "1d")
+
+
+class RegionalVolatilityTests(unittest.TestCase):
+    def test_volatility(self):
+        from regional.volatility import realized_vol
+        self.assertIsNone(realized_vol([(0, 10)] * 20))
+        self.assertEqual(realized_vol([(0, 10)] * 21), 0)
+        self.assertGreater(realized_vol([(1, 1), (2, 2), (3, 1)], days=2), 0)
