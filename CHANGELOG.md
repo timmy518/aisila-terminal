@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1016 — 2026-12-13
+
+### Changed
+
+- Moved domestic map viewer registration to `kmap.watch`. Checked exchange suffixes and starting workers outside the lock.
+
 ## 0.1.1015 — 2026-12-13
 
 ### Changed

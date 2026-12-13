@@ -264,3 +264,17 @@ class KmapWorkersTests(unittest.TestCase):
             t.start.side_effect = RuntimeError("stub")
             w._start_rest(t)
             self.assertIsNone(w.LIVE["thread"])
+
+
+class KmapWatchTests(unittest.TestCase):
+    def test_watch(self):
+        from kmap import watch as w
+        from unittest.mock import patch
+        from threading import Lock
+        lock = Lock()
+        with patch.dict(w.LIVE, syms={}, views={}), patch.object(w, "LIVE_LOCK", lock), patch.object(w, "_rest_thread_locked", return_value=1), \
+             patch.object(w, "_start_rest", side_effect=lambda th: self.assertFalse(lock.locked())) as launch:
+            w._note_view("k200", [{"sym":"000001","cap":4}], ".KS")
+            launch.assert_called_once_with(1)
+            self.assertEqual(w.LIVE["syms"], {"k200":[(4,"000001.KS")]})
+            self.assertIn("k200", w.LIVE["views"])

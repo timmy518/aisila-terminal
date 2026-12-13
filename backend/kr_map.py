@@ -36,6 +36,7 @@ from kmap.state import LIVE, LIVE_LOCK, REST_EVERY, TICKS, TICK_COND, TICK_GATHE
 from kmap.viewers import _receiving, _viewing, live_syms
 from kmap.ticks import push
 from kmap.workers import _rest_thread_locked, _start_rest
+from kmap.watch import _note_view
 
 router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 업종 (토스 섹터, 하루 한 번)
@@ -44,15 +45,6 @@ router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 가격 (네이버 실시간) · 일봉 (Yahoo)
 
 # ---------------------------------------------------------------- 실시간 (11-06)
-def _note_view(idx, stocks, tail):
-    """화면이 이 지도를 보고 있다 — 종목 목록(시가총액 순)을 기억하고, 장중이면 현재가 조회를 띄운다 (이미 돌고 있으면 그대로)"""
-    with LIVE_LOCK:
-        LIVE["views"][idx] = time.time()
-        LIVE["syms"][idx] = [(s["cap"], s["sym"] + tail) for s in stocks]
-        th = _rest_thread_locked()
-    _start_rest(th)
-
-
 def _live_info(stocks):
     """화면 상태 줄·점검용: 이 종목들 가운데 토스 실시간 연결로 받는 수 · 현재가 조회 상태 · 지도 전용 줄을 받는 화면이 있나"""
     try: ws = toss.kr_live_codes()
