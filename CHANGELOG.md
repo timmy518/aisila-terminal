@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.216 — 2026-12-13
+
+### Changed
+
+- Moved the market status endpoint to `markets.status`. Checked authenticated access, diagnostic sections and the public backup policy.
+
 ## 0.1.215 — 2026-12-13
 
 ### Changed

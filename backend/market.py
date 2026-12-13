@@ -2,12 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
-from markets.cache_status import cache_status
-from news.status import feed_status
-from research.status import research_status
-from streaming.status import stream_status
-from translation.status import translation_status
-from events.status import calendar_status
+from markets.status import router as markets_status
 from streaming.candles import router as streaming_candles
 from streaming.routes import router as streaming_routes
 from research.headlines import router as research_headlines
@@ -23,13 +18,9 @@ from events.routes import router as events_routes
 from macro.routes import router as macro_routes
 from markets.routes import router as markets_routes
 import threading
-import time
 
 from fastapi import APIRouter
 
-import secret_vault
-from markets.settings import settings
-from macro.history import SCORE_FILE, score_history
 from events.service import calendar_data
 from translation.engines import TR, _tr_configured
 from social.service import SOCIAL
@@ -96,25 +87,10 @@ router.include_router(social_routes)
 
 router.include_router(translation_routes)
 
-@router.get("/status")
-def get_status():
-    """소스별 마지막 갱신 시각과 오류. NAS에서 외부 접속이 되는지 확인할 때 쓴다."""
-    now = time.time()
-    status = cache_status(now)
-    status.update(calendar_status(now))
-    status.update(translation_status(now, settings()))
-    status["점수기록"] = {"file": SCORE_FILE, "rows": len(score_history())}
-    from market_jobs import backup
-    status["뉴스백업"] = {k: (round(v, 1) if isinstance(v, float) else v) for k, v in backup.STATE.items()} if backup else "게시본에서 원문 수집 중지"  # 국내 뉴스 백업 (news_backup.py). today 뒤의 수는 오늘 치
-    status.update(stream_status(now))
-    status.update(research_status(now))
-    status["보안볼트"] = secret_vault.status()
-    status.update(feed_status())
-    return status
-
-
 # ================================================================ 종목 상세 (종목 탭)
 # 종목 하나의 시세·애널리스트·공매도·내부자·공시·뉴스·장중 거래량·옵션 체인. 화면이 종목을 열 때만 받고, 종목별로 잠깐씩 기억해 둔다.
+
+router.include_router(markets_status)
 
 router.include_router(research_ratings)
 

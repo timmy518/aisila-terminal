@@ -284,3 +284,20 @@ class MarketsCacheStatusTests(unittest.TestCase):
             self.assertEqual(c.cache_status(1000)["test"], {"age_sec": 110, "ttl_sec": 60, "saved_age_sec": 90, "error": None})
             item.ts = item.saved = 0
             self.assertEqual(c.cache_status(1000)["test"], {"age_sec": None, "ttl_sec": 60, "error": None})
+
+
+class MarketsStatusTests(unittest.TestCase):
+    def test_status(self):
+        from fastapi.testclient import TestClient
+        import auth
+        import main
+        client = TestClient(main.app)
+        self.addCleanup(client.close)
+        result = client.get("/api/mkt/status", headers={"X-Api-Token": auth._api_token()})
+        self.assertEqual(result.status_code, 200)
+        data = result.json()
+        self.assertTrue({"보안볼트", "달력", "번역", "피드", "실시간시세", "점수기록", "뉴스백업", "TipRanks", "SEC"} <= data.keys())
+        if len(main.app.routes) == 81:
+            self.assertEqual(data["뉴스백업"], "게시본에서 원문 수집 중지")
+        else:
+            self.assertIsInstance(data["뉴스백업"], dict)
