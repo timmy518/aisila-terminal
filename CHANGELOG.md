@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1170 — 2026-12-14
+
+### Changed
+
+- Moved session cookie delivery to `access_control.cookies`. Checked cookie scope, duration and security attributes on a mock response.
+
 ## 0.1.1169 — 2026-12-14
 
 ### Changed

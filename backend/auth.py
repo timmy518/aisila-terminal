@@ -30,17 +30,12 @@ from access_control.secrets import _api_token, setting
 from access_control.bootstrap import state
 from access_control.passwords import check_new, digest, same
 from access_control.user import set_user
-from access_control.session import session_of, sign
+from access_control.session import session_of
 from access_control.identity import logged
-from access_control.request import secure, who
+from access_control.request import who
 from access_control.responses import say
 from access_control.throttle import blocked
-
-def give_cookie(response, request, s):
-    user = s["user"]
-    response.set_cookie(COOKIE, sign(s, {"id": user["id"], "ver": user["ver"], "exp": int(time.time()) + DAYS * 86400}), max_age=DAYS * 86400, httponly=True, secure=secure(request), samesite="lax", path="/")
-    return response
-
+from access_control.cookies import give_cookie
 
 def mail_conf():
     """메일 설정. 계정 관리 화면에서 넣은 것(auth.json 의 mail + 볼트의 auth.mail_pass)이 먼저, 없으면 볼트·settings.json 의 mail_*"""

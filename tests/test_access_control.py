@@ -172,3 +172,13 @@ class AccessControlThrottleTests(unittest.TestCase):
             now.return_value=1000
             self.assertEqual(t.blocked("example"),0)
             self.assertFalse(t.FAILS)
+
+
+class AccessControlCookiesTests(unittest.TestCase):
+    def test_cookies(self):
+        from access_control import cookies as c
+        from unittest.mock import patch,Mock
+        resp=Mock()
+        with patch.object(c,"secure",return_value=True),patch.object(c,"sign",return_value="temporary"):
+            self.assertIs(c.give_cookie(resp,object(),{"user":{"id":"sample","ver":"test"}}),resp)
+            self.assertEqual(resp.set_cookie.call_args.kwargs,dict(httponly=True,secure=True,samesite="lax",path="/",max_age=c.DAYS*86400))
