@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.562 — 2026-12-13
+
+### Changed
+
+- Moved the atlas layer list to ui/atlas/categories.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.561 — 2026-12-13
 
 ### Changed
