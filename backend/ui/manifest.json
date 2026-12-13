@@ -354,6 +354,7 @@
     "atlas_quake/korea.js",
     "atlas_quake/korean_panel.js",
     "atlas_quake/dialog.js",
-    "atlas_quake/lifecycle.js"
+    "atlas_quake/lifecycle.js",
+    "atlas_quake/current.js"
   ]
 }
