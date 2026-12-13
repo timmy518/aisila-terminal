@@ -113,13 +113,14 @@ class TranslationAppsScriptTests(unittest.TestCase):
 class TranslationDispatchTests(unittest.TestCase):
     def test_dispatch(self):
         from translation import dispatch as d
+        from social.service import SOCIAL
         from translation.links import TR_LINK_KO
         from unittest.mock import patch
         link = "https" + "://example.org"
         with patch.object(d, "settings", return_value={}), patch.object(d, "_tr_cache", return_value={}), \
              patch.object(d, "_tr_save") as save, patch.object(d, "_tr_ready", return_value=["apps-script"]), \
              patch.object(d.secret_vault, "get_secret", return_value="example"), patch.object(d, "_translate_gas", return_value=["결과"]) as translate, \
-             patch.dict(d.TR, errors={}, busy=True, giveup={}, claude_no={}, stats={}), patch.object(d.SOCIAL, "data", [{"title": "Test", "lang": "fr"}]):
+             patch.dict(d.TR, errors={}, busy=True, giveup={}, claude_no={}, stats={}), patch.object(SOCIAL, "data", [{"title": "Test", "lang": "fr"}]):
             d._translate_pending(["Test", "Test", "123", "한글", link])
             translate.assert_called_once_with(["Test"], "example", "fr")
             self.assertEqual(save.call_args.args[0], {"Test": "결과", "123": "123", "한글": "한글", link: TR_LINK_KO})
@@ -227,3 +228,14 @@ class TranslationLocalTitlesTests(unittest.TestCase):
         out={}
         self.assertEqual(keep_local(["한국어","123","@sample #tag",link,"see "+link,"뉴스 Test"],out),["see "+link,"뉴스 Test"])
         self.assertEqual(out,{"한국어":"한국어","123":"123","@sample #tag":"@sample #tag",link:TR_LINK_KO})
+
+
+class TranslationTitleSourcesTests(unittest.TestCase):
+    def test_title_sources(self):
+        from translation import title_sources as m
+        from unittest.mock import patch
+        news=[dict(title="market",lang="en",id=1),dict(title="other",lang="de",id=2)]
+        with patch.dict(m.NEWS_ALL,items=[]),patch.dict(m.NEWS_SCOPE,core={1}),patch.object(m.NEWS,"data",news),patch.object(m.SOCIAL,"data",[dict(title="other",lang="fr")]):
+            self.assertEqual(m.title_sources(),({"market":"en","other":"fr"},{"market"},{"other"}))
+            m.NEWS_ALL["items"]=[dict(title="all",lang="es")]
+            self.assertEqual(m.title_sources()[0],{"all":"es","other":"fr"})

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1471 — 2026-12-14
+
+### Changed
+
+- Moved translation title sources to translation.title_sources. Checked language precedence, market title selection and fallback to the visible news feed.
+
 ## 0.1.1470 — 2026-12-14
 
 ### Changed

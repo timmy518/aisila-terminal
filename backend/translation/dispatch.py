@@ -1,4 +1,5 @@
 """뉴스·소셜 번역 순서."""
+from translation.title_sources import title_sources
 from translation.local_titles import keep_local
 from translation.queue import pending_titles
 from translation.rejections import active_rejections
@@ -7,8 +8,6 @@ from concurrent.futures import ThreadPoolExecutor
 
 import secret_vault
 from markets.settings import settings
-from news.service import NEWS, NEWS_ALL, NEWS_SCOPE
-from social.service import SOCIAL
 from translation.apps_script import _translate_gas, _translate_gas_mixed
 from translation.batches import TR_PER_PASS, _tr_chunks
 from translation.cache import _tr_cache, _tr_save
@@ -33,11 +32,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
         no = active_rejections(now)
         todo = pending_titles(titles, cache, giveup, no, only, now, limit)
         todo = keep_local(todo, new)
-        soc = SOCIAL  # 소셜 글(10-27)도 언어를 알아야 Apps Script가 원문 언어를 맞게 받는다
-        lang_of = {i["title"]: i["lang"] for i in list(NEWS_ALL["items"] or NEWS.data or []) + list(soc.data or [])}
-        market_titles = {i["title"] for i in (NEWS.data or []) if i.get("id") in NEWS_SCOPE["core"]}  # 시장 탭 기사 (claude_mode "mixed" 일 때만 Sonnet 으로)
-        # 소셜 글은 뉴스 제목과 따로 묶고 전문 번역 지시문으로 (10-28 소셜 창 확인: 제목용 지시문이 여러 문장 글을 한 줄로 줄여 숫자가 빠지고, 같은 묶음의 멀쩡한 뉴스까지 통째로 제미나이로 갔다)
-        social = {i["title"] for i in (soc.data or [])}
+        lang_of, market_titles, social = title_sources()
         prompt_of = lambda chunk: TR_PROMPT_SOCIAL if chunk[0] in social else TR_PROMPT
         split = lambda ts: _tr_chunks([t for t in ts if t not in social]) + _tr_chunks([t for t in ts if t in social])
         rest = list(todo)
