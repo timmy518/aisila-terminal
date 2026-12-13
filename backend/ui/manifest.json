@@ -231,6 +231,7 @@
     "terminal/research/option_overview.js",
     "terminal/research/profile.js",
     "terminal/research/short_interest.js",
+    "terminal/research/korean_short_request.js",
     "terminal/research/korean_short.js",
     "terminal/research/insiders.js",
     "terminal/research/filings.js",
