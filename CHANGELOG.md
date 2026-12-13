@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.627 — 2026-12-13
+
+### Changed
+
+- Moved regional indicator cards to `regional.cards`. Checked latest-point retention, missing history and the 36-observation chart limit.
+
 ## 0.1.626 — 2026-12-13
 
 ### Changed

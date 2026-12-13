@@ -38,3 +38,13 @@ class RegionalFormatsTests(unittest.TestCase):
         self.assertEqual(usd(-1e12), "-1.00조 달러")
         self.assertEqual([period(v) for v in ("2025-Q1", "2025W02", "202503", "2025-03-10", "20250310")],
                          ["25년 1분기", "25년 2주", "25년 3월", "3/10", "3/10"])
+
+
+class RegionalCardsTests(unittest.TestCase):
+    def test_cards(self):
+        from regional.cards import thin, card
+        self.assertEqual(thin(list(range(10)), 4), [1, 5, 9])
+        self.assertIsNone(card("A", [], str))
+        self.assertEqual(card("A", [(1, 2)], str)["dir"], 0)
+        row = card("A", list(enumerate(range(50))), str)
+        self.assertEqual((row["dir"], row["value"], len(row["spark"])), (1, "49", 36))
