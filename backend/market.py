@@ -42,26 +42,13 @@ from markets.sectors import SECTOR
 from markets.tickers import ticker_key
 from markets.constituents import CONSTITUENTS
 from markets.refresh import map_ttl
+from markets.heatmap import MAP
 
 router = APIRouter(prefix="/api/mkt")
 
 # ---------------------------------------------------------------- 시세 (Yahoo)
 
 # ---------------------------------------------------------------- 시장 지도 (S&P 500 종목별)
-
-def load_map():
-    stocks = CONSTITUENTS.get()
-    if not stocks: raise RuntimeError("구성 종목 없음")
-    raw = yahoo_spark([s["sym"] for s in stocks], "3mo", "1d")
-    rows = []
-    for s in stocks:
-        c = _closes(raw.get(s["sym"], {}))
-        if len(c) < 2: continue
-        chg = lambda n: round((c[-1] / c[-1 - n] - 1) * 100, 2) if len(c) > n else None
-        rows.append({**s, "price": c[-1], "d1": chg(1), "d5": chg(5), "d20": chg(20)})
-    if len(rows) < 300: raise RuntimeError(f"종목 시세 부족: {len(rows)}개")
-    return rows
-
 
 # ---------------------------------------------------------------- 미국주식 체결 테이프 (예비 경로)
 
@@ -4047,7 +4034,6 @@ def load_social():
 
 # ---------------------------------------------------------------- 엔드포인트
 
-MAP = Cache("시장지도", load_map, map_ttl)
 TAPE = Cache("체결예비", load_tape, lambda: 4 if TAPE_STATE["source"] == "google" else 15)  # Yahoo 조회는 요청 수가 많아 느리게
 TAPE_KR = Cache("국내체결기준", load_tape_kr, 30)  # 국내 테이프의 전일 종가·오늘 장 열림 (네이버 한 번에 40종목, 30초)
 INDICATOR =Cache("경제지표", load_indicators, 3600, keep="fred_indicators.json")  # FRED 넷은 마지막 값을 디스크에 (재시작·FRED 장애 때 그 값으로)

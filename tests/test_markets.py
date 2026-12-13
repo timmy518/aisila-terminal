@@ -164,3 +164,18 @@ class MarketsRefreshTests(unittest.TestCase):
             for day, expected in [(2, 120), (3, 1800)]:
                 clock.now.return_value = datetime(2026, 1, day, 15, tzinfo=timezone.utc)
                 self.assertEqual(refresh.map_ttl(), expected)
+
+
+class MarketsHeatmapTests(unittest.TestCase):
+    def test_heatmap(self):
+        from markets import heatmap as m
+        from unittest.mock import patch
+        stocks = [{"sym": str(i)} for i in range(300)]
+        prices = {s["sym"]: {"close": [10, 11]} for s in stocks}
+        with patch.object(m.CONSTITUENTS, "get", return_value=stocks), patch.object(m, "yahoo_spark", return_value=prices):
+            rows = m.load_map()
+            self.assertEqual(len(rows), 300)
+            self.assertEqual(rows[-1]["d1"], 10)
+            prices.pop("17")
+            with self.assertRaisesRegex(RuntimeError, "299"):
+                m.load_map()

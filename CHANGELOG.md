@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.52 — 2026-12-13
+
+### Changed
+
+- Moved the US market heatmap to `markets.heatmap`. Checked the 300-stock cutoff, missing quotes and shared relay cache.
+
 ## 0.1.51 — 2026-12-13
 
 ### Changed

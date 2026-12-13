@@ -310,8 +310,8 @@ def yrelay(after: int = 0, syms: str = "", group: str = Query("", alias="set"), 
     names = [s for s in syms.upper().split(",") if s][:300]
     if group == "map":
         try:
-            import market  # 시장 지도의 종목 (이미 불러 둔 모듈)
-            names += [r["sym"] for r in (market.MAP.data or market.MAP.get() or [])]  # 다시 켠 직후 아직 아무도 지도를 안 불렀으면 여기서 받아 둔다 (10-27)
+            from markets.heatmap import MAP
+            names += [r["sym"] for r in (MAP.data or MAP.get() or [])]  # 다시 켠 직후 아직 아무도 지도를 안 불렀으면 여기서 받아 둔다 (10-27)
         except Exception: pass
     names = [s for s in dict.fromkeys(names) if RE_SYM.match(s)]
     if not names: raise HTTPException(status_code=400, detail="종목이 없습니다")
