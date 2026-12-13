@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.845 — 2026-12-13
+
+### Changed
+
+- Extract cash-flow income status. Verified the original boundary label and CSS class.
+
 ## 0.1.844 — 2026-12-13
 
 ### Changed

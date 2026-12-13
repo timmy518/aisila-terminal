@@ -19,19 +19,10 @@
             const qualIncome = taxData.health_qual_income; 
             const premIncome = taxData.health_prem_income; 
 
-            document.getElementById('val-fin-income').innerText = formatKRW(finIncome) + "원";
             document.getElementById('val-qual-income').innerText = formatKRW(qualIncome) + "원";
             document.getElementById('val-prem-income').innerText = formatKRW(premIncome) + "원";
 
-            const compTaxEl = document.getElementById('status-comp-tax');
-            if(finIncome > 20000000) {
-                const excess = finIncome - 20000000;
-                compTaxEl.innerHTML = `종합과세 대상<br><span style="font-size:0.85rem; color:#888; font-weight:normal; margin-top:8px; display:inline-block;">2,000만 원 초과분 ${formatKRW(excess)}원은 다른 소득과 합쳐 종합소득세율로 과세</span>`;
-            } else {
-                compTaxEl.innerHTML = `분리과세(15.4%)로 종결`;
-            }
-            compTaxEl.className = 'status-panel ' + (finIncome > 20000000 ? 'alert' : 'ok');  // 색만 바꾼다 (기준은 위 판정과 같다)
-
+            showCashIncome(finIncome);
             const qualTextEl = document.getElementById('status-qual-text');
             if(qualIncome > 20000000) {
                 qualTextEl.innerHTML = `피부양자 자격 상실 · 지역가입자 전환 대상`;
