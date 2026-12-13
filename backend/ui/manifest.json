@@ -324,6 +324,7 @@
     "atlas/history.js",
     "atlas/profile.js",
     "atlas/country.js",
-    "atlas/news.js"
+    "atlas/news.js",
+    "atlas/media.js"
   ]
 }

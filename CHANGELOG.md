@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.578 — 2026-12-13
+
+### Changed
+
+- Moved atlas topics and media lists to ui/atlas/media.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.577 — 2026-12-13
 
 ### Changed
