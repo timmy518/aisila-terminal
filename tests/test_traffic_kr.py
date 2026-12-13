@@ -337,3 +337,14 @@ class TrafficKrFeedStatusTests(unittest.TestCase):
             data=m.status()
             data["errors"].clear()
             self.assertEqual(m.status(),{"errors":{"sample":"test"}})
+
+
+class TrafficKrItsFeedsTests(unittest.TestCase):
+    def test_its_feeds(self):
+        import its_feeds as m
+        from traffic_kr import disasters,transport_incidents,read,feed_errors,tables
+        self.assertIs(m.disaster_rows,disasters.disaster_rows)
+        self.assertIs(m.hazmat_rows,transport_incidents.hazmat_rows)
+        self.assertIs(m.get,read.get)
+        self.assertIs(m.FeedError,feed_errors.FeedError)
+        self.assertIs(m.INCIDENT_COLS,tables.INCIDENT_COLS)
