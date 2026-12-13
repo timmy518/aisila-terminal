@@ -170,3 +170,14 @@ class MonitoringDatasetsCountriesTests(unittest.TestCase):
             row = c.build_countries()["rows"][0]
             self.assertEqual((row[0], row[4], row[-1]), ("ZZ", 2.345, ""))
             self.assertEqual(c.build_countries_poly()["features"][0]["geometry"]["coordinates"], [[[1.23, 2.35]]])
+
+
+class MonitoringDatasetsPlacesTests(unittest.TestCase):
+    def test_places(self):
+        from monitoring.datasets import places as p
+        from unittest.mock import patch
+        rows = [{"properties": {"LONGITUDE": 1, "LATITUDE": 2, "NAME": str(n), "POP_MAX": pop, "ADM0CAP": capital}}
+                for n, (pop, capital) in enumerate([(20, 0), (20, 1), (500000, 0)])]
+        with patch.object(p, "fetch") as query:
+            query.return_value.json.return_value = {"features": rows}
+            self.assertEqual([row[2] for row in p.build_places()["rows"]], ["1", "2"])

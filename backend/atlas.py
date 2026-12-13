@@ -50,7 +50,8 @@ from monitoring.warning_records import stamp_kst
 from monitoring.warnings import live_kma_warn
 from monitoring.bounds import bbox
 from monitoring.datasets.storage import SETS, ensure_set, read_set, set_path
-from monitoring.datasets.countries import NE, build_countries, build_countries_poly
+from monitoring.datasets.countries import build_countries, build_countries_poly
+from monitoring.datasets.places import build_places
 router = APIRouter(prefix="/atlas")
 from monitoring.paths import ASSET_DIR, SET_DIR
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
@@ -58,16 +59,6 @@ KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 �
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
         "kma_key": "한국 기상특보 (기상청 API허브)", "seoul_key": "서울 돌발 정보 (서울 열린데이터광장 TOPIS)", "vworld_key": "대한민국 지도 (브이월드)",
         "ioc_slsmf_key": "쓰나미 감시 — 동아시아 해안 조위계 (IOC 해수면 감시 · 2026-10-27 연결, ioc_tide.py)"}
-def build_places():
-    """뉴스 제목에서 지명을 찾을 때 쓰는 도시 사전: 수도와 인구 50만 이상."""
-    rows = []
-    for f in fetch(NE + "ne_10m_populated_places.geojson", timeout=120).json()["features"]:
-        p = f["properties"]
-        if p.get("ADM0CAP") == 1 or (p.get("POP_MAX") or 0) >= 500000:
-            rows.append([round(p["LONGITUDE"], 3), round(p["LATITUDE"], 3), p.get("NAME_EN") or p["NAME"], p.get("NAME_KO") or "", p.get("ISO_A2") or "", int(p.get("POP_MAX") or 0), 1 if p.get("ADM0CAP") == 1 else 0])
-    return table(["lon", "lat", "en", "ko", "iso", "pop", "cap"], rows)
-
-
 def build_airports():
     text = fetch("https://davidmegginson.github.io/ourairports-data/airports.csv", timeout=120).content.decode("utf-8", "replace")
     rows = [[round(float(r["longitude_deg"]), 4), round(float(r["latitude_deg"]), 4), r["name"], r["iata_code"], r["gps_code"] or r["ident"], "L" if r["type"] == "large_airport" else "M", r["iso_country"], r["municipality"]]

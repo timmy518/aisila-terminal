@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.704 — 2026-12-13
+
+### Changed
+
+- Moved the atlas city gazetteer to `monitoring.datasets.places`. Verified population threshold and capital exceptions.
+
 ## 0.1.703 — 2026-12-13
 
 ### Changed
