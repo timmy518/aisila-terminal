@@ -334,3 +334,15 @@ class ResearchFinraFileTests(unittest.TestCase):
             get.return_value.status_code, get.return_value.text = 200, "Date|Symbol"
             self.assertEqual(f._finra_text("20260101"), "Date|Symbol")
             self.assertEqual(get.call_count, 2)
+
+
+class ResearchFinraTests(unittest.TestCase):
+    def test_finra(self):
+        from research import finra as f
+        from unittest.mock import patch
+        with patch.object(f, "_finra_text", return_value="Date|Symbol\n20260101|AAA/B|3|0|9"):
+            rows = f.finra_short_volume("AAA-B", 2)
+            self.assertEqual(len(rows), 2)
+            self.assertLess(rows[0]["date"], rows[1]["date"])
+            self.assertEqual((rows[0]["short"], rows[0]["total"]), (3, 9))
+            self.assertEqual(f.finra_short_volume("A", 2), [])

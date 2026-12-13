@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.178 — 2026-12-13
+
+### Changed
+
+- Moved FINRA short volume parsing to `research.finra`. Checked class tickers, a final row without a newline and ascending dates.
+
 ## 0.1.177 — 2026-12-13
 
 ### Changed

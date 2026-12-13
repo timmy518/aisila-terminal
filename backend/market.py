@@ -16,7 +16,7 @@ import re
 import threading
 import time
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from urllib.parse import quote
 
 from fastapi import APIRouter, HTTPException
@@ -98,7 +98,7 @@ from research.filings import load_stock_filings
 from research.dart_filings import load_dart_filings
 from research.ownership import dart_ownership_changes
 from research.workers import STOCK_POOL, _safe
-from research.finra_file import _finra_text
+from research.finra import finra_short_volume
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -214,20 +214,6 @@ def get_status():
 
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 live_ttl = lambda: 60 if map_ttl() == 120 else 900  # 장중에는 1분, 장이 닫혀 있으면 15분
-
-
-def finra_short_volume(sym, count=15):
-    today = datetime.now(timezone(timedelta(hours=-4))).date()
-    days = [d for d in (today - timedelta(days=i) for i in range(0, 30)) if d.weekday() < 5][:count + 3]
-    texts = list(STOCK_POOL.map(lambda d: _finra_text(d.strftime("%Y%m%d")), days))
-    out, needle = [], f"|{sym.replace('-', '/')}|"
-    for d, text in zip(days, texts):
-        at = text.find(needle) if text else -1
-        if at < 0: continue
-        line = text[text.rfind("\n", 0, at) + 1:text.find("\n", at) if text.find("\n", at) > 0 else None].strip().split("|")
-        try: out.append({"date": d.isoformat(), "short": float(line[2]), "total": float(line[4])})
-        except (IndexError, ValueError): continue
-    return list(reversed(out[:count]))
 
 
 def load_stock_short(sym):
