@@ -847,3 +847,18 @@ class MonitoringLocationsTravelTests(unittest.TestCase):
             send.return_value.content = b"<feed><item/><item><title>South Korea Travel Advisory - Level 2</title></item></feed>"
             level = t.live_advisories({})["KR"]
             self.assertEqual((level["name"], level["level"]), ("한국", 2))
+
+
+class MonitoringLocationsGazetteerTests(unittest.TestCase):
+    def test_gazetteer(self):
+        from monitoring.locations import gazetteer as g
+        from unittest.mock import patch
+        cities = [[10, 20, "Example", "가상", None, 5, True], [11, 21, "Example Test", "가상도시", None, 1500000, False],
+                  [12, 22, "Tiny", "작음", None, 5, False]]
+        with patch.object(g, "cached", side_effect=lambda key, ttl, call: call()), \
+             patch.object(g, "read_set", side_effect=[{"rows": []}, {"rows": cities}]):
+            idx = g.gazetteer()
+            self.assertEqual(idx["ko"]["가상"], (10, 20, "가상"))
+            self.assertNotIn("Tiny", idx["en"])
+            self.assertEqual(idx["re_en"].search("Example Test news").group(1), "Example Test")
+            self.assertEqual(idx["re_ko"].search("가상도시 소식").group(1), "가상도시")

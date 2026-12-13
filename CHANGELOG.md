@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.756 — 2026-12-13
+
+### Changed
+
+- Moved the bilingual place index to `monitoring.locations.gazetteer`. Verified population and capital filters and longest-first name matching.
+
 ## 0.1.755 — 2026-12-13
 
 ### Changed
