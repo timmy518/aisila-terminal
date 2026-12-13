@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1400 — 2026-12-14
+
+### Changed
+
+- Moved official JMA earthquake reports to `seismic.reports`. Verified official reports in both editions and absence of realtime monitor routes and layers in the public build.
+
 ## 0.1.1399 — 2026-12-14
 
 ### Changed

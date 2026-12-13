@@ -1,18 +1,29 @@
-"""일본 기상청 지진 발표. 공개 배포본에서는 강진 모니터 중계·영상 분석·속보를 사용하지 않는다."""
-# 강진 모니터 의존 코드 (KyoshinMonitorLib 색상식, MIT, Copyright (c) 2020 ingen084)
-# import colorsys, io, json, math, os, threading
-# from collections import deque
-# from datetime import timedelta, timezone
-# from fastapi import HTTPException
-# from fastapi.responses import Response
-import re
-import time
-from datetime import datetime
-
-import requests
+"""일본 기상청 지진 발표. 실시간 강진 모니터 중계와 영상 분석은 제외한다."""
+# KyoshinMonitorLib 색상식, MIT, Copyright (c) 2020 ingen084
 from fastapi import APIRouter
 
+from seismic.reports import layer_jma
+
 router = APIRouter(prefix="/jp/quake")
+LAYERS = {"jp_jma": layer_jma}
+
+# import colorsys
+# import io
+# import json
+# import math
+# import os
+# import re
+# import threading
+# import time
+# from collections import deque
+# from datetime import datetime, timedelta, timezone
+
+# import requests
+# from fastapi import APIRouter, HTTPException
+# from fastapi.responses import Response
+# from seismic.reports import PREF_KO, SHINDO_KO, layer_jma
+
+# router = APIRouter(prefix="/jp/quake")
 # KMONI = "http://www.kmoni.bosai.go.jp"
 # JST = timezone(timedelta(hours=9))
 # HTTP = requests.Session()
@@ -282,15 +293,7 @@ router = APIRouter(prefix="/jp/quake")
 
 # # ---------------------------------------------------------------- 관제 탭 일본 레이어 '지진' 묶음 (2026-10-26 사용자 "레이어로도 되게끔 기능을 복사")
 # # 지진 창과 같은 값을 레이어 목록의 레이어로도 낸다 — atlas.py 의 LIVE 에 붙는다 (live/jp_shake · live/jp_eew · live/jp_jma). 지진 창은 그대로 둔다.
-PREF_KO = ["", "홋카이도", "아오모리", "이와테", "미야기", "아키타", "야마가타", "후쿠시마", "이바라키", "도치기", "군마", "사이타마", "지바", "도쿄", "가나가와", "니가타", "도야마",
-           "이시카와", "후쿠이", "야마나시", "나가노", "기후", "시즈오카", "아이치", "미에", "시가", "교토", "오사카", "효고", "나라", "와카야마", "돗토리", "시마네",
-           "오카야마", "히로시마", "야마구치", "도쿠시마", "가가와", "에히메", "고치", "후쿠오카", "사가", "나가사키", "구마모토", "오이타", "미야자키", "가고시마", "오키나와"]
 # VP, VS = 6.0, 3.5  # km/초. P파·S파 원의 어림 속도 (지진 창과 같다)
-JMA_LIST = "https://www.jma.go.jp/bosai/quake/data/list.json"
-JMA = {"at": 0.0, "rows": None, "error": ""}
-SHINDO_KO = {"1": "1", "2": "2", "3": "3", "4": "4", "5-": "5약", "5+": "5강", "6-": "6약", "6+": "6강", "7": "7"}
-
-
 # def rt_class(v):
 #     """실시간 진도 → 진도 계급 (지진 창의 rtClass 와 같다)"""
 #     return "0" if v < 0.5 else "1" if v < 1.5 else "2" if v < 2.5 else "3" if v < 3.5 else "4" if v < 4.5 else "5약" if v < 5.0 else "5강" if v < 5.5 else "6약" if v < 6.0 else "6강" if v < 6.5 else "7"
@@ -342,45 +345,4 @@ SHINDO_KO = {"1": "1", "2": "2", "3": "3", "4": "4", "5-": "5약", "5+": "5강",
 #     return {"type": "FeatureCollection", "features": feats, "every": 1}
 
 
-def where(cod):  # '+32.4+130.6-10000/' → (위도, 경도, 깊이 km)
-    m = re.match(r"^([+-][\d.]+)([+-][\d.]+)(?:([+-]\d+))?/", cod or "")
-    return (float(m.group(1)), float(m.group(2)), abs(int(m.group(3))) / 1000 if m.group(3) else None) if m else None
-
-
-def layer_jma(q):
-    """레이어 '기상청 지진 정보' — 기상청 지진 목록(1분 보관)을 지진마다 하나로: 진원은 진원이 있는 마지막 발표, 진도는 진도가 있는 마지막 발표. 7일 안, 진원이 있는 것"""
-    cols = ["lon", "lat", "mag", "name", "ts", "depth", "maxi", "shindo", "prefs", "title", "en"]
-    if JMA["rows"] is None or time.time() - JMA["at"] > 60:
-        try:
-            lst = requests.get(JMA_LIST, timeout=10, headers={"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)"}).json()
-            by = {}
-            for x in sorted(lst if isinstance(lst, list) else [], key=lambda x: str(x.get("rdt") or "")):
-                if not x.get("eid") or x.get("ift") == "取消": continue
-                qd = by.setdefault(x["eid"], {})
-                at = where(x.get("cod"))
-                if at: qd.update(lat=at[0], lon=at[1], depth=at[2], anm=x.get("anm") or "", en=x.get("en_anm") or "", mag=x.get("mag") or "")
-                if x.get("maxi"): qd["maxi"] = x["maxi"]
-                if isinstance(x.get("int"), list) and x["int"]: qd["int"] = x["int"]
-                qd.setdefault("at", x.get("at")); qd["ttl"] = x.get("ttl") or ""
-            rows, cut = [], time.time() - 7 * 86400
-            rank = ["1", "2", "3", "4", "5-", "5+", "6-", "6+", "7"]
-            for eid, qd in by.items():
-                if qd.get("lat") is None: continue
-                try: ts = int(datetime.fromisoformat(qd["at"]).timestamp())
-                except (TypeError, ValueError): continue
-                if ts < cut: continue
-                prefs = sorted(qd.get("int") or [], key=lambda p: -rank.index(p.get("maxi")) if p.get("maxi") in rank else 0)
-                text = " · ".join(f"{PREF_KO[int(p['code'])] if str(p.get('code', '')).isdigit() and int(p['code']) < len(PREF_KO) else p.get('code')} {SHINDO_KO.get(p.get('maxi'), p.get('maxi') or '')}" for p in prefs[:12])
-                mx = qd.get("maxi") or ""
-                rows.append([round(qd["lon"], 3), round(qd["lat"], 3), float(qd["mag"]) if re.match(r"^[\d.]+$", str(qd.get("mag") or "")) else 0, qd.get("anm") or "진원 조사 중", ts,
-                             round(qd["depth"]) if qd.get("depth") is not None else None, mx, SHINDO_KO.get(mx, mx or "–"), text, qd.get("ttl") or "", qd.get("en") or ""])
-            rows.sort(key=lambda r: r[4])  # 새것이 위에 그려지게
-            JMA.update(at=time.time(), rows=rows, error="")
-        except Exception as e:
-            JMA.update(at=time.time() - 30, error=f"기상청 지진 목록을 받지 못했습니다 ({type(e).__name__})")  # 30초 뒤 다시
-            if JMA["rows"] is None: return {"cols": cols, "rows": [], "every": 30, "error": JMA["error"]}
-    return {"cols": cols, "rows": JMA["rows"], "every": 60}
-
-
 # LAYERS = {"jp_shake": layer_shake, "jp_eew": layer_eew, "jp_jma": layer_jma}
-LAYERS = {"jp_jma": layer_jma}
