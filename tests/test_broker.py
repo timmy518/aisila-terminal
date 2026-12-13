@@ -245,3 +245,13 @@ class BrokerHoursTests(unittest.TestCase):
         from unittest.mock import patch
         with patch.dict(h.SESS,windows=[(1,3,"preMarket"),(3,6,"regularMarket")]):
             self.assertEqual([h.hours_of(t) for t in (0.9,1,3,6)], [None,2,1,None])
+
+
+class BrokerUsOrderTests(unittest.TestCase):
+    def test_us_order(self):
+        from broker.us_order import us_priority
+        from markets.heatmap import MAP
+        from markets import tape_symbols
+        from unittest.mock import patch
+        with patch.object(MAP,"data",[{"sym":s,"w":w} for s,w in zip("CAB",[4,1,4])]), patch.object(tape_symbols,"TAPE_STOCKS",["D"]):
+            self.assertEqual(us_priority(list("ABCED")),list("EDBCA"))

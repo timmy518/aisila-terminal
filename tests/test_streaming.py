@@ -4,6 +4,7 @@ import unittest
 class StreamingTradesTests(unittest.TestCase):
     def test_trades(self):
         import toss
+        from broker.us_order import us_priority
         from streaming import trades as t
         from markets.heatmap import MAP
         from unittest.mock import patch
@@ -16,7 +17,7 @@ class StreamingTradesTests(unittest.TestCase):
             toss._send_kr([("005930.KS", 7, 10, 1, "t")])
             t._emit([("A", 10, 20, 2, "f")])
             self.assertEqual([row[0] for row in t.FH["trades"]], [1, 2])
-            self.assertEqual(toss.us_priority(["THIRD", "AAPL", "FIRST"]), ["FIRST", "AAPL", "THIRD"])
+            self.assertEqual(us_priority(["THIRD", "AAPL", "FIRST"]), ["FIRST", "AAPL", "THIRD"])
 
 
 class StreamingFinnhubFilterTests(unittest.TestCase):

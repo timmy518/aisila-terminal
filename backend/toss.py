@@ -55,6 +55,7 @@ from broker.subscriptions import kr_live_codes, us_wanted
 from broker.us_state import RE_US, SESS, SESSION_KO, US, US_BATCH, US_REST_EVERY
 from broker.calendar import sessions
 from broker.hours import hours_of, session_of
+from broker.us_order import us_priority
 
 router = APIRouter(prefix="/api/mkt/toss")
 # ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
@@ -211,16 +212,6 @@ def stream_loop(stop, kind="kr"):
 
 
 # ---------------------------------------------------------------- ② 미국 — 데이마켓엔 늘, 프리·정규·애프터엔 Yahoo가 끊겼을 때만
-def us_priority(syms):
-    """웹소켓에 먼저 붙일 순서: 차트·시장 목록(지도·테이프 밖) > 테이프 40 > 지도 큰 칸(비중 순)"""
-    from markets.heatmap import MAP
-    from markets.tape_symbols import TAPE_STOCKS
-    try: weight = {r["sym"]: float(r.get("w") or 0) for r in (MAP.data or [])}
-    except Exception: weight = {}
-    tape = set(TAPE_STOCKS)
-    return sorted(syms, key=lambda s: (1 if s in tape else 2 if s in weight else 0, -weight.get(s, 0), s))
-
-
 def us_rest(syms):
     """현재가 조회 한 바퀴 (200종목씩): 체결 시각이 새로워졌고 아는 장 구간 안인 것만 [(종목, 가격, 장 구분, 시각 ms)]"""
     out, got = [], 0

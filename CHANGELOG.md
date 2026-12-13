@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1044 — 2026-12-14
+
+### Changed
+
+- Moved US quote priority to `broker.us_order`. Checked individual requests, tape priority, weights and tie breaks.
+
 ## 0.1.1043 — 2026-12-14
 
 ### Changed
