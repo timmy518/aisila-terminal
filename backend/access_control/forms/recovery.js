@@ -1,0 +1,2 @@
+$('#b-mail').onclick=async(e)=>{e.target.disabled=true;const r=await post('/auth/recover');msg(r.note||(r.ok?'보냈습니다':'보내지 못했습니다'),r.ok);setTimeout(()=>{e.target.disabled=false;},5000);};
+$('#f-reset').onsubmit=async(e)=>{e.preventDefault();const v=vals(e.target);if(v.pw!==v.pw2)return msg('비밀번호 두 칸이 다릅니다');const r=await post('/auth/reset',v);if(r.ok)location.replace('/');else msg(r.note||'바꾸지 못했습니다');};
