@@ -335,5 +335,9 @@
     "atlas_kma/parameters.js",
     "atlas_kma/table.js",
     "atlas_kma/request.js"
+  ],
+  "atlas_assets/atlas_alert.js": [
+    "atlas_alert/entry.js",
+    "atlas_alert/state.js"
   ]
 }

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.585 — 2026-12-13
+
+### Changed
+
+- Moved earthquake alert state to ui/atlas_alert/state.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.584 — 2026-12-13
 
 ### Changed
