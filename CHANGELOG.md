@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.769 — 2026-12-13
+
+### Changed
+
+- Moved shared listing lookup to `monitoring.datasets.listings`. Tested identifier precedence and fallback on read failure.
+
 ## 0.1.768 — 2026-12-13
 
 ### Changed

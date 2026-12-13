@@ -1005,3 +1005,14 @@ class MonitoringTopicsPersonTests(unittest.TestCase):
             result = p.live_person({"name": "예시", "en": "Test"})
             self.assertEqual((result["home"], result["world"]), ([], ["world"]))
             self.assertEqual([row["title"] for row in result["mine"]], ["Test"])
+
+
+class MonitoringDatasetsListingsTests(unittest.TestCase):
+    def test_listings(self):
+        from monitoring.datasets import listings as l
+        from unittest.mock import patch
+        with patch.object(l, "read_set", return_value={"mmsi": {"1": "a"}, "imo": {"2": "b"}}) as read:
+            self.assertEqual(l.ship_listed(1, 2), "a")
+            self.assertEqual(l.ship_listed(0, 2), "b")
+            read.side_effect = ValueError()
+            self.assertIsNone(l.ship_listed(1, None))

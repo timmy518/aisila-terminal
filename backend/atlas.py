@@ -73,6 +73,7 @@ from monitoring.topics.social import live_social
 from monitoring.locations.indicator_map import live_wb
 from monitoring.locations.country import live_country
 from monitoring.topics.person import live_person
+from monitoring.datasets.listings import heavy, sanctions, ship_listed
 router = APIRouter(prefix="/atlas")
 register_datasets()
 # ================================================================ 항공
@@ -456,15 +457,6 @@ def live_ships(q):
     if len(found) > 40000:
         found.sort(key=lambda r: -r[8]); found = found[:40000]
     return table(SHIP_COLS, found, total=len(rows), shown=len(found), stream=AIS["state"] if key else "열쇠 없음 (핀란드 근해만)", web=web, every=15 if len(found) <= 2000 else 30 if len(found) <= 8000 else 60)
-
-
-def sanctions():
-    try: return read_set("sanctions")
-    except Exception: return {}
-def heavy(risk): return any(word in (risk or "") for word in ("제재", "그림자", "관심"))
-def ship_listed(mmsi, imo):
-    data = sanctions()
-    return (data.get("mmsi") or {}).get(str(mmsi)) or ((data.get("imo") or {}).get(str(imo)) if imo else None)
 
 
 def live_ship(q):
