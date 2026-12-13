@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.589 — 2026-12-13
+
+### Changed
+
+- Moved earthquake alert polling to ui/atlas_alert/poll.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.588 — 2026-12-13
 
 ### Changed
