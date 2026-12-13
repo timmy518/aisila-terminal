@@ -112,14 +112,14 @@ class TranslationAppsScriptTests(unittest.TestCase):
 
 class TranslationDispatchTests(unittest.TestCase):
     def test_dispatch(self):
-        from translation import dispatch as d
+        from translation import dispatch as d, providers as p
         from social.service import SOCIAL
         from translation.links import TR_LINK_KO
         from unittest.mock import patch
         link = "https" + "://example.org"
         with patch.object(d, "settings", return_value={}), patch.object(d, "_tr_cache", return_value={}), \
              patch.object(d, "_tr_save") as save, patch.object(d, "_tr_ready", return_value=["apps-script"]), \
-             patch.object(d.secret_vault, "get_secret", return_value="example"), patch.object(d, "_translate_gas", return_value=["결과"]) as translate, \
+             patch.object(p.secret_vault, "get_secret", return_value="example"), patch.object(p, "_translate_gas", return_value=["결과"]) as translate, \
              patch.dict(d.TR, errors={}, busy=True, giveup={}, claude_no={}, stats={}), patch.object(SOCIAL, "data", [{"title": "Test", "lang": "fr"}]):
             d._translate_pending(["Test", "Test", "123", "한글", link])
             translate.assert_called_once_with(["Test"], "example", "fr")
@@ -250,3 +250,20 @@ class TranslationAudienceTests(unittest.TestCase):
         self.assertEqual(groups,[["one","two"],["post","reply"]])
         self.assertEqual([prompt(g) for g in groups],[TR_PROMPT,TR_PROMPT_SOCIAL])
         self.assertEqual(split([]),[])
+
+
+class TranslationProvidersTests(unittest.TestCase):
+    def test_providers(self):
+        from translation import providers as m
+        from unittest.mock import patch
+        langs={"a":"fr"}
+        with patch.object(m.secret_vault,"get_secret",return_value="sample") as lookup,patch.object(m,"_translate_gas") as single,patch.object(m,"_translate_gas_mixed") as mixed,patch.object(m,"_translate_gemini") as other:
+            call=m.providers({"gemini_model":"custom"},langs)
+            lookup.assert_not_called()
+            call["apps-script"](["a"],"fr","test")
+            single.assert_called_once_with(["a"],"sample","fr")
+            call["apps-script"](["a"],None,"test")
+            mixed.assert_called_once_with(["a"],"sample",langs)
+            call["gemini"](["a"],None,"test")
+            other.assert_called_once_with(["a"],"sample","custom","test")
+            self.assertEqual(lookup.call_count,3)

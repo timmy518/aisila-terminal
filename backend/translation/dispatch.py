@@ -1,4 +1,5 @@
 """뉴스·소셜 번역 순서."""
+from translation.providers import providers
 from translation.audience import audience_tools
 from translation.title_sources import title_sources
 from translation.local_titles import keep_local
@@ -7,14 +8,11 @@ from translation.rejections import active_rejections
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-import secret_vault
 from markets.settings import settings
-from translation.apps_script import _translate_gas, _translate_gas_mixed
 from translation.batches import TR_PER_PASS
 from translation.cache import _tr_cache, _tr_save
 from translation.claude import claude_tr
 from translation.engines import TR, _haiku_only, _tr_fail, _tr_ok, _tr_ready
-from translation.gemini import GEMINI_MODELS, _translate_gemini
 from translation.retry_policy import TR_CLAUDE_NO_MAX, TR_CLAUDE_PAR
 
 def _translate_pending(titles, limit=TR_PER_PASS):
@@ -25,14 +23,13 @@ def _translate_pending(titles, limit=TR_PER_PASS):
     Claude 가 답은 했는데 검사·거절로 못 한 제목은 TR["claude_no"] 에 적어 48시간 ① 을 건너뛴다"""
     try:
         conf, cache, new = settings(), _tr_cache(), {}
-        call = {"gemini": lambda batch, src, prompt: _translate_gemini(batch, secret_vault.get_secret("gemini_api_key"), conf.get("gemini_model") or GEMINI_MODELS[0], prompt),
-                "apps-script": lambda batch, src, prompt: _translate_gas(batch, secret_vault.get_secret("translate_gas_url"), src) if src else _translate_gas_mixed(batch, secret_vault.get_secret("translate_gas_url"), lang_of)}
         now, giveup = time.time(), TR.setdefault("giveup", {})
         only = _haiku_only(conf)
         no = active_rejections(now)
         todo = pending_titles(titles, cache, giveup, no, only, now, limit)
         todo = keep_local(todo, new)
         lang_of, market_titles, social = title_sources()
+        call = providers(conf, lang_of)
         prompt_of, split = audience_tools(social)
         rest = list(todo)
         # ① Claude

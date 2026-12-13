@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1473 — 2026-12-14
+
+### Changed
+
+- Moved translation provider bindings to translation.providers. Checked single and mixed language paths and deferred credential lookup with mocks.
+
 ## 0.1.1472 — 2026-12-14
 
 ### Changed
