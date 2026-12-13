@@ -25,7 +25,8 @@ import kma
 import ioc_tide
 import kr_tide
 import tsunami_gate  # 조위계 쓰나미 근거 — 지진·공식 정보 (2026-11-02)
-from monitoring.quake_cache import C, LOCK
+from monitoring.quake_cache import C
+from monitoring.kr_quakes import kma_quakes
 
 router = APIRouter(prefix="/quake")
 KR_LAND, KR_SEA = 3.5, 4.0  # 기상청 지진속보(재난문자) 기준 규모: 육지 · 바다
@@ -44,22 +45,6 @@ RULES = [f"한국(기상청 재난문자 기준): 육지 규모 {KR_LAND} 이상
 def km(a, b):  # (위도, 경도)
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
     return 6371 * 2 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
-
-
-def kma_quakes():
-    """기상청 지진 목록 7일 (60초 보관) → [lon, lat, name, mag, int, kind(국내/국외), rem, ts]. 열쇠(kma_key)가 없으면 빈 목록"""
-    with LOCK:
-        at, rows, err = C["kma"]
-        if rows is not None and time.time() - at < 60: return rows, err
-    if not kma.conf("kma_key"):
-        C["kma"] = (time.time(), [], "기상청 열쇠(kma_key) 없음"); return [], "기상청 열쇠(kma_key) 없음"
-    try:
-        text = kma.hub_text(kma.T01 + "eqk_list.php", {"tm1": kma.ymd(kma.kst_now(7 * 1440)), "tm2": kma.ymd(kma.kst_now()), "disp": "0", "help": "0"}, "eqk")
-        rows, err = kma.parse_eqk(text)["rows"], ""
-    except Exception as e:
-        rows, err = (C["kma"][1] or []), f"기상청 지진 목록을 받지 못했습니다 ({type(e).__name__})"
-    C["kma"] = (time.time(), rows, err)
-    return rows, err
 
 
 # def eew_now():

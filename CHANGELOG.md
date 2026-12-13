@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.38 — 2026-12-13
+
+### Changed
+
+- Moved KMA earthquake observation queries to `monitoring.kr_quakes`. Checked missing configuration and reuse within the 60-second cache window.
+
 ## 0.1.37 — 2026-12-13
 
 ### Changed

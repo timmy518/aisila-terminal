@@ -62,8 +62,8 @@ def _sources():
             quakes.append({"src": "USGS", "lat": lat, "lon": lon, "mag": mag, "depth": num(d.get("depth")), "ts": int(num(d.get("ts")) or 0), "name": str(d.get("name") or "")})
     except Exception as e: errs.append("USGS 지진 목록: " + type(e).__name__)
     try:
-        import quake_alerts
-        rows, err = quake_alerts.kma_quakes()  # [lon, lat, 이름, 규모, 진도, 국내/국외, 참고, 시각(초)]
+        from monitoring.kr_quakes import kma_quakes
+        rows, err = kma_quakes()  # [lon, lat, 이름, 규모, 진도, 국내/국외, 참고, 시각(초)]
         for r in rows or []:
             lat, lon, mag = num(r[1]), num(r[0]), num(r[3])
             if lat is None or lon is None or mag is None: continue

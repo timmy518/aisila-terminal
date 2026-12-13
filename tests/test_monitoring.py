@@ -63,3 +63,15 @@ class MonitoringQuakeCacheTests(unittest.TestCase):
         self.assertIn("kma", C)
         with LOCK:
             self.assertEqual(len(C["kma"]), 3)
+
+
+class MonitoringKrQuakesTests(unittest.TestCase):
+    def test_kr_quakes(self):
+        from monitoring import kr_quakes as kr
+        from unittest.mock import patch
+        with patch.dict(kr.C, {"kma": (0, None, "")}), patch.object(kr.kma, "conf", return_value="") as conf:
+            rows, error = kr.kma_quakes()
+            self.assertEqual(rows, [])
+            self.assertTrue(error)
+            self.assertEqual(kr.kma_quakes(), (rows, error))
+            conf.assert_called_once()
