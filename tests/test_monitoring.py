@@ -1675,3 +1675,16 @@ class MonitoringAviationHistoryJoinTests(unittest.TestCase):
         legs=[[a],[b],[c],[d]]
         self.assertEqual(join_intervals(legs),[[a,b],[c],[d]])
         self.assertEqual(legs,[[a],[b],[c],[d]])
+
+
+class MonitoringAviationHistorySummaryTests(unittest.TestCase):
+    def test_history_summary(self):
+        from monitoring.aviation import history_summary as m
+        from unittest.mock import patch
+        legs=[[(k*1000+50*i,1,2,1200,0,"A") for i in range(8)] for k in range(32)]
+        with patch.object(m,"_near_airport",return_value="ABC"),patch.object(m.time,"time",return_value=32000):
+            self.assertEqual(m.summarize_intervals([legs[0][:4]]),[])
+            data=m.summarize_intervals(legs)
+            self.assertEqual(len(data),30)
+            self.assertEqual((data[0]["start"],data[-1]["start"]),(31000,2000))
+            self.assertEqual((data[0]["from"],data[0]["to"]),("ABC","ABC"))

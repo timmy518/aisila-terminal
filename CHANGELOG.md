@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1611 — 2026-12-14
+
+### Changed
+
+- Moved flight history interval summaries to monitoring.aviation.history_summary. Checked minimum lengths, newest-first ordering, airport fields and output caps.
+
 ## 0.1.1610 — 2026-12-14
 
 ### Changed

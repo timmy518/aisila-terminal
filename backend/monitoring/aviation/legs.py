@@ -1,15 +1,13 @@
 """항공 이력 구간 조립."""
+from monitoring.aviation.history_summary import summarize_intervals
 from monitoring.aviation.history_join import join_intervals
-from monitoring.aviation.history_altitude import low
 from monitoring.aviation.history_intervals import split_intervals
 from monitoring.aviation.history_points import ordered_points
 import re
-import time
 from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import HTTPException
 
-from monitoring.aviation.airports import _near_airport
 from monitoring.aviation.history import _trace_day
 from monitoring.cache import cached
 from monitoring.records import num
@@ -21,14 +19,7 @@ def past_legs(hexid):
         points = ordered_points(days)
         legs = split_intervals(points)
         joined = join_intervals(legs)
-        out, now = [], time.time()
-        for leg in joined:
-            air = [p for p in leg if p[3] != "ground"]
-            if len(air) < 8 or leg[-1][0] - leg[0][0] < 300: continue
-            step = max(1, len(leg) // 400)
-            out.append({"from": _near_airport(leg[0][2], leg[0][1]) if low(leg[0]) else "", "to": _near_airport(leg[-1][2], leg[-1][1]) if low(leg[-1]) else "", "start": int(leg[0][0]), "end": int(leg[-1][0]),
-                        "cs": next((p[5] for p in leg if p[5]), ""), "now": now - leg[-1][0] < 600 and leg[-1][3] != "ground", "path": [[round(p[2], 4), round(p[1], 4)] for p in leg[::step]] + [[round(leg[-1][2], 4), round(leg[-1][1], 4)]]})
-        return sorted(out, key=lambda f: -f["start"])[:30]
+        return summarize_intervals(joined)
     return cached(f"legs:{hexid}", 600, make)
 
 
