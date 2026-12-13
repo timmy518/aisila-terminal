@@ -1,4 +1,5 @@
 """체결 대기 API."""
+from streaming.trade_page import get_rows
 from streaming.long_poll import wait_for_trades
 from streaming.subscriptions import start_sources
 from streaming.interest import watch_symbols
@@ -25,8 +26,6 @@ def get_trades(after: int = 0, syms: str = "", tape: str = ""):
         start_sources(key)
         after, fresh = wait_for_trades(after, now)
     if fresh: time.sleep(0.1)  # 잇달아 오는 값을 0.1초 모아 한 번에 보낸다
-    with FH_COND:
-        first = FH["trades"][0][0] if FH["trades"] else 0
-        rows = FH["trades"][max(0, after + 1 - first):][:1500] if FH["trades"] else []
+    rows = get_rows(after)
     return {"seq": rows[-1][0] if rows else after, "rows": [list(t[1:]) for t in rows], "state": FH["state"],
             "sources": {"finnhub": FH["state"], "google": POLL["google"]["state"], "naver": POLL["naver"]["state"]}}

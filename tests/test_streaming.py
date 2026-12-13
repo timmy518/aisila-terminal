@@ -293,3 +293,15 @@ class StreamingLongPollTests(unittest.TestCase):
                     m.wait_for_trades(3001,100)
                 wait.assert_called_once_with(timeout=10)
                 self.assertEqual(m.FH["waiting"],0)
+
+
+class StreamingTradePageTests(unittest.TestCase):
+    def test_trade_page(self):
+        from streaming import trade_page as m
+        from unittest.mock import patch
+        with patch.dict(m.FH,trades=[(i,) for i in range(50,1900)]):
+            self.assertEqual(m.get_rows(1),[(i,) for i in range(50,1550)])
+            self.assertEqual(m.get_rows(1898),[(1899,)])
+            self.assertEqual(m.get_rows(1899),[])
+            m.FH["trades"]=[]
+            self.assertFalse(m.get_rows(0))

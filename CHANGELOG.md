@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.462 — 2026-12-13
+
+### Changed
+
+- Moved queued trade pagination to streaming.trade_page. Checked pruned cursors, next-row offsets and the 1,500-row page size.
+
 ## 0.1.461 — 2026-12-13
 
 ### Changed
