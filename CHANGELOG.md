@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.786 — 2026-12-13
+
+### Changed
+
+- Moved the vessel map layer to `monitoring.maritime.layers`. Tested duplicate rows and suppression of the supplemental source in the public build.
+
 ## 0.1.785 — 2026-12-13
 
 ### Changed

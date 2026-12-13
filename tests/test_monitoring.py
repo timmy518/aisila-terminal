@@ -1199,3 +1199,16 @@ class MonitoringMaritimeSupplementTests(unittest.TestCase):
             memo.assert_not_called()
             clock.return_value = 15
             self.assertEqual(s.web_ships([1, 2, 3, 4], 8), [1] if len(main.app.routes) == 86 else [])
+
+
+class MonitoringMaritimeLayersTests(unittest.TestCase):
+    def test_layers(self):
+        from monitoring.maritime import layers as l
+        from unittest.mock import patch
+        import main
+        row = [1, 2, 0, 0, "name", 0, 1, "", 0, "기타", ""]
+        with patch.object(l, "conf", return_value=""), patch.dict(l.AIS, ships={}), patch.object(l, "cached", return_value=[row]), \
+             patch.object(l, "web_ships", return_value=[row]) as web:
+            data = l.live_ships({"w": 0, "s": 0, "e": 3, "n": 3})
+            self.assertEqual(data["rows"], [row])
+            self.assertEqual(web.call_count, int(len(main.app.routes) == 86))

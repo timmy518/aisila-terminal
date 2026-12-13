@@ -12,7 +12,7 @@ class CredentialTagsTests(unittest.TestCase):
 class CredentialTagsVesselsTests(unittest.TestCase):
     def test_vessels(self):
         from monitoring.maritime import stream as wire
-        import atlas as layer
+        from monitoring.maritime import layers as layer
         from unittest.mock import patch
         from urllib.parse import quote
         import json
