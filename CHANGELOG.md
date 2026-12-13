@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1614 — 2026-12-14
+
+### Changed
+
+- Moved headline wait state to `news.hold_state`. Checked the wait duration and shared first-seen timestamps.
+
 ## 0.1.1613 — 2026-12-14
 
 ### Changed

@@ -9,12 +9,9 @@ from news.service import NEWS
 from translation.batches import TR_BATCH
 from translation.engines import TR, _tr_configured, _tr_ready
 from translation.service import translations_for
+from news.hold_state import TR_FIRST, TR_HOLD
 
 router = APIRouter()
-
-TR_HOLD = 20  # 초. 새 외국어 제목을 번역될 때까지 붙잡아 두는 최대 시간
-TR_FIRST = {}  # 아직 번역 안 된 제목 -> 처음 본 시각 (0 = 이미 원문으로 내보냄)
-
 
 @router.get("/news")
 def get_news(scope: str = "market", q: str = "", limit: int = 0):

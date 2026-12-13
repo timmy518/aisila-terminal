@@ -357,3 +357,14 @@ class NewsSearchTests(unittest.TestCase):
             ko.assert_not_called()
             self.assertEqual(m.select_items([a],"all","이름",2),[b,b])
             self.assertEqual(m.select_items([a],"all","SECOND",1),[b])
+
+
+class NewsHoldStateTests(unittest.TestCase):
+    def test_hold_state(self):
+        from news import hold_state as m
+        from unittest.mock import patch
+        self.assertEqual(m.TR_HOLD,20)
+        with patch.dict(m.TR_FIRST,clear=True):
+            m.TR_FIRST["sample"]=7
+            from news.hold_state import TR_FIRST
+            self.assertEqual(TR_FIRST["sample"],7)
