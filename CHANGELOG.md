@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.559 — 2026-12-13
+
+### Changed
+
+- Moved map layer switching to ui/atlas/switches.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.558 — 2026-12-13
 
 ### Changed
