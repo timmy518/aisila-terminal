@@ -23,3 +23,14 @@ class MonitoringConfigTests(unittest.TestCase):
              patch.object(config, "cached") as cache:
             self.assertEqual(config.conf("example"), "synthetic")
             cache.assert_not_called()
+
+
+class MonitoringHttpTests(unittest.TestCase):
+    def test_http(self):
+        from monitoring import http
+        from unittest.mock import patch
+        with patch.object(http.requests, "get") as get:
+            response = http.fetch("test", timeout=7, headers={"Accept": "text/plain"})
+            self.assertEqual(get.call_args.kwargs["timeout"], 7)
+            self.assertEqual(get.call_args.kwargs["headers"], {"Accept": "text/plain"})
+            response.raise_for_status.assert_called_once_with()

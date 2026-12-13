@@ -41,24 +41,17 @@ import secret_vault
 from transport.websocket import WebSocket
 from monitoring.cache import ERRORS, MEM, cached
 from monitoring.config import conf
+from monitoring.http import BROWSER, POLITE, fetch
 router = APIRouter(prefix="/atlas")
 BASE = os.path.dirname(os.path.abspath(__file__))
 ASSET_DIR = os.path.join(BASE, "atlas_assets")
 SET_DIR = os.path.join(BASE, "atlas_data")
-BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
-POLITE = {"User-Agent": "AISiLa-terminal/1.0 (personal dashboard)"}
 RE_FILE = re.compile(r"^atlas[\w.-]*\.(js|css)$")
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
 KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 항공 1~2분 간격", "opensky_client_secret": "전 세계 항공 1~2분 간격",
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
         "kma_key": "한국 기상특보 (기상청 API허브)", "seoul_key": "서울 돌발 정보 (서울 열린데이터광장 TOPIS)", "vworld_key": "대한민국 지도 (브이월드)",
         "ioc_slsmf_key": "쓰나미 감시 — 동아시아 해안 조위계 (IOC 해수면 감시 · 2026-10-27 연결, ioc_tide.py)"}
-def fetch(url, timeout=30, headers=None, **kw):
-    res = requests.get(url, headers=headers or BROWSER, timeout=timeout, **kw)
-    res.raise_for_status()
-    return res
-
-
 def table(cols, rows, **extra): return {"cols": cols, "rows": rows, **extra}
 def num(text, default=None):
     try: return float(text)

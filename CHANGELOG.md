@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.34 — 2026-12-13
+
+### Changed
+
+- Moved map HTTP requests to `monitoring.http`. Checked explicit headers and timeouts with a mock response.
+
 ## 0.1.33 — 2026-12-13
 
 ### Changed
