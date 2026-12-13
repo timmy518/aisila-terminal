@@ -95,3 +95,14 @@ class BrokerDiagnosisTests(unittest.TestCase):
             self.assertIn("192.0.2.1", d.hint(403,"ip-not-allowed"))
         self.assertIn("점검", d.hint(503,"maintenance"))
         self.assertEqual(d.hint(500,"other"),"")
+
+
+class BrokerResponseTests(unittest.TestCase):
+    def test_response(self):
+        from broker.response import safe_json, iso_ms
+        from unittest.mock import Mock
+        r = Mock()
+        r.json.side_effect = [[1], ValueError(), {"x":1}]
+        self.assertEqual([safe_json(r) for i in range(3)],[{},{},{"x":1}])
+        self.assertEqual(iso_ms("1970-01-01T09:00:01.125+09:00"),1125)
+        self.assertEqual(iso_ms("bad"),0)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1032 — 2026-12-13
+
+### Changed
+
+- Moved broker response conversion to `broker.response`. Checked offset timestamps and invalid or non-object responses.
+
 ## 0.1.1031 — 2026-12-13
 
 ### Changed
