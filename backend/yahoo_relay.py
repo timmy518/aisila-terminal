@@ -32,14 +32,13 @@ from relay.frames import frame, parse
 from relay.state import EXTRA, GOOGLE, LAST, LOCK, NEWS, STATE, WANTED
 from relay.sessions import ny_regular
 from relay.supplement import inject, toss_covering
+from relay.limits import GOOGLE_AFTER, GOOGLE_EVERY, GOOGLE_PAIRS, IDLE, MAX_SYMS, PER_CONN
 
 router = APIRouter(prefix="/api/mkt")
 HOST, PATH = "streamer.finance.yahoo.com", "/?version=2"
-PER_CONN, IDLE, MAX_SYMS = 100, 60, 900  # 한 연결의 종목 수 · 안 부르면 닫는 초 · 모두 합한 종목 수 상한
 RE_SYM = re.compile(r"^[A-Z0-9^=.\-]{1,15}$")
 # 게시용에서 웹 자동 수집 중지
 # GOOGLE_URL = "https://www.google.com/finance/_/GoogleFinanceUi/data/batchexecute?rpcids=xh8wxf&hl=en"
-GOOGLE_EVERY, GOOGLE_AFTER, GOOGLE_PAIRS = 5, 20, 300  # 초 간격 · Yahoo가 이만큼(초) 못 붙으면 켠다 · 한 번에 보내는 짝 수
 DATA_DIR = os.getenv("TERMINAL_DATA_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 EXCH_FILE = os.path.join(DATA_DIR, "google_exchange.json")
 RE_US = re.compile(r"^[A-Z]{1,5}(-[A-Z])?$")

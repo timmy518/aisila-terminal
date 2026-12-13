@@ -56,3 +56,10 @@ class RelaySupplementTests(unittest.TestCase):
             self.assertTrue(s.toss_covering())
             clock.return_value = 115
             self.assertFalse(s.toss_covering())
+
+
+class RelayLimitsTests(unittest.TestCase):
+    def test_limits(self):
+        from relay import limits as l
+        self.assertEqual((l.PER_CONN, l.IDLE, l.MAX_SYMS), (100, 60, 900))
+        self.assertEqual((l.GOOGLE_EVERY, l.GOOGLE_AFTER, l.GOOGLE_PAIRS), (5, 20, 300))

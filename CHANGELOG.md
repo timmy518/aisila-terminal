@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.988 — 2026-12-13
+
+### Changed
+
+- Moved relay connection and poll limits to `relay.limits`. Checked per-connection limits, idle time, retry periods and batch size.
+
 ## 0.1.987 — 2026-12-13
 
 ### Changed
