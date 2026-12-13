@@ -1651,3 +1651,11 @@ class MonitoringAviationHistoryPointsTests(unittest.TestCase):
         from monitoring.aviation.history_points import ordered_points
         self.assertEqual(ordered_points([[(2,"B"),(1.8,"skip")],[],[(1.1,"first"),(3,"C")]]),[(1.1,"first"),(2,"B"),(3,"C")])
         self.assertEqual(ordered_points([]),[])
+
+
+class MonitoringAviationHistoryIntervalsTests(unittest.TestCase):
+    def test_history_intervals(self):
+        from monitoring.aviation.history_intervals import split_intervals
+        a,b,c,d=[(t,1,2,3,flag) for t,flag in [(1,0),(1801,0),(3602,0),(3603,2)]]
+        self.assertEqual(split_intervals([a,b,c,d]),[[a,b],[c],[d]])
+        self.assertEqual(split_intervals([]),[])

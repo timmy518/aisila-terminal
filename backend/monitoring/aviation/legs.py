@@ -1,4 +1,5 @@
 """항공 이력 구간 조립."""
+from monitoring.aviation.history_intervals import split_intervals
 from monitoring.aviation.history_points import ordered_points
 import re
 import time
@@ -16,12 +17,7 @@ def past_legs(hexid):
     def make():
         with ThreadPoolExecutor(max_workers=3) as pool: days = list(pool.map(lambda back: _trace_day(hexid, back), range(6)))
         points = ordered_points(days)
-        legs, cur = [], []
-        for p in points:
-            if cur and (p[4] & 2 or p[0] - cur[-1][0] > 1800):  # 항적 파일의 '새 구간' 표시이거나 30분 넘게 끊겼으면 다른 비행
-                legs.append(cur); cur = []
-            cur.append(p)
-        if cur: legs.append(cur)
+        legs = split_intervals(points)
         low = lambda p: p[3] == "ground" or (isinstance(p[3], (int, float)) and p[3] < 6000)  # 공항 가까이(낮은 고도)인가
         name = lambda leg: next((p[5] for p in leg if p[5]), "")
         joined = []  # 수신소가 없는 구간에서 끊긴 조각들은 한 비행으로 잇는다: 앞 조각이 높은 데서 끝나고 뒤 조각이 높은 데서 시작하며 편명이 같을 때

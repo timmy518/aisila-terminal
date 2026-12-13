@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1608 — 2026-12-14
+
+### Changed
+
+- Moved flight history interval boundaries to monitoring.aviation.history_intervals. Checked explicit interval changes, gap boundaries and the final segment.
+
 ## 0.1.1607 — 2026-12-14
 
 ### Changed
