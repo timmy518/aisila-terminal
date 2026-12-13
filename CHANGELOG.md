@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1223 — 2026-12-14
+
+### Changed
+
+- Moved KMA visibility and weather code parsing to `weather_kr.observations.visibility`. Checked visibility conversion, fallback fields and present-weather labels.
+
 ## 0.1.1222 — 2026-12-14
 
 ### Changed

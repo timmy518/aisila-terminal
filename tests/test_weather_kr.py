@@ -302,3 +302,14 @@ class WeatherKrObservationsAsosTests(unittest.TestCase):
         self.assertEqual(row[13:15],[20,5])
         self.assertEqual(m.parse_asos(" ".join(fields),{})["rows"],[])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsVisibilityTests(unittest.TestCase):
+    def test_visibility(self):
+        from weather_kr.observations import visibility as m
+        result=m.parse_vis("202501011200 12 126 36 0 4200 -9 -9 30",{"12":[126,36,"sample"]})
+        row,=result["rows"]
+        self.assertEqual(row[2:6],["sample",4.2,"안개",30])
+        self.assertEqual(m.ww_ko(75),"눈")
+        self.assertEqual(m.ww_ko(None),"")
+        self.assertEqual(len(row),len(result["cols"]))
