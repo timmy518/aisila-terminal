@@ -43,15 +43,12 @@ from regional.calendar_time import KST
 from regional.growth import yoy
 from regional.korea.rates import kr_curve, kr_rate_rows
 from regional.korea.indicators import kr_cards
+from regional.korea.naver import naver, naver_fx, naver_rt
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
 
 # ---------------------------------------------------------------- 한국: 한국은행 ECOS(열쇠) + 네이버 + Yahoo
-
-def naver(path):
-    return get("https://m.stock.naver.com/api/" + path, headers={"Referer": "https://m.stock.naver.com/"}).json()
-
 
 def kr_flow(ctx):
     """오른·내린 종목 수와 투자자별 순매수 (네이버)"""
@@ -86,19 +83,6 @@ def kr_sectors(ctx):
 
 
 # ---- 한국의 실시간 값 (네이버). 지수·환율·종목은 장중에 몇 초마다 바뀐다. 금리(ECOS)는 하루에 한 번, 경제지표는 달마다라 실시간이 없다
-
-def naver_rt(kind, codes):
-    """네이버의 국내 실시간 시세 (kind: index 또는 stock): {코드: 줄}. 서버의 실시간 통로(market.py의 _naver_once)가 쓰는 것과 같은 곳"""
-    d = get(f"https://polling.finance.naver.com/api/realtime/domestic/{kind}/{','.join(codes)}", timeout=6, headers={"Referer": "https://m.stock.naver.com/"}).json()
-    return {r.get("itemCode"): r for r in d.get("datas") or []}
-
-
-def naver_fx():
-    """원/달러: 하나은행 고시 환율 (네이버). 은행 영업시간에는 수십 초마다 새 회차가 나온다"""
-    r = get("https://m.stock.naver.com/front-api/marketIndex/productDetail?category=exchange&reutersCode=FX_USDKRW", timeout=6, headers={"Referer": "https://m.stock.naver.com/"}).json()["result"]
-    falling = str((r.get("fluctuationsType") or {}).get("name") or "").upper() in ("FALLING", "LOWER_LIMIT")
-    return {"price": float(str(r["closePrice"]).replace(",", "")), "ratio": abs(float(str(r.get("fluctuationsRatio") or 0).replace(",", ""))) * (-1 if falling else 1), "at": str(r.get("localTradedAt") or "")[11:19]}
-
 
 def rt_row(name, r, digits=2, spark=None):
     price, ratio = float(r["closePriceRaw"]), float(r["fluctuationsRatioRaw"])

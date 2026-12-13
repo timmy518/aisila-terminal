@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.640 — 2026-12-13
+
+### Changed
+
+- Moved regional Naver access to `regional.korea.naver`. Checked instrument lookup and falling exchange rates.
+
 ## 0.1.639 — 2026-12-13
 
 ### Changed

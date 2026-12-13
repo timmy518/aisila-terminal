@@ -169,3 +169,16 @@ class RegionalKoreaIndicatorsTests(unittest.TestCase):
         with patch.dict(MEMO, clear=True), patch.object(i, "ecos", return_value=rows), \
              patch.object(i, "ecos_series", return_value=[("202402", 100), ("202502", 125)]):
             self.assertEqual([v["value"] for v in i.kr_cards({})["items"]], ["3.50%", "25.0%", "+25.0%"])
+
+
+class RegionalKoreaNaverTests(unittest.TestCase):
+    def test_naver(self):
+        from regional.korea import naver as n
+        from unittest.mock import patch
+        with patch.object(n, "get") as query:
+            query.return_value.json.side_effect = [{"datas": [{"itemCode": "A", "n": 1}]},
+                {"result": {"closePrice": "1,300", "fluctuationsRatio": "0.2", "fluctuationsType": {"name": "FALLING"},
+                            "localTradedAt": "2025-01-01T12:34:56"}}, {"value": 3}]
+            self.assertEqual(n.naver_rt("index", ["A"])["A"]["n"], 1)
+            self.assertEqual(n.naver_fx(), {"price": 1300, "ratio": -0.2, "at": "12:34:56"})
+            self.assertEqual(n.naver("test"), {"value": 3})
