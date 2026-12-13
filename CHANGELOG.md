@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.126 — 2026-12-13
+
+### Changed
+
+- Moved 213 Korean news feeds. Verified the original order, source, language and refresh interval.
+
 ## 0.1.125 — 2026-12-13
 
 ### Changed
