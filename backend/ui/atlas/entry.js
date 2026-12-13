@@ -29,6 +29,7 @@ const Atlas = (() => {
 /* @include atlas/globe.js */
 /* @include atlas/symbols.js */
 /* @include atlas/render.js */
+/* @include atlas/request.js */
 /* @include atlas/data.js */
 /* @include atlas/movement.js */
 /* @include atlas/updates.js */

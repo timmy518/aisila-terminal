@@ -454,6 +454,7 @@
     "atlas/globe.js",
     "atlas/symbols.js",
     "atlas/render.js",
+    "atlas/request.js",
     "atlas/data.js",
     "atlas/movement.js",
     "atlas/updates.js",
