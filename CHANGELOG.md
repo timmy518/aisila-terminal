@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.120 — 2026-12-13
+
+### Changed
+
+- Moved social account retrieval to `social.fetcher`. Checked not-modified responses, missing accounts and removal of protected posts.
+
 ## 0.1.119 — 2026-12-13
 
 ### Changed

@@ -96,3 +96,25 @@ class SocialThrottleTests(unittest.TestCase):
             self.assertEqual(t.SOCIAL_429["bsky.app"][0], 1)
             now.return_value = 1261
             self.assertEqual(t._social_throttle(BSKY, "5400"), 4861)
+
+
+class SocialFetcherTests(unittest.TestCase):
+    def test_fetcher(self):
+        from social import fetcher as f
+        from unittest.mock import patch
+        feed = ("test", f.BSKY + "name", "en", "test", 120)
+        state = {"cond": {}, "error": "old", "items": [{"id": 1}]}
+        with patch.dict(f.SOCIAL_STATE, {feed[1]: state}, clear=True), patch.object(f.SESSION, "get") as send, \
+             patch.object(f.time, "time", return_value=10), patch.object(f, "_social_posts", side_effect=f.SocialNoAuth):
+            for code, expected in [(304, 130), (400, 21610), (200, 86410)]:
+                send.return_value.status_code = code
+                f._fetch_social(feed)
+                self.assertEqual(state["next"], expected)
+                if code == 304:
+                    self.assertIsNone(state["error"])
+            self.assertEqual(state["items"], [])
+            import main
+            if len(main.app.routes) == 81:
+                send.reset_mock()
+                f._fetch_social(("test", f.TG + "example", "en", "test", 120))
+                send.assert_not_called()
