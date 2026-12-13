@@ -730,3 +730,17 @@ class RegionalCryptoDerivativesTests(unittest.TestCase):
         with patch.dict(MEMO, clear=True), patch.object(HTTP, "get", side_effect=answer), patch("builtins.print"):
             rows = crypto_deriv({})["rows"]
             self.assertEqual([r["value"] for r in rows], ["0.0100%", "0.0100%"])
+
+
+class RegionalCryptoFuturesTests(unittest.TestCase):
+    def test_futures(self):
+        from regional.crypto import futures as f
+        from unittest.mock import patch
+        with patch.object(f, "get") as query:
+            query.return_value.json.side_effect = [
+                {"lastFundingRate": "-0.0002"},
+                [{"sumOpenInterestValue": 100}, {"sumOpenInterestValue": 150}],
+                [{"longShortRatio": "1.23", "longAccount": "0.55"}]]
+            self.assertEqual(f.funding("A", "A")[0]["cls"], "down")
+            self.assertEqual(f.interest("A", "A")[0]["chg"], "+50.0%")
+            self.assertEqual(f.ratio("A", "A")[0]["value"], "1.23")

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.686 — 2026-12-13
+
+### Changed
+
+- Moved Binance futures indicators to regional.crypto.futures. Tested funding direction, open interest changes and account ratios.
+
 ## 0.1.685 — 2026-12-13
 
 ### Changed
