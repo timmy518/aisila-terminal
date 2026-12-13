@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1539 — 2026-12-14
+
+### Changed
+
+- Moved analyst rating history to research.rating_history. Verified missing firms, automated entries, malformed dates and target changes using sample records.
+
 ## 0.1.1538 — 2026-12-14
 
 ### Changed

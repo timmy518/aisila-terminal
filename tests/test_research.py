@@ -686,3 +686,13 @@ class ResearchRatingOrderTests(unittest.TestCase):
         ratings,shown=rating_order(data,"ABC")
         self.assertEqual([r["_id"] for r in ratings],["c","a","b"])
         self.assertEqual(shown,{"b":0,"a":1})
+
+
+class ResearchRatingHistoryTests(unittest.TestCase):
+    def test_rating_history(self):
+        from research.rating_history import rating_history
+        item=dict(_id="a",expert={"uid":1},date="2025-01-01T00:00:00Z",action="upgraded",priceTarget={"value":11},oldPriceTarget=10)
+        experts=[{"_id":1,"firm":"sample","rank":{"rank":0.9}},{"_id":2,"firm":"no","aiModel":True},{"_id":3}]
+        ratings=[item,dict(item,date="bad"),dict(item,expert={"uid":2}),dict(item,expert={"uid":3})]
+        row,=rating_history({"experts":experts,"ratings":ratings},"X")
+        self.assertEqual((row["stars"],row["action"],row["pt"],row["ptPrior"]),(4.5,"up",11,10))

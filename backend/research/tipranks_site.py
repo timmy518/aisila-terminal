@@ -1,13 +1,12 @@
 """TipRanks 웹 조회 경계."""
-from research.rating_order import rating_order
+from research.rating_history import rating_history
 from research.target_mean import target_mean
 import threading
 import time
-from datetime import datetime
 
 from markets.http import SESSION
 from research.nasdaq import nasdaq_symbol
-from research.rating_labels import TR_SITE_ACTION, TR_SITE_RATING
+from research.rating_labels import TR_SITE_RATING
 
 # ---- TipRanks 종목 화면의 자료 파일 (열쇠 없이). 목표가 합의치와 애널리스트별 최근 의견의 1순위 경로
 # 사용자 결정으로 쓴다 (2026-10-05): TipRanks 사이트 약관은 자동 수집을 금지하지만, 개인용·비공개로만 쓴다는 전제로 사용자가 지시했다.
@@ -28,18 +27,7 @@ def load_tipranks_site(sym):
     # res.raise_for_status()
     # models = res.json().get("models") or {}
     # con, mean = target_mean(models, ticker)
-    # experts = {e.get("_id"): e for e in models.get("experts") or []}
-    # rows = []
-    # ratings, shown = rating_order(models, ticker)
-    # for r in sorted(ratings, key=lambda r: shown.get(r.get("_id"), len(shown))):
-    #     who = experts.get((r.get("expert") or {}).get("uid")) or {}
-    #     if who.get("aiModel") or not who.get("firm"): continue  # AI 모델 이름으로 올라온 의견은 뺀다 (합의치에도 들어가지 않는다)
-    #     try: ts = int(datetime.fromisoformat(r["date"].replace("Z", "+00:00")).timestamp())
-    #     except (KeyError, ValueError, AttributeError): continue
-    #     rank = (who.get("rank") or {}).get("rank")
-    #     rows.append({"ts": ts, "firm": who["firm"], "name": who.get("name"), "stars": round(rank * 5, 1) if isinstance(rank, (int, float)) else None,
-    #                  "action": TR_SITE_ACTION.get(r.get("action"), r.get("action")), "to": r.get("position"), "from": "",
-    #                  "pt": (r.get("priceTarget") or {}).get("value") or None, "ptPrior": r.get("oldPriceTarget") or None})
+    # rows = rating_history(models, ticker)
     # buy, hold, sell = (int(con.get(k) or 0) for k in ("buy", "hold", "sell"))
     # TR_SITE["ok"], TR_SITE["error"] = time.time(), None
     # return {"count": int(con["total"]), "mean": round(mean, 2), "median": None, "low": con.get("lowPriceTarget"), "high": con.get("highPriceTarget"), "buy": buy, "hold": hold, "sell": sell,
