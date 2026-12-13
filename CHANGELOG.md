@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.745 — 2026-12-13
+
+### Changed
+
+- Moved the camera image endpoint to `monitoring.cameras.routes`. Checked the configured host list, response type, read limit and cache policy.
+
 ## 0.1.744 — 2026-12-13
 
 ### Changed

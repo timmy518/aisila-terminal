@@ -7,6 +7,7 @@
 새 출처를 더하려면 함수를 하나 만들어 LIVE나 SETS에 한 줄 넣고, atlas_layers.json에 레이어를 한 줄 적는다.
 열쇠가 필요한 출처는 data/settings.json에서 읽는다(KEYS). 열쇠가 비어 있으면 그 출처만 건너뛴다.
 점 자료는 {"cols": [...], "rows": [[...]]} 모양으로 내보낸다. 앞의 두 칸은 언제나 경도, 위도."""
+from monitoring.cameras.routes import router as cameras_routes
 from monitoring.access.layers import router as access_layers
 from monitoring.datasets.routes import router as datasets_routes
 from monitoring.access.settings import router as access_settings
@@ -989,27 +990,14 @@ def get_status():
             "kma": {k: v for k, v in kma_hub.usage().items() if k in ("day", "calls", "bytes", "lab_calls", "refused", "stopped", "last_error")}}
 
 
-CAM_HOSTS = {"at": 0.0, "hosts": set()}
-@router.get("/cam")
-def get_cam(u: str):
-    """카메라 그림을 대신 받아 준다 (http 주소라 브라우저가 못 여는 경우). 카메라 목록에 있는 곳의 주소만 받는다."""
-    if time.time() - CAM_HOSTS["at"] > 3600:
-        CAM_HOSTS.update(at=time.time(), hosts={urlparse(r[4]).hostname for r in read_set("cams")["rows"]})
-    target = urlparse(u)
-    if target.scheme not in ("http", "https") or target.hostname not in CAM_HOSTS["hosts"]: raise HTTPException(status_code=403, detail="목록에 없는 카메라")
-    try: res = requests.get(u, headers=BROWSER, timeout=15, stream=True)
-    except Exception: raise HTTPException(status_code=502, detail="카메라가 응답하지 않습니다")
-    body = res.raw.read(6_000_000, decode_content=True)
-    if res.status_code != 200 or not res.headers.get("content-type", "").startswith("image/"): raise HTTPException(status_code=502, detail="그림이 아닙니다")
-    return Response(body, media_type=res.headers["content-type"], headers={"Cache-Control": "no-store"})
-
-
 # 대한민국 지도 탭의 바탕 지도: 브이월드(국토교통부 공간정보 오픈플랫폼)의 지도 타일. 주소에 열쇠가 들어가므로 브라우저가 직접 받지 않고 서버가 대신 받아 준다 (사이트는 로그인 뒤에만 열린다).
 # 타일은 메모리에 잠깐만 들고 있는다(디스크에 쌓지 않는다). 브라우저에는 하루 동안 다시 묻지 않게 한다
 VWORLD_LAYERS = {"Base": ("png", 19), "white": ("png", 18), "midnight": ("png", 18), "Hybrid": ("png", 19), "Satellite": ("jpeg", 19)}  # 층 이름 -> (그림 종류, 가장 가까운 단계). 가장 먼 단계는 6
 TILE_HTTP = requests.Session()
 TILE_MEM, TILE_MAX = {}, 1500  # 주소 -> (그림, 종류). 오래된 것부터 버린다
 
+
+router.include_router(cameras_routes)
 
 @router.get("/tile/vworld/{layer}/{z}/{y}/{x}")
 def tile_vworld(layer: str, z: int, y: int, x: int, request: Request):

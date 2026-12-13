@@ -690,3 +690,28 @@ class MonitoringAccessLayersTests(unittest.TestCase):
             self.assertTrue(body["keys"])
             self.assertTrue(all(flag is True for flag in body["keys"].values()))
             self.assertEqual(body["key_for"], l.KEYS)
+
+
+class MonitoringCamerasRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from monitoring.cameras import routes as r
+        from fastapi import HTTPException
+        from unittest.mock import patch
+        base = "https" + "://example.test/image"
+        with patch.dict(r.CAM_HOSTS, at=0, hosts=set()), patch.object(r.time, "time", return_value=10000), \
+             patch.object(r, "read_set", return_value={"rows": [[0, 0, "", "", base]]}) as load, patch.object(r.requests, "get") as get:
+            with self.assertRaises(HTTPException) as denied:
+                r.get_cam("missing")
+            self.assertEqual(denied.exception.status_code, 403)
+            get.assert_not_called()
+            get.return_value.status_code = 200
+            get.return_value.raw.read.return_value = b"fixture"
+            get.return_value.headers = {"content-type": "image/png"}
+            result = r.get_cam(base)
+            load.assert_called_once_with("cams")
+            get.return_value.raw.read.assert_called_once_with(6000000, decode_content=True)
+            self.assertEqual((result.body, result.headers["Cache-Control"]), (b"fixture", "no-store"))
+            get.return_value.headers = {"content-type": "text/plain"}
+            with self.assertRaises(HTTPException) as bad:
+                r.get_cam(base)
+            self.assertEqual(bad.exception.status_code, 502)
