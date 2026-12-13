@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1484 — 2026-12-14
+
+### Changed
+
+- Moved fallback translation requests to translation.fallback. Checked partial success, rerouting only missing titles and handling response length mismatches.
+
 ## 0.1.1483 — 2026-12-14
 
 ### Changed

@@ -118,9 +118,9 @@ class TranslationDispatchTests(unittest.TestCase):
         from unittest.mock import patch
         link = "https" + "://example.org"
         with patch.object(d, "settings", return_value={}), patch.object(d, "_tr_cache", return_value={}), \
-             patch.object(d, "_tr_save") as save, patch.object(d, "_tr_ready", return_value=["apps-script"]), \
+             patch.object(d, "_tr_save") as save, patch("translation.engines._tr_configured", return_value=["apps-script"]), \
              patch.object(p.secret_vault, "get_secret", return_value="example"), patch.object(p, "_translate_gas", return_value=["결과"]) as translate, \
-             patch.dict(d.TR, errors={}, busy=True, giveup={}, claude_no={}, stats={}), patch.object(SOCIAL, "data", [{"title": "Test", "lang": "fr"}]):
+             patch.dict(d.TR, errors={}, skip={}, busy=True, giveup={}, claude_no={}, stats={}), patch.object(SOCIAL, "data", [{"title": "Test", "lang": "fr"}]):
             d._translate_pending(["Test", "Test", "123", "한글", link])
             translate.assert_called_once_with(["Test"], "example", "fr")
             self.assertEqual(save.call_args.args[0], {"Test": "결과", "123": "123", "한글": "한글", link: TR_LINK_KO})
@@ -407,3 +407,24 @@ class TranslationClaudePassTests(unittest.TestCase):
             left=m.run_claude(["a","b","c","d"],ctx,no,new,cache)
             engine.route.assert_called_once_with(["a","b","c"],ctx.conf,ctx.lang_of)
             self.assertEqual((left,new,cache),(["c","d","b"],{"a":"결과"},{"a":"결과"}))
+
+
+class TranslationFallbackTests(unittest.TestCase):
+    def test_fallback(self):
+        from translation import fallback as m
+        from unittest.mock import patch,Mock
+        from types import SimpleNamespace
+        first=Mock(return_value=["결과",None])
+        second=Mock(return_value=["둘"])
+        ctx=SimpleNamespace(conf={},prompt_of=lambda chunk:"test",lang_of={},call={"one":first,"two":second})
+        with patch.object(m,"_tr_ready",return_value=["claude","one","two"]),patch.object(m,"_tr_fail") as fail,patch("translation.accepted._tr_ok"):
+            new,cache={},{}
+            self.assertEqual(m.translate_batch("fr",["a","b"],ctx,new,cache),(True,[]))
+            self.assertEqual(new,{"a":"결과","b":"둘"})
+            self.assertEqual(cache,new)
+            second.assert_called_once_with(["b"],"fr","test")
+            first.return_value=[]
+            second.return_value=[None]
+            self.assertEqual(m.translate_batch(None,["other"],ctx,{},{}),(False,["other"]))
+            fail.assert_called_once()
+            self.assertIsInstance(fail.call_args.args[1],RuntimeError)
