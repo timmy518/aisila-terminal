@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1250 — 2026-12-14
+
+### Changed
+
+- Moved KMA upper-air requests to `weather_kr.sources.upper`. Checked sounding fallback across midnight and profile station selection.
+
 ## 0.1.1249 — 2026-12-14
 
 ### Changed

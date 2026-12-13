@@ -34,7 +34,6 @@ from weather_kr.text import text_of
 from weather_kr.values import f
 from weather_kr.tables import table
 from weather_kr.hub import hub, hub_text
-from weather_kr.stations import stations
 from weather_kr.layers import guarded, layer
 from weather_kr.observations.aws import AWS_COLS
 from weather_kr.observations.asos import ASOS_COLS
@@ -50,8 +49,8 @@ from weather_kr.observations.gts_ships import GSHIP_COLS
 from weather_kr.observations.gts_buoys import GBUOY_COLS
 from weather_kr.observations.airports import AMOS_COLS
 from weather_kr.observations.aircraft import AMDAR_COLS
-from weather_kr.observations.upper import UPPER_COLS, parse_upper
-from weather_kr.observations.wind_profile import WPF_COLS, parse_wpf
+from weather_kr.observations.upper import UPPER_COLS
+from weather_kr.observations.wind_profile import WPF_COLS
 from weather_kr.observations.lightning import LGT_COLS
 from weather_kr.observations.quakes import EQK_COLS, parse_eqk
 from weather_kr.observations.typhoons import TYP_COLS, parse_typ, parse_typ_names
@@ -64,6 +63,7 @@ from weather_kr.sources.marine import make_kship, make_sea
 from weather_kr.sources.gts import make_gts_buoy, make_gts_ship
 from weather_kr.sources.events import make_eqk, make_lgt
 from weather_kr.sources.aviation import make_amdar, make_amos
+from weather_kr.sources.upper import make_upper, make_wpf
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -73,18 +73,6 @@ router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
 # ---------------------------------------------------------------- 4. 레이어: 응답 글 → 표 (읽는 함수는 받기와 떼어 두어 본보기 응답으로 시험할 수 있다)
 # ---------------------------------------------------------------- 레이어: 받기 (붙잡는 시간은 자료가 새로 나오는 주기에 맞춘다. 화면이 그 레이어를 볼 때만 불린다)
-def make_wpf(): return parse_wpf(hub_text(T01 + "kma_wpf.php", {"tm": ymd(utc_now(15, 60)), "stn": "0", "mode": "L", "help": "0"}, "wpf"), stations("WPF"))
-def make_upper():
-    """레윈존데는 하루 두 번(00·12 UTC) 띄운다. 가장 새 회차를 받고, 아직 안 들어왔으면 그 앞 회차를 받는다"""
-    t = utc_now(150, 60)
-    t = t.replace(hour=t.hour - t.hour % 12)
-    upp = stations("UPP")
-    for back in (0, 12):
-        body = parse_upper(hub_text(T01 + "upp_temp.php", {"tm": ymd(t - timedelta(hours=back)), "stn": "0", "pa": "0", "help": "0"}, "upper"), upp)
-        if body["rows"]: return body
-    return body
-
-
 def make_typ():
     """지금 살아 있는 태풍의 지나온 길과 예측 (지난 12시간 안에 발표된 것). 이름은 올해 태풍 목록에서"""
     names = cached("kma:typ_names", 21600, lambda: parse_typ_names(hub_text(T01 + "typ_lst.php", {"YY": str(utc_now().year), "disp": "0", "help": "0"}, "typ")))

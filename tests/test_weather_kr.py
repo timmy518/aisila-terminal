@@ -601,3 +601,16 @@ class WeatherKrSourcesAviationTests(unittest.TestCase):
             lookup.assert_called_once_with("AIR")
             self.assertEqual([c.args[2] for c in source.call_args_list],["amos","amdar"])
             self.assertEqual([c.args for c in now.call_args_list],[(720,60),(-60,60)])
+
+
+class WeatherKrSourcesUpperTests(unittest.TestCase):
+    def test_upper(self):
+        from weather_kr.sources import upper as m
+        from unittest.mock import patch
+        from datetime import datetime
+        with patch.object(m,"hub_text",return_value="") as source,patch.object(m,"stations",return_value={}) as lookup, \
+             patch.object(m,"utc_now",return_value=datetime(2025,1,1,5)):
+            m.make_upper()
+            m.make_wpf()
+            self.assertEqual([c.args[0] for c in lookup.call_args_list],["UPP","WPF"])
+            self.assertEqual([c.args[1]["tm"] for c in source.call_args_list[:2]],["202501010000","202412311200"])
