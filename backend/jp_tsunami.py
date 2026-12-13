@@ -13,6 +13,7 @@
 
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
+from coastal.japan.events import add_event
 from coastal.japan.active import active_areas
 from coastal.japan.latest import latest
 import math
@@ -24,7 +25,7 @@ from coastal.japan.areas import areas
 from coastal.japan.client import HTTP, TSU_LIST
 from coastal.japan.state import CACHE, LOCK
 from coastal.japan.codes import EAST_SEA, WARN
-from coastal.japan.values import epoch, items, txt
+from coastal.japan.values import epoch
 from coastal.japan.detail import detail
 from coastal.japan.observed import observed
 from coastal.japan.estimated import estimated
@@ -55,11 +56,7 @@ def tsunami_state():
             body = d.get("Body") or {}
             alive = active_areas(body, eid)
             if not alive: continue
-            eq = items(body.get("Earthquake"))[0] if items(body.get("Earthquake")) else {}
-            hyp = (eq.get("Hypocenter") or {}).get("Area") or {}
-            st["events"].append({"eid": eid, "rdt": rdt, "title": (d.get("Head") or {}).get("Title") or x.get("ttl") or "", "headline": txt(((d.get("Head") or {}).get("Headline") or {}).get("Text")),
-                                 "anm": hyp.get("Name") or x.get("anm") or "", "en": hyp.get("enName") or x.get("en_anm") or "", "mag": txt(eq.get("Magnitude")) or x.get("mag") or "",
-                                 "origin": epoch(eq.get("OriginTime")), "valid": valid, "top": max(a["lvl"] for a in alive)})
+            add_event(st, d, x, body, alive, eid, rdt, valid)
             for a in alive:
                 if a["code"] not in best or a["lvl"] > best[a["code"]]["lvl"]: best[a["code"]] = a
             for k2, key in (("VTSE51", "obs"), ("VTSE52", "offshore")):  # 같은 지진의 관측

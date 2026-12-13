@@ -827,3 +827,13 @@ class CoastalJapanActiveTests(unittest.TestCase):
         item,=active_areas(body,"e1")
         self.assertEqual((item["code"],item["lvl"],item["height"],item["eid"]),("110",3,"3m","e1"))
         self.assertEqual(active_areas({},"e1"),[])
+
+
+class CoastalJapanEventsTests(unittest.TestCase):
+    def test_events(self):
+        from coastal.japan.events import add_event
+        st={"events":[]}
+        body={"Earthquake":{"Hypocenter":{"Area":{"Name":"sample"}},"Magnitude":{"value":"7.2"}}}
+        add_event(st,{"Head":{"Title":"event"}},{"anm":"other"},body,[{"lvl":2},{"lvl":4}],"e1",500,700)
+        event,=st["events"]
+        self.assertEqual((event["anm"],event["mag"],event["title"],event["top"]),("sample","7.2","event",4))

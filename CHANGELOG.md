@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1384 — 2026-12-14
+
+### Changed
+
+- Moved JMA tsunami event details to coastal.japan.events. Verified event metadata precedence and selection of the maximum level across areas.
+
 ## 0.1.1383 — 2026-12-14
 
 ### Changed
