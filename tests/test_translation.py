@@ -199,3 +199,13 @@ class TranslationRejectionsTests(unittest.TestCase):
             result=m.active_rejections(10+48*3600)
             self.assertIs(result,rows)
             self.assertEqual(result,{"recent":11})
+
+
+class TranslationQueueTests(unittest.TestCase):
+    def test_queue(self):
+        from translation.queue import pending_titles
+        titles=["a","b","b","c","d","e","f"]
+        params=titles,{"c":"x"},{"a":101,"b":100},{"d":50}
+        self.assertEqual(pending_titles(*params,False,100,2),["b","d"])
+        self.assertEqual(pending_titles(*params,True,100,2),["b","e"])
+        self.assertEqual(pending_titles(*params,True,100,0),[])

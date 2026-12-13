@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1468 — 2026-12-14
+
+### Changed
+
+- Moved pending translation selection to translation.queue. Checked deduplication, order, cooldowns, exclusive mode and the per-pass limit.
+
 ## 0.1.1467 — 2026-12-14
 
 ### Changed

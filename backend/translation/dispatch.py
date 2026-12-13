@@ -1,4 +1,5 @@
 """뉴스·소셜 번역 순서."""
+from translation.queue import pending_titles
 from translation.rejections import active_rejections
 import re
 import time
@@ -34,8 +35,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
         now, giveup = time.time(), TR.setdefault("giveup", {})
         only = _haiku_only(conf)
         no = active_rejections(now)
-        todo = [t for t in dict.fromkeys(titles) if t not in cache and giveup.get(t, 0) <= now
-                and not (only and t in no)][:limit]
+        todo = pending_titles(titles, cache, giveup, no, only, now, limit)
         for t in todo:  # 번역할 낱말이 없는 글은 엔진에 보내지 않는다 (엔진마다 검사에 걸려 돈만 쓰고 매 회차 다시 부르는 일이 없게)
             letters = re.findall(r"[^\W\d_]", TR_NOWORDS.sub(" ", t))
             if _link_only(t): new[t] = TR_LINK_KO  # 링크만 올린 글 → '(링크)' (10-28 사용자)
