@@ -431,3 +431,18 @@ class RegionalJapanIndicatorsTests(unittest.TestCase):
             result = i.jp_cards({})
             self.assertEqual([row["value"] for row in result["items"]], ["5조 엔", "3.50%"])
             self.assertEqual(query.call_count, 0 if len(main.app.routes) == 81 else len(i.JP_STATS))
+
+
+class RegionalChinaIndicatorsTests(unittest.TestCase):
+    def test_indicators(self):
+        from regional.china import indicators as i
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        import main
+        with patch.dict(MEMO, clear=True), patch.object(i, "em", return_value=[{"TRADE_DATE": "2025-01", "LPR1Y": 3, "LPR5Y": 3.5}]) as request:
+            values = [row["value"] for row in i.cn_cards({})["items"]]
+            if len(main.app.routes) == 81:
+                self.assertEqual(values, [])
+                request.assert_not_called()
+            else:
+                self.assertEqual(values, ["3.00%", "3.50%"])

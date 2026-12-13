@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.661 — 2026-12-13
+
+### Changed
+
+- Moved Chinese macro indicators to `regional.china.indicators`. Checked both loan prime rates and the public no-fetch policy.
+
 ## 0.1.660 — 2026-12-13
 
 ### Changed
