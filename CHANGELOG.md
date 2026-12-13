@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.694 — 2026-12-13
+
+### Changed
+
+- Moved US Treasury auction schedules to `regional.auctions`. Checked upcoming size, duration labels and the recent-result limit.
+
 ## 0.1.693 — 2026-12-13
 
 ### Changed

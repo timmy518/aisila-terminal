@@ -840,3 +840,20 @@ class RegionalWeekTests(unittest.TestCase):
             self.assertEqual(len(rows), 2)
             self.assertTrue(rows[0]["name"].startswith("✓"))
             self.assertEqual(rows[1]["value"], "휴장")
+
+
+class RegionalAuctionsTests(unittest.TestCase):
+    def test_auctions(self):
+        from regional import auctions as a
+        from unittest.mock import patch
+        from regional.memo import MEMO
+        done = {"auctionDate": "2025-01-01", "securityType": "Bill", "term": "13-Week",
+                "bidToCoverRatio": "2.7", "highDiscountRate": "4.2"}
+        soon = {"offeringAmount": 5e9, "reopening": "Yes", "term": "2-Year", "auctionDate": "2025-02-01"}
+        with patch.dict(MEMO, clear=True), patch.object(a, "get") as query:
+            query.return_value.json.side_effect = [[{}, dict(done, term="8-Week")] + [done] * 20, [soon]]
+            rows = a.us_auctions({})["rows"]
+            self.assertEqual(len(rows), 15)
+            self.assertEqual(rows[0]["value"], "$5B")
+            self.assertIn("2년", rows[0]["name"])
+            self.assertEqual((rows[1]["value"], rows[1]["cls"]), ("4.200%", "up"))
