@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.646 — 2026-12-13
+
+### Changed
+
+- Moved the Korean live dashboard to `regional.korea.live`. Checked per-panel failure isolation.
+
 ## 0.1.645 — 2026-12-13
 
 ### Changed

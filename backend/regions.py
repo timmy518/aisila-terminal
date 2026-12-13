@@ -48,6 +48,7 @@ from regional.korea.sectors import kr_sectors
 from regional.korea.symbols import KR_IDX, KR_PERF
 from regional.korea.market import kr_market
 from regional.korea.performance import kr_perf
+from regional.korea.live import kr_live
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -55,15 +56,6 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 한국: 한국은행 ECOS(열쇠) + 네이버 + Yahoo
 
 # ---- 한국의 실시간 값 (네이버). 지수·환율·종목은 장중에 몇 초마다 바뀐다. 금리(ECOS)는 하루에 한 번, 경제지표는 달마다라 실시간이 없다
-
-def kr_live(ctx):
-    """한국 화면에서 실시간으로 바뀌는 칸만 다시 만든다: 시장·자산 성적(네이버 실시간, 2초 붙잡음), 수급·시장 폭과 업종 등락(15초 붙잡음)"""
-    panels = {}
-    for pid, fn in (("market", kr_market), ("perf", kr_perf), ("flow", lambda c: memo("kr_flow_live", 15, lambda: kr_flow(c))), ("sectors", lambda c: memo("kr_sectors_live", 15, lambda: kr_sectors(c)))):
-        try: panels[pid] = fn(ctx)
-        except Exception as e: print(f"[regions] 한국 실시간 {pid} 실패: {type(e).__name__}: {str(e)[:80]}")
-    return {"open": bool((panels.get("market") or {}).get("live")), "ts": time.time(), "panels": panels}
-
 
 # ---- 일본·중국·유럽의 장중 값. 지수·종목은 구글 파이낸스의 일괄 조회(서버가 미국 지수 실시간에 이미 쓰는 곳, market.py의 _g_quotes), 환율은 서버의 Yahoo 시세(10초 갱신).
 # 구글이 시장마다 얼마나 늦게 주는지는 일정하지 않다. 그래서 값마다 그 값의 시각을 같이 받아, 장중인데 2분 넘게 묵은 값이면 이름 옆에 '지연 n분'을 붙인다

@@ -237,3 +237,16 @@ class RegionalKoreaPerformanceTests(unittest.TestCase):
         with patch.dict(MEMO, clear=True), patch.object(p, "naver_rt", return_value={"KOSPI": {"fluctuationsRatioRaw": 1.235}}):
             panel = p.kr_perf({"px": {"^KS11": [(n, 100) for n in range(25)]}})
             self.assertEqual(panel["rows"][0]["vals"], [1.24, 0, 0, 0])
+
+
+class RegionalKoreaLiveTests(unittest.TestCase):
+    def test_live(self):
+        from regional.korea import live as l
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(l, "kr_market", return_value={"live": True}), \
+             patch.object(l, "kr_perf", side_effect=RuntimeError), patch.object(l, "kr_flow", return_value={}), \
+             patch.object(l, "kr_sectors", return_value={}), patch("builtins.print"):
+            data = l.kr_live({})
+            self.assertTrue(data["open"])
+            self.assertEqual(set(data["panels"]), {"sectors", "flow", "market"})
