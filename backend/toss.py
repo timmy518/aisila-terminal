@@ -466,46 +466,53 @@ def on_frame(kind, text, names):
         S["redeclare"] = True  # 선언 단위 실패는 옛 구독이 그대로 남는다(문서) → stream_loop 이 1초 뒤 다시 선언한다 (11-06, 문서 권장)
 
 
-def stream_loop(kind="kr"):
+def stream_loop(stop, kind="kr"):
     S, wanted, idle_note = STREAMS[kind], (kr_wanted if kind == "kr" else us_wanted), ("쉬는 중 (보는 국내 종목이 없거나 장 밖)" if kind == "kr" else "쉬는 중 (데이마켓 밖이고 Yahoo가 받는 중)")
     ws, declared, back, ping_at, decl_at, used_at, names = None, None, 1.0, 0.0, 0.0, 0.0, {}
     want, want_at, flush_at, ws_tok = {}, 0.0, 0.0, ""
-    while True:
-        try:
-            now = time.time()
-            if ws is None or now - want_at >= 1.0:  # 받을 종목은 1초에 한 번만 다시 센다 (11-06 — 글마다 세면 지도 100종목일 때 CPU 를 먹었다. 선언도 어차피 1초에 한 번)
-                want, want_at = (wanted() if conf("toss_client_id") and conf("toss_client_secret") else {}), now
-            if want: used_at = now
-            if not want and (ws is None or now - used_at > WS_IDLE):  # 볼 종목이 1분 동안 없으면 닫는다 (연결 자리를 비워 둔다)
-                if ws is not None: ws.close(); ws, declared = None, None
-                S.update(state=idle_note, codes=0, subscribed=0); SUBS[kind] = set(); DECL[kind] = set()
-                time.sleep(2); continue
-            if ws is None:
-                S["state"] = "연결 중"; SUBS[kind] = set(); DECL[kind] = set()
-                ws_tok = token()
-                ws = WS(ws_tok); S["connects"] += 1; declared, ping_at = None, now
-            codes = sorted(want)
-            if (codes != declared or S.get("redeclare")) and now - decl_at >= 1.0:  # 선언은 초당 5회까지 — 1초에 한 번만 (선언이 실패했으면 다시)
-                ws.send(json.dumps([{"type": CHANNEL[kind], "codes": codes}]) if codes else "[]")
-                declared, decl_at, names = codes, now, dict(want)
-                S["codes"], S["redeclare"], DECL[kind] = len(codes), False, set(codes)
-                if not codes: S["subscribed"] = 0; SUBS[kind] = set()
-            if now - ping_at >= WS_PING: ws.send("PING"); ping_at = now  # 서버는 우리 쪽에서 180초 동안 아무것도 안 오면 끊는다
-            text = ws.recv()
-            back = 1.0
-            if text is not None: on_frame(kind, text, names)
-            if kind == "kr" and time.time() - flush_at >= 0.2: kr_flush(); flush_at = time.time()  # 묶어 둔 국내 체결 중 1초 지난 것 (10-28) — 0.2초마다만 (11-06)
-        except Exception as e:
-            if ws is not None: ws.close()
-            ws, declared, want_at = None, None, 0.0
-            S["error"], S["state"] = stamp(e), "다시 붙는 중"; SUBS[kind] = set(); DECL[kind] = set()
-            wait = back
-            if isinstance(e, TossError) and e.code == "401":
-                with TOKEN_LOCK:  # 토큰이 죽었다 → 다음에 새로 (이 연결이 쓴 토큰일 때만 — 다른 스레드가 이미 새로 받았으면 그대로, 11-06)
-                    if TOKEN["value"] == ws_tok: TOKEN.update(value="", until=0.0)
-            if isinstance(e, TossError) and e.code == "403": wait = 300  # 허용 IP 문제 — 사람이 고칠 때까지 5분마다만
-            time.sleep(wait + random.uniform(0, 0.5))
-            back = min(back * 2, 60)
+    try:
+        while not stop.is_set():
+            try:
+                now = time.time()
+                if ws is None or now - want_at >= 1.0:  # 받을 종목은 1초에 한 번만 다시 센다 (11-06 — 글마다 세면 지도 100종목일 때 CPU 를 먹었다. 선언도 어차피 1초에 한 번)
+                    want, want_at = (wanted() if conf("toss_client_id") and conf("toss_client_secret") else {}), now
+                if want: used_at = now
+                if not want and (ws is None or now - used_at > WS_IDLE):  # 볼 종목이 1분 동안 없으면 닫는다 (연결 자리를 비워 둔다)
+                    if ws is not None: ws.close(); ws, declared = None, None
+                    S.update(state=idle_note, codes=0, subscribed=0); SUBS[kind] = set(); DECL[kind] = set()
+                    stop.wait(2); continue
+                if ws is None:
+                    S["state"] = "연결 중"; SUBS[kind] = set(); DECL[kind] = set()
+                    ws_tok = token()
+                    ws = WS(ws_tok); S["connects"] += 1; declared, ping_at = None, now
+                codes = sorted(want)
+                if (codes != declared or S.get("redeclare")) and now - decl_at >= 1.0:  # 선언은 초당 5회까지 — 1초에 한 번만 (선언이 실패했으면 다시)
+                    ws.send(json.dumps([{"type": CHANNEL[kind], "codes": codes}]) if codes else "[]")
+                    declared, decl_at, names = codes, now, dict(want)
+                    S["codes"], S["redeclare"], DECL[kind] = len(codes), False, set(codes)
+                    if not codes: S["subscribed"] = 0; SUBS[kind] = set()
+                if now - ping_at >= WS_PING: ws.send("PING"); ping_at = now  # 서버는 우리 쪽에서 180초 동안 아무것도 안 오면 끊는다
+                text = ws.recv()
+                back = 1.0
+                if text is not None: on_frame(kind, text, names)
+                if kind == "kr" and time.time() - flush_at >= 0.2: kr_flush(); flush_at = time.time()  # 묶어 둔 국내 체결 중 1초 지난 것 (10-28) — 0.2초마다만 (11-06)
+            except Exception as e:
+                if ws is not None: ws.close()
+                ws, declared, want_at = None, None, 0.0
+                S["error"], S["state"] = stamp(e), "다시 붙는 중"; SUBS[kind] = set(); DECL[kind] = set()
+                wait = back
+                if isinstance(e, TossError) and e.code == "401":
+                    with TOKEN_LOCK:  # 토큰이 죽었다 → 다음에 새로 (이 연결이 쓴 토큰일 때만 — 다른 스레드가 이미 새로 받았으면 그대로, 11-06)
+                        if TOKEN["value"] == ws_tok: TOKEN.update(value="", until=0.0)
+                if isinstance(e, TossError) and e.code == "403": wait = 300  # 허용 IP 문제 — 사람이 고칠 때까지 5분마다만
+                stop.wait(wait + random.uniform(0, 0.5))
+                back = min(back * 2, 60)
+    finally:
+        SUBS[kind] = set()
+        DECL[kind] = set()
+        S.update(state="종료", codes=0, subscribed=0)
+        if ws is not None:
+            ws.close()
 
 
 # ---------------------------------------------------------------- ② 미국 — 데이마켓엔 늘, 프리·정규·애프터엔 Yahoo가 끊겼을 때만
@@ -580,23 +587,23 @@ def us_idle(note):
     US_WANT.update(codes={}, at=0.0)
 
 
-def us_loop():
-    while True:
+def us_loop(stop):
+    while not stop.is_set():
         t0 = time.time()
         try:
             yr = sys.modules.get("yahoo_relay")
-            if yr is None or not hasattr(yr, "inject"): us_idle("쉬는 중"); time.sleep(5); continue
-            if not (conf("toss_client_id") and conf("toss_client_secret")): us_idle("쉬는 중 (열쇠 없음)"); time.sleep(5); continue
+            if yr is None or not hasattr(yr, "inject"): us_idle("쉬는 중"); stop.wait(5); continue
+            if not (conf("toss_client_id") and conf("toss_client_secret")): us_idle("쉬는 중 (열쇠 없음)"); stop.wait(5); continue
             with yr.LOCK: syms = [s for s, at in yr.WANTED.items() if t0 - at < 60 and RE_US.match(s)]
-            if not syms: us_idle("쉬는 중 (보는 화면 없음)"); time.sleep(2); continue
+            if not syms: us_idle("쉬는 중 (보는 화면 없음)"); stop.wait(2); continue
             sessions()
             sess = session_of()
             if sess == "dayMarket": mode, src = "데이마켓 — Yahoo·구글에 값이 없어 토스로", "toss-day"
             elif sess and yr.yahoo_down():
-                if usage("MARKET_DATA") > 0.5: us_idle("Yahoo 끊김 — 토스 현재가 한도를 절반 넘게 쓰는 중이라 구글 예비에 맡김"); time.sleep(5); continue
+                if usage("MARKET_DATA") > 0.5: us_idle("Yahoo 끊김 — 토스 현재가 한도를 절반 넘게 쓰는 중이라 구글 예비에 맡김"); stop.wait(5); continue
                 mode, src = f"{SESSION_KO[sess]} — Yahoo가 끊겨 구글보다 먼저 토스로", "toss-fb"
             else:
-                us_idle(f"쉬는 중 ({SESSION_KO[sess]} — Yahoo가 받는 중이라 토스는 아낌)" if sess else "쉬는 중 (미국 장 밖)"); time.sleep(5); continue
+                us_idle(f"쉬는 중 ({SESSION_KO[sess]} — Yahoo가 받는 중이라 토스는 아낌)" if sess else "쉬는 중 (미국 장 밖)"); stop.wait(5); continue
             ordered = us_priority(syms)
             US_WANT.update(codes={s.replace("-", "."): s for s in ordered[:WS_MAX]}, at=t0)
             US.update(mode=mode, src=src, ws_syms=min(len(ordered), WS_MAX))
@@ -611,14 +618,15 @@ def us_loop():
                 US["polls"] += 1; US["rows"] += len(rows)
             elif not rest: US["rest_syms"] = 0
         except Exception as e:
-            US["error"] = stamp(e); time.sleep(10)
-        time.sleep(max(0.2, 1.0 - (time.time() - t0)))
+            US["error"] = stamp(e); stop.wait(10)
+        stop.wait(max(0.2, 1.0 - (time.time() - t0)))
 
 
-if os.getenv("TOSS_THREADS", "1") != "0":  # 시험할 때는 TOSS_THREADS=0
-    threading.Thread(target=stream_loop, args=("kr",), daemon=True, name="toss-kr").start()
-    threading.Thread(target=stream_loop, args=("us",), daemon=True, name="toss-us").start()
-    threading.Thread(target=us_loop, daemon=True, name="toss-us-rest").start()
+def register_workers(workers):
+    if os.getenv("TOSS_THREADS", "1") != "0":
+        workers.add("toss-kr", stream_loop, "kr")
+        workers.add("toss-us", stream_loop, "us")
+        workers.add("toss-us-rest", us_loop)
 
 
 @router.post("/keys")

@@ -76,3 +76,32 @@ class WorkersBackupTests(unittest.TestCase):
                 jobs.backup.run(stop, load, lambda: {"news_backup": False})
             stop.wait.assert_called_once_with(30)
             load.assert_not_called()
+
+
+class WorkersTossTests(unittest.TestCase):
+    def test_toss(self):
+        import toss
+        from threading import Event
+        from unittest.mock import Mock, patch
+        from os import environ
+        import main
+        group = Mock()
+        with patch.dict(environ, TOSS_THREADS="0"):
+            toss.register_workers(group)
+            group.add.assert_not_called()
+        with patch.dict(environ, TOSS_THREADS="1"):
+            toss.register_workers(group)
+        self.assertEqual([c.args[0] for c in group.add.call_args_list], ["toss-kr", "toss-us", "toss-us-rest"])
+        self.assertTrue({"social-warmup", "market-warmup", "daily-score", "continuous-translation"} <= main.workers._jobs.keys())
+        stop = Event()
+        def receive():
+            stop.set()
+            return None
+        with patch.object(toss, "conf", return_value="test"), patch.object(toss, "token", return_value="test"), \
+             patch.object(toss, "us_wanted", return_value={"A": "A"}), patch.object(toss, "WS") as socket, \
+             patch.dict(toss.SUBS), patch.dict(toss.DECL), patch.dict(toss.STREAMS["us"]):
+            socket.return_value.recv.side_effect = receive
+            toss.stream_loop(stop, "us")
+            socket.return_value.close.assert_called_once_with()
+            self.assertFalse(toss.DECL["us"])
+            self.assertEqual(toss.STREAMS["us"]["codes"], 0)

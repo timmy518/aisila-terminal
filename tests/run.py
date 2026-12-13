@@ -66,6 +66,8 @@ def run():
             secret_vault.init_master_key()
             with patch.object(threading.Thread, "start") as started:
                 import main
+            if started.call_count:
+                raise AssertionError("application import started a worker")
             tests = unittest.defaultTestLoader.discover(str(HERE))
             result = unittest.TextTestRunner(verbosity=1).run(tests)
             print(f"{len(main.app.routes)} routes, {started.call_count} workers intercepted at import")

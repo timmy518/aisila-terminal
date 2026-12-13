@@ -43,6 +43,7 @@ def install(app, workers):
     try:
         import toss
         app.include_router(toss.router)
+        toss.register_workers(workers)
     except Exception as e:
         print(f"[toss] 모듈 로딩 실패: {e}")
 

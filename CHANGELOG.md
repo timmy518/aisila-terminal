@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.208 — 2026-12-13
+
+### Changed
+
+- Bound both Toss streams and fallback polling to startup. Tested connection cleanup and enforced zero threads during application import.
+
 ## 0.1.207 — 2026-12-13
 
 ### Changed
