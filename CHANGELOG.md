@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.248 — 2026-12-13
+
+### Changed
+
+- Moved heatmap tile and tooltip styles to ui/terminal/heatmap/tiles.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.247 — 2026-12-13
 
 ### Changed
