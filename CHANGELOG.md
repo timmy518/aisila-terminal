@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.621 — 2026-12-13
+
+### Fixed
+
+- Use New York time for the expiry countdown and recalculate it on cache hits. Tested both sides of seasonal clock changes and the end of trading.
+
 ## 0.1.620 — 2026-12-13
 
 ### Fixed

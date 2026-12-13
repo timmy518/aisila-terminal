@@ -39,3 +39,4 @@ function checkAsync(suite) {
         process.exitCode = 1;
     }).finally(() => clearTimeout(watchdog));
 }
+checkAsync(require('./option_clock.js')(parts));

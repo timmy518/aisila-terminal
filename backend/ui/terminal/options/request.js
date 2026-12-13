@@ -10,16 +10,24 @@
         if (!res.ok || !data || !Array.isArray(data.expiries)) throw new Error(String((data && data.detail) || `HTTP ${res.status}`));
         return data;
     }
+    function optionTimeLeft(data, now) {
+        // 만기일의 미국 동부 시각으로 환산한다. 캐시를 다시 읽을 때도 남은 시간을 갱신한다.
+        data.expiries.forEach((e) => {
+            const close = eastern(e.date, '16:00').getTime();
+            e.dte = Math.max(0, (close - now) / 86400000);
+        });
+        return data;
+    }
+
     async function loadOptions(sym) {
         const hit = optCache[sym];
-        if (hit && Date.now() - hit.at < 60000) return hit.data;
+        if (hit && Date.now() - hit.at < 60000) return optionTimeLeft(hit.data, Date.now());
         const data = await optFetch(sym);
         const now = Date.now();
         data.expiries.forEach((e) => {
-            e.dte = Math.max(0, (Date.parse(e.date + 'T20:00:00Z') - now) / 86400000);  // 만기일 장 마감(미 동부 16시)까지 남은 날
             e.strikes = [...new Set(e.calls.concat(e.puts).map((r) => r[0]))].sort((a, b) => a - b);
             e.call = new Map(e.calls.map((r) => [r[0], r])); e.put = new Map(e.puts.map((r) => [r[0], r]));
         });
         optCache[sym] = { data, at: now };
-        return data;
+        return optionTimeLeft(data, now);
     }
