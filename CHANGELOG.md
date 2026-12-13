@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.95 — 2026-12-13
+
+### Changed
+
+- Moved shared story classification to `news.topics`. Checked crypto precedence and default categories.
+
 ## 0.1.94 — 2026-12-13
 
 ### Changed

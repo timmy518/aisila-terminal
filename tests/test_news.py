@@ -14,3 +14,11 @@ class NewsScriptsTests(unittest.TestCase):
         self.assertTrue(foreign_script("日本銀行"))
         self.assertFalse(foreign_script("日本銀行 발표"))
         self.assertFalse(foreign_script("Q3 results"))
+
+
+class NewsTopicsTests(unittest.TestCase):
+    def test_topics(self):
+        from news.topics import _classify
+        self.assertEqual(_classify("Bitcoin update", "market"), "crypto")
+        self.assertEqual(_classify("Sample", "market"), "market")
+        self.assertEqual(_classify("Sample", "general"), "general")
