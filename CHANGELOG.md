@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.607 — 2026-12-13
+
+### Changed
+
+- Moved JMA report merging to ui/atlas_quake/jma.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.606 — 2026-12-13
 
 ### Changed
