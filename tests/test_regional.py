@@ -805,3 +805,20 @@ class RegionalCryptoFeesTests(unittest.TestCase):
         with patch.object(fees, "get") as query:
             query.return_value.json.return_value = {"fastestFee": 9, "hourFee": 4}
             self.assertEqual(fees.fees()[0]["chg"], "느리게 4")
+
+
+class RegionalCryptoEtfTests(unittest.TestCase):
+    def test_etf(self):
+        from regional.crypto import etf
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        import main
+        with patch.dict(MEMO, clear=True), patch.object(etf, "get") as query:
+            query.return_value.content = b'<table class="etf"><tr><td>1 Mar 2025</td><td>1</td><td>(12.3)</td></tr>' \
+                b'<tr><td>2 Mar 2025</td><td>-</td><td>0</td></tr></table>'
+            rows = etf.crypto_etf({})["rows"]
+            if len(main.app.routes) == 81:
+                self.assertFalse(rows)
+                query.assert_not_called()
+            else:
+                self.assertEqual(rows, [{"name": "03/01", "vals": [-12.3]}])

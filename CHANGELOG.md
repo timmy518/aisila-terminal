@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.692 — 2026-12-13
+
+### Changed
+
+- Moved the optional ETF flow source to `regional.crypto.etf`. Tested negative flows, unreleased rows and public collection restrictions.
+
 ## 0.1.691 — 2026-12-13
 
 ### Changed

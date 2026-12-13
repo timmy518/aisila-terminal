@@ -15,18 +15,15 @@
 변동성 지수가 없는 곳은 지수의 최근 20일 실현 변동성을 대신 보여 준다.
 """
 from markets.cache import Cache
-import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
-from bs4 import BeautifulSoup
 from fastapi import APIRouter, HTTPException
 
 from regional.http import get
 from regional.memo import memo
-from regional.formats import sign
 from regional.closes import closes
 from regional.performance import sector_panel
 from regional.calendar_time import KST
@@ -56,6 +53,7 @@ from regional.crypto.sectors import crypto_sectors
 from regional.crypto.gauge import crypto_gauge
 from regional.crypto.derivatives import crypto_deriv
 from regional.crypto.network import crypto_premium
+from regional.crypto.etf import crypto_etf
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -75,28 +73,6 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 유럽: 유럽중앙은행(금리 곡선·정책금리·자산·스트레스) + Eurostat(실업률·성장률) + FRED(물가) + Yahoo
 
 # ---------------------------------------------------------------- 크립토
-
-def crypto_etf(ctx):
-    # 게시용에서 웹 자동 수집 중지
-    # """미국 비트코인 현물 ETF의 하루 순유입 (파사이드의 표: 날짜 줄의 마지막 칸이 합계, 단위 백만 달러, 괄호는 마이너스)"""
-    # def load():
-    #     soup = BeautifulSoup(get("https://farside.co.uk/btc/", timeout=20).content, "lxml")
-    #     out = []
-    #     for tr in soup.select("table.etf tr"):
-    #         cells = [c.get_text(" ", strip=True) for c in tr.find_all(["td", "th"])]
-    #         if len(cells) < 3 or not re.fullmatch(r"\d{1,2} \w{3} \d{4}", cells[0]): continue
-    #         text = cells[-1].replace(",", "")
-    #         if not re.fullmatch(r"\(?-?\d+(\.\d+)?\)?", text) or not any(re.search(r"\d", c) for c in cells[1:-1]): continue  # 아직 집계되지 않은 날: 펀드 칸이 전부 '-'
-    #         value = -float(text.strip("()")) if text.startswith("(") else float(text)
-    #         out.append((datetime.strptime(cells[0], "%d %b %Y").strftime("%m/%d"), value))
-    #     if not out: raise RuntimeError("표를 읽지 못함")
-    #     return out
-    # days = memo("farside_btc", 3 * 3600, load)
-    # last = days[-12:]
-    # return {"kind": "bars", "sub": f"파사이드 · 최근 5일 합계 {sign(sum(v for _, v in days[-5:]), 0)} · 20일 합계 {sign(sum(v for _, v in days[-20:]), 0)} (백만 달러)", "unit": "백만$",
-    #         "cols": ["순유입"], "rows": [{"name": d, "vals": [round(v, 1)]} for d, v in reversed(last)]}
-    return {"kind": "bars", "rows": [], "cols": []}
-
 
 # ---------------------------------------------------------------- 지역별 구성: (칸 이름표, 제목, 너비(6칸 중), 만드는 함수)
 
