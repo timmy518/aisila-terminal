@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.726 — 2026-12-13
+
+### Changed
+
+- Moved road incident responses to `monitoring.traffic.events`. Checked list, object and XML responses.
+
 ## 0.1.725 — 2026-12-13
 
 ### Changed

@@ -431,3 +431,17 @@ class MonitoringTrafficNationalTests(unittest.TestCase):
             with self.assertRaises(n.its_quota.QuotaStop):
                 n.its("sample", "dummy")
             self.assertEqual(get.call_count, 2)
+
+
+class MonitoringTrafficEventsTests(unittest.TestCase):
+    def test_events(self):
+        from monitoring.traffic import events as e
+        from unittest.mock import patch
+        with patch.object(e, "cached", side_effect=lambda key, ttl, fn: fn()), patch.object(e, "its") as send:
+            rows = [{"name": "test"}]
+            for response in [{"body": {"items": rows}}, {"response": {"body": {"data": {"item": rows[0]}}}}]:
+                send.return_value.json.return_value = response
+                self.assertEqual(e.its_events("dummy"), rows)
+            send.return_value.json.side_effect = ValueError()
+            send.return_value.content = b"<items><item><name>test</name></item></items>"
+            self.assertEqual(e.its_events("dummy"), rows)
