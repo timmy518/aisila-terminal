@@ -302,3 +302,19 @@ class SeismicMonitorClustersTests(unittest.TestCase):
         self.assertIsNone(largest_cluster([0,1],near,values))
         self.assertEqual(sorted(largest_cluster([0,1,2],near,values)),[0,1,2])
         self.assertEqual(sorted(largest_cluster(list(range(6)),near,values)),[3,4,5])
+
+
+class SeismicMonitorEventTests(unittest.TestCase):
+    def test_event(self):
+        if not _monitor_code(self, "event"):
+            return
+        from seismic.monitor.event import update_event
+        from seismic.monitor.times import parse
+        a,b="20250101000000","20250101000001"
+        lst=[[None]*4+[35,138],[None]*4+[36,139],[None]*4+[35,139],[None]*4+[37,140],[None]*4+[39,145]]
+        one=update_event(a,parse(a),None,[0,1,2],[4,2,3,1,1],lst)
+        two=update_event(b,parse(b),one,[0,2,3],[2,1,1,1,1],lst)
+        self.assertEqual((two["id"],two["bbox"],two["now"],two["level"]),(a,[138,35,140,37],2,4))
+        three=update_event(b,parse(b),two,[2,3,4],[1,1,1,1,5],lst)
+        self.assertEqual(three["id"],b)
+        self.assertEqual(three["first"],[145,39])

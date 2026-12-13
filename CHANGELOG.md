@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1420 — 2026-12-14
+
+### Changed
+
+- Moved observed earthquake tracking to seismic.monitor.event. Checked bounds, peak retention and separation of distant observations.
+
 ## 0.1.1419 — 2026-12-14
 
 ### Changed
