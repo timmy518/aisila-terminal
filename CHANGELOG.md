@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.27 — 2026-12-13
+
+### Changed
+
+- Moved option chain assembly to `options.service`. Verified fallback to the next provider and avoided a redundant OCC request.
+
 ## 0.1.26 — 2026-12-13
 
 ### Changed

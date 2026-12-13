@@ -195,3 +195,21 @@ class OptionsFallbackTests(unittest.TestCase):
         from options import fallback
         with patch.object(fallback, "settings", return_value={"options_order": ["alpaca", "none", "alpaca"]}):
             self.assertEqual(fallback._opt_order(), ["alpaca", "marketdata", "tradytics"])
+
+
+class OptionsServiceTests(unittest.TestCase):
+    def test_service(self):
+        from unittest.mock import Mock, patch
+        from options import service as svc
+
+        key = ("X", "2099-12-18", "C", 100)
+        chain = {key: [100, 1, 2, 1, 4, 0, .25, .4, 0, 0, 0]}
+        result = dict(chain=chain, spot=101, when=1700000000, next=1700000300,
+                      note="test", live=False, session=None)
+        calls = {"marketdata": Mock(side_effect=svc.OptSkip("none")), "alpaca": Mock(return_value=result)}
+        with patch.dict(svc.OPT_FETCH, calls), patch.object(svc, "_opt_occ") as occ, \
+             patch.dict(svc.OPT_SRC["alpaca"]), patch.object(svc, "_opt_order", return_value=list(calls)):
+            data = svc.load_stock_options("X")
+            self.assertEqual([row["state"] for row in data["tried"]], ["skip", "ok"])
+            self.assertEqual(data["expiries"][0]["calls"][0][5], 0)
+            occ.assert_not_called()
