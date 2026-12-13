@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1365 — 2026-12-14
+
+### Changed
+
+- Moved IOC station evaluation to coastal.ioc.station. Checked late and incomplete observations, evidence availability and upstream error privacy.
+
 ## 0.1.1364 — 2026-12-14
 
 ### Fixed

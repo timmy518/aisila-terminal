@@ -14,8 +14,8 @@
   2026-10-27 잰 p999: 일본 3.6(이시가키지마)~37.7(하코다테) · 부산 29 · 러시아 3.9(페트로파블롭스크)~24.1 · 사이판 39 cm. 노토·미나미토리시마는 그날 자료가 비어 있었다.
 빈 분: 6분 안쪽 빈칸은 앞뒤를 선으로 이어 채운다. 마지막 106분 안에 더 긴 빈칸이 있으면 그 회는 어긋남을 재지 않는다. 마지막 값이 30분 넘게 묵었으면 '늦음'(세지 않는다).
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다). 5분마다 39곳 = 하루 약 11,000건 + 기준 다시 재기 하루 39건."""
+from coastal.ioc.station import station
 from coastal.candidates import candidates
-from coastal.duration import trailing_minutes
 from coastal.failures import problem
 import threading
 import time
@@ -24,12 +24,10 @@ import time
 from coastal.description import how as describe
 from coastal.paths import SETTINGS_FILE
 from coastal.policy import FACTOR, RUN_MIN
-import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
-from coastal.ioc.rules import EVERY_S, LATE_S
+from coastal.ioc.rules import EVERY_S
 from coastal.ioc.state import LOCK, STATE
 from coastal.ioc.provider import key
 from coastal.ioc.stations import stations
-from coastal.ioc.series import series
 from coastal.ioc.residuals import residual
 from coastal.ioc.baseline import baseline
 
@@ -40,30 +38,9 @@ def refresh():
         STATE["base_at"] = time.time()
         rows, err = {}, ""
         for st in items:
-            r = {k: st[k] for k in ("code", "name", "en", "country", "lon", "lat")}
-            r.update(tide=None, res=None, peak=None, lim=None, run=0, state="nodata", ts=None, error="", basis="", wx="")
-            try:
-                g, ts = series(st, 135)
-                if ts:
-                    r["ts"] = ts; r["tide"] = next((round(v, 1) for v in reversed(g) if v is not None), None)
-                    res = residual(g)
-                    if time.time() - ts > LATE_S: r["state"] = "late"
-                    elif res:
-                        r["res"] = round(res[-1], 1); r["peak"] = round(max(res, key=abs), 1)
-                        p = base.get(st["code"])
-                        if p:
-                            lim = round(p * FACTOR, 1); r["lim"] = lim
-                            run = r["run"] = trailing_minutes(res, lim)
-                            r["state"] = "over" if run >= RUN_MIN else "high" if abs(res[-1]) > p else "normal"
-                            if r["state"] == "over":  # 2026-11-02: 근거(지진·공식 쓰나미 정보)가 없으면 '조위 이상'으로만
-                                r["basis"] = tsunami_gate.basis(r["lat"], r["lon"])
-                                if not r["basis"]: r["state"] = "anom"
-                        else: r["state"] = "nobase"
-                    else: r["state"] = "gap"
-            except Exception as e:
-                r["error"] = problem(e); err = r["error"]
-            try: r["wx"] = tsunami_gate.weather(r["lat"], r["lon"])  # 풍랑·강풍 특보 (표시만)
-            except Exception: pass
+            r = station(st, base)
+            if r["error"]:
+                err = r["error"]
             rows[st["code"]] = r
             time.sleep(0.3)
         with LOCK: STATE.update(at=time.time(), rows=rows, error=err if rows and all(x["error"] for x in rows.values()) else ("" if rows else "관측소 목록을 받지 못함"))

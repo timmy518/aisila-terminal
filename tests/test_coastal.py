@@ -583,3 +583,20 @@ class CoastalIocEmptyTests(unittest.TestCase):
         with TemporaryDirectory() as tmp,patch.object(m,"DIR",tmp),patch.object(m,"STATE",{"base":None}),patch.object(m,"series") as source:
             self.assertEqual(m.baseline([]).get("p999",{}),{})
             source.assert_not_called()
+
+
+class CoastalIocStationTests(unittest.TestCase):
+    def test_station(self):
+        from coastal.ioc import station as m
+        from unittest.mock import patch
+        from secrets import token_hex
+        marker=token_hex(16)
+        sample=dict(code="sample",name="sample",country="local",en="sample",lon=127,lat=36)
+        with patch.object(m,"series",side_effect=[([1],10),([1],10000),([1],10000),([1],10000),OSError(marker)]), \
+             patch.object(m,"residual",side_effect=[None,None,[0,4,-4,4],[0,4,-4,4]]),patch.object(m.time,"time",return_value=10000), \
+             patch.object(m.tsunami_gate,"basis",side_effect=["","sample"]),patch.object(m.tsunami_gate,"weather",return_value="weather"):
+            rows=[m.station(sample,{"sample":2}) for _ in range(5)]
+            self.assertEqual([r["state"] for r in rows],["late","gap","anom","over","nodata"])
+            self.assertEqual(rows[3]["run"],3)
+            self.assertEqual(rows[3]["wx"],"weather")
+            self.assertFalse(marker in str(rows))
