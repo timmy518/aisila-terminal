@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.638 — 2026-12-13
+
+### Changed
+
+- Moved Korean yield panels to `regional.korea.rates`. Checked seven maturities and nine rate and spread rows.
+
 ## 0.1.637 — 2026-12-13
 
 ### Changed

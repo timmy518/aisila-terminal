@@ -143,3 +143,18 @@ class RegionalKoreaYieldsTests(unittest.TestCase):
             self.assertEqual(set(rates), {"기준", *[n for _, n in y.KR_RATES]})
             self.assertEqual(query.call_count, len(y.KR_RATES) + 1)
             self.assertEqual(len({call.args[-2:] for call in query.call_args_list}), 1)
+
+
+class RegionalKoreaRatesTests(unittest.TestCase):
+    def test_rates(self):
+        from regional.korea import rates
+        from regional.korea.yields import KR_RATES
+        from unittest.mock import patch
+        data = {name: [("20250101", 1.0)] for _, name in KR_RATES}
+        data["기준"] = [("20250101", 1.5)]
+        with patch.object(rates, "kr_rates", return_value=data):
+            self.assertEqual(len(rates.kr_curve({})["points"]), 7)
+            rows = rates.kr_rate_rows({})["rows"]
+            self.assertEqual(len(rows), 9)
+            self.assertEqual(rows[0]["value"], "1.50%")
+            self.assertEqual(rows[-1]["value"], "0.00%p")
