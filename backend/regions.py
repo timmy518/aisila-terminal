@@ -53,7 +53,8 @@ from regional.europe.symbols import EU_IDX, EU_PERF, EU_SECTORS
 from regional.intraday.market import live_market
 from regional.intraday.performance import live_perf, live_sectors
 from regional.intraday.overview import region_live
-from regional.japan.yields import JGB_COLS, jgb
+from regional.japan.yields import jgb
+from regional.japan.rates import jp_curve, jp_rate_rows
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -67,17 +68,6 @@ router = APIRouter(prefix="/region")
 # (실시간이라고 써 놓고 늦은 값을 보여 주지 않으려고). 이스트머니의 시세 창구(push2)는 몇 번 부르면 502로 막아서 쓰지 않는다 (2026-10-10 확인)
 
 # ---------------------------------------------------------------- 일본: 재무성(국채 금리) + 이스트머니(물가·실업률) + FRED(일본은행 자산) + Yahoo
-
-def jp_curve(ctx):
-    r = jgb()
-    return curve_panel([(name, r[name]) for name in JGB_COLS], period(r["10년"][-1][0]), "일본 국채 · 재무성")
-
-
-def jp_rate_rows(ctx):
-    r = jgb()
-    rows = [rate_row("국채 2년", r["2년"]), rate_row("국채 10년", r["10년"]), rate_row("국채 30년", r["30년"]), spread_row("장단기 금리차 (10년−2년)", r["10년"], r["2년"], "국채 10년에서 2년을 뺀 값")]
-    return {"kind": "rows", "sub": f"재무성 · {period(r['10년'][-1][0])} 기준", "rows": [x for x in rows if x]}
-
 
 def em(report, sort="REPORT_DATE", size=36, flt=""):
     # 게시용에서 웹 자동 수집 중지

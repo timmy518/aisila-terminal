@@ -387,3 +387,14 @@ class RegionalJapanYieldsTests(unittest.TestCase):
             self.assertEqual(rates["1년"], [("2025/01/01", 1), ("2025/01/02", 3), ("2025/01/03", 4)])
             self.assertEqual(rates["2년"], [("2025/01/03", 5)])
             self.assertEqual(rates["10년"], [])
+
+
+class RegionalJapanRatesTests(unittest.TestCase):
+    def test_rates(self):
+        from regional.japan import rates
+        from unittest.mock import patch
+        data = {name: [("2025/01/02", v)] for name, v in rates.JGB_COLS.items()}
+        with patch.object(rates, "jgb", return_value=data):
+            self.assertEqual(rates.jp_curve({})["asof"], "1/2")
+            self.assertEqual(len(rates.jp_curve({})["points"]), 7)
+            self.assertEqual(rates.jp_rate_rows({})["rows"][-1]["value"], "+8.00%p")

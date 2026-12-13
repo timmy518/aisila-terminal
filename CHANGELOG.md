@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.658 — 2026-12-13
+
+### Changed
+
+- Moved Japanese yield panels to `regional.japan.rates`. Verified the as-of date, maturity order and spread.
+
 ## 0.1.657 — 2026-12-13
 
 ### Changed
