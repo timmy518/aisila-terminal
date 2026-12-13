@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from streaming.ohlc import candle_rows
 from streaming.routes import router as streaming_routes
 from research.headlines import router as research_headlines
 from research.volume_routes import router as research_volume_routes
@@ -214,8 +215,7 @@ def get_candles(sym: str, tf: str = "D"):
     found = (res.json().get("chart") or {}).get("result") or [] if res.status_code == 200 else []
     if not found: raise HTTPException(status_code=404, detail="Yahoo에 없는 종목입니다")
     r = found[0]
-    q, stamps = ((r.get("indicators") or {}).get("quote") or [{}])[0] or {}, r.get("timestamp") or []
-    rows = [[t, o, h, l, c, v or 0] for t, o, h, l, c, v in zip(stamps, q.get("open") or [], q.get("high") or [], q.get("low") or [], q.get("close") or [], q.get("volume") or [0] * len(stamps)) if None not in (o, h, l, c)]
+    rows = candle_rows(r)
     if not rows and tf not in ("D", "W"): return get_candles(sym, "D")  # 분·시간봉이 없는 종목(거래가 뜸한 옵션, 펀드 등)은 일봉을 준다. 화면은 돌아온 tf를 보고 안다
     if not rows: raise HTTPException(status_code=404, detail="Yahoo에 봉 자료가 없는 종목입니다")
     if tf == "240":

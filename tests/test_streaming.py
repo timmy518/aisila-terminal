@@ -131,3 +131,11 @@ class StreamingDelayTests(unittest.TestCase):
         self.assertEqual(_yahoo_delay(meta, 1200), (10, False))
         self.assertEqual(_yahoo_delay(dict(meta, symbol="^KS11"), 1000), (0, True))
         self.assertEqual(_yahoo_delay({}, 1000), (15, False))
+
+
+class StreamingOhlcTests(unittest.TestCase):
+    def test_ohlc(self):
+        from streaming.ohlc import candle_rows
+        q = {"open": [1, 2], "high": [2, None], "low": [1, 1], "close": [2, 2]}
+        self.assertEqual(candle_rows({"timestamp": [1, 2], "indicators": {"quote": [q]}}), [[1, 1, 2, 1, 2, 0]])
+        self.assertEqual(candle_rows({}), [])

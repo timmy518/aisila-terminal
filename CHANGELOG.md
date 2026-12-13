@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.200 — 2026-12-13
+
+### Changed
+
+- Moved OHLC row parsing to streaming.ohlc. Checked incomplete price bars and absent volume.
+
 ## 0.1.199 — 2026-12-13
 
 ### Changed
