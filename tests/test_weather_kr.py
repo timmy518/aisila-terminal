@@ -771,3 +771,19 @@ class WeatherKrRequestTests(unittest.TestCase):
             self.assertEqual(m.request_data("other",item,{},"text","")["kind"],"error")
             with self.assertRaises(m.HTTPException):
                 m.request_data("other",item,{},"text","img")
+
+
+class WeatherKrCallRouteTests(unittest.TestCase):
+    def test_call_route(self):
+        from weather_kr import call_route as m
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        with patch.object(m,"catalog",return_value={"items":{"1":{"kind":"file","path":"/sample"}}}), \
+             patch.object(m,"request_data",return_value=(b"data","text/plain",False)) as fetch:
+            with self.assertRaises(m.HTTPException) as err:
+                m.get_call("2",SimpleNamespace(query_params={}))
+            self.assertEqual(err.exception.status_code,404)
+            self.assertEqual(m.get_call("1",SimpleNamespace(query_params={}))["kind"],"file")
+            fetch.assert_not_called()
+            self.assertEqual(m.get_call("1",SimpleNamespace(query_params={"_as":"file"})).body,b"data")
+            fetch.assert_called_once()

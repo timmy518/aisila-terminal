@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1264 — 2026-12-14
+
+### Changed
+
+- Moved the KMA catalog call endpoint to `weather_kr.call_route`. Checked that unknown entries and file notices do not trigger a download.
+
 ## 0.1.1263 — 2026-12-14
 
 ### Changed
