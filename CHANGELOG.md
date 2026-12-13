@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1576 — 2026-12-14
+
+### Changed
+
+- Moved market diagnostic score thresholds to `macro.grades`. Checked inclusive cutoffs and period-specific threshold scaling.
+
 ## 0.1.1575 — 2026-12-14
 
 ### Changed

@@ -1,9 +1,5 @@
 """시장 진단 점수."""
-
-def _grade(value, cuts):
-    """오름차순 기준값 4개로 1~5점을 매긴다."""
-    return 1 + sum(value >= c for c in cuts)
-
+from macro.grades import _grade
 
 def _diagnose(fomc, gauges, breadth, indicators, period):
     """시장 상태를 6개 항목 1~5점으로 요약한다. period는 d1(최근 거래일) 또는 d20(최근 20거래일).

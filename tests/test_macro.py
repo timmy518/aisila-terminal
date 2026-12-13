@@ -284,3 +284,10 @@ class MacroForecastSummaryTests(unittest.TestCase):
         self.assertEqual(row["path"][0]["odds"],[{"label":"동결","pct":100}])
         self.assertEqual(row["path"][1]["ranges"],[{"lo":3.75,"hi":4.0,"pct":100.0}])
         self.assertEqual(row["path"][1]["after"],3.75)
+
+
+class MacroGradesTests(unittest.TestCase):
+    def test_grades(self):
+        from macro.grades import _grade, scaled
+        self.assertEqual([_grade(v,[-3,-1,1,3]) for v in (-4,-3,-1,1,3)],[1,2,3,4,5])
+        self.assertEqual(scaled(1/3,-3,0,3),[-1,0,1])
