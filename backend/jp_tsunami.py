@@ -13,6 +13,7 @@
 
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
+from coastal.japan.extent import apply_extent
 from coastal.japan.supplements import add_observations
 from coastal.japan.events import add_event
 from coastal.japan.active import active_areas
@@ -25,7 +26,7 @@ from fastapi import APIRouter
 from coastal.japan.areas import areas
 from coastal.japan.client import HTTP, TSU_LIST
 from coastal.japan.state import CACHE, LOCK
-from coastal.japan.codes import EAST_SEA, WARN
+from coastal.japan.codes import EAST_SEA
 from coastal.japan.values import epoch
 from coastal.japan.detail import detail
 
@@ -59,20 +60,7 @@ def tsunami_state():
             for a in alive:
                 if a["code"] not in best or a["lvl"] > best[a["code"]]["lvl"]: best[a["code"]] = a
             add_observations(st, last, eid)
-        A = areas()
-        st["areas"] = sorted(best.values(), key=lambda a: (-a["lvl"], a["code"]))
-        for a in st["areas"]: a["label"] = (A.get(a["code"]) or {}).get("label")
-        st["level"] = max([a["lvl"] for a in st["areas"]] or [0])
-        warn = [a for a in st["areas"] if a["kcode"] in WARN]
-        st["key"] = "|".join(f"{a['code']}:{a['kcode']}" for a in sorted(warn, key=lambda a: a["code"]))  # 바뀌면(새 경보·높아짐) 화면이 자동 확대
-        east = [a for a in warn if a["code"] in EAST_SEA]  # 한국 탭: 동해·대한해협 쪽 경보·주의보만
-        st["east_key"] = "|".join(f"{a['code']}:{a['kcode']}" for a in sorted(east, key=lambda a: a["code"]))
-        eb = [A[a["code"]]["bbox"] for a in east if a["code"] in A]
-        st["east_bbox"] = [min(b[0] for b in eb), min(b[1] for b in eb), max(b[2] for b in eb), max(b[3] for b in eb)] if eb else None
-        for a in st["areas"]: a["east"] = a["code"] in EAST_SEA
-        bb = [A[a["code"]]["bbox"] for a in warn if a["code"] in A]
-        if bb: st["bbox"] = [min(b[0] for b in bb), min(b[1] for b in bb), max(b[2] for b in bb), max(b[3] for b in bb)]
-        for key in ("obs", "offshore"): st[key].sort(key=lambda o: -(o.get("h") or 0))
+        apply_extent(st, best)
         CACHE["state"] = (time.time(), st)
         return st
 

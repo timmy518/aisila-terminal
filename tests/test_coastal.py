@@ -849,3 +849,19 @@ class CoastalJapanSupplementsTests(unittest.TestCase):
             m.add_observations(st,last,"a")
             self.assertEqual(st,{"obs":[],"offshore":[1],"estimate":[2]})
             self.assertTrue(all(c.args==("example",) for c in detail.call_args_list))
+
+
+class CoastalJapanExtentTests(unittest.TestCase):
+    def test_extent(self):
+        from coastal.japan import extent as m
+        from unittest.mock import patch
+        geometry={"110":{"bbox":[130,30,131,31],"label":[130.5,30.5]},"999":{"bbox":[140,39,141,40]}}
+        areas={"110":{"lvl":3,"kcode":"51","code":"110"},"999":{"lvl":1,"kcode":"71","code":"999"}}
+        st={"obs":[{"h":1},{"h":3}],"offshore":[]}
+        with patch.object(m,"areas",return_value=geometry):
+            m.apply_extent(st,areas)
+        self.assertEqual(st["key"],"110:51")
+        self.assertEqual(st["east_key"],st["key"])
+        self.assertEqual(st["east_bbox"],[130,30,131,31])
+        self.assertEqual(st["bbox"],st["east_bbox"])
+        self.assertEqual(st["obs"][0]["h"],3)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1386 — 2026-12-14
+
+### Changed
+
+- Moved JMA map extent selection to coastal.japan.extent. Verified forecast-only areas, East Sea bounds and observation sorting.
+
 ## 0.1.1385 — 2026-12-14
 
 ### Changed
