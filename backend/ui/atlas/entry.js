@@ -36,6 +36,7 @@ const Atlas = (() => {
 /* @include atlas/switches.js */
 /* @include atlas/overlays.js */
 /* @include atlas/satellites.js */
+/* @include atlas/category_list.js */
 /* @include atlas/categories.js */
 /* @include atlas/credentials.js */
 /* @include atlas/pointer.js */

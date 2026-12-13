@@ -461,6 +461,7 @@
     "atlas/switches.js",
     "atlas/overlays.js",
     "atlas/satellites.js",
+    "atlas/category_list.js",
     "atlas/categories.js",
     "atlas/credentials.js",
     "atlas/pointer.js",
