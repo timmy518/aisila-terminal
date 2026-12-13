@@ -267,3 +267,13 @@ class BrokerUsPricesTests(unittest.TestCase):
             self.assertEqual(request.call_args.args[1], {"symbols":"ABC.A,D"})
             self.assertEqual(p.US["missing"],1)
             self.assertEqual(p.us_rest(["ABC-A"]), [])
+
+
+class BrokerUsIdleTests(unittest.TestCase):
+    def test_us_idle(self):
+        from broker import us_idle as m
+        from unittest.mock import patch
+        with patch.dict(m.US_WANT,codes={"A":"A"},at=2), patch.dict(m.US,src="x",ws_syms=3,rest_syms=1):
+            m.us_idle("idle")
+            self.assertEqual([m.US[k] for k in ("mode","src","ws_syms","rest_syms")],["idle","",0,0])
+            self.assertEqual(m.US_WANT, {"codes":{}, "at":0})

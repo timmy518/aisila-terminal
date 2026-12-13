@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1046 — 2026-12-14
+
+### Changed
+
+- Moved US quote idle state to `broker.us_idle`. Checked clearing active subscriptions and the relay source.
+
 ## 0.1.1045 — 2026-12-14
 
 ### Changed

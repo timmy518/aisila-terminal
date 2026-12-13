@@ -57,6 +57,7 @@ from broker.calendar import sessions
 from broker.hours import hours_of, session_of
 from broker.us_order import us_priority
 from broker.us_prices import us_rest
+from broker.us_idle import us_idle
 
 router = APIRouter(prefix="/api/mkt/toss")
 # ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
@@ -213,11 +214,6 @@ def stream_loop(stop, kind="kr"):
 
 
 # ---------------------------------------------------------------- ② 미국 — 데이마켓엔 늘, 프리·정규·애프터엔 Yahoo가 끊겼을 때만
-def us_idle(note):
-    US.update(mode=note, src="", ws_syms=0, rest_syms=0)
-    US_WANT.update(codes={}, at=0.0)
-
-
 def us_loop(stop):
     while not stop.is_set():
         t0 = time.time()
