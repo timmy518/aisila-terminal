@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.14 — 2026-12-13
+
+### Changed
+
+- Moved ticker validation to `research.symbols`. Tested case normalization, delimiters and empty input.
+
 ## 0.1.13 — 2026-12-13
 
 ### Changed

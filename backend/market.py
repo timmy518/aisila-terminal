@@ -35,6 +35,7 @@ from options.enrichment import _opt_fill, _opt_iv30
 from markets.http import HEADERS, PLAIN_UA, SESSION
 from markets.settings import DATA_DIR, settings
 from markets.cache import Cache
+from research.symbols import RE_SYMBOL, clean_symbol
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -4507,7 +4508,6 @@ def get_status():
 # ================================================================ 종목 상세 (종목 탭)
 # 종목 하나의 시세·애널리스트·공매도·내부자·공시·뉴스·장중 거래량·옵션 체인. 화면이 종목을 열 때만 받고, 종목별로 잠깐씩 기억해 둔다.
 
-RE_SYMBOL = re.compile(r"^[A-Z^][A-Z0-9.\-]{0,9}$")
 NASDAQ_API = "https://api.nasdaq.com/api"
 YAHOO = {"session": None, "crumb": None, "lock": threading.Lock()}
 STOCK_CACHE = {}  # (종류, 종목) -> Cache
@@ -4515,12 +4515,6 @@ FINRA_DAYS, FINRA_LOCK = {}, threading.Lock()  # 'YYYYMMDD' -> 그날 파일 내
 STOCK_POOL = ThreadPoolExecutor(max_workers=12)
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 live_ttl = lambda: 60 if map_ttl() == 120 else 900  # 장중에는 1분, 장이 닫혀 있으면 15분
-
-
-def clean_symbol(sym):
-    sym = (sym or "").strip().upper().replace("/", "-")
-    if not RE_SYMBOL.match(sym): raise HTTPException(status_code=400, detail="종목 코드 형식이 아닙니다")
-    return sym
 
 
 def load_kr_basic(code):
