@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1564 — 2026-12-14
+
+### Changed
+
+- Moved supplemental quote exchange matching to relay.exchange_lookup. Checked matching across two venues, ticker normalization and suppression of repeated misses with a fake query.
+
 ## 0.1.1563 — 2026-12-14
 
 ### Fixed

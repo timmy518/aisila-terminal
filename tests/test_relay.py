@@ -227,3 +227,18 @@ class RelayPrefetchedTests(unittest.TestCase):
             with self.assertRaises(ConnectionError):
                 conn.session()
             received.assert_called_once_with(b"first")
+
+
+class RelayExchangeLookupTests(unittest.TestCase):
+    def test_exchange_lookup(self):
+        from relay import exchange_lookup as m
+        from unittest.mock import Mock, patch
+        query=Mock(return_value=[("X-Y","NYSE",10,0)])
+        exch={"A":"NASDAQ"}
+        with patch.object(m.time,"sleep") as pause:
+            first=m.find_exchanges(["A","X-Y","C"],exch,query)
+            self.assertEqual(first,["X-Y","C"])
+            self.assertEqual(exch,{"A":"NASDAQ","X-Y":"NYSE","C":""})
+            self.assertEqual(m.find_exchanges(["C"],exch,query),[])
+            query.assert_called_once_with([["X.Y","NASDAQ"],["X.Y","NYSE"],["C","NASDAQ"],["C","NYSE"]])
+            pause.assert_called_once_with(1)

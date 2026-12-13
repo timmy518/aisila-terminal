@@ -1,4 +1,5 @@
 """중계용 보조 조회 수명 관리."""
+from relay.exchange_lookup import find_exchanges
 import json
 import os
 import re
@@ -30,12 +31,7 @@ def google_loop():
     #     with LOCK: syms = sorted(s for s, at in WANTED.items() if now - at < IDLE and RE_US.match(s))
     #     if not syms: break
     #     try:
-    #         unknown = [s for s in syms if s not in exch]
-    #         for i in range(0, len(unknown), GOOGLE_PAIRS // 2):  # 거래소를 모르는 종목: 나스닥·뉴욕 두 후보를 같이
-    #             part = unknown[i:i + GOOGLE_PAIRS // 2]
-    #             for sym, ex, _, _ in google_ask([[s.replace("-", "."), e] for s in part for e in ("NASDAQ", "NYSE")]): exch[sym] = ex
-    #             for s in part: exch.setdefault(s, "")  # 둘 다 아니면 빈칸 (다시 묻지 않는다)
-    #             time.sleep(1)
+    #         unknown = find_exchanges(syms, exch, google_ask)
     #         if unknown:
     #             os.makedirs(DATA_DIR, exist_ok=True)
     #             with open(EXCH_FILE + ".tmp", "w", encoding="utf-8") as f: json.dump(exch, f)
