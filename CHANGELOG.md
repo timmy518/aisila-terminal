@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1404 — 2026-12-14
+
+### Changed
+
+- Moved JMA earthquake table rows to seismic.rows. Checked ordering of local intensities and exclusion of old or malformed reports.
+
 ## 0.1.1403 — 2026-12-14
 
 ### Changed

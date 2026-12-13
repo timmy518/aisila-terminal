@@ -56,3 +56,15 @@ class SeismicCombineTests(unittest.TestCase):
         self.assertEqual(data["1"]["depth"],5)
         self.assertEqual(data["1"]["maxi"],"5-")
         self.assertEqual(data["1"]["ttl"],"test")
+
+
+class SeismicRowsTests(unittest.TestCase):
+    def test_rows(self):
+        from seismic import rows as m
+        from unittest.mock import patch
+        sample=dict(lat=35,lon=139,depth=10,at="2025-01-01T00:00:00Z",int=[{"code":"1","maxi":"2"},{"code":"13","maxi":"5+"}])
+        data={"a":sample,"b":dict(sample,at="2024-01-01T00:00:00Z"),"c":dict(sample,at="bad"),"d":{}}
+        with patch.object(m.time,"time",return_value=1735690000):
+            row,=m.report_rows(data)
+            self.assertEqual(row[8],"도쿄 5강 · 홋카이도 2")
+            self.assertEqual(row[5],10)
