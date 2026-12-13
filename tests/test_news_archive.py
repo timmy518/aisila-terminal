@@ -310,3 +310,25 @@ class NewsArchiveInlineTests(unittest.TestCase):
             head,body = image_uri(value,"").split(",")
             self.assertEqual(head,"data:"+kind+";base64")
             self.assertEqual(base64.b64decode(body),value)
+
+
+class NewsArchivePicturesTests(unittest.TestCase):
+    def test_pictures(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "pictures.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import pictures as p
+        from unittest.mock import patch
+        from app_paths import BASE
+        self.assertEqual(Path(p.VENDOR),Path(BASE)/"vendor")
+        with patch.object(p,"Image",object()), patch.object(p.subprocess,"run") as install:
+            self.assertTrue(p.load_pillow(install=True))
+            install.assert_not_called()

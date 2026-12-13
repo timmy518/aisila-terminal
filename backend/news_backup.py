@@ -24,11 +24,9 @@ def start(get_items, settings):
 # 안전 장치: 백업 폴더에 '_백업 안내.txt'가 있어야만 쓴다 (엉뚱한 폴더가 이어졌을 때 거기에 쌓지 않으려고).
 # 받는 속도: 기사마다 한 번, 같은 서버는 3초에 한 번 이하 (한 서버를 같이 쓰는 사이트들은 한데 묶어 센다). 막는 사이트는 30분 쉬고(계속 막으면 두 배씩, 길어도 12시간) 그 기사는 목록에만 남긴다 (우회하지 않는다).
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
+# from news_archive import pictures
 # import base64
 # import csv
-# import importlib
-# import subprocess
-# import sys
 # import gzip
 # import io
 # import lzma
@@ -50,35 +48,6 @@ def start(get_items, settings):
 # from news_archive.template import PAGE, esc
 # from news_archive.inline import image_uri
 
-# # 사진을 줄여 담는 데 Pillow를 쓴다. 컨테이너 이미지에 없으면 이 폴더의 vendor에 받아 둔 것을 쓰고, 그것도 없으면 서버가 한 번 받아 둔다
-# # (PyPI의 Pillow 10.4.0, 약 5MB. 이미지를 다시 빌드하지 않아도 재시작만으로 켜지게 하려는 것). 끝내 못 구하면 사진을 받은 그대로 담는다
-# Image = ImageOps = None
-# PIL_NOTE = ""
-# VENDOR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor")
-
-
-# def load_pillow(install=False):
-#     global Image, ImageOps, PIL_NOTE
-#     if Image: return True
-#     for step in ("이미지", "vendor", "받기"):
-#         if step == "vendor" and VENDOR not in sys.path: sys.path.append(VENDOR)  # 뒤에 붙인다: 이미지에 깔린 것이 있으면 그것이 먼저
-#         if step == "받기":
-#             if not install: break
-#             try: res = subprocess.run([sys.executable, "-m", "pip", "install", "--no-cache-dir", "--disable-pip-version-check", "--target", VENDOR, "Pillow==10.4.0"], capture_output=True, text=True, timeout=900)
-#             except Exception as e: PIL_NOTE = "받지 못함: " + type(e).__name__; break
-#             if res.returncode != 0: PIL_NOTE = "받지 못함: " + " ".join((res.stderr or res.stdout or "").split())[-160:]; break
-#             importlib.invalidate_caches()
-#         try:
-#             from PIL import Image as image, ImageOps as ops
-#             image.MAX_IMAGE_PIXELS = 60_000_000
-#             Image, ImageOps, PIL_NOTE = image, ops, "" if step == "이미지" else "vendor 폴더에 받아 둔 것"
-#             return True
-#         except ImportError as e: PIL_NOTE = str(e)[:120]
-#     return False
-
-
-# load_pillow()
-
 # MARKER = "_백업 안내.txt"
 # RAW_DIR, INDEX = "_원문 묶음", "_목록.csv"
 # INDEX_COLS = ["게시 시각", "언론사", "제목", "원문 주소", "파일", "결과", "크기(KB)", "id"]
@@ -87,18 +56,18 @@ def start(get_items, settings):
 # def shrink(body, kind, max_w):
 #     """사진을 가로 max_w까지 줄여 다시 담는다. 돌려주는 것: (내용, 종류). 움직이는 그림은 그대로 두고, 줄여도 4분의 1 이상 작아지지 않거나 읽지 못하면 받은 것을 그대로 쓴다.
 #     색이 적은 그림(도표·글자 그림)은 PNG로 두어 글자가 뭉개지지 않게 하고, 사진은 JPEG(품질 82)로 담는다"""
-#     if not Image or not max_w: return body, kind
+#     if not pictures.Image or not max_w: return body, kind
 #     try:
-#         im = Image.open(io.BytesIO(body))
+#         im = pictures.Image.open(io.BytesIO(body))
 #         if getattr(im, "is_animated", False): return body, kind
-#         im = ImageOps.exif_transpose(im)  # 휴대폰 사진의 돌려 찍은 방향을 반영한다
-#         if im.width > max_w: im = im.resize((max_w, max(1, round(im.height * max_w / im.width))), Image.Resampling.LANCZOS)
+#         im = pictures.ImageOps.exif_transpose(im)  # 휴대폰 사진의 돌려 찍은 방향을 반영한다
+#         if im.width > max_w: im = im.resize((max_w, max(1, round(im.height * max_w / im.width))), pictures.Image.Resampling.LANCZOS)
 #         flat, buf = im.convert("RGBA"), io.BytesIO()
 #         if flat.getcolors(maxcolors=2048) is not None:  # 색이 2048가지 이하: 도표·글자 그림
-#             flat.quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(buf, "PNG", optimize=True)
+#             flat.quantize(colors=256, method=pictures.Image.Quantize.FASTOCTREE).save(buf, "PNG", optimize=True)
 #             new_kind = "image/png"
 #         else:
-#             white = Image.new("RGB", flat.size, (255, 255, 255))
+#             white = pictures.Image.new("RGB", flat.size, (255, 255, 255))
 #             white.paste(flat, mask=flat.split()[3])  # 투명한 곳은 흰 바탕
 #             white.save(buf, "JPEG", quality=82, optimize=True, progressive=True)
 #             new_kind = "image/jpeg"
@@ -112,7 +81,7 @@ def start(get_items, settings):
 #     og, photo = soup.find("meta", property="og:image"), ""
 #     if og and og.get("content"):
 #         try:
-#             body, kind, _ = fetch(urljoin(final_url, og["content"].strip()), final_url, 12_000_000 if Image and photo_px else 4_000_000)  # 줄여 담을 수 있으면 큰 원본도 받는다
+#             body, kind, _ = fetch(urljoin(final_url, og["content"].strip()), final_url, 12_000_000 if pictures.Image and photo_px else 4_000_000)  # 줄여 담을 수 있으면 큰 원본도 받는다
 #             small, kind = shrink(body, kind, photo_px)
 #             mark = ' data-reduced="' + str(photo_px) + '"' if len(small) < len(body) else ""  # 줄여 담은 사진이라는 표시 (다시 줄이지 않게)
 #             if len(small) > 500: photo = '<img src="' + image_uri(small, kind) + '" alt=""' + mark + '>'
@@ -249,11 +218,11 @@ def start(get_items, settings):
 #             keep_raw, until = conf.get("news_backup_raw") is not False, now + 20
 #             try: photo_px = max(0, int(conf.get("news_backup_photo_px", 1440)))
 #             except (TypeError, ValueError): photo_px = 1440
-#             if photo_px and not Image and not tried_pillow:  # 사진을 줄이려는데 Pillow가 없다: 한 번만 받아 본다
+#             if photo_px and not pictures.Image and not tried_pillow:  # 사진을 줄이려는데 Pillow가 없다: 한 번만 받아 본다
 #                 tried_pillow = True
 #                 STATE["photo"] = "사진을 줄이는 Pillow를 받는 중"
-#                 load_pillow(install=True)
-#             STATE["photo"] = "받은 그대로 (news_backup_photo_px: 0)" if not photo_px else f"가로 {photo_px}px까지 줄여 담음" + (f" ({PIL_NOTE})" if PIL_NOTE else "") if Image else "받은 그대로 — 사진을 줄이는 Pillow가 컨테이너에 없음: " + PIL_NOTE
+#                 pictures.load_pillow(install=True)
+#             STATE["photo"] = "받은 그대로 (news_backup_photo_px: 0)" if not photo_px else f"가로 {photo_px}px까지 줄여 담음" + (f" ({pictures.PIL_NOTE})" if pictures.PIL_NOTE else "") if pictures.Image else "받은 그대로 — 사진을 줄이는 Pillow가 컨테이너에 없음: " + pictures.PIL_NOTE
 #             STATE["state"], STATE["error"] = "받는 중" if queue else "새 기사를 기다리는 중", ""
 #             while queue and not stop.is_set() and time.time() < until:  # 20초 동안: 지금 받아도 되는 사이트의 기사를 앞에서부터
 #                 t = time.time()

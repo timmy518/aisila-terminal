@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1137 — 2026-12-14
+
+### Changed
+
+- Moved archive image processing setup to `news_archive.pictures`. Checked library reuse, the vendor path and avoidance of extra installations. Verified the published module remains inactive.
+
 ## 0.1.1136 — 2026-12-14
 
 ### Changed
