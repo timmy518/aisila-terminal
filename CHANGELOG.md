@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.380 — 2026-12-13
+
+### Changed
+
+- Moved option strike distribution views to ui/terminal/options/strikes.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.379 — 2026-12-13
 
 ### Changed
