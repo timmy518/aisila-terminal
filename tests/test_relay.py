@@ -9,3 +9,14 @@ class RelayProtobufTests(unittest.TestCase):
         data = bytes([10, 3]) + b"ABC" + bytes([21]) + pack("<f", 10.25) + bytes([24, 128, 1, 56, 2])
         self.assertEqual(decode(b64encode(data)), {"sym": "ABC", "price": 10.25, "time": 64, "hours": 2})
         self.assertEqual(decode(""), {})
+
+
+class RelayFramesTests(unittest.TestCase):
+    def test_frames(self):
+        from relay.frames import frame, parse
+        for size in [0, 1, 125, 126, 65535, 65536]:
+            item = b"a" * size
+            packed = frame(1, item)
+            self.assertIsNone(parse(packed[:-1]))
+            self.assertEqual(parse(packed + b"x"), (128, 1, item, len(packed)))
+        self.assertEqual(parse(bytes([130, 1, 65])), (128, 2, b"A", 3))

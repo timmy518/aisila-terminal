@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.984 — 2026-12-13
+
+### Changed
+
+- Moved relay WebSocket framing to `relay.frames`. Tested truncated and concatenated frames across length boundaries.
+
 ## 0.1.983 — 2026-12-13
 
 ### Changed
