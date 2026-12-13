@@ -51,14 +51,7 @@
 /* @include terminal/layout/footer.html */
 
 <script>
-    const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const pad = (n) => String(n).padStart(2, '0');
-    const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    const store = {
-        get(key, fallback) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } },
-        set(key, value) { try { localStorage.setItem(key, value); } catch {} }
-    };
+/* @include terminal/base/dom.js */
 
     // ---------------------------------------------------------------- 설정 (이 브라우저에 저장): 뉴스 묶기 · 낱말 감시 · 단축키 · 기준 시각
     const SET_KEYS = [['prev', '이전 탭', 'ArrowLeft'], ['next', '다음 탭', 'ArrowRight'], ['search', '찾기 칸으로 (뉴스·리서치·파생·무기한 선물·차트)', '/'], ['settings', '설정 열기', ','], ['pop', '지금 탭을 새 창으로', 'P'],

@@ -36,6 +36,7 @@
     "terminal/perpetual/page.html",
     "terminal/layout/cashflow.html",
     "terminal/layout/overlays.html",
-    "terminal/layout/footer.html"
+    "terminal/layout/footer.html",
+    "terminal/base/dom.js"
   ]
 }
