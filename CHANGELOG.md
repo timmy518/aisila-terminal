@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1455 — 2026-12-14
+
+### Changed
+
+- Moved domestic impact matching for Japanese earthquakes to seismic.alerts.foreign. Checked nearest time, geographic limits and preservation of the source rows.
+
 ## 0.1.1454 — 2026-12-14
 
 ### Changed

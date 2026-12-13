@@ -799,3 +799,19 @@ class SeismicAlertsKoreanMapTests(unittest.TestCase):
         from unittest.mock import patch
         with patch.object(m.jp_quake,"layer_jma",side_effect=ValueError()),patch.object(m,"kma_quakes",return_value=([],"sample")):
             self.assertEqual(m.layer_kr_jma({}),dict(type="FeatureCollection",features=[],every=60,note="sample"))
+
+
+class SeismicAlertsForeignTests(unittest.TestCase):
+    def test_foreign(self):
+        from seismic.alerts.foreign import attach_impact
+        row=[139,35,5,"sample",500]
+        body={"cols":["sample"],"rows":[row]}
+        k=[139,35,"k",5.2,"진도 2","국외","test",800]
+        other=k[:3]+[5.3,"1","국외","",499]
+        cols,rows=attach_impact(body,[k,other])
+        self.assertEqual(cols,["sample","kr"])
+        self.assertEqual(rows[0][-1],"규모 5.3 · 국내 진도 1")
+        self.assertEqual(attach_impact(body,[k])[1][0][-1],"규모 5.2 · 국내 진도 2 · test")
+        self.assertEqual(attach_impact(body,[k[:7]+[801],[131]+k[1:],k[:5]+["국내"]+k[6:]])[1][0][-1],"")
+        self.assertEqual(body["cols"],["sample"])
+        self.assertEqual(len(row),5)
