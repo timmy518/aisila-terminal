@@ -154,3 +154,13 @@ class MacroSentimentTests(unittest.TestCase):
             out = s.load_feargreed()
             self.assertIsNone(out["stock"])
             self.assertEqual((out["crypto"]["rating"], out["crypto"]["score"], out["crypto"]["week"]), ("fear", 38, None))
+
+
+class MacroRecessionTests(unittest.TestCase):
+    def test_recession(self):
+        from macro import recession as r
+        from unittest.mock import patch
+        signals = [("a", "A", "", "", 3, 5, "up"), ("b", "B", "", "", 2, 1, "down"), ("c", "C", "", "", 20, 40, "claims")]
+        data = {"a": [("x", 5)], "b": [("x", 2)], "c": [("x", 100), ("y", 110)]}
+        with patch.object(r, "RECESSION_SIGNS", signals), patch.object(r, "fred_series", return_value=data):
+            self.assertEqual([x["state"] for x in r.load_recession()], ["alert", "warn", "ok"])

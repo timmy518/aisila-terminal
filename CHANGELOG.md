@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.72 — 2026-12-13
+
+### Changed
+
+- Moved recession signals to `macro.recession`. Checked rising and falling thresholds and changes from the recent low.
+
 ## 0.1.71 — 2026-12-13
 
 ### Changed
