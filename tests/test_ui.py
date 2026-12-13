@@ -83,3 +83,20 @@ class UiExportTests(unittest.TestCase):
                 test = ("const f = require('./lab_formula.js'); require('./lab_formula2.js');"
                         "if (f.FUNCS.length !== 171 || f.run('1+2', {}) !== 3) process.exit(1);")
                 subprocess.run([shutil.which("node"), "-e", test], cwd=out, timeout=10, check=True)
+
+
+class UiRegistryTests(unittest.TestCase):
+    def test_registry(self):
+        from ui.registry import _parse, check_manifest, ENTRIES
+        from ui import assets
+        self.assertEqual(len(ENTRIES), 12)
+        self.assertIs(assets.check_manifest, check_manifest)
+        self.assertEqual(_parse(b'{"lab.js":["lab/entry.js","lab/view.js"]}')["lab.js"][1], "lab/view.js")
+        for bad in (
+            {"lab.js": ["lab/entry.js", "lab/view.css"]},
+            {"lab.js": ["lab/entry.js", "lab/entry.js"]},
+            {"lab.js": ["lab/entry.js", "lab/../private.js"]},
+            {"unlisted.js": ["lab/entry.js", "lab/view.js"]},
+        ):
+            with self.assertRaises(ValueError):
+                check_manifest(bad)
