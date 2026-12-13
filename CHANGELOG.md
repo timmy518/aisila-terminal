@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.706 — 2026-12-13
+
+### Changed
+
+- Moved the power plant catalog to `monitoring.datasets.plants`. Checked capacity rounding and skipped rows without coordinates.
+
 ## 0.1.705 — 2026-12-13
 
 ### Changed

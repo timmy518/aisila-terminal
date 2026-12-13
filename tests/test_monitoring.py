@@ -191,3 +191,13 @@ class MonitoringDatasetsAirportsTests(unittest.TestCase):
             query.return_value.content = (b"longitude_deg,latitude_deg,name,iata_code,gps_code,ident,type,iso_country,municipality\n"
                 b"1.1,2.2,Sample,XXX,,ZZZZ,large_airport,ZZ,City\n1.1,2.2,Other,YYY,,YYYY,small_airport,ZZ,City")
             self.assertEqual(a.build_airports()["rows"], [[1.1, 2.2, "Sample", "XXX", "ZZZZ", "L", "ZZ", "City"]])
+
+
+class MonitoringDatasetsPlantsTests(unittest.TestCase):
+    def test_plants(self):
+        from monitoring.datasets import plants
+        from unittest.mock import patch
+        with patch.object(plants, "fetch") as query:
+            query.return_value.content = (b"longitude,latitude,name,primary_fuel,capacity_mw,country_long\n"
+                b"1.2344,4.5678,Example,Wind,10.8,ZZ\n0,,Other,Wind,,ZZ")
+            self.assertEqual(plants.build_plants()["rows"], [[1.234, 4.568, "Example", "Wind", 11, "ZZ"]])

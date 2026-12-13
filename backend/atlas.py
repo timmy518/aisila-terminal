@@ -53,6 +53,7 @@ from monitoring.datasets.storage import SETS, ensure_set, read_set, set_path
 from monitoring.datasets.countries import build_countries, build_countries_poly
 from monitoring.datasets.places import build_places
 from monitoring.datasets.airports import build_airports
+from monitoring.datasets.plants import build_plants
 router = APIRouter(prefix="/atlas")
 from monitoring.paths import ASSET_DIR, SET_DIR
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
@@ -60,12 +61,6 @@ KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 �
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
         "kma_key": "한국 기상특보 (기상청 API허브)", "seoul_key": "서울 돌발 정보 (서울 열린데이터광장 TOPIS)", "vworld_key": "대한민국 지도 (브이월드)",
         "ioc_slsmf_key": "쓰나미 감시 — 동아시아 해안 조위계 (IOC 해수면 감시 · 2026-10-27 연결, ioc_tide.py)"}
-def build_plants():
-    text = fetch("https://raw.githubusercontent.com/wri/global-power-plant-database/master/output_database/global_power_plant_database.csv", timeout=120).content.decode("utf-8", "replace")
-    rows = [[round(float(r["longitude"]), 3), round(float(r["latitude"]), 3), r["name"], r["primary_fuel"], round(num(r["capacity_mw"], 0)), r["country_long"]] for r in csv.DictReader(io.StringIO(text)) if r["latitude"]]
-    return table(["lon", "lat", "name", "fuel", "mw", "country"], rows)
-
-
 def build_ports():
     def deg(text):
         m = re.match(r"(\d+)\D+(\d+)\D+(\d+)?\D*([NSEW])", text or "")
