@@ -151,3 +151,16 @@ class TranslationNumbersMeasuresTests(unittest.TestCase):
         self.assertEqual(imperial_values("35 miles at 40 mph","en"),{35,40})
         self.assertIn(1.5,imperial_values("1,5 feet","de"))
         self.assertFalse(imperial_values("2 mi","pt"))
+
+
+class TranslationNumbersMissingTests(unittest.TestCase):
+    def test_missing(self):
+        from translation_numbers.missing import missing_number
+        from translation_numbers.source import src_values
+        from translation_numbers.korean import ko_values
+        def check(s,k):
+            return missing_number(s,k,"en",src_values(s,"en"),ko_values(k))
+        self.assertIsNone(check("15","오후 3시"))
+        self.assertIsNone(check("25 miles","40km"))
+        self.assertIsNone(check("2026","올해"))
+        self.assertFalse(check("25","다른 값 20")[0])

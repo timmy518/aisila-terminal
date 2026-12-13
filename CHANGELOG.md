@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1098 — 2026-12-14
+
+### Changed
+
+- Moved omitted source numbers to translation_numbers.missing. Checked omissions and permitted changes in time, dates and measurements.
+
 ## 0.1.1097 — 2026-12-14
 
 ### Changed
