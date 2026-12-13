@@ -3,15 +3,13 @@ from social.platforms import BSKY, TG
 from social.sources.analysis import OSINT
 from social.sources.announcements import ALERT
 from social.sources.figures import FIGURES
+from social.sources.monitoring import MONITOR
 
 FEEDS_SOCIAL = [
     *FIGURES,
     *ALERT,
     *OSINT,
-    ("Cloudflare Radar", BSKY + "radar.cloudflare.com/rss", "en", "monitor", 1800),
-    ("Flightradar24", BSKY + "flightradar24.com/rss", "en", "monitor", 900),
-    ("NetBlocks", BSKY + "netblocks.org/rss", "en", "monitor", 600),
-    ("OPSGROUP", "https://ops.group/blog/feed/", "en", "monitor", 1800),
+    *MONITOR,
     ("Adam Parkhomenko", BSKY + "adamparkhomenko.bsky.social/rss", "en", "finance", 1800),
     ("Alex Selby-Boothroyd", BSKY + "alexselbyb.bsky.social/rss", "en", "finance", 1800),
     ("Andrew Longhurst 🇨🇦 🍉", BSKY + "alonghurst.bsky.social/rss", "en", "finance", 1800),
