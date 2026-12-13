@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.59 — 2026-12-13
+
+### Changed
+
+- Moved quote, heatmap and tape routes to `markets.routes`. Checked daily history selection and empty Korean quotes.
+
 ## 0.1.58 — 2026-12-13
 
 ### Changed

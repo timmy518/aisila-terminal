@@ -250,3 +250,16 @@ class MarketsTapeKrTests(unittest.TestCase):
             ret = tape.load_tape_kr()
             self.assertFalse(ret["open_today"])
             self.assertEqual(ret["rows"], [{"sym": symbol, "price": 83, "prev": 87}])
+
+
+class MarketsRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from markets import routes
+        from unittest.mock import patch
+        sym = routes.MARKETS[0][1][0][0]
+        with patch.object(routes.QUOTES, "get", return_value={sym: {"price": 2, "prev": 1, "spark": [2]}}), \
+             patch.object(routes.SERIES["1d"], "get", return_value={sym: [1, 2]}):
+            self.assertEqual(routes.get_quotes("1d")["groups"][0]["rows"][0]["spark"], [1, 2])
+            self.assertEqual(routes.get_quotes()["groups"][0]["rows"][0]["spark"], [2])
+        with patch.object(routes.TAPE_KR, "get", return_value=None):
+            self.assertIsNone(routes.get_tape("kr")["open_today"])

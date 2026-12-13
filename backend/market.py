@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from markets.routes import router as markets_routes
 import calendar
 import csv
 import hashlib
@@ -36,7 +37,7 @@ from options.values import _f
 from markets.hours import KST, _kr_hours, _us_hours, _us_regular
 from markets.spark import yahoo_spark
 from markets.series import _closes, _thin
-from markets.universe import ALL_SYMBOLS, MARKETS
+from markets.universe import ALL_SYMBOLS
 from markets.quotes import QUOTES, SERIES
 from markets.sectors import SECTOR
 from markets.tickers import ticker_key
@@ -3939,37 +3940,7 @@ threading.Thread(target=SOCIAL.get, daemon=True).start()  # 첫 화면 요청이
 threading.Thread(target=lambda: (NAMES.get(), calendar_data(), NEWS.get()), daemon=True).start()
 
 
-@router.get("/quotes")
-def get_quotes(tf: str = "5m"):
-    quotes = QUOTES.get() or {}
-    series = (SERIES[tf].get() or {}) if tf in SERIES else None
-    groups = []
-    for title, items in MARKETS:
-        rows = []
-        for sym, name, kind in items:
-            q = quotes.get(sym)
-            if not q or q["price"] is None: continue
-            spark = q["spark"] if series is None else series.get(sym, [])
-            rows.append({"sym": sym, "name": name, "kind": kind, "price": q["price"], "prev": q["prev"], "spark": spark})
-        groups.append({"title": title, "rows": rows})
-    return {"ts": QUOTES.ts, "groups": groups}
-
-
-@router.get("/sectors")
-def get_sectors():
-    return {"ts": SECTOR.ts, "rows": SECTOR.get() or []}
-
-
-@router.get("/map")
-def get_map():
-    return {"ts": MAP.ts, "rows": with_korean(MAP.get() or [])}
-
-
-@router.get("/tape")
-def get_tape(mkt: str = ""):
-    if mkt == "kr": return dict(TAPE_KR.get() or {"source": None, "rows": [], "open_today": None, "ts": None}, stale=TAPE_KR.stale())  # 국내 체결 테이프의 기준값 (10-28). 화면은 open_today·rows 만 쓴다 — ts(셈한 시각)·stale(마지막 받기가 실패했으면 {error, saved: 옛 값을 받은 시각 — 한 번도 못 받았으면 None}, 아니면 None)은 더한 칸
-    return TAPE.get() or {"source": None, "rows": []}
-
+router.include_router(markets_routes)
 
 @router.get("/earnings")
 def get_earnings():
