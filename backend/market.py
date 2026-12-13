@@ -20,7 +20,6 @@ import xml.etree.ElementTree as ET
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timedelta, timezone
-from email.utils import parsedate_to_datetime
 from urllib.parse import quote, urlparse
 
 import requests
@@ -65,6 +64,7 @@ from news.scripts import RE_HANGUL, RE_OTHER_SCRIPT
 from news.topics import _classify
 from news.notices import _is_junk
 from news.categories import RE_PHOTO, item_cat
+from news.times import _parse_date
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -2077,17 +2077,6 @@ GN_BLOCK = {"MarketBeat", "Simply Wall Street", "Stock Traders Daily", "The Motl
             # 거래소·중개사가 자기 사이트에 올리는 홍보성 글, 구글이 엉뚱하게 붙이는 출처
             "Bitget", "Robinhood", "Binance", "MEXC", "KuCoin", "Bybit", "OKX", "CoinEx", "Yellow.com", "finance.biggo.com", "Calgary Roughnecks", "네이버 프리미엄콘텐츠"}
 GN_RENAME = {"v.daum.net": "다음뉴스", "yonhapnewstv.co.kr": "연합뉴스TV", "n.news.naver.com": "네이버뉴스"}  # 출처가 주소로만 오는 경우
-
-def _parse_date(text, lang):
-    text = (text or "").strip()
-    try:
-        if re.match(r"\d{4}-\d{2}-\d{2}", text): dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
-        else: dt = parsedate_to_datetime(re.sub(r"([+-]\d{2}):(\d{2})$", r"\1\2", text))
-    except Exception:
-        return None
-    if dt.tzinfo is None: dt = dt.replace(tzinfo=KST if lang == "ko" else timezone.utc)  # 시간대 표기가 없을 때
-    return dt.timestamp()
-
 
 NEWS_MAX_AGE = 24 * 3600
 FEED_CLOCK_FIX = {"https://www.daejonilbo.com/rss/allArticle.xml": 9 * 3600}  # 시각을 틀리게 적는 피드 -> 더할 초. 대전일보는 9시간 이르게 적는다 (기사 화면의 입력 시각과 견주어 확인, 2026-10-10)

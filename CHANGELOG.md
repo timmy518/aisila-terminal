@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.101 — 2026-12-13
+
+### Changed
+
+- Moved publication timestamps to `news.times`. Checked omitted offsets, Korean local time, UTC and invalid dates.
+
 ## 0.1.100 — 2026-12-13
 
 ### Changed

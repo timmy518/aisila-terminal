@@ -62,3 +62,12 @@ class NewsCategoriesTests(unittest.TestCase):
         self.assertEqual(item_cat("[사진] 결과", "", ["스포츠"], "ko", "general"), (None, False))
         self.assertEqual(item_cat("Sample", "", [], "en", "general"), ("general", True))
         self.assertEqual(item_cat("Sample", "", [], "fr", "general"), ("general", False))
+
+
+class NewsTimesTests(unittest.TestCase):
+    def test_times(self):
+        from news.times import _parse_date
+        self.assertEqual(_parse_date("1970-01-01T09:00:00", "ko"), 0)
+        self.assertEqual(_parse_date("1970-01-01T09:00:00Z", "ko"), 32400)
+        self.assertEqual(_parse_date("Thu, 01 Jan 1970 09:00:00 +09:00", "en"), 0)
+        self.assertIsNone(_parse_date("bad", "en"))
