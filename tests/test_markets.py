@@ -237,3 +237,16 @@ class MarketsTapeUsTests(unittest.TestCase):
                 self.assertEqual(tape.load_tape()["source"], "yahoo")
             self.assertEqual(first.call_count, int(live))
             self.assertEqual(tape.TAPE.ttl(), 15)
+
+
+class MarketsTapeKrTests(unittest.TestCase):
+    def test_tape_kr(self):
+        from markets import tape_kr as tape
+        from unittest.mock import patch
+        symbol = next(iter(tape.TAPE_STOCKS_KR))
+        data = [{"itemCode": symbol[:6], "closePriceRaw": "83", "compareToPreviousClosePriceRaw": "-4", "localTradedAt": "2000-01-03"}, {"itemCode": "other", "closePriceRaw": 2}]
+        with patch.object(tape.SESSION, "get") as get:
+            get.return_value.json.return_value = {"datas": data}
+            ret = tape.load_tape_kr()
+            self.assertFalse(ret["open_today"])
+            self.assertEqual(ret["rows"], [{"sym": symbol, "price": 83, "prev": 87}])

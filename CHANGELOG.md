@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.58 — 2026-12-13
+
+### Changed
+
+- Moved Korean ticker tape baselines to `markets.tape_kr`. Checked declines, market day state and unexpected symbols.
+
 ## 0.1.57 — 2026-12-13
 
 ### Changed
