@@ -44,3 +44,19 @@ class TrafficKrClockTests(unittest.TestCase):
         self.assertEqual(m._hour_key(15*3600),"010200")
         self.assertEqual(m._seed_hour({"at":"2025-01-02 00:58"}),"010200")
         self.assertEqual(m._seed_hour({}),"")
+
+
+class TrafficKrSettingsTests(unittest.TestCase):
+    def test_settings(self):
+        from traffic_kr import settings as m
+        from unittest.mock import patch
+        with patch.object(m,"LIMIT",{"at":0}),patch.object(m,"SEED",{"at":0}),patch.object(m,"kst",return_value="2025-01"), \
+             patch.object(m,"_settings",return_value={"its_month_limit":50,"its_month_seed":{"month":"2024-12"}}) as settings:
+            self.assertEqual(m.limit(),1000)
+            self.assertEqual(m.limit(),1000)
+            settings.assert_called_once()
+            self.assertEqual(m.seed(),{})
+            m.LIMIT["at"]=m.SEED["at"]=0
+            settings.return_value={"its_month_limit":99999999,"its_month_seed":{"month":"2025-01","trafficInfo":40}}
+            self.assertEqual(m.limit(),m.DEFAULT_LIMIT)
+            self.assertEqual(m.seed()["trafficInfo"],40)

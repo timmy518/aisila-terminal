@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1291 — 2026-12-14
+
+### Changed
+
+- Moved traffic quota settings and imported counts to `traffic_kr.settings`. Verified cache reuse, bounds and exclusion of counts from previous months.
+
 ## 0.1.1290 — 2026-12-14
 
 ### Changed
