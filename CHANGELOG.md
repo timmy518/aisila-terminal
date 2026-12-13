@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.251 — 2026-12-13
+
+### Changed
+
+- Moved tape and market row styles to ui/terminal/quotes/rows.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.250 — 2026-12-13
 
 ### Changed

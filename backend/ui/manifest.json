@@ -9,6 +9,7 @@
     "terminal/news/columns.css",
     "terminal/heatmap/tiles.css",
     "terminal/sentiment/rows.css",
-    "terminal/calendar/grid.css"
+    "terminal/calendar/grid.css",
+    "terminal/quotes/rows.css"
   ]
 }

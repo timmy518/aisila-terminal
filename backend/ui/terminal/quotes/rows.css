@@ -1,0 +1,11 @@
+        .tape-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) 80px 64px; gap: 6px; padding: 2px 8px; border-bottom: 1px solid var(--line); }
+        .tape-row .t { color: var(--text-dim); } .tape-row .nm { color: var(--text-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .tape-row .px { text-align: right; color: var(--text-bright); } .tape-row .df { text-align: right; } .tape-row .nm i { font-style: normal; color: var(--text-dim); font-size: 11px; }
+        .tape-row .px.up { color: var(--text-up); } .tape-row .px.down { color: var(--text-down); }
+        .live { color: var(--text-up); } .dead { color: var(--text-down); }
+
+        .mk-row { display: grid; grid-template-columns: minmax(0, 1fr) 60px 76px 64px; gap: 6px; align-items: center; padding: 3px 8px; border-bottom: 1px solid var(--line); }
+        .mk-row .nm { color: var(--text-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .mk-row svg { width: 60px; height: 18px; display: block; }
+        .mk-row .px { text-align: right; color: var(--text-bright); } .mk-row .pc { text-align: right; }
+
