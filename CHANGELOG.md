@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.60 — 2026-12-13
+
+### Changed
+
+- Moved FRED series retrieval to `macro.fred`. Checked missing values, ZIP and CSV payloads, and maintenance pages.
+
 ## 0.1.59 — 2026-12-13
 
 ### Changed
