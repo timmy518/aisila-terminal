@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.64 — 2026-12-13
+
+### Changed
+
+- Moved policy rate probabilities to `macro.rate_odds`. Checked cuts, unchanged rates and cumulative probabilities.
+
 ## 0.1.63 — 2026-12-13
 
 ### Changed

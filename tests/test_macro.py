@@ -64,3 +64,14 @@ class MacroMeetingsTests(unittest.TestCase):
             else:
                 self.assertEqual(dates, m.FOMC_FALLBACK)
                 get.assert_not_called()
+
+
+class MacroRateOddsTests(unittest.TestCase):
+    def test_rate_odds(self):
+        from macro.rate_odds import _odds, _range_odds
+        self.assertEqual(_odds(-0.25), [{"label": "25bp 인하", "pct": 100}])
+        self.assertEqual(_odds(0)[0]["pct"], 100)
+        path = [{"before": 4, "after": 4.125}, {"before": 4.125, "after": 4}]
+        _range_odds(path, 4)
+        self.assertEqual([row["pct"] for row in path[1]["ranges"]], [25, 50, 25])
+        self.assertEqual(path[1]["ranges"][1]["lo"], 4)
