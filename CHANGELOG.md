@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1385 — 2026-12-14
+
+### Changed
+
+- Moved JMA observation matching to coastal.japan.supplements. Verified per-event matching and exclusion of cancelled observations.
+
 ## 0.1.1384 — 2026-12-14
 
 ### Changed

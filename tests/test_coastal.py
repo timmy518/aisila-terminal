@@ -837,3 +837,15 @@ class CoastalJapanEventsTests(unittest.TestCase):
         add_event(st,{"Head":{"Title":"event"}},{"anm":"other"},body,[{"lvl":2},{"lvl":4}],"e1",500,700)
         event,=st["events"]
         self.assertEqual((event["anm"],event["mag"],event["title"],event["top"]),("sample","7.2","event",4))
+
+
+class CoastalJapanSupplementsTests(unittest.TestCase):
+    def test_supplements(self):
+        from coastal.japan import supplements as m
+        from unittest.mock import patch
+        st={"obs":[],"offshore":[],"estimate":[]}
+        last={("a","VTSE51"):{"ift":"取消"},("a","VTSE52"):{"json":"example"},("b","VTSE51"):{"json":"other"}}
+        with patch.object(m,"detail",return_value={}) as detail,patch.object(m,"observed",return_value=[1]),patch.object(m,"estimated",return_value=[2]):
+            m.add_observations(st,last,"a")
+            self.assertEqual(st,{"obs":[],"offshore":[1],"estimate":[2]})
+            self.assertTrue(all(c.args==("example",) for c in detail.call_args_list))

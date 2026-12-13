@@ -13,6 +13,7 @@
 
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
+from coastal.japan.supplements import add_observations
 from coastal.japan.events import add_event
 from coastal.japan.active import active_areas
 from coastal.japan.latest import latest
@@ -27,8 +28,6 @@ from coastal.japan.state import CACHE, LOCK
 from coastal.japan.codes import EAST_SEA, WARN
 from coastal.japan.values import epoch
 from coastal.japan.detail import detail
-from coastal.japan.observed import observed
-from coastal.japan.estimated import estimated
 
 router = APIRouter(prefix="/jp/quake")
 def tsunami_state():
@@ -59,14 +58,7 @@ def tsunami_state():
             add_event(st, d, x, body, alive, eid, rdt, valid)
             for a in alive:
                 if a["code"] not in best or a["lvl"] > best[a["code"]]["lvl"]: best[a["code"]] = a
-            for k2, key in (("VTSE51", "obs"), ("VTSE52", "offshore")):  # 같은 지진의 관측
-                y = last.get((eid, k2))
-                if not y or y.get("ift") == "取消": continue
-                try: st[key] += observed(detail(y["json"]), eid)
-                except Exception: pass
-                if k2 == "VTSE52":
-                    try: st["estimate"] += estimated(detail(y["json"]), eid)
-                    except Exception: pass
+            add_observations(st, last, eid)
         A = areas()
         st["areas"] = sorted(best.values(), key=lambda a: (-a["lvl"], a["code"]))
         for a in st["areas"]: a["label"] = (A.get(a["code"]) or {}).get("label")
