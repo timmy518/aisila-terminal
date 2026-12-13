@@ -302,3 +302,12 @@ class RegionalChinaSymbolsTests(unittest.TestCase):
         self.assertIn("CNH=X", dict(CN_PERF))
         self.assertGreater(len(CN_SECTORS), 0)
         self.assertEqual(len(dict(CN_SECTORS)), len(CN_SECTORS))
+
+
+class RegionalEuropeSymbolsTests(unittest.TestCase):
+    def test_symbols(self):
+        from regional.europe.symbols import EU_IDX, EU_PERF, EU_SECTORS
+        self.assertEqual(EU_IDX[0][0], "^STOXX")
+        self.assertIn("EURUSD=X", dict(EU_PERF))
+        self.assertGreater(len(EU_SECTORS), 0)
+        self.assertEqual(len(dict(EU_SECTORS)), len(EU_SECTORS))

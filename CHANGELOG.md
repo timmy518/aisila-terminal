@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.651 — 2026-12-13
+
+### Changed
+
+- Moved European regional symbols to `regional.europe.symbols`. Checked index and currency mapping and unique sector IDs.
+
 ## 0.1.650 — 2026-12-13
 
 ### Changed
