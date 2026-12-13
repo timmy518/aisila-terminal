@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1378 — 2026-12-14
+
+### Changed
+
+- Moved JMA tsunami height labels to `coastal.japan.heights`. Verified full-width characters, units and non-numeric observations.
+
 ## 0.1.1377 — 2026-12-14
 
 ### Changed

@@ -761,3 +761,12 @@ class CoastalJapanValuesTests(unittest.TestCase):
         self.assertIsNone(m.epoch("invalid"))
         self.assertEqual(m.kind_of("a_VTSE41_b.json"),"VTSE41")
         self.assertEqual(m.kind_of("sample"),"")
+
+
+class CoastalJapanHeightsTests(unittest.TestCase):
+    def test_heights(self):
+        from coastal.japan import heights as m
+        for text,want in [("10ｍ超","10m+"),("＜0．2","<0.2m"),({"value":"5"},"5m"),("巨大","거대")]:
+            self.assertEqual(m.height_text(text),want)
+        self.assertIsNone(m._num("거대"))
+        self.assertEqual(m._num("<0.2m"),0.2)

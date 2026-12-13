@@ -14,7 +14,6 @@
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
 import math
-import re
 import time
 from datetime import datetime, timezone
 
@@ -22,21 +21,11 @@ from fastapi import APIRouter
 from coastal.japan.areas import areas
 from coastal.japan.client import HTTP, TSU_DATA, TSU_LIST
 from coastal.japan.state import CACHE, DETAIL, LOCK
-from coastal.japan.codes import COND_KO, EAST_SEA, INIT_KO, KIND, WARN, ko
+from coastal.japan.codes import EAST_SEA, INIT_KO, KIND, WARN, ko
 from coastal.japan.values import epoch, items, kind_of, txt
+from coastal.japan.heights import _num, height_text
 
 router = APIRouter(prefix="/jp/quake")
-def height_text(h):
-    """예상·관측 높이 → 짧은 글 (표지에 쓴다): '10m超'→'10m+', '5'→'5m', '<0.2'→'<0.2m', '巨大'→'거대'"""
-    h = txt(h).strip()
-    if not h: return ""
-    if h in COND_KO: return COND_KO[h]
-    h = h.replace("ｍ", "m").replace("．", ".").replace("超", "+").replace("＜", "<").replace("＞", ">")
-    m = re.match(r"^([<>]?)\s*([\d.]+)\s*m?\s*(\+?)$", h)
-    if m: return f"{m.group(1)}{m.group(2)}m{m.group(3)}"
-    return h
-
-
 def detail(name):
     if name in DETAIL: return DETAIL[name]
     body = HTTP.get(TSU_DATA + name, timeout=15).json()
@@ -111,12 +100,6 @@ def tsunami_state():
         for key in ("obs", "offshore"): st[key].sort(key=lambda o: -(o.get("h") or 0))
         CACHE["state"] = (time.time(), st)
         return st
-
-
-def _num(h):
-    m = re.search(r"[\d.]+", h or "")
-    try: return float(m.group(0)) if m else None
-    except ValueError: return None
 
 
 def observed(d, eid):
