@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1101 — 2026-12-14
+
+### Changed
+
+- Moved the translation stop switch to `claude_translation.files`. Checked the stop flag in a temporary directory and the usage path.
+
 ## 0.1.1100 — 2026-12-14
 
 ### Changed

@@ -36,19 +36,9 @@ import time
 
 import requests
 import secret_vault
+from claude_translation.files import USAGE_FILE, stopped
 
 API_URL = "https://api.anthropic.com/v1/messages"
-DATA_DIR = os.getenv("TERMINAL_DATA_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-USAGE_FILE = os.path.join(DATA_DIR, "claude_usage.json")
-# 사용 중지 스위치 (2026-12-12 사용자 지시: 이 프로젝트의 Claude API 이용을 전부 중지 — 사용자가 다시 가동을 지시할 때까지).
-#   data/claude_off.json 이 있으면 Claude API 를 한 번도 부르지 않는다: _ask·_check_cap 에서 막고, market.py 는 번역 엔진 목록에서 뺀다.
-#   부를 때마다 파일이 있는지만 보므로 켜고 끄는 데 재시작이 필요 없다. 사용자가 다시 켜라고 지시하기 전에는 이 파일을 지우지 않는다.
-STOP_FILE = os.path.join(DATA_DIR, "claude_off.json")
-
-
-def stopped():
-    """Claude 사용 중지 스위치가 켜져 있는지 (data/claude_off.json 이 있으면 중지)"""
-    return os.path.exists(STOP_FILE)
 HAIKU, SONNET = "claude-haiku-5-5", "claude-sonnet-5-5"
 PRICE = {HAIKU: (0.10, 0.50), SONNET: (2.0, 10.0)}  # 100만 토큰당 달러 (입력, 출력) — Haiku 는 프롬프트 10만 토큰 이하 값
 # 어려운 문자 언어 (① — 시험에서 Haiku 가 약했던 히브리어 등 + 같은 갈래의 문자들)
