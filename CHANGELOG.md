@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.774 — 2026-12-13
+
+### Changed
+
+- Moved secondary aviation rows to `monitoring.aviation.rows`. Checked empty input and module-level state ownership.
+
 ## 0.1.773 — 2026-12-13
 
 ### Changed

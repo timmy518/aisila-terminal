@@ -1064,3 +1064,12 @@ class MonitoringAviationOverviewTests(unittest.TestCase):
             self.assertEqual((data["source"], data["ts"], data["limit"], data["every"]), ("OpenSky", 1, 12, 55))
             token.return_value = "dummy"
             self.assertEqual(o.live_world({})["limit"], 30)
+
+
+class MonitoringAviationRowsTests(unittest.TestCase):
+    def test_rows(self):
+        from monitoring.aviation import rows as r
+        from unittest.mock import patch
+        with patch.object(r, "sanctions", return_value={}):
+            self.assertEqual(r._ac_rows([]), [])
+        self.assertIsInstance(r.SANC_SEEN, dict)
