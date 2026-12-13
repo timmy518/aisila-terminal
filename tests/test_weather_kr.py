@@ -824,3 +824,16 @@ class WeatherKrTsunamiTimesTests(unittest.TestCase):
         self.assertEqual(m.tsu_when(at,at+1800),"04:15")
         for gap,expected in [(-601,False),(-600,True),(86400,True),(86401,False)]:
             self.assertEqual(m.tsu_current({"issued":at},at+gap),expected)
+
+
+class WeatherKrTsunamiBulletinsTests(unittest.TestCase):
+    def test_bulletins(self):
+        from weather_kr.tsunami import bulletins as m
+        sample="<info><tmIssue>202501011234</tmIssue><flagLocal>Y</flagLocal><eqkMag>5.2</eqkMag></info>"
+        other="<info><tmIssue>202501011237</tmIssue><msgKo>시험</msgKo></info>"
+        records,_=m.parse_tsunami("<root>"+sample+other+"</root>")
+        self.assertEqual(records[0]["msg"],"시험")
+        self.assertEqual(records[1]["mag"],5.2)
+        self.assertTrue(records[1]["local"])
+        self.assertEqual(m.parse_tsunami("<info>등록된 내용이 없습니다.</info>"),([],"등록된 내용이 없습니다."))
+        self.assertEqual(m.parse_tsunami(other.replace("시험","A & B"))[0][0]["msg"],"A & B")

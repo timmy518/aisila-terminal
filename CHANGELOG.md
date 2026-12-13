@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1269 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami bulletin XML parsing to `weather_kr.tsunami.bulletins`. Checked chronological order, empty bulletins and the malformed XML fallback.
+
 ## 0.1.1268 — 2026-12-14
 
 ### Changed

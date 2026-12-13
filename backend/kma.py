@@ -20,7 +20,6 @@ import json
 import re
 import threading
 import time
-import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter
@@ -30,7 +29,6 @@ from weather_kr.hooks import attach, conf
 from weather_kr.clock import KST, kst_now, ymd
 from weather_kr.usage import usage
 from weather_kr.transport import T01
-from weather_kr.values import f
 from weather_kr.tables import table
 from weather_kr.hub import hub_text
 from weather_kr.layers import layer
@@ -74,6 +72,7 @@ from weather_kr.tsunami.policy import (
 from weather_kr.tsunami.state import TSU, TSU_LOCK
 from weather_kr.tsunami.clean import tsu_clean, tsu_fail
 from weather_kr.tsunami.times import tsu_current, tsu_epoch, tsu_when
+from weather_kr.tsunami.bulletins import parse_tsunami
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -98,8 +97,6 @@ router.include_router(weather_kr_catalog_route)
 router.include_router(weather_kr_item_route)
 
 # ---------------------------------------------------------------- 6. 지진해일 특보·정보 (기상청 공식 발표)
-TSU_FIELDS = {"msgKo": "msg", "flagLocal": "local", "tmIssue": "issued", "eqkTm": "eq", "eqkMag": "mag", "eqkDepth": "depth", "eqkLoc": "loc", "eqkLat": "lat", "eqkLon": "lon",
-              "wrnHighLoc": "warn", "wrnLowLoc": "adv", "relHighLoc": "warn_off", "relLowLoc": "adv_off"}
 TSU_KO = {3: "지진해일경보", 2: "지진해일주의보", 1: "지진해일정보", 0: "지진해일특보 해제"}  # 단계 → 이름 (레이어 색·사건 목록 이름표가 이 이름을 쓴다)
 TSU_CAT = (("warn", 3, "경보"), ("adv", 2, "주의보"), ("warn_off", 0, "경보 해제"), ("adv_off", 0, "주의보 해제"))  # 지역 칸 → (단계, 표지 글)
 TSU_BOX = (117.0, 28.0, 139.5, 43.5)  # 대한민국 탭 지도가 갈 수 있는 범위(atlas.js REGIONS) — 진앙이 이 밖이면 자동 확대·알림 자리로 쓰지 않는다
@@ -116,30 +113,6 @@ TSU_ZONES = [
     (("충남북부",), 126.30, 36.80), (("충남남부",), 126.50, 36.25), (("전북북부",), 126.62, 35.95), (("전북남부",), 126.48, 35.55), (("인천", "경기"), 126.55, 37.38),
     (("강원",), 128.95, 37.78), (("경북",), 129.43, 36.40), (("경남",), 128.40, 34.86), (("전남",), 126.90, 34.55), (("전북",), 126.55, 35.75), (("충남",), 126.35, 36.55), (("제주",), 126.53, 33.38)]
 TSU_COLS = ["lon", "lat", "name", "b", "kind", "what", "area", "msg", "loc", "mag", "eq", "ts", "text", "state"]
-
-
-def parse_tsunami(text):
-    """지진해일정보 XML → (기록 목록 — 새 발표부터, 기록이 없을 때 응답이 한 말). 기록: msg·local·issued(초)·eq(초)·mag·depth·loc·lat·lon·warn·adv·warn_off·adv_off"""
-    body, infos = re.sub(r"^\s*<\?xml[^>]*\?>", "", str(text or "")).strip(), []
-    try:
-        for node in ET.fromstring(body).iter("info"):
-            kids = {c.tag: c.text or "" for c in node}
-            infos.append(kids or (node.text or ""))
-    except ET.ParseError:  # 꼴이 깨진 응답(이스케이프 안 된 & 같은 것)이면 칸 이름으로 뽑는다
-        for inner in re.findall(r"<info\b[^>]*>(.*?)</info>", body, re.S):
-            kids = {m.group(1): m.group(2) for m in re.finditer(r"<([A-Za-z]\w*)\b[^>]*>(.*?)</\1>", inner, re.S)}
-            infos.append(kids or inner)
-    recs, said = [], ""
-    for x in infos:
-        if not isinstance(x, dict):
-            said = said or tsu_clean(x)[:140]
-            continue
-        r = {name: tsu_clean(x.get(tag)) for tag, name in TSU_FIELDS.items()}
-        r.update(issued=tsu_epoch(r["issued"]), eq=tsu_epoch(r["eq"]), local=r["local"].upper() == "Y", mag=f(r["mag"]), depth=f(r["depth"]), lat=f(r["lat"], -91), lon=f(r["lon"], -181))
-        if r["issued"] or r["msg"]: recs.append(r)
-    recs.sort(key=lambda x: -x["issued"])
-    if not recs and not said: said = "읽은 자료가 없습니다: " + " ".join(body.split())[:140]
-    return recs, said
 
 
 def tsu_level(r):
