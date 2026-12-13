@@ -23,7 +23,7 @@ import sys, threading, time
 from fastapi import APIRouter
 
 import toss
-from kmap.values import INDEXES, _num
+from kmap.values import INDEXES
 from kmap.clock import _kr_open, _ms_day, _today
 from kmap.sector_source import SECT
 from kmap.sector_cache import ensure_sectors
@@ -32,10 +32,10 @@ from kmap.selection import _basis, pick
 from kmap.naver import naver_quotes
 from kmap.history import yahoo_daily
 from kmap.quote_cache import HIST, QUOTES, _cached, _fresh_if_changed
-from kmap.state import LIVE, LIVE_LOCK, REST_BATCH, REST_EVERY, THREADS, TICKS, TICK_COND, TICK_GATHER, TICK_MAX, TOSS_LAST
+from kmap.state import LIVE, LIVE_LOCK, REST_EVERY, THREADS, TICKS, TICK_COND, TICK_GATHER, TICK_MAX, TOSS_LAST
 from kmap.viewers import _receiving, _viewing, live_syms
 from kmap.ticks import push
-from kmap.poll_list import _rest_want
+from kmap.poll_quotes import _rest_once
 
 router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 업종 (토스 섹터, 하루 한 번)
@@ -44,28 +44,6 @@ router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 가격 (네이버 실시간) · 일봉 (Yahoo)
 
 # ---------------------------------------------------------------- 실시간 (11-06)
-def _rest_once():
-    """현재가 한 바퀴: 오늘 체결이고 가격이나 체결 시각이 달라진 것만 지도 전용 줄에 넣는다(push) — 넣은 줄 [(Yahoo 꼴, 가격, 시각 ms, 수량 0, 't')] 을 돌려준다.
-    오늘 체결이 아직 없는 종목(어제 값)은 보내지 않는다. 묶음(200종목)마다 받는 대로 넣고 그 묶음의 기록(LIVE['last'])만 고친다
-    — 뒤 묶음이 실패해도 앞 묶음 값은 이미 넣었고, 실패한 묶음은 다음 바퀴에 다시 본다 (검토 지적 두 번)"""
-    want, out, today = _rest_want(), [], _today()
-    codes = list(want)
-    LIVE["rest_syms"] = len(codes)
-    for i in range(0, len(codes), REST_BATCH):
-        rows, seen = [], {}
-        for p in toss.get("/api/v1/prices", {"symbols": ",".join(codes[i:i + REST_BATCH])}) or []:
-            if not isinstance(p, dict): continue
-            code, price, ms = str(p.get("symbol") or ""), _num(p.get("lastPrice")), toss.iso_ms(p.get("timestamp"))
-            if code not in want or not price > 0 or not ms or _ms_day(ms) != today or LIVE["last"].get(code) == (price, ms): continue
-            seen[code] = (price, ms)
-            rows.append((want[code], price, ms, 0, "t"))
-        push(rows)
-        LIVE["last"].update(seen)
-        out += rows
-    if len(LIVE["last"]) > 2000: LIVE["last"].clear()
-    return out
-
-
 def _rest_loop():
     """한국 지도를 보는 동안 REST_EVERY 초마다 _rest_once → push. 지도 전용 줄을 받는 화면이 없으면 부르지 않고 기다린다.
     보는 지도가 VIEW_TTL 초 동안 없거나 장이 닫히면 멈춘다. 실패하면 6·12·24·48·60초 쉬었다가 다시 (토스 쪽 429·연결 실패는 toss.get 이 먼저 다룬다)"""

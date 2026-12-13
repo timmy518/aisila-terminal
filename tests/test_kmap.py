@@ -221,3 +221,19 @@ class KmapPollListTests(unittest.TestCase):
              patch.object(p.toss, "kr_live_codes", side_effect=[{"000001"}, RuntimeError()]):
             self.assertEqual(p._rest_want(), {"000002":"000002.KS"})
             self.assertEqual(len(p._rest_want()), 2)
+
+
+class KmapPollQuotesTests(unittest.TestCase):
+    def test_poll_quotes(self):
+        from kmap import poll_quotes as p
+        from unittest.mock import patch
+        row = {"symbol": "A", "lastPrice": 1, "timestamp": "2026-01-05T10:00:00+09:00"}
+        response = [row, dict(row, timestamp="2025-12-01T10:00:00+09:00")]
+        with patch.object(p, "_rest_want", return_value={"A":"A.KS","B":"B.KS"}), patch.dict(p.LIVE, last={}), \
+             patch.object(p, "_today", return_value="2026-01-05"), patch.object(p, "REST_BATCH", 1), patch.object(p, "push") as push, \
+             patch.object(p.toss, "get", side_effect=[response, RuntimeError(), response, []]):
+            with self.assertRaises(RuntimeError):
+                p._rest_once()
+            self.assertEqual(len(push.call_args.args[0]), 1)
+            self.assertEqual(p.LIVE["last"]["A"][0], 1)
+            self.assertEqual(p._rest_once(), [])

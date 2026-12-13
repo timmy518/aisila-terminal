@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1013 — 2026-12-13
+
+### Changed
+
+- Moved a domestic quote polling pass to `kmap.poll_quotes`. Checked partial batches, stale data filtering and deduplication.
+
 ## 0.1.1012 — 2026-12-13
 
 ### Changed
