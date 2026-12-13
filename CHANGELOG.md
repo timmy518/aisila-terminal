@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.695 — 2026-12-13
+
+### Changed
+
+- Moved the regional panel catalog to `regional.catalog`. Checked identifiers, panel order and public omissions across six regions.
+
 ## 0.1.694 — 2026-12-13
 
 ### Changed

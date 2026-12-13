@@ -857,3 +857,20 @@ class RegionalAuctionsTests(unittest.TestCase):
             self.assertEqual(rows[0]["value"], "$5B")
             self.assertIn("2년", rows[0]["name"])
             self.assertEqual((rows[1]["value"], rows[1]["cls"]), ("4.200%", "up"))
+
+
+class RegionalCatalogTests(unittest.TestCase):
+    def test_catalog(self):
+        from regional.catalog import REGIONS
+        import main
+        self.assertEqual(list(REGIONS), ["us", "kr", "jp", "cn", "eu", "crypto"])
+        def ids(region):
+            return [panel[0] for panel in REGIONS[region]["panels"]]
+        for name in REGIONS:
+            self.assertEqual(len(ids(name)), len(set(ids(name))))
+            self.assertTrue(all(callable(p[-1]) for p in REGIONS[name]["panels"]))
+        self.assertEqual(ids("us"), ["auctions", "week"])
+        live = len(main.app.routes) == 86
+        self.assertEqual("etf" in ids("crypto"), live)
+        self.assertEqual("curve" in ids("cn"), live)
+        self.assertEqual("cards" in ids("cn"), live)
