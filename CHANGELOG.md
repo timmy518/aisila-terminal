@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.844 — 2026-12-13
+
+### Changed
+
+- Extract cash-flow asset breakdowns. Shared row construction for domestic and foreign assets. Checked currencies, percentage labels and empty lists.
+
 ## 0.1.843 — 2026-12-13
 
 ### Changed

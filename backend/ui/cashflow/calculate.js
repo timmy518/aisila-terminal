@@ -10,32 +10,10 @@
             document.getElementById('result-section').style.display = 'grid';
             
             const totalKrw = showCashBalance(data);
-            const foreignDiv = document.getElementById('breakdown-foreign');
-            foreignDiv.innerHTML = '';
-            if (data.asset_summary.foreign_breakdown && data.asset_summary.foreign_breakdown.length > 0) {
-                foreignDiv.style.display = 'block';
-                data.asset_summary.foreign_breakdown.forEach(item => {
-                    const itemPct = totalKrw > 0 ? ((item.value_krw / totalKrw) * 100).toFixed(1) : "0.0";
-                    const row = document.createElement('div');
-                    row.style.display = 'flex'; row.style.justifyContent = 'space-between'; row.style.marginTop = '5px';
-                    row.innerHTML = `<span style="color:#888;">${item.name}</span><span style="color:var(--text-accent); font-weight:bold;">${formatUSD(item.value_usd)} · ${itemPct}%</span>`;
-                    foreignDiv.appendChild(row);
-                });
-            } else { foreignDiv.style.display = 'none'; }
-
-            const domesticDiv = document.getElementById('breakdown-domestic');
-            domesticDiv.innerHTML = '';
-            if (data.asset_summary.domestic_breakdown && data.asset_summary.domestic_breakdown.length > 0) {
-                domesticDiv.style.display = 'block';
-                data.asset_summary.domestic_breakdown.forEach(item => {
-                    const itemPct = totalKrw > 0 ? ((item.value_krw / totalKrw) * 100).toFixed(1) : "0.0";
-                    const row = document.createElement('div');
-                    row.style.display = 'flex'; row.style.justifyContent = 'space-between'; row.style.marginTop = '5px';
-                    row.innerHTML = `<span style="color:#888;">${item.name}</span><span style="color:var(--text-blue); font-weight:bold;">${formatKRW(item.value_krw)}원 · ${itemPct}%</span>`;
-                    domesticDiv.appendChild(row);
-                });
-            } else { domesticDiv.style.display = 'none'; }
-
+            showCashBreakdown('breakdown-foreign', data.asset_summary.foreign_breakdown, totalKrw,
+                item => formatUSD(item.value_usd), 'var(--text-accent)');
+            showCashBreakdown('breakdown-domestic', data.asset_summary.domestic_breakdown, totalKrw,
+                item => formatKRW(item.value_krw) + '원', 'var(--text-blue)');
             const taxData = data.tax_tracking;
             const finIncome = taxData.financial_income_pre_tax;
             const qualIncome = taxData.health_qual_income; 

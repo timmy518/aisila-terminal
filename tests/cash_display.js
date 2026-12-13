@@ -70,6 +70,9 @@ module.exports = async function cashDisplay(parts) {
     assert.equal(fields['status-comp-tax'].className, 'status-panel ok');
     assert.equal(fields['status-qual-text'].className, 'meta-info alert');
     assert.equal(fields['breakdown-foreign'].children.length, 1);
+    const [assetLabel, valueLabel] = fields['breakdown-foreign'].children[0].children;
+    assert.equal(assetLabel.textContent, 'Sample');
+    assert.equal(valueLabel.textContent, '$4.00 · 40.0%');
     assert.equal(fields['tax-info-container'].children.length, 1);
     input.asset_summary.foreign_breakdown = [];
     input.asset_summary.total_krw = 0;
