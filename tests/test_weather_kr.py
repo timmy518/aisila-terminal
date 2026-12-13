@@ -679,3 +679,11 @@ class WeatherKrUsageRouteTests(unittest.TestCase):
         with patch.object(m,"usage",return_value={"calls":4}) as used:
             self.assertEqual(m.get_usage(),{"calls":4})
             used.assert_called_once()
+
+
+class WeatherKrCatalogRouteTests(unittest.TestCase):
+    def test_catalog_route(self):
+        from weather_kr import catalog_route as m
+        from unittest.mock import patch
+        with patch.object(m,"catalog",return_value={"list":[1],"items":{"a":2}}),patch.object(m,"usage",return_value={"calls":3}):
+            self.assertEqual(m.get_catalog(),{"usage":{"calls":3},"items":[1]})

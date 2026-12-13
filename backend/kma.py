@@ -12,6 +12,7 @@
                  · 한국 탭 쓰나미 알림 띠(/kma/tsunami) · 지진 알림(quake_alerts) · 조위계 쓰나미 근거(tsunami_gate — 공식 발표가 먼저). 자료·주기의 까닭은 그 칸 머리말.
 
 atlas.py가 끝에서 attach()로 설정 읽기·붙잡기 함수를 넘겨주고 LIVE와 router를 가져간다. 응답 꼴은 2026-10-12에 실제 응답을 받아 확인했다."""
+from weather_kr.catalog_route import router as weather_kr_catalog_route
 from weather_kr.usage_route import router as weather_kr_usage_route
 import html
 import json
@@ -88,11 +89,7 @@ LAB_MEM, LAB_LOCK = {}, threading.Lock()  # 방금 받은 응답을 2분 동안 
 
 router.include_router(weather_kr_usage_route)
 
-@router.get("/catalog")
-def get_catalog():
-    """자료실의 API 목록 (한 줄: 번호, 분류, 하위 분류, 묶음, 이름, 응답 종류, 주소 끝). 사용량도 같이"""
-    return {"items": catalog()["list"], "usage": usage()}
-
+router.include_router(weather_kr_catalog_route)
 
 @router.get("/item/{item_id}")
 def get_item(item_id: str):

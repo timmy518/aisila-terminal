@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1257 — 2026-12-14
+
+### Changed
+
+- Moved the KMA catalog endpoint to `weather_kr.catalog_route`. Verified inclusion of the public list and usage without internal catalog state.
+
 ## 0.1.1256 — 2026-12-14
 
 ### Changed
