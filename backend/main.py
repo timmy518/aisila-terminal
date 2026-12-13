@@ -1,4 +1,4 @@
-from cashflow.simulator import simulate
+from cashflow.routes import router as cashflow_routes
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -8,10 +8,6 @@ import pandas as pd
 import os
 from version import __version__
 from worker_lifecycle import WorkerGroup
-from cashflow.models import PortfolioRequest
-from cashflow.exchange import get_usd_krw_rate
-from cashflow.us import get_stock_data_us
-from cashflow.kr import get_stock_data_kr
 
 workers = WorkerGroup()
 app = FastAPI(title="Portfolio Cashflow Terminal API", version=__version__, lifespan=workers.lifespan)
@@ -51,9 +47,7 @@ async def get_index_page():
 
 # 네비 전용 화면 (2026-10-18, 사용자: "네비기능만 저사이트에서 별도 분리가 필요해"): 관제 지도의 길 찾기·안내만 띄운다. 앱(AISiLa 내비)의 '네비' 모드가 연다.
 
-@app.post("/api/simulate")
-async def simulate_cashflow(portfolio: PortfolioRequest):
-    return simulate(portfolio, get_usd_krw_rate(), get_stock_data_us, get_stock_data_kr)
+app.include_router(cashflow_routes)
 
 if __name__ == "__main__":
     import uvicorn

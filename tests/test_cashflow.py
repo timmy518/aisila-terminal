@@ -238,3 +238,21 @@ class CashflowKrTests(unittest.TestCase):
             self.assertEqual(kr.get_stock_data_kr("000001.KQ"), (400, 10) if len(main.app.routes) == 86 else (200, 5))
             self.assertEqual(chart.call_args_list, [call("000001.KS"), call("000001.KQ")])
             self.assertEqual(factory.return_value.get.call_count, int(len(main.app.routes) == 86))
+
+
+class CashflowRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from cashflow import routes as r
+        from fastapi.testclient import TestClient
+        from unittest.mock import patch
+        import auth
+        import main
+        client = TestClient(main.app)
+        self.addCleanup(client.close)
+        client.headers["X-Api-Token"] = auth._api_token()
+        with patch.object(r, "get_usd_krw_rate", return_value=1250), patch.object(r, "get_stock_data_us", return_value=(100, 4)):
+            payload = {"manual_assets": [], "stocks": [{"market": "US", "shares": 2, "ticker": "TEST"}]}
+            result = client.post("/api/simulate", json=payload)
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.json()["asset_summary"]["total_krw"], 250000)
+            self.assertEqual(result.json()["monthly_cashflow"]["3"], 2500)

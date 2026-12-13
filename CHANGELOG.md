@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.237 — 2026-12-13
+
+### Changed
+
+- Moved the cashflow endpoint to `cashflow.routes`. Checked the authenticated response, currency totals and payouts with simulated prices.
+
 ## 0.1.236 — 2026-12-13
 
 ### Changed
