@@ -322,3 +322,13 @@ class WeatherKrObservationsCloudsTests(unittest.TestCase):
         row,=result["rows"]
         self.assertEqual(row[2:7],["sample",7,200,800,None])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsRoadTests(unittest.TestCase):
+    def test_road(self):
+        from weather_kr.observations import road as m
+        line="202501011200,12,관측소,노선,1,36,126,1,2,-1.5,5000,72,0,0,-3,180,6"
+        result=m.parse_road(line+"\n"+line.replace("202501011200","0"))
+        row,=result["rows"]
+        self.assertEqual(row[:8],[126,36,"관측소","노선",2,-1.5,-3,5])
+        self.assertEqual(len(row),len(result["cols"]))

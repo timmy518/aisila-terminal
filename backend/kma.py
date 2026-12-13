@@ -41,6 +41,7 @@ from weather_kr.observations.aws import AWS_COLS, parse_aws
 from weather_kr.observations.asos import ASOS_COLS, parse_asos
 from weather_kr.observations.visibility import VIS_COLS, parse_vis
 from weather_kr.observations.clouds import CLOUD_COLS, parse_cloud
+from weather_kr.observations.road import ROAD_COLS, parse_road
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -110,19 +111,6 @@ def parse_gts_buoy(text, box=EAST_ASIA):
         last[t[1]] = (t[0], [lon, lat, "부이 " + t[1], temp(t[17]), temp(t[9]), f(t[8]), wd, turn(wd), f(t[12]), wh or None, epoch(t[0], timezone.utc), t[1]])
     rows = [v[1] for v in last.values()]
     return table(GBUOY_COLS, rows, note=odd(text, rows))
-
-
-ROAD_COLS = ["lon", "lat", "name", "road", "sfs", "tr", "ta", "vs", "hm", "rn", "sd", "ws", "wd", "ts", "stn"]
-def parse_road(text):
-    """도로기상관측(매분, 전 지점): TM,STN_ID,STN_KO,ROAD_NM,STN_SP,LAT,LON,HT,SFS,TR1,VS,HM,RN_DAY,SD,TA,WD1,WS1,… 그 시각의 자료가 없는 지점(TM=0)은 뺀다"""
-    rows = []
-    for c in by_comma(text):
-        if len(c) < 17 or len(c[0]) < 12: continue
-        lat, lon = f(c[5], -91), f(c[6], -181)
-        if lon is None or lat is None: continue
-        vs = f(c[10])
-        rows.append([lon, lat, c[2], c[3], f(c[8]), temp(c[9]), temp(c[14]), None if vs is None else round(vs / 1000, 1), f(c[11]), f(c[12]), f(c[13]), f(c[16]), f(c[15]), epoch(c[0]), c[1]])
-    return table(ROAD_COLS, rows, note=odd(text, rows))
 
 
 LGT_COLS = ["lon", "lat", "name", "ka", "amp", "kind", "ts"]

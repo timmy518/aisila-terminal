@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1225 — 2026-12-14
+
+### Changed
+
+- Moved KMA road weather parsing to `weather_kr.observations.road`. Checked omission of undated records, surface temperature and visibility units.
+
 ## 0.1.1224 — 2026-12-14
 
 ### Changed
