@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.315 — 2026-12-13
+
+### Changed
+
+- Moved earnings calendar rendering to ui/terminal/calendar/earnings.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.314 — 2026-12-13
 
 ### Changed
