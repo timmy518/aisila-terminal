@@ -18,3 +18,19 @@ class TerminalAppMarketTests(unittest.TestCase):
             register_market(app, workers)
             app.include_router.assert_not_called()
             notice.assert_called_once()
+
+
+class TerminalAppLabTests(unittest.TestCase):
+    def test_lab(self):
+        from terminal_app.lab import register_lab
+        from unittest.mock import Mock, patch
+        import sys
+        import lab
+        app = Mock()
+        register_lab(app)
+        app.include_router.assert_called_once_with(lab.router, prefix="/api/mkt")
+        app.reset_mock()
+        with patch.dict(sys.modules, {"lab": None}), patch("builtins.print") as notice:
+            register_lab(app)
+            app.include_router.assert_not_called()
+            notice.assert_called_once()
