@@ -15,28 +15,13 @@
 빈 분: 6분 안쪽 빈칸은 앞뒤를 선으로 이어 채운다. 마지막 106분 안에 더 긴 빈칸이 있으면 그 회는 어긋남을 재지 않는다. 마지막 값이 30분 넘게 묵었으면 '늦음'(세지 않는다).
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다). 5분마다 39곳 = 하루 약 11,000건 + 기준 다시 재기 하루 39건."""
 from coastal.candidates import candidates
-import threading
-import time
 
 
 from coastal.description import how as describe
 from coastal.paths import SETTINGS_FILE
 from coastal.policy import FACTOR, RUN_MIN
-from coastal.ioc.rules import EVERY_S
-from coastal.ioc.state import LOCK, STATE
-from coastal.ioc.provider import key
 from coastal.ioc.residuals import residual
-from coastal.ioc.refresh import refresh
-
-def state():
-    """지금 상태 (5분 보관). 오래됐으면 뒤에서 새로 받기 시작하고, 받아 둔 것을 바로 돌려준다"""
-    with LOCK:
-        if not key(): return {"at": 0, "rows": [], "error": "", "busy": False, "need": True}
-        if time.time() - STATE["at"] > EVERY_S and not STATE["busy"]:
-            STATE["busy"] = True
-            threading.Thread(target=refresh, daemon=True, name="ioc_tide").start()
-        return {"at": int(STATE["at"]), "rows": list(STATE["rows"].values()), "error": STATE["error"], "busy": STATE["busy"]}
-
+from coastal.ioc.snapshot import state
 
 def suspect(official=False):
     """쓰나미 의심인 관측소 목록 (기준을 3분 넘게 넘는 곳). 2곳 이상, 공식 쓰나미 정보가 있으면 1곳 이상일 때만 돌려준다"""

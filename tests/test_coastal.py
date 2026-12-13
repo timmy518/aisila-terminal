@@ -620,3 +620,17 @@ class CoastalIocRefreshTests(unittest.TestCase):
                 m.refresh()
             self.assertEqual(state["error"],"")
             self.assertEqual(state["rows"],{"sample":{"error":""}})
+
+
+class CoastalIocSnapshotTests(unittest.TestCase):
+    def test_snapshot(self):
+        from coastal.ioc import snapshot as m
+        from unittest.mock import patch
+        state={"busy":False,"at":0,"rows":{"a":{"name":"sample"}},"error":""}
+        with patch.object(m,"STATE",state),patch.object(m,"key",side_effect=["",True,True]), \
+             patch.object(m.threading,"Thread") as worker,patch.object(m.time,"time",return_value=10000):
+            self.assertTrue(m.state()["need"])
+            worker.assert_not_called()
+            self.assertEqual(m.state()["rows"],[{"name":"sample"}])
+            self.assertTrue(m.state()["busy"])
+            worker.return_value.start.assert_called_once()

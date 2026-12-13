@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1367 — 2026-12-14
+
+### Changed
+
+- Moved IOC refresh scheduling to `coastal.ioc.snapshot`. Verified absent configuration, stale snapshots and refresh deduplication.
+
 ## 0.1.1366 — 2026-12-14
 
 ### Changed
