@@ -1,15 +1,11 @@
 """디지털 자산 심리 세부 지표."""
+from regional.crypto.stablecoins import stable
 from regional.crypto.implied import implied
 from regional.crypto.funding_score import funding
 from regional.crypto.concentration import crowding
-from regional.crypto.prices import year
 from regional.crypto.prices import momentum, volatility, volume
-from datetime import datetime, timezone
 
 from regional.crypto.daily import binance_daily
-from regional.crypto.percentile import rank
-from regional.http import get
-from regional.memo import memo
 
 FG_BANDS = [(25, "extreme fear"), (45, "fear"), (55, "neutral"), (75, "greed"), (101, "extreme greed")]  # CNN 지수와 같은 구간
 
@@ -43,11 +39,6 @@ def crypto_sentiment():
 
     add("옵션 내재변동성", "데리비트 DVOL(옵션 가격에 담긴 예상 변동성). 지난 1년과 견줘 높을수록 공포", implied)
 
-    def stable():
-        pts = memo("llama_stables", 3600, lambda: [(datetime.fromtimestamp(int(x["date"]), timezone.utc).strftime("%Y%m%d"), float(x["totalCirculatingUSD"]["peggedUSD"])) for x in get("https://stablecoins.llama.fi/stablecoincharts/all", timeout=20).json()][-400:])
-        v = [x for _, x in pts]
-        g = [v[i] / v[i - 30] - 1 for i in range(30, len(v))]
-        return rank(g[-1], year(g))
     add("스테이블코인 유입", "스테이블코인 총량의 30일 증가율. 지난 1년과 견줘 빠르게 늘수록 시장으로 돈이 들어오는 것이라 탐욕", stable)
     if not parts: raise RuntimeError("세부 항목을 계산하지 못함")
     return parts

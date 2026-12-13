@@ -691,3 +691,14 @@ class RegionalCryptoImpliedTests(unittest.TestCase):
         with patch.object(i, "get") as query:
             query.return_value.json.return_value = {"result": {"data": [[0, 0, 0, 0, v] for v in range(40)]}}
             self.assertEqual(i.implied(), 0)
+
+
+class RegionalCryptoStablecoinsTests(unittest.TestCase):
+    def test_stablecoins(self):
+        from regional.crypto import stablecoins as s
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        import time
+        with patch.dict(MEMO, {"llama_stables": (time.time(), [(n, 1) for n in range(60)])}, clear=True), patch.object(s, "get") as query:
+            self.assertEqual(s.stable(), 100)
+            query.assert_not_called()

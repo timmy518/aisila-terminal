@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.683 — 2026-12-13
+
+### Changed
+
+- Moved stablecoin sentiment to regional.crypto.stablecoins. Checked reuse of circulating supply for 30-day changes.
+
 ## 0.1.682 — 2026-12-13
 
 ### Changed
