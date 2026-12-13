@@ -20,3 +20,13 @@ class RelayFramesTests(unittest.TestCase):
             self.assertIsNone(parse(packed[:-1]))
             self.assertEqual(parse(packed + b"x"), (128, 1, item, len(packed)))
         self.assertEqual(parse(bytes([130, 1, 65])), (128, 2, b"A", 3))
+
+
+class RelayStateTests(unittest.TestCase):
+    def test_state(self):
+        from relay import state as s
+        import yahoo_relay as relay
+        self.assertIs(s.LOCK, relay.LOCK)
+        self.assertIs(s.WANTED, relay.WANTED)
+        self.assertIn("seq", s.STATE)
+        self.assertIn("exch", s.GOOGLE)

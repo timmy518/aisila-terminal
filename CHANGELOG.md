@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.985 — 2026-12-13
+
+### Changed
+
+- Moved the quote relay state to `relay.state`. Checked shared identity of the symbol registry and connection state.
+
 ## 0.1.984 — 2026-12-13
 
 ### Changed

@@ -30,18 +30,12 @@ import time
 from fastapi import APIRouter, HTTPException, Query
 from relay.protobuf import decode
 from relay.frames import frame, parse
+from relay.state import EXTRA, GOOGLE, LAST, LOCK, NEWS, STATE, WANTED
 
 router = APIRouter(prefix="/api/mkt")
 HOST, PATH = "streamer.finance.yahoo.com", "/?version=2"
 PER_CONN, IDLE, MAX_SYMS = 100, 60, 900  # 한 연결의 종목 수 · 안 부르면 닫는 초 · 모두 합한 종목 수 상한
 RE_SYM = re.compile(r"^[A-Z0-9^=.\-]{1,15}$")
-LOCK = threading.Lock()
-NEWS = threading.Condition()  # 새 값이 들어오면 기다리는 요청을 깨운다
-LAST = {}  # 종목 -> [seq, 가격, 장 구분(없으면 None), 시각 ms]
-STATE = {"seq": 0, "conns": [], "msgs": 0, "errors": 0, "error": "", "started": 0, "open_at": 0.0}  # started: 살아 있는 연결이 없다가 새로 붙기 시작한 때(want) · open_at: Yahoo 연결이 마지막으로 열려 있던 때
-WANTED = {}  # 종목 -> 마지막으로 화면이 부른 때 (구글 예비 경로가 물을 종목)
-GOOGLE = {"thread": None, "polls": 0, "rows": 0, "error": "", "exch": None}
-EXTRA = {}  # 다른 출처 -> [마지막으로 넣은 때, 넣은 수] (토스 데이마켓 — toss.py)
 # 게시용에서 웹 자동 수집 중지
 # GOOGLE_URL = "https://www.google.com/finance/_/GoogleFinanceUi/data/batchexecute?rpcids=xh8wxf&hl=en"
 GOOGLE_EVERY, GOOGLE_AFTER, GOOGLE_PAIRS = 5, 20, 300  # 초 간격 · Yahoo가 이만큼(초) 못 붙으면 켠다 · 한 번에 보내는 짝 수
