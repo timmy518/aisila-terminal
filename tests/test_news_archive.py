@@ -543,3 +543,27 @@ class NewsArchiveRecoveryTests(unittest.TestCase):
                 r.failed_item(it,"other",IOError("429"))
                 self.assertEqual(r.HOST_REST["other"],100+delay)
             self.assertEqual(r.STATE["failed"],3)
+
+
+class NewsArchiveDestinationTests(unittest.TestCase):
+    def test_destination(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "destination.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.destination import destination
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as root:
+            item=dict(src="sample",title="headline",ts=0,id="123456789")
+            name,path=destination(root,item)
+            Path(path).touch()
+            other,target=destination(root,item)
+            self.assertEqual(other,name+" (123456)")
+            self.assertNotEqual(path,target)

@@ -24,6 +24,7 @@ def start(get_items, settings):
 # 안전 장치: 백업 폴더에 '_백업 안내.txt'가 있어야만 쓴다 (엉뚱한 폴더가 이어졌을 때 거기에 쌓지 않으려고).
 # 받는 속도: 기사마다 한 번, 같은 서버는 3초에 한 번 이하 (한 서버를 같이 쓰는 사이트들은 한데 묶어 센다). 막는 사이트는 30분 쉬고(계속 막으면 두 배씩, 길어도 12시간) 그 기사는 목록에만 남긴다 (우회하지 않는다).
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
+# from news_archive.destination import destination
 # from news_archive.recovery import failed_item
 # from news_archive.raw import stage_raw
 # from news_archive import pictures
@@ -33,7 +34,6 @@ def start(get_items, settings):
 # from urllib.parse import urlparse
 
 # from news_archive.clock import KST, clock_of, day_of, folder_of
-# from news_archive.filenames import file_name
 # from news_archive.state import HOST_BLOCKS, HOST_FAILS, HOST_NEXT, HOST_REST, STATE
 # from news_archive.hosts import server_of
 # from news_archive.download import fetch
@@ -60,9 +60,7 @@ def start(get_items, settings):
 #             HOST_FAILS.pop(host, None); HOST_BLOCKS.pop(host, None)
 #             if "html" not in kind and b"<html" not in raw[:2000].lower(): raise IOError("HTML이 아님")
 #             page, n_lines, how = make_page(item, raw, final, photo_px)
-#             name = file_name(item)
-#             path = os.path.join(folder, name + ".html")
-#             if os.path.exists(path): name += " (" + str(item["id"])[:6] + ")"; path = os.path.join(folder, name + ".html")  # 같은 날 같은 언론사의 같은 제목
+#             name, path = destination(folder, item)
 #             with open(path, "wb") as f: f.write(page)
 #             size = len(page)
 #             STATE["out_mb"] += size / 1e6

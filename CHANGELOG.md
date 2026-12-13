@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1147 — 2026-12-14
+
+### Changed
+
+- Moved archive file collision handling to news_archive.destination. Tested the suffix added to repeated headlines. Checked that the published implementation stays disabled.
+
 ## 0.1.1146 — 2026-12-14
 
 ### Changed
