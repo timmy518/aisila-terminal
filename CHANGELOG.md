@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1421 — 2026-12-14
+
+### Changed
+
+- Moved observed event lifecycle to `seismic.monitor.detection`. Checked activation, inactivity after five seconds and eventual expiry.
+
 ## 0.1.1420 — 2026-12-14
 
 ### Changed

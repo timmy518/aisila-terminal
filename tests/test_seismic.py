@@ -318,3 +318,20 @@ class SeismicMonitorEventTests(unittest.TestCase):
         three=update_event(b,parse(b),two,[2,3,4],[1,1,1,1,5],lst)
         self.assertEqual(three["id"],b)
         self.assertEqual(three["first"],[145,39])
+
+
+class SeismicMonitorDetectionTests(unittest.TestCase):
+    def test_detection(self):
+        if not _monitor_code(self, "detection"):
+            return
+        from seismic.monitor import detection as m
+        from unittest.mock import patch
+        lst=[[None]*4+[35,138]]*3
+        with patch.dict(m.PTS,list=lst,near=[[1,2],[0,2],[0,1]]),patch.dict(m.EVENT,cur=None),patch.object(m,"HIST",[(n,[0,0,0]) for n in range(6)]):
+            event,rising=m.detect("20250101000000",[2,1,3])
+            self.assertEqual(rising,[0,1,2])
+            self.assertTrue(event["active"])
+            self.assertEqual(event["top"][0],[2,3])
+            self.assertFalse(m.detect("20250101000006",[0,0,0])[0]["active"])
+            self.assertEqual(m.detect("20250101000301",[0,0,0]),(None,[]))
+            self.assertIsNone(m.EVENT["cur"])

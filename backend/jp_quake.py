@@ -7,9 +7,6 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
-# from seismic.monitor.event import update_event
-# from seismic.monitor.clusters import largest_cluster
-# from seismic.monitor.rising import rising_stations
 # import math
 # import re
 # import time
@@ -25,34 +22,17 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.clock import CLOCK, now_t
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.pictures import IMG, picture
-# from seismic.monitor.thresholds import EVENT_HOLD, SHOW_FROM
+# from seismic.monitor.thresholds import SHOW_FROM
 # from seismic.monitor.stations import PTS, points
 # from seismic.monitor.pixels import read_image
 # from seismic.monitor.history import EVENT, HIST, SHAKE
+# from seismic.monitor.detection import detect
 
 # router = APIRouter(prefix="/jp/quake")
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
 # RE_T = re.compile(r"^\d{14}$")
 
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
-# def detect(t, vals):
-#     """흔들리는 관측점과 흔들림 감지 (머리말의 규칙). → (흔들림 | None, 흔들리는 관측점 번호들)"""
-#     lst, near = PTS["list"], PTS["near"]
-#     active = rising_stations(HIST, vals)
-#     best = largest_cluster(active, near, vals)
-#     now, cur = parse(t), EVENT["cur"]
-#     if best:
-#         cur = EVENT["cur"] = update_event(t, now, cur, best, vals, lst)
-#     if cur:
-#         quiet = (now - parse(cur["last"])).total_seconds()
-#         if quiet > EVENT_HOLD * 3:
-#             EVENT["cur"] = cur = None
-#         else:
-#             cur["active"] = quiet <= 5
-#             if not best: cur["top"], cur["now"] = [], None
-#     return (dict(cur) if cur else None), active
-
-
 # def shake_at(t):
 #     """그 초의 실시간 진도 요약 (그림이 아직 없으면 None). 같은 초는 한 번만 셈한다"""
 #     with SLOCK:
