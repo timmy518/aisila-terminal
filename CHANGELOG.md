@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.13 — 2026-12-13
+
+### Changed
+
+- Moved market result caching to `markets.cache`. Verified cache hits and stale results after loader failures.
+
 ## 0.1.12 — 2026-12-13
 
 ### Changed

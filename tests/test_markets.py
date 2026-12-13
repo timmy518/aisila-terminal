@@ -21,3 +21,17 @@ class MarketsSettingsTests(unittest.TestCase):
                 self.assertEqual(settings.settings(), settings.SETTINGS_TEMPLATE)
                 path.write_text("{}", encoding="utf-8")
                 self.assertEqual(settings.settings(), {})
+
+
+class MarketsCacheTests(unittest.TestCase):
+    def test_cache(self):
+        from unittest.mock import Mock
+        from markets.cache import Cache
+        load = Mock(side_effect=[42, ValueError("offline")])
+        cache = Cache("test", load, 60)
+        self.assertEqual([cache.get(), cache.get()], [42, 42])
+        load.assert_called_once_with()
+        cache.ts = 0
+        self.assertEqual(cache.get(), 42)
+        self.assertEqual(load.call_count, 2)
+        self.assertIsNotNone(cache.stale())
