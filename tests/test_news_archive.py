@@ -445,3 +445,21 @@ class NewsArchiveIndexTests(unittest.TestCase):
             rows=i.index_rows(folder)
             self.assertEqual([r["id"] for r in rows],["A","B"])
             self.assertTrue(all(r["제목"]=="제목, 한글" for r in rows))
+
+
+class NewsArchiveLinksTests(unittest.TestCase):
+    def test_links(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "links.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.links import real_link
+        self.assertEqual(real_link("sample"),"sample")
+        self.assertIsNone(real_link("news.google.com/invalid"))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1143 — 2026-12-14
+
+### Changed
+
+- Moved archive link parsing to `news_archive.links`. Checked direct references and incomplete relay links. Verified the published module remains inactive.
+
 ## 0.1.1142 — 2026-12-14
 
 ### Changed

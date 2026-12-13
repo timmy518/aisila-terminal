@@ -25,7 +25,6 @@ def start(get_items, settings):
 # 받는 속도: 기사마다 한 번, 같은 서버는 3초에 한 번 이하 (한 서버를 같이 쓰는 사이트들은 한데 묶어 센다). 막는 사이트는 30분 쉬고(계속 막으면 두 배씩, 길어도 12시간) 그 기사는 목록에만 남긴다 (우회하지 않는다).
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
 # from news_archive import pictures
-# import base64
 # import gzip
 # import io
 # import lzma
@@ -45,21 +44,11 @@ def start(get_items, settings):
 # from news_archive.document import make_page
 # from news_archive.names import MARKER, RAW_DIR
 # from news_archive.index import index_add, index_rows
+# from news_archive.links import real_link
 
 # # ---------------------------------------------------------------- 본문 추리기
 
 # # ---------------------------------------------------------------- 저장
-
-# def real_link(link):
-#     """구글 뉴스의 중계 주소 가운데 원래 주소가 그대로 들어 있는 것은 풀어 준다. 못 풀면 None"""
-#     if "news.google.com" not in link: return link
-#     try:
-#         code = link.split("/articles/")[1].split("?")[0]
-#         blob = base64.urlsafe_b64decode(code + "=" * (-len(code) % 4))
-#         found = re.search(rb"https?://[^\x00-\x20\x7f-\xff\"]+", blob)
-#         return found.group(0).decode() if found else None
-#     except Exception: return None
-
 
 # def save_item(root, item, keep_raw, photo_px=1440):
 #     """기사 하나를 받아 저장한다. 돌려주는 것: 결과 글. 목록에도 한 줄 적는다"""
