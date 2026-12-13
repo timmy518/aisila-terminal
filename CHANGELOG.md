@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1151 — 2026-12-14
+
+### Changed
+
+- Moved archive index restore to news_archive.restore. Checked restoration of two days of identifiers and the current saved count. Checked that the published implementation stays disabled.
+
 ## 0.1.1150 — 2026-12-14
 
 ### Changed

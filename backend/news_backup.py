@@ -24,6 +24,7 @@ def start(get_items, settings):
 # 안전 장치: 백업 폴더에 '_백업 안내.txt'가 있어야만 쓴다 (엉뚱한 폴더가 이어졌을 때 거기에 쌓지 않으려고).
 # 받는 속도: 기사마다 한 번, 같은 서버는 3초에 한 번 이하 (한 서버를 같이 쓰는 사이트들은 한데 묶어 센다). 막는 사이트는 30분 쉬고(계속 막으면 두 배씩, 길어도 12시간) 그 기사는 목록에만 남긴다 (우회하지 않는다).
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
+# from news_archive.restore import restore_seen
 # from news_archive.rotation import rotate
 # from news_archive.location import ready_folder
 # from news_archive import pictures
@@ -34,7 +35,7 @@ def start(get_items, settings):
 # from news_archive.clock import KST, clock_of, day_of, folder_of
 # from news_archive.state import HOST_NEXT, HOST_REST, STATE
 # from news_archive.hosts import server_of
-# from news_archive.index import index_add, index_rows
+# from news_archive.index import index_add
 # from news_archive.packing import pack_raw
 # from news_archive.save import save_item
 
@@ -55,10 +56,7 @@ def start(get_items, settings):
 #             now = time.time()
 #             day = day_of(now)
 #             today = rotate(today, day, now, seen)
-#             if not seen:  # 다시 켜졌을 때: 어제와 오늘의 목록에 있는 것은 다시 받지 않는다
-#                 for back in (0, 1):
-#                     for row in index_rows(folder_of(root, now - back * 86400)): seen[row.get("id")] = now
-#                 STATE["saved"] = sum(1 for row in index_rows(folder_of(root, now)) if str(row.get("결과", "")).startswith("저장"))
+#             restore_seen(root, now, seen)
 #             for item in get_items() or []:
 #                 if item.get("lang") != "ko" or item["id"] in seen: continue
 #                 seen[item["id"]] = now

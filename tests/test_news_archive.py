@@ -652,3 +652,27 @@ class NewsArchiveRotationTests(unittest.TestCase):
             self.assertEqual(r.rotate("old","today",3*86400+1,seen),"today")
             self.assertEqual(seen,{"new":1})
             self.assertEqual((r.STATE["saved"],r.STATE["total_saved"]),(0,15))
+
+
+class NewsArchiveRestoreTests(unittest.TestCase):
+    def test_restore(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "restore.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import restore as r
+        from unittest.mock import patch
+        seen={}
+        with patch.dict(r.STATE,saved=0),patch.object(r,"index_rows",side_effect=[[{"id":"a"}],[{"id":"b"}],[{"결과":"저장"},{"결과":"거부"}]]) as read:
+            r.restore_seen("folder",86400,seen)
+            self.assertEqual(seen,{"a":86400,"b":86400})
+            self.assertEqual(r.STATE["saved"],1)
+            r.restore_seen("folder",86400,seen)
+            self.assertEqual(read.call_count,3)
