@@ -9,9 +9,7 @@
         });
         bindAtlasMapEvents();
         bindAtlasNavigation();
-        el('at-wx').innerHTML = WINDY.map(([id, name]) => `<option value="${id}">${name}</option>`).join(''); el('at-wx').onchange = (ev) => setWeather(ev.target.value);
-        el('at-boats').onclick = () => globeView(true, 'boats:vf'); el('at-ns').onclick = () => globeView(true, NULLSCHOOL.some((n) => n[0] === globeView.path) ? globeView.path : NULLSCHOOL[0][0]); el('at-ns-bar').onclick = (ev) => { const v = ev.target.dataset.ns; if (v === 'close') globeView(false); else if (v) globeView(true, v); };
-        map.on('movestart', () => { if (wxKind) el('at-wx-frame').style.opacity = 0; });
+        bindAtlasWeather();
         el('at-layers').addEventListener('change', (ev) => { const l = layer(ev.target.dataset.id); if (l) turn(l, ev.target.checked); });
         el('at-q').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') search(ev.target.value.trim()); if (ev.key === 'Escape') el('at-found').hidden = true; });
         el('at-found').onclick = (ev) => { const row = ev.target.closest('[data-i]'); if (row) go(search.hits[Number(row.dataset.i)]); };

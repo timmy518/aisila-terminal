@@ -398,6 +398,7 @@
     "atlas/setup/restore.js",
     "atlas/setup/events.js",
     "atlas/setup/navigation.js",
+    "atlas/setup/weather.js",
     "atlas/layout.js",
     "atlas/region_controls.js",
     "atlas/quake.js",
