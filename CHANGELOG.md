@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1624 — 2026-12-14
+
+### Changed
+
+- Moved social throttle reporting to social.throttle_report. Checked minimum gaps, remaining cooldowns and ten-minute expiry for rate-limit counts.
+
 ## 0.1.1623 — 2026-12-14
 
 ### Changed

@@ -457,3 +457,14 @@ class SocialCountsTests(unittest.TestCase):
             self.assertEqual(counts["by_grp"],{"x":2,"y":1})
             self.assertEqual(counts["by_plat"],{"rss":2,"":1})
             self.assertEqual(counts["error_kinds"],{"rss timeout":1})
+
+
+class SocialThrottleReportTests(unittest.TestCase):
+    def test_throttle_report(self):
+        from social import throttle_report as m
+        from unittest.mock import patch
+        with patch.dict(m.SOCIAL_GAP_NOW,{"a":1.0},clear=True),patch.dict(m.SOCIAL_SEND_GAP,{"a":2.0},clear=True), \
+             patch.dict(m.SOCIAL_PAUSE,{"b":1005.8},clear=True),patch.dict(m.SOCIAL_429,{"a":(3,400),"b":(2,401)},clear=True),patch.object(m.time,"time",return_value=1000):
+            result=m.throttle_status()
+            self.assertEqual(result["a"],{"gap":2.0,"paused_sec":0,"429_in_10min":0})
+            self.assertEqual(result["b"],{"gap":0,"paused_sec":5,"429_in_10min":2})
