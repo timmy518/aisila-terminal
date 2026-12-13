@@ -1,4 +1,5 @@
 """개별 뉴스 피드 수집."""
+from news.xml_entries import xml_entries
 import hashlib
 import html
 import random
@@ -51,17 +52,7 @@ def _fetch_feed(feed):
 
     items, dropped = [], 0
     known, seen = state.get("seen"), {}  # 날짜만 주는 목록에서 기사를 처음 본 때. 서버가 켜지고 첫 수집이면 known은 None
-    for node in root.iter():
-        kind = node.tag.split("}")[-1]
-        if kind not in ("item", "entry", "url"): continue  # RSS는 item, Atom은 entry, 뉴스 사이트맵은 url
-        f = {}
-        for c in node: f.setdefault(c.tag.split("}")[-1], (c.text or "").strip() or c.get("href", ""))
-        sections = [c.text or c.get("term") or "" for c in node if c.tag.split("}")[-1] == "category"]
-        if kind == "url":  # 뉴스 사이트맵: RSS가 없는 매체가 검색 엔진용으로 내는 최신 기사 목록. 제목과 시각은 news 묶음 안에 있다 (그 묶음이 없는 url은 기사가 아니다)
-            news = next((c for c in node if c.tag.split("}")[-1] == "news"), None)
-            if news is None: continue
-            for c in news: f[c.tag.split("}")[-1]] = (c.text or "").strip()
-            f["link"], f["pubDate"] = f.get("loc", ""), f.get("publication_date") or f.get("lastmod", "")
+    for f, sections in xml_entries(root):
         title = clean_title(f.get("title", ""))
         link, name, item_lang = html.unescape(f.get("link", "")), src, lang  # 주소의 '&'를 두 번 감싸 보내는 피드가 있다
         if link.startswith("null/"): link = "https://" + url.split("/")[2] + link[4:]  # 사이트 주소 없이 'null/article/…'로 보내는 피드 (산케이, 10-26)

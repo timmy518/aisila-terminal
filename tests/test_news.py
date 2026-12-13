@@ -147,3 +147,16 @@ class NewsFeedTests(unittest.TestCase):
                 if code == 304:
                     self.assertIsNone(state["error"])
                     self.assertEqual(state["blocked"], 0)
+
+
+class NewsXmlEntriesTests(unittest.TestCase):
+    def test_xml_entries(self):
+        from news.xml_entries import xml_entries
+        from xml.etree import ElementTree as ET
+        root = ET.fromstring("""<r xmlns:n="news"><item><link>X</link><category>stock</category></item>
+            <entry><link href="Y"/><category term="atom"/></entry>
+            <url><loc>skip</loc></url><url><loc>Z</loc><n:news><n:publication_date>d</n:publication_date></n:news></url></r>""")
+        rows = list(xml_entries(root))
+        self.assertEqual([r["link"] for r, _ in rows], ["X", "Y", "Z"])
+        self.assertEqual(rows[1][1], ["atom"])
+        self.assertEqual(rows[2][0]["pubDate"], "d")

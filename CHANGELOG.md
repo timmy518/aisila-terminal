@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.141 — 2026-12-13
+
+### Changed
+
+- Moved RSS, Atom and sitemap decoding to news.xml_entries. Checked namespaced links, categories, publication times and sitemap filtering.
+
 ## 0.1.140 — 2026-12-13
 
 ### Changed
