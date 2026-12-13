@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.787 — 2026-12-13
+
+### Changed
+
+- Moved maritime detail responses to `monitoring.maritime.details`. Tested missing entities and display field conversion.
+
 ## 0.1.786 — 2026-12-13
 
 ### Changed

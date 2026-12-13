@@ -1212,3 +1212,14 @@ class MonitoringMaritimeLayersTests(unittest.TestCase):
             data = l.live_ships({"w": 0, "s": 0, "e": 3, "n": 3})
             self.assertEqual(data["rows"], [row])
             self.assertEqual(web.call_count, int(len(main.app.routes) == 86))
+
+
+class MonitoringMaritimeDetailsTests(unittest.TestCase):
+    def test_details(self):
+        from monitoring.maritime import details as d
+        from unittest.mock import patch
+        with patch.dict(d.AIS, ships={1: {"name": "Example", "trail": [10000, 20000, 3]}}), \
+             patch.object(d, "ship_listed", return_value=None):
+            self.assertEqual(d.live_ship({}), {"mmsi": 0})
+            data = d.live_ship({"mmsi": 1})
+            self.assertEqual((data["name"], data["trail"]), ("Example", [[1, 2]]))
