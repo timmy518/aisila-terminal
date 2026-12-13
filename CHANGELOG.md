@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.277 — 2026-12-13
+
+### Changed
+
+- Moved the terminal footer to ui/terminal/layout/footer.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.276 — 2026-12-13
 
 ### Changed
