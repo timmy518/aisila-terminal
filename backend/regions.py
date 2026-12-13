@@ -31,7 +31,6 @@ from urllib.parse import quote
 from bs4 import BeautifulSoup
 from fastapi import APIRouter, HTTPException
 
-import secret_vault
 from regional.http import HTTP, get
 from regional.memo import memo
 from regional.formats import cls, period, sign, usd
@@ -42,30 +41,12 @@ from regional.performance import perf_panel, sector_panel
 from regional.rates import curve_panel, rate_row, spread_row
 from regional.calendar_time import KST
 from regional.growth import yoy
+from regional.korea.ecos import ecos, ecos_series
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
 
 # ---------------------------------------------------------------- 한국: 한국은행 ECOS(열쇠) + 네이버 + Yahoo
-
-def ecos(service, rest="", rows=1000):
-    """한국은행 경제통계 Open API. 주소에 열쇠가 들어가므로, 실패했을 때 원래 오류 글(주소가 들어 있다)은 버리고 종류만 남긴다"""
-    key = secret_vault.get_secret("ecos_key")
-    if not key: raise RuntimeError("ECOS 열쇠가 없습니다 (암호화 볼트의 ecos_key)")
-    try: body = HTTP.get(f"https://ecos.bok.or.kr/api/{service}/{key}/json/kr/1/{rows}" + (f"/{rest}" if rest else ""), timeout=15).json()
-    except Exception as e: raise RuntimeError(f"ECOS 연결 실패 ({type(e).__name__})") from None
-    first = next(iter(body.values()), None) if isinstance(body, dict) else None
-    if not isinstance(first, dict) or "row" not in first: raise RuntimeError("ECOS: " + str((first or {}).get("MESSAGE") or "자료 없음")[:90])
-    return first["row"]
-
-
-def ecos_series(stat, cycle, item, start, end):
-    out = []
-    for r in ecos("StatisticSearch", f"{stat}/{cycle}/{start}/{end}/{item}"):
-        try: out.append((r["TIME"], float(r["DATA_VALUE"])))
-        except (TypeError, ValueError): pass
-    return out
-
 
 KR_RATES = [("010190000", "1년"), ("010195000", "2년"), ("010200000", "3년"), ("010200001", "5년"), ("010210000", "10년"), ("010220000", "20년"), ("010230000", "30년"),
             ("010101000", "콜"), ("010502000", "CD"), ("010300000", "AA-"), ("010320000", "BBB-")]  # ECOS 817Y002 '시장금리(일별)'의 항목 번호

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.636 — 2026-12-13
+
+### Changed
+
+- Moved Bank of Korea ECOS requests to `regional.korea.ecos`. Checked missing credentials, malformed numbers and redaction on connection errors.
+
 ## 0.1.635 — 2026-12-13
 
 ### Changed

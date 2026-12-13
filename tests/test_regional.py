@@ -112,3 +112,21 @@ class RegionalGrowthTests(unittest.TestCase):
         from regional.growth import yoy
         rows = [("202401", 100), ("202402", 0), ("202501", 125), ("202502", 12), ("202503", 5)]
         self.assertEqual(yoy(rows), [("202501", 25)])
+
+
+class RegionalKoreaEcosTests(unittest.TestCase):
+    def test_ecos(self):
+        from regional.korea import ecos as e
+        from unittest.mock import patch
+        with patch.object(e.secret_vault, "get_secret", return_value="") as key, patch.object(e.HTTP, "get") as send:
+            with self.assertRaises(RuntimeError):
+                e.ecos("sample")
+            send.assert_not_called()
+            key.return_value = "example"
+            send.return_value.json.return_value = {"result": {"row": [
+                {"TIME": "2024", "DATA_VALUE": "3.5"}, {"TIME": "2025", "DATA_VALUE": "-"}]}}
+            self.assertEqual(e.ecos_series("stat", "D", "id", "a", "b"), [("2024", 3.5)])
+            send.side_effect = OSError("example")
+            with self.assertRaises(RuntimeError) as error:
+                e.ecos("sample")
+            self.assertNotIn("example", str(error.exception))
