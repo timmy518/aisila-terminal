@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.188 — 2026-12-13
+
+### Changed
+
+- Moved disclosure and insider endpoints to `research.disclosures`. Checked page limits, receipt format and mismatched report symbols.
+
 ## 0.1.187 — 2026-12-13
 
 ### Changed

@@ -455,3 +455,20 @@ class ResearchOverviewTests(unittest.TestCase):
             v.get_stock("abc")
             v.get_stock_analyst("abc")
             self.assertEqual([(c.args[1], c.args[3]) for c in cache.call_args_list], [("ABC", 30), ("ABC", 10800)])
+
+
+class ResearchDisclosuresTests(unittest.TestCase):
+    def test_disclosures(self):
+        from research import disclosures as d
+        from unittest.mock import patch
+        from fastapi import HTTPException
+        with patch.object(d, "research_symbol", return_value="123456.KS"), patch.object(d, "stock_cached", return_value={"stock": "000001"}) as cached:
+            for query in [lambda: d.get_stock_filings("test", 0), lambda: d.get_stock_insider("test", 10001),
+                          lambda: d.get_stock_insider("test", receipt="invalid")]:
+                with self.assertRaises(HTTPException) as error:
+                    query()
+                self.assertEqual(error.exception.status_code, 400)
+            cached.assert_not_called()
+            with self.assertRaises(HTTPException) as error:
+                d.get_stock_insider("test", receipt="20260102000001")
+            self.assertEqual(error.exception.status_code, 404)
