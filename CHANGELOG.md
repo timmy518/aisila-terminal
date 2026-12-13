@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.978 — 2026-12-13
+
+### Changed
+
+- Extract earthquake zoom levels. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.977 — 2026-12-13
 
 ### Changed

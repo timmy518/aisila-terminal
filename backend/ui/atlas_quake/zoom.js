@@ -1,11 +1,3 @@
-
-    // ---------------------------------------------------------------- 자동 확대 (일본 탭 · 창이 닫혀 있어도)
-    function zoomTo(kind, key, text, how) {
-        zoomed.set(key, Date.now()); lastZoom = Date.now(); lastZoomText = text; lastZoomKind = kind;
-        if (zoomed.size > 200) zoomed.delete(zoomed.keys().next().value);
-        try { how(); } catch (e) { /* 지도가 바뀌는 중 */ }
-    }
-    const zoomByMag = (m) => Math.max(4.8, Math.min(7.2, 8.0 - 0.5 * (parseFloat(m) || 4)));
 //     function autoZoom() {
 //         if (!visible() || !mapShown() || !autoOn()) return;  // 레이어 목록의 '지진 자동 확대'를 끄면 옮기지 않는다 (알림은 그대로)
 //         if (eew) {  // 긴급지진속보: 처음 받았을 때와 경보로 바뀌었을 때 진앙으로
