@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1083 — 2026-12-14
+
+### Changed
+
+- Moved numeric separator parsing to `translation_numbers.decimal`. Checked mixed separators, ambiguity and non-breaking spaces.
+
 ## 0.1.1082 — 2026-12-14
 
 ### Changed

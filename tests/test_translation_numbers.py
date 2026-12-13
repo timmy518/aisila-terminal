@@ -13,3 +13,13 @@ class TranslationNumbersIndianTests(unittest.TestCase):
         from translation_numbers.indian import intl_units
         for a,b in [("Rs 1,793 crore","Rs 17.93 billion"),("99 lakh","9.9 million"),("₹1L cr","₹1 trillion"),("४००० करोड़","40 billion")]:
             self.assertEqual(intl_units(a),b)
+
+
+class TranslationNumbersDecimalTests(unittest.TestCase):
+    def test_decimal(self):
+        from translation_numbers.decimal import num, alts
+        self.assertEqual(num("1.234,5",True),1234.5)
+        self.assertEqual(num("1,234.5",False),1234.5)
+        self.assertEqual(num("1\u202f234\u00a0567",False),1234567)
+        self.assertEqual(alts("23,000",False),[23000,23])
+        self.assertEqual(alts("23,000",True),[23,23000])
