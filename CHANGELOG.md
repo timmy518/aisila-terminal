@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1592 — 2026-12-14
+
+### Changed
+
+- Moved road incident display fields to monitoring.traffic.incident_detail. Checked request and congestion filters and normalized road names, directions, lanes and events.
+
 ## 0.1.1591 — 2026-12-14
 
 ### Changed

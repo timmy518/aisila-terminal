@@ -1,16 +1,9 @@
 """도로 돌발 목록과 시각 필터."""
+from monitoring.traffic.incident_detail import describe_incident
 from monitoring.traffic.incident_lifetime import active_incident
 from monitoring.traffic.incident_time import incident_stamp
 import time
 
-from monitoring.traffic.messages import event_text
-from monitoring.traffic.incident_words import (
-    RE_ACCIDENT_WORD,
-    RE_ETC_CLOSED,
-    RE_ETC_SERVICE,
-    RE_ETC_WORK,
-    RE_ROAD_REQUEST,
-)
 
 INCIDENT_COLS = ["lon", "lat", "name", "kind", "road", "dir", "lanes", "detail", "ts", "until"]
 def incident_rows(items, accidents, now=None):
@@ -24,17 +17,9 @@ def incident_rows(items, accidents, now=None):
         if (kind == "교통사고") != accidents or not (124 <= lon <= 132 and 33 <= lat <= 39): continue
         start, end = incident_stamp(e.get("startDate")), incident_stamp(e.get("endDate"))
         if not active_incident(accidents, start, end, now): continue
-        road = " ".join(str(e.get("roadName") or "").split()) or (f"국도{e.get('roadNo')}호선" if str(e.get("type")) == "국도" and e.get("roadNo") else str(e.get("type") or ""))
-        detail = str(e.get("eventDetailType") or "").strip()
-        tag, named, said, text = event_text(" ".join(str(e.get("message") or "").split()), road)
-        if accidents and not detail and (RE_ROAD_REQUEST.search(text) or (tag and not RE_ACCIDENT_WORD.search(text))): continue  # 사고가 아니라 도로 보수 신고
-        if not accidents and detail == "차량증가/정체": continue  # 소통 정보는 다루지 않는다
-        if named and road in ("", "기타"): road = named
-        if tag and kind == "기타": kind = tag  # 지자체의 '행사'·'통제'
-        if kind == "기타": kind = "차단" if RE_ETC_CLOSED.search(text) else "공사" if RE_ETC_WORK.search(text) else "휴게소 안내" if RE_ETC_SERVICE.search(text) else "기타"
-        lanes = said or " ".join(x for x in (str(e.get("lanesBlockType") or "").strip(), str(e.get("lanesBlocked") or "").strip()) if x)
-        direction = str(e.get("roadDrcType") or "").strip()
-        if direction in ("기점", "종점", "시점"): direction += " 방향"
+        details = describe_incident(e, accidents, kind)
+        if not details: continue
+        road, text, kind, direction, lanes, detail = details
         rows.append([round(lon, 5), round(lat, 5), " · ".join(x for x in (road, direction, text) if x)[:140], kind, road, direction, lanes, detail, int(start), int(end)])
     rows.sort(key=lambda r: -r[8])
     return rows

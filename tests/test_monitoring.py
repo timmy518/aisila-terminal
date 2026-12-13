@@ -1457,3 +1457,13 @@ class MonitoringTrafficIncidentWordsTests(unittest.TestCase):
         for expr,text in [(w.RE_ACCIDENT_WORD,"차량 추돌"),(w.RE_ROAD_REQUEST,"포트홀"),(w.RE_ETC_CLOSED,"진입 금지"),(w.RE_ETC_WORK,"공사"),(w.RE_ETC_SERVICE,"휴게소")]:
             self.assertTrue(expr.search(text))
         self.assertFalse(w.RE_ACCIDENT_WORD.search("보수 요청"))
+
+
+class MonitoringTrafficIncidentDetailTests(unittest.TestCase):
+    def test_incident_detail(self):
+        from monitoring.traffic.incident_detail import describe_incident
+        self.assertIsNone(describe_incident({"message":"포트홀 보수"},True,"교통사고"))
+        self.assertIsNone(describe_incident({"eventDetailType":"차량증가/정체"},False,"기타"))
+        for text,label in [("터널 통제","차단"),("정비 작업","공사"),("주유소 점검","휴게소 안내"),("일반","기타")]:
+            r=describe_incident({"message":text,"type":"국도","roadNo":"2","roadDrcType":"기점","lanesBlocked":"1차로"},False,"기타")
+            self.assertEqual(r,("국도2호선",text,label,"기점 방향","1차로",""))
