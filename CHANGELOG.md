@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.853 — 2026-12-13
+
+### Changed
+
+- Extract lab bar drawing. Checked grouped widths and log baselines.
+
 ## 0.1.852 — 2026-12-13
 
 ### Changed

@@ -19,6 +19,7 @@
 /* @include lab_chart/series.js */
 /* @include lab_chart/ranges.js */
 /* @include lab_chart/drawing/candles.js */
+/* @include lab_chart/drawing/bars.js */
 /* @include lab_chart/draw.js */
 /* @include lab_chart/labels.js */
 /* @include lab_chart/hover.js */
