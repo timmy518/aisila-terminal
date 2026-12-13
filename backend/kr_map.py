@@ -35,6 +35,7 @@ from kmap.quote_cache import HIST, QUOTES, _cached, _fresh_if_changed
 from kmap.state import LIVE, LIVE_LOCK, REST_BATCH, REST_EVERY, THREADS, TICKS, TICK_COND, TICK_GATHER, TICK_MAX, TOSS_LAST
 from kmap.viewers import _receiving, _viewing, live_syms
 from kmap.ticks import push
+from kmap.poll_list import _rest_want
 
 router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 업종 (토스 섹터, 하루 한 번)
@@ -43,17 +44,6 @@ router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 가격 (네이버 실시간) · 일봉 (Yahoo)
 
 # ---------------------------------------------------------------- 실시간 (11-06)
-def _rest_want():
-    """현재가로 조회할 지도 종목 {코드 6자리: Yahoo 꼴} — 실시간 연결에 구독돼 받는 중인 종목은 뺀다 (연결이 조용하거나 끊겼으면 kr_live_codes 가 비어 전부)"""
-    try: ws = toss.kr_live_codes()
-    except Exception: ws = set()
-    out = {}
-    for idx in _viewing():
-        for _, sym in LIVE["syms"].get(idx) or []:
-            if sym[:6] not in ws: out[sym[:6]] = sym
-    return out
-
-
 def _rest_once():
     """현재가 한 바퀴: 오늘 체결이고 가격이나 체결 시각이 달라진 것만 지도 전용 줄에 넣는다(push) — 넣은 줄 [(Yahoo 꼴, 가격, 시각 ms, 수량 0, 't')] 을 돌려준다.
     오늘 체결이 아직 없는 종목(어제 값)은 보내지 않는다. 묶음(200종목)마다 받는 대로 넣고 그 묶음의 기록(LIVE['last'])만 고친다

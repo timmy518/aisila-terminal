@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1012 — 2026-12-13
+
+### Changed
+
+- Moved supplemental quote selection for the map to `kmap.poll_list`. Tested exclusion of covered symbols and recovery after a subscription error.
+
 ## 0.1.1011 — 2026-12-13
 
 ### Changed

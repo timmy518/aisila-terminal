@@ -211,3 +211,13 @@ class KmapTicksTests(unittest.TestCase):
             t.push([("000001.KS", 5, 4, 1)] * 2)
             self.assertEqual([r[0] for r in t.TICKS["rows"]], [3, 4, 5])
             self.assertEqual(t.TOSS_LAST["000001"], (5, 4))
+
+
+class KmapPollListTests(unittest.TestCase):
+    def test_poll_list(self):
+        from kmap import poll_list as p
+        from unittest.mock import patch
+        with patch.object(p, "_viewing", return_value=["k200"]), patch.dict(p.LIVE, syms={"k200": [(1, "000001.KS"), (2, "000002.KS")]}), \
+             patch.object(p.toss, "kr_live_codes", side_effect=[{"000001"}, RuntimeError()]):
+            self.assertEqual(p._rest_want(), {"000002":"000002.KS"})
+            self.assertEqual(len(p._rest_want()), 2)
