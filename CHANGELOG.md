@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.702 — 2026-12-13
+
+### Changed
+
+- Moved atlas dataset storage to `monitoring.datasets.storage`. Checked first build, reload, unknown entries and deferred refresh using temporary storage.
+
 ## 0.1.701 — 2026-12-13
 
 ### Changed

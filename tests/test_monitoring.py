@@ -130,3 +130,30 @@ class MonitoringBoundsTests(unittest.TestCase):
         self.assertEqual(bbox(dict(w="170", s="-12", e="-160", n="20")), [170, -12, -160, 20])
         self.assertIsNone(bbox(dict(w="0")))
         self.assertIsNone(bbox(dict(w="bad", s=0, e=0, n=0)))
+
+
+class MonitoringDatasetsStorageTests(unittest.TestCase):
+    def test_storage(self):
+        from monitoring.datasets import storage as s
+        from unittest.mock import patch, Mock
+        from fastapi import HTTPException
+        import tempfile
+        import os
+        source = Mock(return_value={"rows": [1]})
+        with tempfile.TemporaryDirectory() as temp, patch.object(s, "SET_DIR", temp), \
+             patch.dict(s.SETS, {"test": (source, 1)}, clear=True), patch.object(s, "BUILDING", set()), \
+             patch.object(s, "cached", side_effect=lambda key, ttl, fn: fn()):
+            self.assertEqual(s.read_set("test"), {"rows": [1]})
+            self.assertFalse(os.path.isfile(s.set_path("test") + ".tmp"))
+            source.assert_called_once()
+            with self.assertRaises(HTTPException) as error:
+                s.ensure_set("absent")
+            self.assertEqual(error.exception.status_code, 404)
+            os.utime(s.set_path("test"), (10, 10))
+            with patch.object(s.threading, "Thread") as worker:
+                s.ensure_set("test")
+                s.ensure_set("test")
+                worker.return_value.start.assert_called_once()
+            s._remake("test")
+            self.assertFalse(s.BUILDING)
+            self.assertEqual(source.call_count, 2)
