@@ -319,6 +319,7 @@
     "atlas/incidents.js",
     "atlas/tour.js",
     "atlas/actions.js",
-    "atlas/cameras.js"
+    "atlas/cameras.js",
+    "atlas/flights.js"
   ]
 }
