@@ -29,6 +29,7 @@ const Lab = (() => {
 /* @include lab/library.js */
 /* @include lab/saved.js */
 /* @include lab/views/data.js */
+/* @include lab/views/scatter.js */
 /* @include lab/views.js */
 /* @include lab/display.js */
 /* @include lab/periods.js */
