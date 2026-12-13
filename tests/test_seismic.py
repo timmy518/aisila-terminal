@@ -665,3 +665,21 @@ class SeismicAlertsJmaQuakesTests(unittest.TestCase):
             get.side_effect=ValueError()
             m.append_quakes(out,1900)
             self.assertEqual(len(out),1)
+
+
+class SeismicAlertsJmaTsunamiTests(unittest.TestCase):
+    def test_jma_tsunami(self):
+        from seismic.alerts import jma_tsunami as m
+        from unittest.mock import patch
+        a={"lvl":3,"name":"a","height":"test","kind":"sample","code":next(iter(m.jp_tsunami.EAST_SEA))}
+        data=dict(areas=[a],level=3,bbox=[130,30,140,40],key="test")
+        out=[]
+        with patch.object(m.jp_tsunami,"tsunami_state",return_value=data) as state:
+            m.append_tsunami(out,100)
+            self.assertEqual((out[0]["region"],out[0]["level"],out[0]["lon"],out[0]["lat"]),("kr",4,135,35))
+            state.return_value=dict(data,areas=[dict(a,code="example",lvl=2)],level=2)
+            m.append_tsunami(out,100)
+            self.assertEqual((out[1]["region"],out[1]["level"]),("jp",3))
+            state.side_effect=ValueError()
+            m.append_tsunami(out,100)
+            self.assertEqual(len(out),2)

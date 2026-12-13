@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1444 — 2026-12-14
+
+### Changed
+
+- Moved JMA tsunami notifications to seismic.alerts.jma_tsunami. Checked destination map selection, center coordinates and alert levels.
+
 ## 0.1.1443 — 2026-12-14
 
 ### Changed

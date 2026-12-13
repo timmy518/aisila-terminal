@@ -13,6 +13,7 @@
   GET /quake/kr_impact → 기상청 국외 지진 정보(7일) — 일본 지진 카드의 '한국 영향'
   레이어 live/kr_quake_jma — 한반도 주변 지진 가운데 일본 기상청도 발표한 것: 일본 기상청 진원(표지) ↔ 한국 기상청 진원(선), 규모·일본 진도 비교
   레이어 live/jp_jma 덮어쓰기 — 일본 지진마다 한국 기상청 국외 지진 정보(국내 영향)를 'kr' 칸에 붙인다"""
+from seismic.alerts.jma_tsunami import append_tsunami
 from seismic.alerts.jma_quakes import append_quakes
 import math
 import time
@@ -20,7 +21,6 @@ import time
 from fastapi import APIRouter
 
 import jp_quake
-import jp_tsunami
 import ioc_tide
 import kr_tide
 import tsunami_gate  # 조위계 쓰나미 근거 — 지진·공식 정보 (2026-11-02)
@@ -40,16 +40,7 @@ def jp_items(now):
     out = []
     # append_early(out, now)
     append_quakes(out, now)
-    try: st = jp_tsunami.tsunami_state()
-    except Exception: st = None
-    if st and st.get("level", 0) >= 2:
-        warn = [a for a in st["areas"] if a["lvl"] >= 2]; top = warn[0]
-        east = [a for a in warn if a["code"] in jp_tsunami.EAST_SEA]
-        b = st.get("bbox") or [None] * 4
-        out.append({"id": f"tsu:{st['key']}", "kind": "jp_tsunami", "level": 4 if top["lvl"] >= 3 else 3, "region": "kr" if east else "jp",
-                    "lat": (b[1] + b[3]) / 2 if b[0] is not None else None, "lon": (b[0] + b[2]) / 2 if b[0] is not None else None, "ts": int(now),
-                    "title": f"일본 {top['kind']} · {len(warn)}구역" + (" · 동해 쪽 포함" if east else ""),
-                    "body": " · ".join(f"{a['name']} {a['height']}" for a in warn[:5]) + (" … " if len(warn) > 5 else "") + " · 일본 기상청 발표"})
+    append_tsunami(out, now)
     return out
 
 
