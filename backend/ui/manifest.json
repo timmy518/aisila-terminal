@@ -37,6 +37,7 @@
     "terminal/layout/cashflow.html",
     "terminal/layout/overlays.html",
     "terminal/layout/footer.html",
-    "terminal/base/dom.js"
+    "terminal/base/dom.js",
+    "terminal/settings/preferences.js"
   ]
 }
