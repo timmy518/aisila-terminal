@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.274 — 2026-12-13
+
+### Changed
+
+- Moved perpetual contract page markup to ui/terminal/perpetual/page.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.273 — 2026-12-13
 
 ### Changed

@@ -43,40 +43,7 @@
 /* @include terminal/charts/page.html */
 /* @include terminal/options/page.html */
 /* @include terminal/layout/extensions.html */
-    <section class="page" id="page-perp">
-        <div class="col">
-            <div class="panel grow">
-                <div class="panel-title">무기한 선물 <span class="sub" id="dv-count"></span><span class="cols dv-list-cols"><span>가격</span><span>24시간</span><span>대금</span></span></div>
-                <div class="dv-filter"><input type="text" id="dv-q" placeholder="검색 (예: BTC, 금, SP500, NVDA)" autocomplete="off" spellcheck="false" aria-label="무기한 선물 검색"><span id="dv-sort"></span><span id="dv-venue-pick"></span></div>
-                <div class="panel-body" id="dv-list"><div class="empty">연결 중...</div></div>
-            </div>
-        </div>
-        <div class="col">
-            <div class="panel">
-                <div class="panel-title"><span id="dv-name">–</span> <span class="sub" id="dv-venue"></span></div>
-                <div class="dv-stats" id="dv-stats"></div>
-                <div class="dv-note" id="dv-foot"></div>
-            </div>
-            <div class="panel grow">
-                <div class="panel-title">호가 <span class="sub" id="dv-book-sub"></span></div>
-                <div class="dv-head dv-book-head"><span>가격</span><span>수량</span><span>누적 금액</span></div>
-                <div id="dv-book"><div class="empty">호가를 기다리는 중...</div></div>
-            </div>
-        </div>
-        <div class="col">
-            <div class="panel grow">
-                <div class="panel-title">체결 <span class="sub" id="dv-tape-sub"></span><span class="right" id="dv-tape-mode"></span></div>
-                <div class="dv-head dv-tape-row" id="dv-tape-head"></div>
-                <div class="panel-body" id="dv-tape"><div class="empty">체결을 기다리는 중...</div></div>
-            </div>
-            <div class="panel grow">
-                <div class="panel-title">청산 <span class="sub" id="dv-liq-sub">Binance 전 종목</span><span class="right" id="dv-liq-mode"></span></div>
-                <div class="dv-head dv-liq-row"><span>시각</span><span class="nm">상품</span><span>방향</span><span>가격</span><span>금액</span></div>
-                <div class="panel-body" id="dv-liq"><div class="empty">청산을 기다리는 중...</div></div>
-            </div>
-        </div>
-    </section>
-
+/* @include terminal/perpetual/page.html */
     <section class="page" id="page-cashflow">
         <iframe id="cashflow-frame" title="포트폴리오 현금흐름 터미널"></iframe>
     </section>

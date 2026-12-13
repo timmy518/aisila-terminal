@@ -32,6 +32,7 @@
     "terminal/macro/page.html",
     "terminal/charts/page.html",
     "terminal/options/page.html",
-    "terminal/layout/extensions.html"
+    "terminal/layout/extensions.html",
+    "terminal/perpetual/page.html"
   ]
 }
