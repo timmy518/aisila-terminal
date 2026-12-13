@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.760 — 2026-12-13
+
+### Changed
+
+- Moved trending search feeds to `monitoring.topics.trends`. Checked CDATA handling, double escaping and the 20-item cap.
+
 ## 0.1.759 — 2026-12-13
 
 ### Changed

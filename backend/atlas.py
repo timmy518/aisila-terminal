@@ -70,6 +70,7 @@ from monitoring.space.schedule import live_launches
 from monitoring.locations.travel import live_advisories
 from monitoring.topics.local import news_items
 from monitoring.topics.map import live_news
+from monitoring.topics.trends import trends
 router = APIRouter(prefix="/atlas")
 register_datasets()
 # ================================================================ 항공
@@ -630,17 +631,6 @@ def live_frontline(q):
 # ================================================================ 화제 · 나라 · 인물
 TREND_GEOS = ["KR", "US", "JP", "GB", "DE", "FR", "IT", "ES", "RU", "IN", "BR", "CA", "AU", "MX", "ID", "TR", "SA", "AE", "IL", "UA", "PL", "NL", "SE", "CH", "TW", "HK", "SG", "TH", "VN", "PH", "MY", "EG", "ZA", "NG", "AR", "CL", "CO", "PK", "IR", "IQ"]
 TRENDS = {"thread": None}
-def trends(geo):
-    """그 나라의 지금 인기 검색어 (Google Trends)."""
-    def make():
-        out = []
-        for m in re.finditer(r"<item>(.*?)</item>", fetch(f"https://trends.google.com/trending/rss?geo={geo}", timeout=20).text, re.S):
-            get = lambda tag: html.unescape(html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", (re.search(f"<{tag}>(.*?)</{tag}>", m.group(1), re.S) or [None, ""])[1]))).strip()
-            out.append({"term": get("title"), "traffic": get("ht:approx_traffic"), "news": get("ht:news_item_title"), "link": get("ht:news_item_url"), "src": get("ht:news_item_source")})
-        return out[:20]
-    return cached(f"trends:{geo}", 1800, make)
-
-
 def _trends_fill():
     for geo in TREND_GEOS:
         try: trends(geo)

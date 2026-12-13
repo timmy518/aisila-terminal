@@ -890,3 +890,13 @@ class MonitoringTopicsMapTests(unittest.TestCase):
         with patch.object(m, "gazetteer", return_value={}), patch.object(m, "news_items", return_value=stories), \
              patch.object(m, "locate", return_value=[(1, 2, "City")]), patch.object(m, "cached", side_effect=lambda k, t, fn: fn()):
             self.assertEqual(m.live_news({})["rows"], [[1, 2, "Test", "", 7, "", "City", "Source", "en"]])
+
+
+class MonitoringTopicsTrendsTests(unittest.TestCase):
+    def test_trends(self):
+        from monitoring.topics import trends as t
+        from unittest.mock import patch
+        with patch.object(t, "cached", side_effect=lambda k, ttl, fn: fn()), patch.object(t, "fetch") as read:
+            read.return_value.text = "<item><title><![CDATA[A &amp;amp; B]]></title><ht:approx_traffic>5</ht:approx_traffic></item>" * 21
+            rows = t.trends("XX")
+            self.assertEqual((len(rows), rows[0]["term"], rows[0]["traffic"]), (20, "A & B", "5"))
