@@ -276,6 +276,7 @@
     "lab/saved.js",
     "lab/views/data.js",
     "lab/views/scatter.js",
+    "lab/views/histogram.js",
     "lab/views.js",
     "lab/display.js",
     "lab/periods.js",
