@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.336 — 2026-12-13
+
+### Changed
+
+- Moved calendar data loading to ui/terminal/calendar/request.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.335 — 2026-12-13
 
 ### Changed
