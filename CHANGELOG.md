@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.935 — 2026-12-13
+
+### Changed
+
+- Extract page groups and subtab selection. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.934 — 2026-12-13
 
 ### Fixed
