@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.81 — 2026-12-13
+
+### Changed
+
+- Moved earnings announcements to `events.earnings`. Checked minimum capitalization, descending rank and premarket labels.
+
 ## 0.1.80 — 2026-12-13
 
 ### Changed

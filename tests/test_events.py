@@ -41,3 +41,15 @@ class EventsEconomyTests(unittest.TestCase):
             row, = e._econ_day(date(2026, 1, 31))
             req.assert_called_once_with("economicevents?date=2026-02-01")
             self.assertEqual((row["actual"], row["level"], row["date"]), ("1 / 2", 3, "2026-01-31"))
+
+
+class EventsEarningsTests(unittest.TestCase):
+    def test_earnings(self):
+        from datetime import date
+        from events import earnings as e
+        from unittest.mock import patch
+        rows = [dict(marketCap=f"${n:,}", symbol=str(n), time="time-pre-market") for n in [1, 10**10, 10**11]]
+        with patch.object(e, "_nasdaq", return_value={"rows": rows}):
+            data = e._earn_day(date(2026, 1, 1))
+            self.assertEqual([r["cap"] for r in data], [10**11, 10**10])
+            self.assertEqual(data[0]["time"], "장전")
