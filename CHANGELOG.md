@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.439 — 2026-12-13
+
+### Changed
+
+- Moved the standalone calculator header to ui/cashflow/header.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.438 — 2026-12-13
 
 ### Changed
