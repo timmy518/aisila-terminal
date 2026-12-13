@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.529 — 2026-12-13
+
+### Changed
+
+- Moved time series forecast formulas to ui/lab_formula2/forecast.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.528 — 2026-12-13
 
 ### Changed

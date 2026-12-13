@@ -269,6 +269,7 @@
     "lab_formula2/distributions.js",
     "lab_formula2/tests.js",
     "lab_formula2/stationarity.js",
-    "lab_formula2/filters.js"
+    "lab_formula2/filters.js",
+    "lab_formula2/forecast.js"
   ]
 }
