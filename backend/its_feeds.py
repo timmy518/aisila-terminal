@@ -20,18 +20,9 @@ import secret_vault
 from traffic_kr.feed_errors import FeedError
 from traffic_kr.connection import HTTP, URL
 from traffic_kr.feed_state import ERRORS, GUARD, LOCKS, MEM
+from traffic_kr.items import _items
 
 KST = timezone(timedelta(hours=9))
-def _items(body):
-    for path in (("body", "items"), ("response", "body", "items"), ("body", "data"), ("data",), ("items",)):
-        cur = body
-        for p in path: cur = cur.get(p) if isinstance(cur, dict) else None
-        if cur is not None:
-            if isinstance(cur, dict): cur = cur.get("item") or []
-            return cur if isinstance(cur, list) else [cur]
-    return []
-
-
 def get(api, use, params, keep):
     """국가교통정보센터 한 번 (같은 물음은 keep초 붙잡는다) → 항목 목록. 못 받으면 FeedError 또는 its_quota.QuotaStop"""
     mark = (api, tuple(sorted((k, str(v)) for k, v in params.items())))

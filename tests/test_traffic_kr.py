@@ -193,3 +193,13 @@ class TrafficKrFeedStateTests(unittest.TestCase):
         from traffic_kr import feed_state as m
         with m.GUARD:
             self.assertEqual(len({id(m.LOCKS),id(m.MEM),id(m.ERRORS)}),3)
+
+
+class TrafficKrItemsTests(unittest.TestCase):
+    def test_items(self):
+        from traffic_kr.items import _items
+        sample={"id":"sample"}
+        for value in ({"body":{"items":{"item":sample}}},{"data":[sample]},{"response":{"body":{"items":[sample]}}}):
+            self.assertEqual(_items(value),[sample])
+        self.assertEqual(_items({}),[])
+        self.assertEqual(_items({"body":{"items":{}}}),[])

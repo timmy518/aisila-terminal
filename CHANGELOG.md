@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1302 — 2026-12-14
+
+### Changed
+
+- Moved traffic feed response items to `traffic_kr.items`. Checked list, single item and empty payloads across different response formats.
+
 ## 0.1.1301 — 2026-12-14
 
 ### Changed
