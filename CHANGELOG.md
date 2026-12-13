@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.518 — 2026-12-13
+
+### Changed
+
+- Moved series transformation formulas to ui/lab_formula/transforms.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.517 — 2026-12-13
 
 ### Changed
