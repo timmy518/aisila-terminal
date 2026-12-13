@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1449 — 2026-12-14
+
+### Changed
+
+- Moved domestic impact endpoint to `seismic.alerts.impact`. Checked selection of foreign events and preservation of domestic impact fields and source errors.
+
 ## 0.1.1448 — 2026-12-14
 
 ### Changed

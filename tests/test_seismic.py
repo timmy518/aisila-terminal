@@ -744,3 +744,12 @@ class SeismicAlertsFeedTests(unittest.TestCase):
             self.assertEqual(body["rules"],m.RULES)
             for call in calls:
                 call.assert_called_once_with(123.9)
+
+
+class SeismicAlertsImpactTests(unittest.TestCase):
+    def test_impact(self):
+        from seismic.alerts import impact as m
+        from unittest.mock import patch
+        rows=[[139,35,"sample",5.1,"1",kind,"test",100] for kind in ("국내","국외")]
+        with patch.object(m,"kma_quakes",return_value=(rows,"sample")):
+            self.assertEqual(m.kr_impact(),dict(error="sample",rows=[dict(lon=139,lat=35,name="sample",mag=5.1,int="1",rem="test",ts=100)]))
