@@ -335,6 +335,7 @@
     "lab_formula2/tail.js",
     "lab_formula2/benchmark.js",
     "lab_formula2/performance.js",
+    "lab_formula2/wilder.js",
     "lab_formula2/technical.js",
     "lab_formula2/bonds.js"
   ],

@@ -13,6 +13,7 @@
 /* @include lab_formula2/tail.js */
 /* @include lab_formula2/benchmark.js */
 /* @include lab_formula2/performance.js */
+/* @include lab_formula2/wilder.js */
 /* @include lab_formula2/technical.js */
 /* @include lab_formula2/bonds.js */
     const api = { gammainc, chi2sf, fsf, normsf, hp, rets };

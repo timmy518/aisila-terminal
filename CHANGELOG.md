@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.875 — 2026-12-13
+
+### Changed
+
+- Extract Wilder smoothing and RSI. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.874 — 2026-12-13
 
 ### Changed
