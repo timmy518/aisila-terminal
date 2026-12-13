@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1255 — 2026-12-14
+
+### Changed
+
+- Moved KMA catalog table previews to `weather_kr.table_preview`. Verified delimited rows, heading selection and preview limits.
+
 ## 0.1.1254 — 2026-12-14
 
 ### Changed

@@ -660,3 +660,13 @@ class WeatherKrCatalogTests(unittest.TestCase):
             self.assertEqual(len(catalog["items"]),658)
             self.assertEqual([row[0] for row in catalog["list"]],list(catalog["items"]))
             self.assertIs(m.catalog()["items"],catalog["items"])
+
+
+class WeatherKrTablePreviewTests(unittest.TestCase):
+    def test_table_preview(self):
+        from weather_kr.table_preview import guess_table
+        self.assertIsNone(guess_table("# Header\n"))
+        self.assertIsNone(guess_table("single"))
+        self.assertEqual(guess_table("# a,b,c\n1,2,3,=\n4,5,6,=",1),
+                         {"head":["a","b","c"],"rows":[["1","2","3"]],"more":True,"lines":2})
+        self.assertEqual(guess_table("# a b\n1 2")["rows"],[["1","2"]])
