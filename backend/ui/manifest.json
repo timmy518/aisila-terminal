@@ -111,6 +111,7 @@
     "terminal/charts/economic_names.js",
     "terminal/charts/swaps.js",
     "terminal/charts/exchanges.js",
+    "terminal/charts/examples.js",
     "terminal/charts/sources.js",
     "terminal/charts/search.js",
     "terminal/charts/realtime/frame.js",
