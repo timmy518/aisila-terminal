@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1588 — 2026-12-14
+
+### Changed
+
+- Shared the positive history total across US and Korean lookups. Checked empty and missing data, negatives and NaN totals.
+
 ## 0.1.1587 — 2026-12-14
 
 ### Changed

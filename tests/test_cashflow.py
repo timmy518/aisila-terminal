@@ -321,3 +321,19 @@ class CashflowLastPriceTests(unittest.TestCase):
             self.assertEqual(fill_last_price("X",0),0)
             query.side_effect=OSError("offline")
             self.assertEqual(fill_last_price("X",0),0)
+
+
+class CashflowDistributionsTests(unittest.TestCase):
+    def test_distributions(self):
+        from cashflow.distributions import positive_total
+        from unittest.mock import MagicMock
+        hist=MagicMock()
+        hist.empty=True
+        self.assertEqual(positive_total(hist),0)
+        hist.empty=False
+        hist.columns=[]
+        self.assertEqual(positive_total(hist),0)
+        hist.columns=["Dividends"]
+        for amount,expected in [(0,0),(-1,0),(0.5,0.5),(float("nan"),0)]:
+            hist["Dividends"].sum.return_value=amount
+            self.assertEqual(positive_total(hist),expected)

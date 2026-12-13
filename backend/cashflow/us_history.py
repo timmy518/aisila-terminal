@@ -1,4 +1,5 @@
 """미국 배당 이력과 연간 배당액 대체."""
+from cashflow.distributions import positive_total
 import yfinance as yf
 
 
@@ -7,9 +8,7 @@ def history_fallback(ticker, div, chart_price):
         try:
             stock = yf.Ticker(ticker)
             hist = stock.history(period="1y")
-            if not hist.empty and 'Dividends' in hist.columns:
-                total_div = float(hist['Dividends'].sum())
-                if total_div > 0: div = total_div
+            div = positive_total(hist)
             if div == 0.0:
                 div_rate = stock.info.get('dividendRate') or stock.info.get('trailingAnnualDividendRate')
                 if div_rate: div = float(div_rate)
