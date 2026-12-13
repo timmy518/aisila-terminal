@@ -1162,3 +1162,15 @@ class MonitoringMaritimeRecordsTests(unittest.TestCase):
                                     "Message": {"ShipStaticData": {"Name": " Example "}}}))
             self.assertEqual(r.AIS["ships"][1]["name"], "Example")
             self.assertEqual(r.AIS["count"], 1)
+
+
+class MonitoringMaritimeStreamTests(unittest.TestCase):
+    def test_stream(self):
+        from monitoring.maritime import stream as s
+        from unittest.mock import patch
+        with patch.dict(s.AIS, thread=1, seen=100, state="받는 중"), patch.object(s.time, "time", return_value=9999), \
+             patch.object(s, "WebSocket") as ws:
+            s._ais_run("dummy")
+            self.assertIsNone(s.AIS["thread"])
+            self.assertIn("쉬는 중", s.AIS["state"])
+            ws.assert_not_called()

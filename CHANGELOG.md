@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.783 — 2026-12-13
+
+### Changed
+
+- Moved the maritime stream lifecycle to `monitoring.maritime.stream`. Verified idle worker cleanup without a network connection.
+
 ## 0.1.782 — 2026-12-13
 
 ### Changed

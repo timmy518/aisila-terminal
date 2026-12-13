@@ -18,7 +18,6 @@ from monitoring.datasets.registry import register_datasets
 from credential_tags import _key_tag
 import csv
 import io
-import json
 import math
 import os
 import re
@@ -40,7 +39,6 @@ import jp_tsunami  # 일본 쓰나미: 기상청 경보·주의보·예보 구�
 import quake_alerts  # 한국·일본 지진 알림(다른 창에서도) · 한국 탭 일본 기상청 진원 비교 · 일본 지진의 한국 영향 (quake_alerts.py, 2026-10-27)
 import kr_tide  # 한국 해안 조위계(국립해양조사원 1분 조위) — 쓰나미 의심 감지 (kr_tide.py, 2026-10-27)
 import ioc_tide  # 동아시아 해안 조위계(IOC 해수면 감시 1분 자료, 일본·러시아·부산·사이판 39곳) — 쓰나미 의심 감지 (ioc_tide.py, 2026-10-27)
-from transport.websocket import WebSocket
 from monitoring.cache import ERRORS, MEM, cached
 from monitoring.config import conf
 from monitoring.http import BROWSER, fetch
@@ -80,40 +78,10 @@ from monitoring.aviation.legs import live_track
 from monitoring.aviation.details import live_flight
 from monitoring.aviation.summary import live_hot_airports
 from monitoring.maritime.types import SHIP_COLS, ship_kind
-from monitoring.maritime.records import AIS, _ais_take
+from monitoring.maritime.records import AIS
+from monitoring.maritime.stream import _ais_run
 router = APIRouter(prefix="/atlas")
 register_datasets()
-AIS_TYPES = ["PositionReport", "StandardClassBPositionReport", "ExtendedClassBPositionReport", "LongRangeAisBroadcastMessage", "ShipStaticData", "StaticDataReport"]
-def _ais_run(key):
-    """보는 사람이 있는 동안만 AISStream에 붙어 있는다 (마지막 요청 뒤 30분까지: 다시 열었을 때 바다가 비어 보이지 않게)."""
-    wait, dropped = 5, 0
-    while time.time() - AIS["seen"] < 1800 and conf("aisstream_key") == key:
-        ws, before = None, AIS["count"]
-        try:
-            ws = WebSocket("wss://stream.aisstream.io/v0/stream")
-            ws.send(json.dumps({"APIKey": key, "BoundingBoxes": [[[-90, -180], [90, 180]]], "FilterMessageTypes": AIS_TYPES}))
-            AIS["state"], pruned = "받는 중", time.time()
-            while time.time() - AIS["seen"] < 1800:
-                text = ws.recv()
-                if text is None: break
-                _ais_take(text)
-                wait = 5
-                if time.time() - pruned > 300:
-                    pruned = time.time()
-                    for mmsi in [k for k, s in list(AIS["ships"].items()) if pruned - s.get("t", pruned) > 43200]: AIS["ships"].pop(mmsi, None)  # 12시간 넘게 소식이 없으면 잊는다
-        except PermissionError:
-            AIS["state"], AIS["bad"] = "열쇠를 받아 주지 않음", _key_tag(key)
-            break
-        except Exception as e:
-            dropped = 0 if AIS["count"] > before else dropped + 1  # 아무것도 못 받고 끊긴 횟수
-            AIS["state"] = "붙자마자 끊깁니다 — 열쇠가 맞는지 확인해 주세요" if dropped >= 3 else f"다시 붙는 중 ({type(e).__name__})"
-            time.sleep(300 if dropped >= 3 else wait); wait = min(wait * 2, 300)
-        finally:
-            if ws: ws.close()
-    if AIS["state"] == "받는 중": AIS["state"] = "쉬는 중 (보는 사람이 없음)"
-    AIS["thread"] = None
-
-
 def _finland_ships():
     head = {**BROWSER, "Digitraffic-User": "AISiLa-terminal"}
     names = cached("ships_fi_names", 6 * 3600, lambda: {v["mmsi"]: (v.get("name") or "", v.get("shipType") or 0, v.get("destination") or "") for v in fetch("https://meri.digitraffic.fi/api/ais/v1/vessels", timeout=60, headers=head).json()})
