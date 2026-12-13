@@ -1,0 +1,14 @@
+        /* 머리줄: 이 화면만 따로 열었을 때 쓴다. 터미널 탭 안에서는 터미널의 머리줄이 있으므로 숨긴다 */
+        .header { display: flex; align-items: center; gap: 14px; padding: 4px 10px; background: var(--text-accent); color: #000; }
+        .header h1 { font-size: 13px; margin: 0; letter-spacing: 2px; white-space: nowrap; }
+        .header p { margin: 0; font-size: 11px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .header a { margin-left: auto; flex: none; background: #000; color: var(--text-accent); padding: 2px 8px; font-size: 11px; text-decoration: none; }
+        .embedded .header { display: none; }
+
+        .terminal-container { display: grid; gap: 6px; padding: 6px; grid-template-columns: minmax(0, 1fr); }
+        .panel { background: var(--bg-panel); border: 1px solid var(--border-dim); min-width: 0; }
+        .panel-title { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--border-dim); color: var(--text-accent); font-size: 12px; white-space: nowrap; }
+        .panel-title .sub { color: var(--text-dim); font-size: 11px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .panel-title .btn { margin-left: auto; }
+        .panel-body { padding: 8px; }
+        

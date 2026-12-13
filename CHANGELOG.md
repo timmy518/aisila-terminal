@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.433 — 2026-12-13
+
+### Changed
+
+- Moved cash flow panel styles to ui/cashflow/layout.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.432 — 2026-12-13
 
 ### Changed

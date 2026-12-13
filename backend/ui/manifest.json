@@ -171,6 +171,7 @@
   ],
   "index.html": [
     "cashflow/entry.html",
-    "cashflow/theme.css"
+    "cashflow/theme.css",
+    "cashflow/layout.css"
   ]
 }
