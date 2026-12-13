@@ -182,3 +182,15 @@ class AccessControlCookiesTests(unittest.TestCase):
         with patch.object(c,"secure",return_value=True),patch.object(c,"sign",return_value="temporary"):
             self.assertIs(c.give_cookie(resp,object(),{"user":{"id":"sample","ver":"test"}}),resp)
             self.assertEqual(resp.set_cookie.call_args.kwargs,dict(httponly=True,secure=True,samesite="lax",path="/",max_age=c.DAYS*86400))
+
+
+class AccessControlMailConfigTests(unittest.TestCase):
+    def test_mail_config(self):
+        from access_control import mail_config as m
+        from unittest.mock import patch
+        with patch.object(m,"load",return_value={"mail":{"user":"sample@example.com","host":"example.com","port":"465"}}), \
+             patch.object(m.secret_vault,"get_secret",return_value="") as get,patch.object(m,"setting") as fallback:
+            cfg=m.mail_conf()
+            self.assertEqual((cfg["to"],cfg["host"],cfg["port"]),("sample@example.com","example.com",465))
+            get.assert_called_once_with("auth.mail_pass")
+            fallback.assert_not_called()

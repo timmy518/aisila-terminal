@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1171 — 2026-12-14
+
+### Changed
+
+- Moved account email preferences to `access_control.mail_config`. Checked settings precedence, server defaults and secret lookup.
+
 ## 0.1.1170 — 2026-12-14
 
 ### Changed
