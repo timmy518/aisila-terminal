@@ -807,3 +807,13 @@ class CoastalJapanEstimatedTests(unittest.TestCase):
         self.assertEqual((row["name"],row["height"],row["fcond"]),("area","높음","결측"))
         self.assertIsNone(row["h"])
         self.assertEqual(estimated({},"e2"),[])
+
+
+class CoastalJapanLatestTests(unittest.TestCase):
+    def test_latest(self):
+        from coastal.japan.latest import latest
+        first=dict(eid="a",json="a_VTSE41_1.json",rdt="2025-01-01T01:00:00Z")
+        later=dict(first,rdt="2025-01-01T02:00:00Z",ift="取消")
+        other=dict(first,json="a_VTSE51_1.json")
+        self.assertEqual(latest([later,first,{},other]),{("a","VTSE41"):later,("a","VTSE51"):other})
+        self.assertEqual(latest(None),{})

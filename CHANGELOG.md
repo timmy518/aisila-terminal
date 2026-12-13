@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1382 — 2026-12-14
+
+### Changed
+
+- Moved latest JMA bulletins to coastal.japan.latest. Verified most recent record selection by event and bulletin type, including cancellations.
+
 ## 0.1.1381 — 2026-12-14
 
 ### Changed

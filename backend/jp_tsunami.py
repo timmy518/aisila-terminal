@@ -13,6 +13,7 @@
 
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
+from coastal.japan.latest import latest
 import math
 import time
 from datetime import datetime, timezone
@@ -22,7 +23,7 @@ from coastal.japan.areas import areas
 from coastal.japan.client import HTTP, TSU_LIST
 from coastal.japan.state import CACHE, LOCK
 from coastal.japan.codes import EAST_SEA, KIND, WARN, ko
-from coastal.japan.values import epoch, items, kind_of, txt
+from coastal.japan.values import epoch, items, txt
 from coastal.japan.heights import height_text
 from coastal.japan.detail import detail
 from coastal.japan.observed import observed
@@ -40,10 +41,7 @@ def tsunami_state():
         except Exception as e:
             st["error"] = f"기상청 쓰나미 목록을 받지 못했습니다 ({type(e).__name__})"
             CACHE["state"] = (time.time() - 20, st); return st
-        last = {}  # (eid, VTSE41/51/52) -> 마지막 발표
-        for x in sorted(lst if isinstance(lst, list) else [], key=lambda x: str(x.get("rdt") or "")):
-            k = kind_of(x.get("json"))
-            if x.get("eid") and k: last[(x["eid"], k)] = x
+        last = latest(lst)
         now, best = time.time(), {}
         for (eid, k), x in last.items():
             if k != "VTSE41" or x.get("ift") == "取消": continue
