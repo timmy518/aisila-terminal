@@ -14,6 +14,7 @@
   2026-10-27 잰 p999: 일본 3.6(이시가키지마)~37.7(하코다테) · 부산 29 · 러시아 3.9(페트로파블롭스크)~24.1 · 사이판 39 cm. 노토·미나미토리시마는 그날 자료가 비어 있었다.
 빈 분: 6분 안쪽 빈칸은 앞뒤를 선으로 이어 채운다. 마지막 106분 안에 더 긴 빈칸이 있으면 그 회는 어긋남을 재지 않는다. 마지막 값이 30분 넘게 묵었으면 '늦음'(세지 않는다).
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다). 5분마다 39곳 = 하루 약 11,000건 + 기준 다시 재기 하루 39건."""
+from coastal.failures import TideError, problem
 import json
 import os
 import threading
@@ -56,10 +57,10 @@ def key():
 
 def get(path, params):
     k = key()
-    if not k: raise RuntimeError("열쇠 없음 (ioc_slsmf_key)")
+    if not k: raise TideError("열쇠 없음 (ioc_slsmf_key)")
     res = HTTP.get(API + path, params=params, headers={"X-API-KEY": k}, timeout=90)
-    if res.status_code in (401, 403): raise RuntimeError(f"HTTP {res.status_code} · 열쇠를 확인 (gauges_API 승인 · api.php 의 v2 열쇠)")
-    if res.status_code != 200: raise RuntimeError(f"HTTP {res.status_code}")
+    if res.status_code in (401, 403): raise TideError(f"HTTP {res.status_code} · 열쇠를 확인 (gauges_API 승인 · api.php 의 v2 열쇠)")
+    if res.status_code != 200: raise TideError(f"HTTP {res.status_code}")
     return res.json()
 
 
@@ -184,14 +185,14 @@ def refresh():
                         else: r["state"] = "nobase"
                     else: r["state"] = "gap"
             except Exception as e:
-                r["error"] = str(e)[:120]; err = r["error"]
+                r["error"] = problem(e); err = r["error"]
             try: r["wx"] = tsunami_gate.weather(r["lat"], r["lon"])  # 풍랑·강풍 특보 (표시만)
             except Exception: pass
             rows[st["code"]] = r
             time.sleep(0.3)
         with LOCK: STATE.update(at=time.time(), rows=rows, error=err if rows and all(x["error"] for x in rows.values()) else ("" if rows else "관측소 목록을 받지 못함"))
     except Exception as e:
-        with LOCK: STATE.update(at=time.time(), error=str(e)[:120])
+        with LOCK: STATE.update(at=time.time(), error=problem(e))
     finally:
         STATE["busy"] = False
 

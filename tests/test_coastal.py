@@ -220,3 +220,16 @@ class CoastalCommonInputsTests(unittest.TestCase):
         self.assertEqual(ioc_tide.residual(values),kr_tide.residual(kr_tide.med3(values[-106:])))
         values[-1]=None
         self.assertIsNone(ioc_tide.residual(values))
+
+
+class CoastalErrorsTests(unittest.TestCase):
+    def test_errors(self):
+        from coastal.failures import TideError,problem
+        from secrets import token_hex
+        from urllib.parse import quote
+        value=token_hex(16)+"/"+token_hex(6)
+        for error in (RuntimeError(value),ValueError(quote(value,safe="")),OSError(value)):
+            message=problem(error)
+            self.assertFalse(value in message or quote(value,safe="") in message)
+            self.assertIn(type(error).__name__,message)
+        self.assertEqual(problem(TideError("HTTP 404")),"HTTP 404")

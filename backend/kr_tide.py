@@ -16,6 +16,7 @@
   공식 쓰나미 정보)가 있을 때만 '쓰나미 의심 후보'(over). 근거가 없으면 '조위 이상'(anom) — 풍랑·부진동으로도 이만큼 커진다. 알림도 over 만 센다.
   관측소 80km 안 풍랑·강풍 특보는 표시만(기준은 그대로). 규칙과 값은 tsunami_gate.py.
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다)."""
+from coastal.failures import TideError, problem
 import json
 import os
 import threading
@@ -56,13 +57,13 @@ def key():
 def fetch(code, day, rows=120, page=1):
     """→ [(시각 'YYYY-MM-DD HH:MM', 조위 cm)] 오래된 것부터"""
     k = key()
-    if not k: raise RuntimeError("열쇠 없음 (data_go_kr_key)")
+    if not k: raise TideError("열쇠 없음 (data_go_kr_key)")
     q = {"serviceKey": k, "type": "json", "pageNo": str(page), "numOfRows": str(rows), "obsCode": code, "reqDate": day, "min": "1"}
     res = HTTP.get(URL + "?" + urllib.parse.urlencode(q), timeout=30)
     if res.status_code != 200:
-        raise RuntimeError(f"HTTP {res.status_code}" + (" · 열쇠가 이 API에 등록되지 않음(활용신청 확인)" if "NOT_REGISTERED" in res.text else ""))
+        raise TideError(f"HTTP {res.status_code}" + (" · 열쇠가 이 API에 등록되지 않음(활용신청 확인)" if "NOT_REGISTERED" in res.text else ""))
     d = res.json(); head = d.get("header") or {}
-    if head.get("resultCode") not in ("00", None): raise RuntimeError(f"{head.get('resultCode')} {head.get('resultMsg')}")
+    if head.get("resultCode") not in ("00", None): raise TideError("조위 관측 자료 응답 오류")
     it = (((d.get("body") or {}).get("items") or {}).get("item")) or []
     return sorted((x["obsrvnDt"], float(x["bscTdlvHgt"])) for x in it if x.get("bscTdlvHgt") is not None)
 
@@ -135,7 +136,7 @@ def refresh():
                                 if not r["basis"]: r["state"] = "anom"
                         else: r["state"] = "show" if code in SHOW_ONLY else "nobase"
             except Exception as e:
-                r["error"] = str(e)[:120]; err = r["error"]
+                r["error"] = problem(e); err = r["error"]
             try: r["wx"] = tsunami_gate.weather(lat, lon)  # 풍랑·강풍 특보 (표시만)
             except Exception: pass
             rows[code] = r

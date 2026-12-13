@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1335 — 2026-12-14
+
+### Fixed
+
+- Kept raw provider errors and response text out of tide status. Preserved locally generated guidance and exception categories.
+
 ## 0.1.1334 — 2026-12-14
 
 ### Changed
