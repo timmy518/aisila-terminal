@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1602 — 2026-12-14
+
+### Changed
+
+- Moved carrier and route metadata to monitoring.aviation.route_data. Checked field selection and exclusion of owner names with synthetic responses.
+
 ## 0.1.1601 — 2026-12-14
 
 ### Fixed

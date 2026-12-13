@@ -1576,3 +1576,22 @@ class MonitoringMaritimeCoordinatesTests(unittest.TestCase):
             self.assertEqual(m.AIS["count"],0)
             take(latitude=1,longitude=2)
             self.assertEqual((m.AIS["count"],m.AIS["ships"][1]["lon"]),(1,2))
+
+
+class MonitoringAviationRouteDataTests(unittest.TestCase):
+    def test_route_data(self):
+        from monitoring.aviation import route_data as m
+        from unittest.mock import patch,Mock
+        def reply(**kwargs):
+            res=Mock(status_code=200)
+            res.json.return_value={"response":kwargs}
+            return res
+        plane=reply(aircraft={"manufacturer":"Example","type":"T","registered_owner":"excluded"})
+        route=reply(flightroute={"airline":{"name":"A"},"origin":{"name":"B","other":"excluded"}})
+        with patch.object(m.requests,"get",side_effect=[plane,route,OSError("offline")]) as get:
+            data=m.route_data("123abc","X")
+            self.assertEqual(data["plane"]["manufacturer"],"Example")
+            self.assertEqual(data["route"]["from"]["name"],"B")
+            self.assertNotIn("excluded",str(data))
+            self.assertEqual(m.route_data("","X"),{})
+            self.assertEqual(get.call_count,3)
