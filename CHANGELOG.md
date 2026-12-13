@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.780 — 2026-12-13
+
+### Changed
+
+- Moved airport traffic summaries to `monitoring.aviation.summary`. Tested empty results and the minimum refresh interval.
+
 ## 0.1.779 — 2026-12-13
 
 ### Changed

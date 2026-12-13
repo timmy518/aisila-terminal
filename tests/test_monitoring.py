@@ -1128,3 +1128,13 @@ class MonitoringAviationDetailsTests(unittest.TestCase):
         with patch.object(d, "cached", return_value={"fixture": 1}) as memo:
             self.assertEqual(d.live_flight({}), {"fixture": 1})
             self.assertEqual(memo.call_count, 1)
+
+
+class MonitoringAviationSummaryTests(unittest.TestCase):
+    def test_summary(self):
+        from monitoring.aviation import summary as s
+        from unittest.mock import patch
+        with patch.object(s, "live_world", return_value={"rows": [], "ts": 1, "every": 10}), \
+             patch.object(s, "cached", side_effect=lambda k, t, fn: fn()), patch.object(s, "read_set", return_value={"rows": []}):
+            data = s.live_hot_airports({})
+            self.assertEqual((data["rows"], data["ts"], data["every"]), ([], 1, 60))
