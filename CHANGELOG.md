@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.151 — 2026-12-13
+
+### Changed
+
+- Moved the news feed endpoint to `news.routes`. Checked market scope, translated search and bounded display delay.
+
 ## 0.1.150 — 2026-12-13
 
 ### Changed

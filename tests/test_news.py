@@ -235,3 +235,22 @@ class NewsServiceTests(unittest.TestCase):
             self.assertEqual(s.load_news(), [item])
             self.assertEqual(s.NEWS_SCOPE["core"], {1})
             self.assertEqual(s.NEWS_ALL["items"], [item])
+
+
+class NewsRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from news import routes as r
+        from unittest.mock import patch
+        item = {"id": 1, "title": "Test", "lang": "en", "src": "news"}
+        other = dict(item, id=2, title="Other")
+        with patch.object(r.NEWS, "get", return_value=[item, other]), patch.dict(r.NEWS_SCOPE, core={1}), \
+             patch.dict(r.NEWS_ALL, items=[item, other]), patch.object(r, "_tr_cache", return_value={"Other": "테스트"}), \
+             patch.object(r, "settings", return_value={}), patch.object(r, "_tr_configured", return_value=[]) as engines, \
+             patch.object(r, "translations_for", return_value={}), patch.dict(r.TR_FIRST, clear=True), patch.dict(r.TR, busy=True), \
+             patch.object(r.time, "time", return_value=1000) as clock:
+            self.assertEqual(r.get_news()["items"], [item])
+            self.assertEqual(r.get_news("all", "테스트")["items"], [other])
+            engines.return_value = ["apps-script"]
+            self.assertEqual(r.get_news()["items"], [])
+            clock.return_value = 1000 + r.TR_HOLD
+            self.assertEqual(r.get_news()["items"], [item])
