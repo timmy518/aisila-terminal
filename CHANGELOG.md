@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1208 — 2026-12-14
+
+### Changed
+
+- Moved KMA daily usage storage to `weather_kr.ledger`. Verified same-day recovery, daily rollover and saved counters using a temporary file.
+
 ## 0.1.1207 — 2026-12-14
 
 ### Changed

@@ -83,3 +83,25 @@ class WeatherKrCountersTests(unittest.TestCase):
             self.assertIn("calls",m.USE)
             self.assertIn("lab_bytes",m.USE)
             self.assertIn("by",m.USE)
+
+
+class WeatherKrLedgerTests(unittest.TestCase):
+    def test_ledger(self):
+        from weather_kr import ledger as m
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import json
+        with TemporaryDirectory() as tmp,patch.object(m,"USAGE_FILE",str(Path(tmp)/"sample.json")), \
+             patch.object(m,"SAVED",{"at":0}),patch.object(m,"USE",{"day":""}),patch.object(m,"today",return_value="2025-01-01") as today:
+            path=Path(m.USAGE_FILE)
+            path.write_text(json.dumps({"day":"2025-01-01","calls":8,"by":{"a":[3,100]}}),encoding="utf-8")
+            m._roll()
+            self.assertEqual(m.USE["calls"],8)
+            self.assertEqual(m.USE["by"]["a"],[3,100])
+            today.return_value="2025-01-02"
+            m._roll()
+            self.assertEqual(m.USE["calls"],0)
+            m._save(True)
+            self.assertEqual(json.loads(path.read_bytes())["day"],"2025-01-02")
+            self.assertNotIn("last_error",json.loads(path.read_bytes()))

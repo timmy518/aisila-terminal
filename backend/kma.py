@@ -12,7 +12,6 @@
                  · 한국 탭 쓰나미 알림 띠(/kma/tsunami) · 지진 알림(quake_alerts) · 조위계 쓰나미 근거(tsunami_gate — 공식 발표가 먼저). 자료·주기의 까닭은 그 칸 머리말.
 
 atlas.py가 끝에서 attach()로 설정 읽기·붙잡기 함수를 넘겨주고 LIVE와 router를 가져간다. 응답 꼴은 2026-10-12에 실제 응답을 받아 확인했다."""
-import atexit
 import html
 import json
 import os
@@ -26,12 +25,13 @@ import requests
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response
 
-from weather_kr.paths import CATALOG_FILE, STN_FILE, USAGE_FILE
+from weather_kr.paths import CATALOG_FILE, STN_FILE
 from weather_kr.errors import KmaError
 from weather_kr.hooks import attach, cached, conf
-from weather_kr.clock import KST, epoch, kst_now, today, utc_now, ymd
+from weather_kr.clock import KST, epoch, kst_now, utc_now, ymd
 from weather_kr.quota_policy import LAB, LIMIT, PER_MINUTE, STOP
-from weather_kr.counters import RECENT, RECENT_LAB, SAVED, USE, USE_LOCK
+from weather_kr.counters import RECENT, RECENT_LAB, USE, USE_LOCK
+from weather_kr.ledger import _roll, _save
 
 router = APIRouter(prefix="/kma")
 HUB = "https://apihub.kma.go.kr"
@@ -41,34 +41,6 @@ HTTP = requests.Session()
 
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
 # ---------------------------------------------------------------- 1. 호출 예산
-def _roll():
-    """날짜(한국 시각)가 바뀌었으면 계수기를 새로. 처음 불릴 때는 파일에 남은 오늘 치를 이어받는다"""
-    day = today()
-    if USE["day"] == day: return
-    kept = {}
-    if not USE["day"]:
-        try:
-            with open(USAGE_FILE, "r", encoding="utf-8") as f: kept = json.load(f)
-        except Exception: kept = {}
-    USE.update(day=day, calls=0, bytes=0, lab_calls=0, lab_bytes=0, by={}, refused=0, last_error="")
-    if kept.get("day") == day:
-        for k in ("calls", "bytes", "lab_calls", "lab_bytes", "refused"): USE[k] = int(kept.get(k) or 0)
-        USE["by"] = {str(k): [int(v[0]), int(v[1])] for k, v in (kept.get("by") or {}).items() if isinstance(v, list) and len(v) == 2}
-
-
-def _save(force=False):
-    if not force and time.time() - SAVED["at"] < 5: return
-    SAVED["at"] = time.time()
-    try:
-        tmp = USAGE_FILE + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f: json.dump({k: USE[k] for k in ("day", "calls", "bytes", "lab_calls", "lab_bytes", "by", "refused")}, f, ensure_ascii=False)
-        os.replace(tmp, USAGE_FILE)
-    except Exception: pass  # 못 적어도 세는 일은 메모리에서 계속한다
-
-
-atexit.register(lambda: _save(True))  # 서버를 끌 때 마지막 몇 건까지 적어 둔다
-
-
 def book(tag, lab=False):
     """부르기 전에: 한도를 넘지 않는지 보고 한 건을 센다. 넘으면 부르지 않고 KmaError"""
     with USE_LOCK:
