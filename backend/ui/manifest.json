@@ -34,6 +34,7 @@
     "terminal/options/page.html",
     "terminal/layout/extensions.html",
     "terminal/perpetual/page.html",
-    "terminal/layout/cashflow.html"
+    "terminal/layout/cashflow.html",
+    "terminal/layout/overlays.html"
   ]
 }

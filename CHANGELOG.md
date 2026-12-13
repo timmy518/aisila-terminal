@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.276 — 2026-12-13
+
+### Changed
+
+- Moved terminal overlay markup to ui/terminal/layout/overlays.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.275 — 2026-12-13
 
 ### Changed
