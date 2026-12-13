@@ -1,0 +1,25 @@
+/* 기상청 자료실 (지도 자리에 덮어 띄운다) */
+#at-kma-box { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; background: #050505; font-size: 12px; } #at-kma-box[hidden] { display: none; }
+.ak-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--border-dim); background: var(--bg-panel); } .ak-bar b { color: var(--text-accent); font-weight: normal; } .ak-bar .use { margin-left: auto; color: var(--text-dim); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ak-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); }
+.ak-left { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--border-dim); }
+.ak-find { flex: none; display: flex; flex-direction: column; gap: 3px; padding: 5px 6px; border-bottom: 1px solid var(--border-dim); }
+#at-kma-box select, #at-kma-box input[type=text] { background: #000; border: 1px solid var(--border-dim); color: var(--text-bright); font: inherit; font-size: 12px; padding: 2px 5px; outline: none; min-width: 0; } #at-kma-box select:focus, #at-kma-box input[type=text]:focus { border-color: var(--text-accent); }
+.ak-list { flex: 1; min-height: 0; overflow-y: auto; }
+.ak-list h5 { margin: 0; padding: 3px 6px; font-size: 10px; font-weight: normal; color: var(--text-accent); background: #0e0e0e; border-bottom: 1px solid var(--line); position: sticky; top: 0; }
+.ak-row { display: flex; align-items: baseline; gap: 5px; padding: 2px 6px; border-bottom: 1px solid var(--line); cursor: pointer; } .ak-row:hover { background: #141414; } .ak-row.on { background: #1b1b1b; }
+.ak-row .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-bright); } .ak-row .k { flex: none; font-size: 10px; color: var(--text-dim); }
+.ak-right { min-width: 0; min-height: 0; overflow: auto; }
+.ak-head { padding: 6px 8px; border-bottom: 1px solid var(--border-dim); } .ak-head b { color: var(--text-bright); font-weight: normal; font-size: 13px; } .ak-head .dim { display: block; word-break: break-all; }
+.ak-params { display: grid; grid-template-columns: max-content minmax(90px, 190px) minmax(0, 1fr); gap: 3px 8px; align-items: center; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.ak-params label { color: var(--text-accent); } .ak-params .dim { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ak-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 6px 8px; border-bottom: 1px solid var(--border-dim); }
+.ak-out { padding: 6px 8px; } .ak-out img { max-width: 100%; display: block; background: #fff; } .ak-out pre { margin: 0; white-space: pre; overflow: auto; max-height: 62vh; font: 11px/1.45 var(--mono, monospace); color: var(--text-bright); }
+.ak-out table { border-collapse: collapse; font-size: 11px; } .ak-out th, .ak-out td { padding: 1px 6px; border: 1px solid var(--line); white-space: nowrap; text-align: right; } .ak-out th { position: sticky; top: 0; background: #0e0e0e; color: var(--text-accent); font-weight: normal; } .ak-out td { color: var(--text-bright); }
+.ak-outs { padding: 4px 8px; color: var(--text-dim); font-size: 11px; line-height: 1.6; border-bottom: 1px solid var(--line); } .ak-outs b { color: var(--text-bright); font-weight: normal; }
+.ak-err { color: var(--text-down); padding: 6px 0; }
+@media (max-width: 900px) { .ak-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 40% 60%; } .ak-left { border-right: 0; border-bottom: 1px solid var(--border-dim); } }
+#page-atlas .maplibregl-ctrl-attrib { background: rgba(0, 0, 0, .6); color: #888; font-size: 10px; } #page-atlas .maplibregl-ctrl-attrib a { color: #aaa; }
+#page-atlas .maplibregl-ctrl-group { background: #111; } #page-atlas .maplibregl-ctrl-group button + button { border-top: 1px solid #333; } #page-atlas .maplibregl-ctrl-group button span { filter: invert(1); }
+#page-atlas .maplibregl-ctrl-scale { background: rgba(0, 0, 0, .6); color: #aaa; border-color: #888; font-size: 10px; }
+
