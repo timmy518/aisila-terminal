@@ -254,3 +254,13 @@ class AccessControlGuardTests(unittest.TestCase):
             request.url.path="/login"
             asyncio.run(g.guard(request,next_call))
             next_call.assert_awaited_once_with(request)
+
+
+class AccessControlLoginPageTests(unittest.TestCase):
+    def test_login_page(self):
+        from access_control.login_page import login_page
+        from access_control.page import PAGE
+        import asyncio
+        result=asyncio.run(login_page())
+        self.assertEqual(result.body,PAGE.encode())
+        self.assertEqual(result.headers["cache-control"],"no-store")

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1189 — 2026-12-14
+
+### Changed
+
+- Moved the login page response to access_control.login_page. Checked rendered content and the no-store header.
+
 ## 0.1.1188 — 2026-12-14
 
 ### Changed
