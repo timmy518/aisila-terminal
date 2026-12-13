@@ -350,3 +350,15 @@ class RegionalIntradayMarketTests(unittest.TestCase):
         with patch.object(m, "live_now", return_value={}), patch("builtins.print"):
             result = m.live_market("jp", {"px": {"^N225": [(1, 30000)]}})
             self.assertEqual(result["rows"][0]["value"], "30,000.00")
+
+
+class RegionalIntradayPerformanceTests(unittest.TestCase):
+    def test_performance(self):
+        from regional.intraday import performance as p
+        from unittest.mock import patch
+        quotes = {("NI225", "INDEXNIKKEI"): {"pct": 2}, ("1618", "TYO"): {"pct": 3}}
+        ctx = {"px": {k: [(i, 1) for i in range(25)] for k in ("^N225", "1617.T", "1618.T")}}
+        with patch.object(p, "live_now", return_value=quotes):
+            self.assertEqual(p.live_perf("jp", ctx)["rows"][0]["vals"][:2], [2, 0])
+            rows = p.live_sectors("jp", ctx, [("1617.T", "a"), ("1618.T", "b")], "sub")["rows"]
+            self.assertEqual([v["sym"] for v in rows], ["1618.T", "1617.T"])

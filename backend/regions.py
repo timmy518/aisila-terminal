@@ -35,7 +35,7 @@ from regional.memo import memo
 from regional.formats import cls, period, sign, usd
 from regional.cards import card, thin
 from regional.closes import closes
-from regional.performance import perf_panel, sector_panel
+from regional.performance import sector_panel
 from regional.rates import curve_panel, rate_row, spread_row
 from regional.calendar_time import KST
 from regional.growth import yoy
@@ -50,9 +50,8 @@ from regional.korea.live import kr_live
 from regional.japan.symbols import JP_IDX, JP_PERF, JP_SECTORS
 from regional.china.symbols import CN_IDX, CN_PERF, CN_SECTORS
 from regional.europe.symbols import EU_IDX, EU_PERF, EU_SECTORS
-from regional.intraday.symbols import G_LIVE
-from regional.intraday.quotes import live_now
 from regional.intraday.market import live_market
+from regional.intraday.performance import live_perf, live_sectors
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -64,34 +63,6 @@ router = APIRouter(prefix="/region")
 # ---- 일본·중국·유럽의 장중 값. 지수·종목은 구글 파이낸스의 일괄 조회(서버가 미국 지수 실시간에 이미 쓰는 곳, market.py의 _g_quotes), 환율은 서버의 Yahoo 시세(10초 갱신).
 # 구글이 시장마다 얼마나 늦게 주는지는 일정하지 않다. 그래서 값마다 그 값의 시각을 같이 받아, 장중인데 2분 넘게 묵은 값이면 이름 옆에 '지연 n분'을 붙인다
 # (실시간이라고 써 놓고 늦은 값을 보여 주지 않으려고). 이스트머니의 시세 창구(push2)는 몇 번 부르면 502로 막아서 쓰지 않는다 (2026-10-10 확인)
-
-def live_perf(region, ctx):
-    """자산 성적의 1일 칸을 장중 등락률로 바꾼다 (나머지 칸과 장중 값이 없는 종목은 Yahoo 일별 종가)"""
-    panel = perf_panel(ctx["px"], {"jp": JP_PERF, "cn": CN_PERF, "eu": EU_PERF}[region])
-    try:
-        q, ids, hit = live_now(region), G_LIVE[region]["perf"], 0
-        for row in panel["rows"]:
-            x = q.get(ids.get(row["sym"]))
-            if x and x.get("pct") is not None: row["vals"][0], hit = round(x["pct"], 2), hit + 1
-        if hit: panel["sub"] = f"1일은 장중 값({hit}종목, Yahoo) · 나머지는 Yahoo 일별 종가"
-    except Exception as e: print(f"[regions] {region} 장중 등락 실패: {type(e).__name__}: {str(e)[:80]}")
-    return panel
-
-
-def live_sectors(region, ctx, pairs, sub):
-    """업종 ETF의 1일 칸을 장중 등락률로 바꾸고 다시 줄 세운다 (장중 값이 있는 지역만: 일본)"""
-    panel = sector_panel(ctx["px"], pairs, sub)
-    try:
-        q, ids, hit = live_now(region), G_LIVE[region]["sectors"], 0
-        for row in panel["rows"]:
-            x = q.get(ids.get(row["sym"]))
-            if x and x.get("pct") is not None: row["vals"][0], hit = round(x["pct"], 2), hit + 1
-        if hit:
-            panel["rows"].sort(key=lambda r: -r["vals"][0])
-            panel["sub"] = sub.replace("막대는 1일", "1일은 장중 값(구글) · 막대는 1일")
-    except Exception as e: print(f"[regions] {region} 업종 장중 값 실패: {type(e).__name__}: {str(e)[:80]}")
-    return panel
-
 
 def region_live(region, ctx):
     """일본·중국·유럽 화면에서 장중에 바뀌는 칸만 다시 만든다"""

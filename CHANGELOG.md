@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.655 — 2026-12-13
+
+### Changed
+
+- Moved intraday sector and return updates to `regional.intraday.performance`. Checked one-day overrides and reranking.
+
 ## 0.1.654 — 2026-12-13
 
 ### Changed
