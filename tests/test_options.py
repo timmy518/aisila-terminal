@@ -22,3 +22,18 @@ class NewYorkTests(unittest.TestCase):
             when = _ny_ts(date(2026, month, day), 16 * 3600)
             self.assertEqual(datetime.fromtimestamp(when, timezone.utc).hour, hour)
             self.assertEqual(_ny_now(when), datetime(2026, month, day, 16))
+
+
+class SessionTests(unittest.TestCase):
+    def test_provider_boundaries(self):
+        from datetime import date
+        from options.ny_time import _ny_ts
+        from options.sessions import NY_OPEN, NY_CLOSE, _md_session, _live_session
+
+        monday = date(2026, 12, 7)
+        opening = _ny_ts(monday, NY_OPEN)
+        self.assertFalse(_live_session(opening - 1)[1])
+        self.assertTrue(_live_session(opening)[1])
+        self.assertFalse(_live_session(_ny_ts(monday, NY_CLOSE))[1])
+        self.assertEqual(_md_session(opening)[0], date(2026, 12, 3))
+        self.assertEqual(_md_session(opening + 1)[0], date(2026, 12, 4))

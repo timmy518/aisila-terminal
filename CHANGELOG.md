@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.8 — 2026-12-13
+
+### Changed
+
+- Moved option session timing to `options.sessions`. Checked the opening second, the next second and the close for delayed and live data.
+
 ## 0.1.7 — 2026-12-13
 
 ### Changed

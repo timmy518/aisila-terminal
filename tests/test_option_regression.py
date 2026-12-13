@@ -7,7 +7,7 @@ import json
 import unittest
 
 import market
-from options import pricing
+from options import pricing, sessions
 
 
 def samples():
@@ -17,7 +17,7 @@ def samples():
         cases['pricing'].append((val,pricing._bs_greeks(kind,S,K,t,iv) if t else None,pricing._bs_iv(kind,S,K,t,val)))
     for date,shift in itertools.product(range(365),[48600,48601,52200,52201,72000,75600]):
         stamp=dt.datetime(2026,1,1,tzinfo=dt.timezone.utc).timestamp()+date*86400+shift
-        cases['clock'].append((market._md_session(stamp),market._live_session(stamp)))
+        cases['clock'].append((sessions._md_session(stamp),sessions._live_session(stamp)))
     for sample in [None,'','AAPL261218C00345000','AAPL  261218C00345000','O:AAPL261218P00345750','INVALID','O:SPXW270115P04500000','AA260618X00100000']:
         cases['contract'].append(market._opt_parse_occ_symbol(sample))
     for k,exp,spot,oi,iv,gamma,bid in itertools.product('CP',['2026-11-13','2026-12-18'],[0,100],[None,0,10],[None,.3],[0,None],[0,5]):
