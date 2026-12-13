@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.84 — 2026-12-13
+
+### Changed
+
+- Moved Nasdaq corporate actions to `events.nasdaq_actions`. Checked the distinct rules for missing payment and split dates.
+
 ## 0.1.83 — 2026-12-13
 
 ### Changed

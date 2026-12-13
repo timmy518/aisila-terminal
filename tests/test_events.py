@@ -74,3 +74,16 @@ class EventsDatesTests(unittest.TestCase):
             _cal_us_date("02/29/2025")
         self.assertEqual(_iso_day("2026-01-02"), "2026-01-02")
         self.assertEqual(_iso_day("1/2/26"), "")
+
+
+class EventsNasdaqActionsTests(unittest.TestCase):
+    def test_nasdaq_actions(self):
+        from events import nasdaq_actions as a
+        from datetime import date
+        from unittest.mock import patch
+        rows = [{"symbol": "AA", "payment_Date": "", "executionDate": ""}, {"symbol": "X"}]
+        with patch.object(a, "_div_watched", return_value={"AA": "name"}), \
+             patch.object(a, "_nasdaq", return_value={"calendar": {"rows": rows}, "rows": rows}):
+            day = date(2026, 1, 1)
+            self.assertEqual(a._div_day(day)[0]["pay"], "")
+            self.assertEqual(a._splits(day), [])
