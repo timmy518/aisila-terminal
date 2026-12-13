@@ -313,3 +313,13 @@ class CoastalKoreaProviderTests(unittest.TestCase):
             with self.assertRaises(m.TideError) as err:
                 m.fetch("sample","20250101")
             self.assertFalse(value in str(err.exception))
+
+
+class CoastalKoreaRecentTests(unittest.TestCase):
+    def test_recent(self):
+        from coastal.korea import recent as m
+        from unittest.mock import patch
+        with patch.object(m,"kday",side_effect=lambda back=0:1-back),patch.object(m,"fetch",side_effect=[[2],[1],[3]*110]) as fetch:
+            self.assertEqual(m.series("sample"),[1,2])
+            self.assertEqual(m.series("sample"),[3]*110)
+            self.assertEqual([c.args[1] for c in fetch.call_args_list],[1,0,1])

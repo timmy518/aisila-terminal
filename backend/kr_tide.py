@@ -37,14 +37,7 @@ from coastal.korea.stations import SHOW_ONLY, STATIONS
 from coastal.korea.clock import KST, kday
 from coastal.korea.state import LOCK, STATE
 from coastal.korea.provider import fetch
-
-def series(code):
-    """최근 120분 이상 (자정 바로 뒤면 어제 끝을 이어 붙인다)"""
-    rows = fetch(code, kday(), 120)
-    if len(rows) < 110:
-        rows = fetch(code, kday(1), 120) + rows
-    return rows
-
+from coastal.korea.recent import series
 
 def baseline():
     """관측소마다 p999 (지난 이틀) — 하루 한 번. 파일에 남겨 재시작 뒤에도 쓴다"""

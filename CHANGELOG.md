@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1343 — 2026-12-14
+
+### Changed
+
+- Moved recent Korean tide readings to `coastal.korea.recent`. Verified prior-day fallback only when there are too few readings after midnight.
+
 ## 0.1.1342 — 2026-12-14
 
 ### Changed
