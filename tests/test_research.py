@@ -363,3 +363,18 @@ class ResearchKrShortSourceTests(unittest.TestCase):
         with patch("toss.get", return_value={"records": [None, {}, {"date": "test"}]}) as get:
             self.assertEqual(s._kr_short_part("sample"), ([{"date": "test"}], ""))
             get.assert_called_once_with("sample", {"count": s.KR_SHORT_DAYS})
+
+
+class ResearchKrShortTests(unittest.TestCase):
+    def test_kr_short(self):
+        from research import kr_short as k
+        from datetime import datetime
+        from unittest.mock import patch
+        rows = [{"date": "2026-01-03", "updatedAt": "new", "shortSellingVolume": "15"}, {"date": "2026-01-02"}]
+        with patch.object(k, "_kr_short_part", side_effect=[(rows, ""), ([], "none")]), patch.object(k, "datetime") as clock:
+            data = k.load_kr_short("001234.KS")
+            self.assertEqual([r["vol"] for r in data["daily"]], [None, 15.0])
+            self.assertEqual((data["updated"], data["why"]["lend"]), ("new", "none"))
+            for minute, ttl in [(29, 21600), (30, 1800)]:
+                clock.now.return_value = datetime(2026, 1, 2, 15, minute)
+                self.assertEqual(k._kr_short_ttl(), ttl)

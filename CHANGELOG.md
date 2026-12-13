@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.181 — 2026-12-13
+
+### Changed
+
+- Moved Korean short and lending records to `research.kr_short`. Checked date order, nulls and refresh intervals around market close.
+
 ## 0.1.180 — 2026-12-13
 
 ### Changed
