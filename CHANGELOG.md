@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.359 — 2026-12-13
+
+### Changed
+
+- Moved perpetual quote polling to ui/terminal/perpetual/request.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.358 — 2026-12-13
 
 ### Changed

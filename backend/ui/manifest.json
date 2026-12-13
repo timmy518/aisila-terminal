@@ -117,6 +117,7 @@
     "terminal/tape/crypto.js",
     "terminal/perpetual/instruments.js",
     "terminal/perpetual/format.js",
-    "terminal/perpetual/connections.js"
+    "terminal/perpetual/connections.js",
+    "terminal/perpetual/request.js"
   ]
 }
