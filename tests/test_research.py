@@ -625,3 +625,11 @@ class ResearchValuationFieldsTests(unittest.TestCase):
         self.assertEqual((data["pe"],data["eps"],data["revenue"],data["dividendYield"]),(7,1.1,60,0.03))
         self.assertIsNone(data["revenueGrowth"])
         self.assertEqual(len(data),10)
+
+
+class ResearchShortFieldsTests(unittest.TestCase):
+    def test_short_fields(self):
+        from research.short_fields import short_interest
+        value=short_interest({"shortPercentOfFloat":{"raw":0.08},"sharesShort":9,"sharesShortPriorMonth":4,"shortRatio":3,"dateShortInterest":100})
+        self.assertEqual(value,{"pctFloat":0.08,"shares":9,"prior":4,"days":3,"date":100})
+        self.assertTrue(all(v is None for v in short_interest({}).values()))

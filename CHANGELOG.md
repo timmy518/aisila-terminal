@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1533 — 2026-12-14
+
+### Changed
+
+- Moved short interest summary fields to research.short_fields. Checked current and prior short balances, date and ratio fields.
+
 ## 0.1.1532 — 2026-12-14
 
 ### Changed

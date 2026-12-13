@@ -1,4 +1,5 @@
 """종목별 재무·시세 요약."""
+from research.short_fields import short_interest
 from research.valuation_fields import valuation_fields
 from research.quote_fields import quote_fields
 from research.korean_quote import korean_quote
@@ -35,7 +36,6 @@ def load_stock_summary(sym):
         "sector": prof.get("sector"), "industry": prof.get("industry"),
         **quote_fields(price, detail, ext),
         **valuation_fields(detail, stats, fin),
-        "short": {"pctFloat": _raw(stats, "shortPercentOfFloat"), "shares": _raw(stats, "sharesShort"), "prior": _raw(stats, "sharesShortPriorMonth"),
-                  "days": _raw(stats, "shortRatio"), "date": _raw(stats, "dateShortInterest")},
+        "short": short_interest(stats),
         "quarters": quarters, "years": years, "earningsDate": _raw({"d": dates[0]}, "d") if dates else None,
     }
