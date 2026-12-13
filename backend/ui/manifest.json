@@ -107,6 +107,7 @@
     "terminal/charts/realtime/socket.js",
     "terminal/charts/realtime/volume.js",
     "terminal/charts/realtime/delay.js",
+    "terminal/charts/realtime/poll.js",
     "terminal/charts/live.js",
     "terminal/charts/indicators.js",
     "terminal/charts/widgets.js",

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.820 — 2026-12-13
+
+### Changed
+
+- Extract quiet market candle refresh. Verified both trading and closed-market intervals.
+
 ## 0.1.819 — 2026-12-13
 
 ### Changed
