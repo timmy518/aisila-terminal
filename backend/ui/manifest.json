@@ -118,6 +118,7 @@
     "terminal/perpetual/instruments.js",
     "terminal/perpetual/format.js",
     "terminal/perpetual/connections.js",
-    "terminal/perpetual/request.js"
+    "terminal/perpetual/request.js",
+    "terminal/perpetual/hyperliquid.js"
   ]
 }
