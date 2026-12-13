@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.286 — 2026-12-13
+
+### Changed
+
+- Moved shortcut and theme actions to ui/terminal/settings/actions.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.285 — 2026-12-13
 
 ### Changed
