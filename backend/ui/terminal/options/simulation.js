@@ -15,10 +15,7 @@
     }
     function simDraw() {
         const d = opData, S = d.spot, legs = sim.legs.filter((l) => l.kind !== 'S');
-        const end = legs.length ? Math.min(...legs.map((l) => d.expiries[l.exp].dte)) : 30;  // 가장 먼저 오는 만기까지를 본다
-        const slider = $('sim-day');
-        slider.max = Math.max(1, Math.floor(end)); sim.day = Math.min(sim.day, Number(slider.max)); slider.value = sim.day;
-        $('sim-day-label').textContent = sim.day === 0 ? '오늘' : `${sim.day}일 뒤`;
+        const end = setSimulationDay(d, legs);
         const xs = [], atEnd = [], atDay = [];
         for (let i = 0; i <= 120; i++) { const X = S * (0.7 + i * 0.005); xs.push(X); atEnd.push(simPnl(X, end)); atDay.push(simPnl(X, sim.day)); }
         // 손익분기·최대 손익은 더 넓은 범위에서 찾는다

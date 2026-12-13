@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.925 — 2026-12-13
+
+### Changed
+
+- Extract option simulation date selection. Verified the earliest expiry and stock-only period.
+
 ## 0.1.924 — 2026-12-13
 
 ### Added
