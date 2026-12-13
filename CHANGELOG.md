@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1546 — 2026-12-14
+
+### Changed
+
+- Moved Truth Social post parsing to social.truth_posts. Checked repost links, timestamps and media-only placeholders.
+
 ## 0.1.1545 — 2026-12-14
 
 ### Changed

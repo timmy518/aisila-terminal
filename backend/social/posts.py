@@ -1,4 +1,5 @@
 """소셜 게시물 형식 변환."""
+from social.truth_posts import truth_posts
 from social.bsky_posts import bluesky_posts
 import html
 import re
@@ -26,13 +27,7 @@ def _social_posts(url, res):
 #             if m_text and m_time and m_post: out.append((_social_text(m_text.group(1)), "https://t.me/" + m_post.group(1), m_time.group(1)))
 #         return out
     if url.startswith(TRUTH):
-        out = []
-        for s in res.json():
-            src = s.get("reblog") or s
-            text = _social_text(src.get("content")) or ("(사진·영상)" if src.get("media_attachments") else "")
-            if s.get("reblog") and text: text = "↻ " + text  # 다른 계정 글을 다시 올린 것
-            out.append((text, s.get("url") or src.get("url") or "", s.get("created_at") or ""))
-        return out
+        return truth_posts(res)
     out = []
     for node in ET.fromstring(res.content).iter():
         if node.tag.split("}")[-1] not in ("item", "entry"): continue

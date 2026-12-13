@@ -293,3 +293,12 @@ class SocialBskyPostsTests(unittest.TestCase):
             post["author"]["labels"]=[{"val":"!no-unauthenticated"}]
             with self.assertRaises(m.SocialNoAuth):
                 m.bluesky_posts(m.BSKY+"test/rss",res)
+
+
+class SocialTruthPostsTests(unittest.TestCase):
+    def test_truth_posts(self):
+        from social.truth_posts import truth_posts
+        from unittest.mock import Mock
+        res=Mock()
+        res.json.return_value=[dict(reblog={"url":"original","content":"<b>text</b>"},url="repost",created_at="now"),dict(media_attachments=[{}],url="photo")]
+        self.assertEqual(truth_posts(res),[("↻ text","repost","now"),("(사진·영상)","photo","")])
