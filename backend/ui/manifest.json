@@ -173,6 +173,7 @@
     "cashflow/entry.html",
     "cashflow/theme.css",
     "cashflow/layout.css",
-    "cashflow/fields.css"
+    "cashflow/fields.css",
+    "cashflow/totals.css"
   ]
 }

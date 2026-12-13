@@ -1,0 +1,21 @@
+        .formula-info { color: var(--text-dim); font-size: 11px; }
+        #tax-info-container { padding: 6px 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-main); display: grid; gap: 4px; }
+        #tax-info-container:empty { display: none; }
+        #tax-info-container strong { font-weight: normal; color: var(--text-bright) !important; }
+        #tax-info-container div > span:first-child { border-radius: 0 !important; width: 8px !important; height: 8px !important; }
+
+        .result-container { display: grid; grid-template-columns: 320px minmax(0, 1fr) 320px; gap: 6px; }
+        @media (max-width: 1200px) { .result-container { grid-template-columns: 280px minmax(0, 1fr); } .table-panel { grid-column: 1 / -1; } }
+        @media (max-width: 900px) { .result-container { grid-template-columns: minmax(0, 1fr); } }
+
+        /* 요약 칸: 터미널의 지표 카드와 같은 모양 (작은 이름 + 큰 숫자) */
+        .summary-item { display: flex; flex-direction: column; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+        .summary-item .label { font-size: 11px; color: var(--text-accent); }
+        .summary-item .value { font-size: 18px; color: var(--text-bright); word-break: break-all; }
+        .summary-item.total .value { font-size: 20px; color: var(--text-up); }
+        .breakdown { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.5; }
+        .breakdown div { margin-top: 0 !important; }
+        .breakdown span { font-weight: normal !important; }
+        .breakdown span:first-child { color: var(--text-dim) !important; }
+        .breakdown span:last-child { color: var(--text-bright) !important; }
+
