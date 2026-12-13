@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1448 — 2026-12-14
+
+### Changed
+
+- Moved earthquake notification endpoint to `seismic.alerts.feed`. Checked partial provider failures and descending timestamp order.
+
 ## 0.1.1447 — 2026-12-14
 
 ### Changed

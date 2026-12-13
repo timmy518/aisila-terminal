@@ -725,3 +725,22 @@ class SeismicAlertsIocTideTests(unittest.TestCase):
             self.assertEqual(row["region"],"jp")
             self.assertIn("…",row["body"])
             self.assertEqual(row["body"].count("일본 a"),5)
+
+
+class SeismicAlertsFeedTests(unittest.TestCase):
+    def test_feed(self):
+        from seismic.alerts import feed as m
+        from unittest.mock import patch
+        from contextlib import ExitStack
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(m.time,"time",return_value=123.9))
+            calls=[]
+            for n,name in enumerate(("kr_tsunami_items","kr_items","jp_items","tide_items","ioc_items")):
+                calls.append(stack.enter_context(patch.object(m,name,return_value=[{"ts":n}])))
+            calls[1].side_effect=ValueError()
+            body=m.alerts()
+            self.assertEqual(body["now"],123)
+            self.assertEqual([i["ts"] for i in body["items"]],[4,3,2,0])
+            self.assertEqual(body["rules"],m.RULES)
+            for call in calls:
+                call.assert_called_once_with(123.9)

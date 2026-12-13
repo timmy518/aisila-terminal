@@ -13,19 +13,13 @@
   GET /quake/kr_impact → 기상청 국외 지진 정보(7일) — 일본 지진 카드의 '한국 영향'
   레이어 live/kr_quake_jma — 한반도 주변 지진 가운데 일본 기상청도 발표한 것: 일본 기상청 진원(표지) ↔ 한국 기상청 진원(선), 규모·일본 진도 비교
   레이어 live/jp_jma 덮어쓰기 — 일본 지진마다 한국 기상청 국외 지진 정보(국내 영향)를 'kr' 칸에 붙인다"""
+from seismic.alerts.feed import router as alerts_feed
 import math
-import time
 
 from fastapi import APIRouter
 
 import jp_quake
 from monitoring.kr_quakes import kma_quakes
-from seismic.alerts.rules import RULES
-from seismic.alerts.korean_tsunami import kr_tsunami_items
-from seismic.alerts.korean_quakes import kr_items
-from seismic.alerts.japan import jp_items
-from seismic.alerts.korean_tide import tide_items
-from seismic.alerts.ioc_tide import ioc_items
 
 router = APIRouter(prefix="/quake")
 def km(a, b):  # (위도, 경도)
@@ -33,16 +27,7 @@ def km(a, b):  # (위도, 경도)
     return 6371 * 2 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
 
 
-@router.get("/alerts")
-def alerts():
-    now = time.time()
-    items = []
-    for part in (kr_tsunami_items, kr_items, jp_items, tide_items, ioc_items):
-        try: items += part(now)
-        except Exception: pass
-    items.sort(key=lambda x: -x["ts"])
-    return {"rules": RULES, "items": items, "now": int(now)}
-
+router.include_router(alerts_feed)
 
 @router.get("/kr_impact")
 def kr_impact():
