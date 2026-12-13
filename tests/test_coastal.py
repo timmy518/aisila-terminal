@@ -186,3 +186,16 @@ class CoastalQuadraticTests(unittest.TestCase):
             self.assertEqual(len(predicted),len(future))
             for x,value in zip(future,predicted):
                 self.assertAlmostEqual(value,fn(x),places=6)
+
+
+class CoastalResidualsTests(unittest.TestCase):
+    def test_residuals(self):
+        from coastal.residuals import residual
+        self.assertIsNone(residual([1]*105))
+        values=[x*x-2*x+3 for x in range(106)]
+        values[-1]+=8.5
+        output=residual(values)
+        self.assertEqual(len(output),15)
+        for value in output[:-1]:
+            self.assertAlmostEqual(value,0,places=6)
+        self.assertAlmostEqual(output[-1],8.5,places=6)

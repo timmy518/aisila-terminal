@@ -30,7 +30,7 @@ import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 
 from coastal.paths import BASE_FILE, SETTINGS_FILE
 from coastal.policy import EVERY_S, FACTOR, RUN_MIN
 from coastal.smoothing import med3
-from coastal.quadratic import quad_pred
+from coastal.residuals import residual
 
 KST = timezone(timedelta(hours=9))  # 관측 시각·날짜는 한국 시각 (컨테이너 시계가 UTC여도)
 kday = lambda back=0: (datetime.now(KST) - timedelta(days=back)).strftime("%Y%m%d")
@@ -64,14 +64,6 @@ def fetch(code, day, rows=120, page=1):
     if head.get("resultCode") not in ("00", None): raise RuntimeError(f"{head.get('resultCode')} {head.get('resultMsg')}")
     it = (((d.get("body") or {}).get("items") or {}).get("item")) or []
     return sorted((x["obsrvnDt"], float(x["bscTdlvHgt"])) for x in it if x.get("bscTdlvHgt") is not None)
-
-
-def residual(y):
-    """마지막 15분의 어긋남(cm) 15개 — [t-105, t-15]분 2차식으로 내다본 값과의 차이. 자료가 모자라면 None"""
-    if len(y) < 106: return None
-    t = len(y) - 1; xs = list(range(t - 105, t - 14))
-    pred = quad_pred([x - t for x in xs], [y[x] for x in xs], [x - t for x in range(t - 14, t + 1)])
-    return [y[x] - p for x, p in zip(range(t - 14, t + 1), pred)]
 
 
 def series(code):

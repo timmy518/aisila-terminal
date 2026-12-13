@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1332 — 2026-12-14
+
+### Changed
+
+- Moved tide residuals to `coastal.residuals`. Verified minimum length, the 15-point output and a shifted final reading.
+
 ## 0.1.1331 — 2026-12-14
 
 ### Changed
