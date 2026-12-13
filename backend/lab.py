@@ -3,6 +3,7 @@
 자료 하나의 이름은 "소스:코드"다. 예) yahoo:^KS11, fred:GS10, dbn:BIS/WS_CBPOL/M.KR, wb:KR/NY.GDP.MKTP.KD.ZG
 새 소스를 추가하려면 src_○○(code) 함수를 만들어 SOURCES에 넣는다. 함수는 series(...)가 만든 dict를 돌려주면 된다.
 자주 쓰는 자료의 목록은 lab_catalog.json에 있고 요청마다 다시 읽으므로, 목록에 항목을 더하는 것은 서버를 다시 켜지 않아도 된다."""
+from ui.static import asset_response
 import csv
 import io
 import json
@@ -21,7 +22,6 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
 EPOCH = date(1970, 1, 1)
 RE_KEY = re.compile(r"^([a-z]{2,8}):([A-Za-z0-9^=.\-_/@&,% ]{1,120})$")
-RE_FILE = re.compile(r"^lab[\w.-]*\.(js|css)$")
 
 
 def day_of(text):
@@ -197,8 +197,4 @@ def dataset(code: str, q: str = ""):
 @router.get("/file/{name}")
 def lab_file(name: str):
     """랩 화면의 스크립트·스타일 파일. 요청마다 읽으므로 저장하면 바로 반영된다."""
-    if not RE_FILE.match(name): raise HTTPException(status_code=404)
-    path = os.path.join(BASE, name)
-    if not os.path.exists(path): raise HTTPException(status_code=404)
-    with open(path, "rb") as f: body = f.read()
-    return Response(body, media_type="text/css; charset=utf-8" if name.endswith(".css") else "application/javascript; charset=utf-8", headers={"Cache-Control": "no-cache"})
+    return asset_response(name)

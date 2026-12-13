@@ -44,3 +44,20 @@ class UiPagesTests(unittest.TestCase):
         self.assertEqual(asyncio.run(p.get_index_page()), page("index.html"))
         with patch.object(p, "page", side_effect=[None, "fallback"]):
             self.assertEqual(asyncio.run(p.get_terminal_page()), "fallback")
+
+
+class UiStaticTests(unittest.TestCase):
+    def test_static(self):
+        from ui.assets import ATLAS, LAB, content
+        from ui.static import asset_response
+        from fastapi import HTTPException
+        for names, atlas in ((LAB, False), (ATLAS, True)):
+            for name in names:
+                response = asset_response(name, atlas=atlas)
+                self.assertEqual(response.body, content(("atlas_assets/" if atlas else "") + name))
+                self.assertEqual(response.headers["Cache-Control"], "no-cache")
+                self.assertIn("text/css" if name.endswith(".css") else "javascript", response.headers["Content-Type"])
+            for name in ["unknown.js", "../main.py", "lab_internal.js", "atlas_internal.js", "atlas.js" if not atlas else "lab.js"]:
+                with self.assertRaises(HTTPException) as error:
+                    asset_response(name, atlas=atlas)
+                self.assertEqual(error.exception.status_code, 404)

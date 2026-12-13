@@ -7,6 +7,7 @@
 새 출처를 더하려면 함수를 하나 만들어 LIVE나 SETS에 한 줄 넣고, atlas_layers.json에 레이어를 한 줄 적는다.
 열쇠가 필요한 출처는 data/settings.json에서 읽는다(KEYS). 열쇠가 비어 있으면 그 출처만 건너뛴다.
 점 자료는 {"cols": [...], "rows": [[...]]} 모양으로 내보낸다. 앞의 두 칸은 언제나 경도, 위도."""
+from ui.static import asset_response
 import csv
 import html
 import io
@@ -50,7 +51,6 @@ router = APIRouter(prefix="/atlas")
 BASE = os.path.dirname(os.path.abspath(__file__))
 ASSET_DIR = os.path.join(BASE, "atlas_assets")
 SET_DIR = os.path.join(BASE, "atlas_data")
-RE_FILE = re.compile(r"^atlas[\w.-]*\.(js|css)$")
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
 KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 항공 1~2분 간격", "opensky_client_secret": "전 세계 항공 1~2분 간격",
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
@@ -1637,7 +1637,4 @@ OFM_LOCK, OFM_WAIT, OFM_USE = threading.Lock(), {}, {"hit": 0, "miss": 0, "fail"
 @router.get("/file/{name}")
 def get_file(name: str):
     """관제 화면의 스크립트·스타일 파일. 요청마다 읽으므로 저장하면 바로 반영된다."""
-    path = os.path.join(ASSET_DIR, name)
-    if not RE_FILE.match(name) or not os.path.exists(path): raise HTTPException(status_code=404)
-    with open(path, "rb") as f: body = f.read()
-    return Response(body, media_type="text/css; charset=utf-8" if name.endswith(".css") else "application/javascript; charset=utf-8", headers={"Cache-Control": "no-cache"})
+    return asset_response(name, atlas=True)

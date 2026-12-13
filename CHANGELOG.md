@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.240 — 2026-12-13
+
+### Changed
+
+- Listed the supported lab and atlas assets, preserving their URL, content type and cache policy. Unknown files return 404.
+
 ## 0.1.239 — 2026-12-13
 
 ### Changed
