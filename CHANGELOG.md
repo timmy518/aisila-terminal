@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.934 — 2026-12-13
+
+### Fixed
+
+- Report missing manifest entries instead of mixing obsolete flat files with the assembled UI. Tested the missing page and script paths.
+
 ## 0.1.933 — 2026-12-13
 
 ### Changed

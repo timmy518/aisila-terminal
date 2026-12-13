@@ -128,3 +128,13 @@ class UiAssemblyTests(unittest.TestCase):
         for bad in (["a", "c", "b"], ["a", "b"], ["a", "b", "c", "d"]):
             with self.assertRaises(ValueError):
                 assemble(bad, parts.__getitem__)
+
+
+class UiMissingEntryTests(unittest.TestCase):
+    def test_missing_entry(self):
+        from ui import assets
+        from unittest.mock import patch
+        with patch.object(assets, "_parse", return_value={}):
+            with self.assertRaises(FileNotFoundError):
+                assets.content("lab.js")
+            self.assertIsNone(assets.page("terminal.html"))

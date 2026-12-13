@@ -3,11 +3,9 @@ from pathlib import Path
 
 from ui.assembly import assemble
 from ui.registry import ATLAS, ENTRIES, LAB, PAGES, _parse, check_manifest
-
 from ui.storage import _read, read_fragment
 
 UI = Path(__file__).resolve().parent
-ROOT = UI.parent
 MANIFEST = UI / "manifest.json"
 
 
@@ -17,7 +15,7 @@ def content(entry):
         raise FileNotFoundError(entry)
     parts = _parse(_read(MANIFEST)).get(entry)
     if parts is None:
-        return _read(ROOT / entry)
+        raise FileNotFoundError(entry)
     return assemble(parts, lambda name: read_fragment(UI, name))
 
 
