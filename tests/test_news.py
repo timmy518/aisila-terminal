@@ -313,3 +313,17 @@ class NewsPublicationTests(unittest.TestCase):
             self.assertEqual(check({"date":"2025-01-01T00:16:40Z"},{}),1735690600)
             self.assertIsNone(check({"date":"2025-01-01T00:16:41Z"},{}))
             self.assertIsNone(check({"date":"bad"},{}))
+
+
+class NewsPlacementTests(unittest.TestCase):
+    def test_placement(self):
+        from news import placement as m
+        from unittest.mock import patch
+        args=("sample","link",[],"en")
+        with patch.object(m,"MIXED_FEEDS",{"source"}),patch.object(m,"WIDE_FEEDS",{"source"}),patch.object(m,"item_cat",return_value=("general",True)) as classify:
+            self.assertEqual(m.place_article(*args,"market","source"),("general",False))
+            self.assertEqual(classify.call_args.args[-1],"general")
+            self.assertEqual(m.place_article(*args,"market","normal"),("general",True))
+            self.assertEqual(classify.call_args.args[-1],"market")
+        with patch.object(m,"_is_junk",return_value=True):
+            self.assertEqual(m.place_article(*args,"soft","normal"),(None,False))

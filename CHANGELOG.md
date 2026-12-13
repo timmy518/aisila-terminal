@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1542 — 2026-12-14
+
+### Changed
+
+- Moved article placement decisions to news.placement. Checked mixed feeds, wide-only entries and excluded soft news.
+
 ## 0.1.1541 — 2026-12-14
 
 ### Changed

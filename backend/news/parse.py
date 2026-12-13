@@ -1,12 +1,10 @@
 """기사 정규화와 유효 시간."""
+from news.placement import place_article
 from news.publication import published_at
 from news.attribution import attribution
 import hashlib
 
-from news.catalog import WIDE_FEEDS
-from news.categories import RE_PHOTO, item_cat
-from news.notices import _is_junk
-from news.sources.exceptions import FLASH_FEEDS, MIXED_FEEDS
+from news.sources.exceptions import FLASH_FEEDS
 from news.xml_entries import xml_entries
 
 
@@ -20,11 +18,7 @@ def parse_entries(root, feed, state, now):
         title, link, name, item_lang = fields
         ts = published_at(f, url, lang, title, link, now, known, seen)
         if ts is None: continue
-        if default_cat == "soft":  # 연예·스포츠 구역 피드: 기사를 통째로 그 분류로 친다 (안내·홍보와 사진 설명은 다른 피드와 같이 뺀다)
-            cat, core = (None, False) if _is_junk(title, link, item_lang) or RE_PHOTO.search(title) else ("soft", False)
-        else:
-            cat, core = item_cat(title, link, sections, item_lang, "general" if url in MIXED_FEEDS and default_cat == "market" else default_cat)
-            if core and cat == "general" and url in WIDE_FEEDS: core = False  # 세계 매체 묶음(10-26)의 일반 기사는 '뉴스' 탭에만
+        cat, core = place_article(title, link, sections, item_lang, default_cat, url)
         if not cat:
             dropped += 1
             continue
