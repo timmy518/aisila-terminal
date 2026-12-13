@@ -179,3 +179,13 @@ class MarketsHeatmapTests(unittest.TestCase):
             prices.pop("17")
             with self.assertRaisesRegex(RuntimeError, "299"):
                 m.load_map()
+
+
+class MarketsNamesTests(unittest.TestCase):
+    def test_names(self):
+        from markets import names
+        from unittest.mock import patch
+        rows = [{"sym": "BRK-B", "name": "B"}, {"sym": "ZZ"}]
+        with patch.object(names.NAMES, "get", return_value={"BRKB": "비"}):
+            self.assertEqual(names.with_korean(rows), [dict(rows[0], ko="비"), dict(rows[1], ko="")])
+        self.assertNotIn("ko", rows[0])

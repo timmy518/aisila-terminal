@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.53 — 2026-12-13
+
+### Changed
+
+- Moved Korean ticker labels to `markets.names`. Verified missing labels and preservation of the original names.
+
 ## 0.1.52 — 2026-12-13
 
 ### Changed
