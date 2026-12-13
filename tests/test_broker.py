@@ -143,3 +143,24 @@ class BrokerTokensTests(unittest.TestCase):
                 t.token()
             self.assertEqual(err.exception.code,"wait")
             post.assert_called_once()
+
+
+class BrokerClientTests(unittest.TestCase):
+    def test_client(self):
+        from broker import client as c, quota
+        from unittest.mock import patch, Mock
+        def response(status, code):
+            m = Mock(status_code=status)
+            m.json.return_value = {"error":{"code":code},"result":[1]}
+            return m
+        with patch.object(quota, "GROUPS", {}), patch.object(c,"pace"), patch.object(c,"learn"), patch.object(c,"token",return_value="stub"), \
+             patch.dict(c.TOKEN,value="stub",revoked=0), patch.dict(c.STATE), patch.object(c.HTTP, "get") as call:
+            with self.assertRaises(c.TossError):
+                c.get("/other")
+            call.assert_not_called()
+            call.side_effect = [response(401,"token-revoked"),response(200,""),response(429,"limit"),response(429,"limit")]
+            self.assertEqual(c.get("/api/v1/prices"),[1])
+            self.assertEqual((c.TOKEN["value"],c.TOKEN["revoked"]),("",1))
+            with self.assertRaises(c.TossError):
+                c.get("/api/v1/prices")
+            self.assertEqual(call.call_count,4)

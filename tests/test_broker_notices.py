@@ -5,7 +5,7 @@ class BrokerNoticesHttpTests(unittest.TestCase):
     def test_http(self):
         from broker.notices import http_notice
         from broker import tokens as auth
-        import toss as quotes
+        from broker import client as quotes
         from unittest.mock import patch,Mock
         from urllib.parse import quote
         from threading import Lock

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1036 — 2026-12-14
+
+### Changed
+
+- Moved the broker quote client to `broker.client`. Checked allowlist enforcement, invalidation and bounded retries on revoked tokens or throttling.
+
 ## 0.1.1035 — 2026-12-13
 
 ### Changed

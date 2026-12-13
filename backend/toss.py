@@ -32,7 +32,6 @@
   - 데이터 이용 정책(faq): 투자자 본인의 매매 목적에 한해 이용, 비상업이어도 제3자 배포 금지 → 사이트 전체 로그인 뒤에서만 보인다(혼자 쓰는 터미널)."""
 from broker.notices import notice_code
 from broker.notices import response_code
-from broker.notices import http_notice
 import base64
 import json
 import os
@@ -45,51 +44,20 @@ import sys
 import threading
 import time
 
-import requests
 from fastapi import APIRouter, Body, HTTPException
 
 import secret_vault
-from broker.limits import ALLOWED, DOC_LIMIT, SAFETY
-from broker.quota import GROUPS, group, limit_of, usage
-from broker.pacing import pace
-from broker.feedback import learn
+from broker.limits import DOC_LIMIT, SAFETY
+from broker.quota import GROUPS, limit_of, usage
 from broker.state import SET_LOCK, STATE, TOKEN, TOKEN_LOCK
 from broker.config import KEYS, RE_KEY_VALUE, conf
 from broker.errors import TossError, stamp
 from broker.diagnosis import hint, public_ip
-from broker.response import iso_ms, safe_json
-from broker.transport import API, HTTP
+from broker.response import iso_ms
 from broker.tokens import token
+from broker.client import get
 
 router = APIRouter(prefix="/api/mkt/toss")
-def get(path, params=None, retry=True):
-    """조회 한 번 (허용된 GET 주소만). 묶음 빠르기를 지키고, 토큰이 끝났거나 죽었으면 한 번만 다시 받아 다시 부른다. 성공하면 result 를 준다"""
-    name = next((g for rx, g in ALLOWED if rx.match(path)), None)
-    if name is None: raise TossError("call", "not-allowed", f"이 모듈은 {path} 를 부르지 않습니다 (시세·종목 조회만)")
-    pace(name)  # 차례를 먼저 기다린 뒤 토큰을 쥔다 — 429 로 오래 멈춘 동안 낡은 토큰을 쥐고 있지 않게 (11-06)
-    tok = token()
-    g = group(name); g["calls"] += 1
-    with g["lock"]:
-        g["hist"].append(time.time())
-        if len(g["hist"]) > 400: del g["hist"][:200]
-    try: res = HTTP.get(API + path, params=params or {}, headers={"Authorization": "Bearer " + tok}, timeout=15)
-    except requests.RequestException as e: raise TossError("call", "network", f"{path}: 연결 실패 ({type(e).__name__})")
-    learn(name, res)
-    body = safe_json(res)
-    if res.status_code == 200: return body.get("result")
-    err = body.get("error") if isinstance(body.get("error"), dict) else {}
-    code, message = http_notice(res.status_code, err)
-    if res.status_code == 401 and code in ("expired-token", "invalid-token", "token-revoked") and retry:
-        if code == "token-revoked": TOKEN["revoked"] += 1
-        with TOKEN_LOCK:  # 이 요청이 쓴 토큰일 때만 지운다 — 다른 스레드가 이미 새로 받았으면 그대로 쓴다 (11-06: 지우면 10초 동안 REST 가 모두 실패했다)
-            if TOKEN["value"] == tok: TOKEN.update(value="", until=0.0)
-        return get(path, params, retry=False)
-    if res.status_code == 429 and retry:
-        return get(path, params, retry=False)  # pace()가 Retry-After 만큼 기다린 뒤 한 번 더
-    STATE["error"] = f"{time.strftime('%H:%M:%S')} {path} {message}"
-    raise TossError("call", code, message, hint(res.status_code, code))
-
-
 # ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
 # 국내: 화면이 보는 국내 종목(streaming.trades._watched — 시장 탭 국내 체결 테이프 40종목·차트·리서치 탭)을, 남는 자리에 한국 지도(kr_map.live_syms)를 체결마다 시세 합류 줄에 (streaming.trades._emit, 출처 't').
 #   네이버 2초 조회(출처 'n')는 그대로 둔다: 화면은 종목마다 시각이 가장 새로운 값만 쓰므로 겹쳐도 되고, 토스가 끊기면 네이버가 이어 준다. 국내 장(평일 08~20시)일 때만
