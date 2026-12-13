@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1080 — 2026-12-14
+
+### Changed
+
+- Consolidated registration for all five lab routes and verified the path parameters and registration order.
+
 ## 0.1.1079 — 2026-12-14
 
 ### Changed

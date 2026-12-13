@@ -1,26 +1,19 @@
-"""랩 탭(통계 분석 도구)의 서버 쪽: 과거 자료를 불러와 같은 모양으로 내보낸다. market.py가 이 라우터를 끼워 넣어 /api/mkt/lab/... 이 된다.
+"""랩 탭의 시계열, 자료 목록, 검색과 화면 파일 경로.
 
-자료 하나의 이름은 "소스:코드"다. 예) yahoo:^KS11, fred:GS10, dbn:BIS/WS_CBPOL/M.KR, wb:KR/NY.GDP.MKTP.KD.ZG
-새 소스를 추가하려면 src_○○(code) 함수를 만들어 SOURCES에 넣는다. 함수는 series(...)가 만든 dict를 돌려주면 된다.
-자주 쓰는 자료의 목록은 lab_catalog.json에 있고 요청마다 다시 읽으므로, 목록에 항목을 더하는 것은 서버를 다시 켜지 않아도 된다."""
-from series_lab.files import router as series_lab_files
-from series_lab.dataset_api import router as series_lab_dataset_api
-from series_lab.search_api import router as series_lab_search_api
-from series_lab.catalog_api import router as series_lab_catalog_api
-from series_lab.observations_api import router as series_lab_observations_api
-
+계열 이름은 소스:코드 형식이다. 새 제공처는 series_lab.providers에 등록한다.
+lab_catalog.json은 요청할 때마다 읽는다.
+"""
 from fastapi import APIRouter
-from fastapi.responses import Response
+
+from series_lab.catalog_api import router as catalog
+from series_lab.dataset_api import router as dataset
+from series_lab.files import router as files
+from series_lab.observations_api import router as observations
+from series_lab.search_api import router as search
 
 router = APIRouter(prefix="/lab")
-
-router.include_router(series_lab_observations_api)
-
-router.include_router(series_lab_catalog_api)
-
-router.include_router(series_lab_search_api)
-
-router.include_router(series_lab_dataset_api)
-
-router.include_router(series_lab_files)
-
+router.include_router(observations)
+router.include_router(catalog)
+router.include_router(search)
+router.include_router(dataset)
+router.include_router(files)

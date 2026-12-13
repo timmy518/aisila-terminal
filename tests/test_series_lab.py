@@ -249,3 +249,9 @@ class SeriesLabFilesTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as err:
             lab_file("atlas.js")
         self.assertEqual(err.exception.status_code,404)
+
+
+class SeriesLabMountTests(unittest.TestCase):
+    def test_mount(self):
+        from lab import router
+        self.assertEqual([r.path for r in router.routes],["/lab/"+p for p in ("series","catalog","search","dataset","file/{name}")])
