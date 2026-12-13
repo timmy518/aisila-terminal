@@ -16,109 +16,27 @@ NAS가 대신 Yahoo 스트림에 붙어 받은 값을 넘긴다. 직접 되는 �
   - 토스 (10-27 사용자 "그렇게 해서 진행해" · "로직상 아낄수있는부분은 아낄수있게"): toss.py 가 inject() 로 같은 자리에 넣는다. toss.py 는 WANTED(화면이 부른 종목)를 보고 정한다.
     데이마켓(한국 낮 — Yahoo·구글에 값이 없음)에는 늘(답의 src 'toss-day', 장 구분 4), 프리·정규·애프터에는 Yahoo가 끊겼을 때만(src 'toss-fb').
     토스가 대신 받는 동안엔 구글 예비를 돌리지 않는다(겹쳐 부르지 않게). 토스가 못 하면(열쇠 없음·한도 여유 없음) 구글이 그대로 맡는다."""
-import base64
 import json
 import os
 import re
-import socket
-import ssl
-import struct
 import threading
 import time
 
 from fastapi import APIRouter, HTTPException, Query
-from relay.protobuf import decode
-from relay.frames import frame, parse
 from relay.state import EXTRA, GOOGLE, LAST, LOCK, NEWS, STATE, WANTED
 from relay.sessions import ny_regular
 from relay.supplement import inject, toss_covering
 from relay.limits import GOOGLE_EVERY, GOOGLE_PAIRS, IDLE, MAX_SYMS, PER_CONN
 from relay.availability import yahoo_down
+from relay.connection import Conn
 
 router = APIRouter(prefix="/api/mkt")
-HOST, PATH = "streamer.finance.yahoo.com", "/?version=2"
 RE_SYM = re.compile(r"^[A-Z0-9^=.\-]{1,15}$")
 # 게시용에서 웹 자동 수집 중지
 # GOOGLE_URL = "https://www.google.com/finance/_/GoogleFinanceUi/data/batchexecute?rpcids=xh8wxf&hl=en"
 DATA_DIR = os.getenv("TERMINAL_DATA_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 EXCH_FILE = os.path.join(DATA_DIR, "google_exchange.json")
 RE_US = re.compile(r"^[A-Z]{1,5}(-[A-Z])?$")
-
-
-class Conn(threading.Thread):
-    """Yahoo 스트림 연결 하나 (100종목까지). 끊기면 5초 뒤 다시, 1분 동안 안 쓰이면 스스로 닫는다"""
-
-    def __init__(self):
-        super().__init__(daemon=True)
-        self.syms, self.pending, self.used, self.alive, self.state, self.sock = [], [], time.time(), True, "연결 중", None
-
-    def run(self):
-        while self.alive:
-            try: self.session()
-            except Exception as e:
-                with LOCK: STATE["errors"] += 1; STATE["error"] = f"{time.strftime('%H:%M:%S')} {type(e).__name__}: {str(e)[:100]}"
-                self.state = "끊김"
-            finally:
-                try:
-                    if self.sock: self.sock.close()
-                except OSError: pass
-                self.sock = None
-            if self.alive: time.sleep(5)
-        self.state = "닫힘"
-
-    def session(self):
-        raw = socket.create_connection((HOST, 443), timeout=15)
-        self.sock = sock = ssl.create_default_context().wrap_socket(raw, server_hostname=HOST)
-        key = base64.b64encode(os.urandom(16)).decode()
-        sock.sendall((f"GET {PATH} HTTP/1.1\r\nHost: {HOST}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {key}\r\n"
-                      "Sec-WebSocket-Version: 13\r\nUser-Agent: Mozilla/5.0 (AISiLa Terminal)\r\n\r\n").encode())
-        buf = b""
-        while b"\r\n\r\n" not in buf:
-            chunk = sock.recv(4096)
-            if not chunk: raise ConnectionError("응답 없이 닫힘")
-            buf += chunk
-            if len(buf) > 65536: raise ConnectionError("응답 머리가 너무 김")
-        head, buf = buf.split(b"\r\n\r\n", 1)
-        if b" 101" not in head.split(b"\r\n", 1)[0]: raise ConnectionError(head.split(b"\r\n", 1)[0].decode("latin-1")[:60])
-        with LOCK: first, self.pending = list(self.syms), []
-        sock.sendall(frame(1, json.dumps({"subscribe": first}).encode()))
-        self.state = "열림"; STATE["open_at"] = time.time()
-        sock.settimeout(2)
-        parts = []
-        while self.alive:
-            if time.time() - self.used > IDLE: self.alive = False; break  # 이 연결의 종목을 1분 동안 아무도 안 불렀다
-            with LOCK: more, self.pending = self.pending, []
-            if more: sock.sendall(frame(1, json.dumps({"subscribe": more}).encode()))
-            STATE["open_at"] = time.time()
-            try: chunk = sock.recv(65536)
-            except socket.timeout: continue
-            if not chunk: raise ConnectionError("Yahoo가 연결을 닫음")
-            buf += chunk
-            while True:
-                got = parse(buf)
-                if not got: break
-                fin, op, data, used = got
-                buf = buf[used:]
-                if op == 9: sock.sendall(frame(10, data)); continue  # 핑 → 퐁
-                if op == 8: raise ConnectionError("Yahoo가 닫음 틀을 보냄")
-                if op in (0, 1, 2): parts.append(data)
-                if fin and parts:
-                    text, parts = b"".join(parts), []
-                    self.take(text)
-        try: sock.sendall(frame(8, b""))
-        except OSError: pass
-
-    def take(self, text):
-        try:
-            msg = json.loads(text)
-            if msg.get("type") != "pricing": return
-            t = decode(msg["message"])
-        except (ValueError, KeyError, IndexError, struct.error): return
-        if not t.get("sym") or not (t.get("price") or 0) > 0: return
-        with LOCK:
-            STATE["seq"] += 1; STATE["msgs"] += 1
-            LAST[t["sym"]] = [STATE["seq"], round(t["price"], 6), t.get("hours"), t.get("time")]
-        with NEWS: NEWS.notify_all()
 
 
 def want(syms):

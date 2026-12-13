@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.990 — 2026-12-13
+
+### Changed
+
+- Moved the Yahoo relay connection to `relay.connection`. Checked independent subscription queues and inert construction.
+
 ## 0.1.989 — 2026-12-13
 
 ### Changed

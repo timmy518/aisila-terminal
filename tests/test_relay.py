@@ -77,3 +77,14 @@ class RelayAvailabilityTests(unittest.TestCase):
             self.assertTrue(a.yahoo_down())
             a.STATE["open_at"] = 98
             self.assertFalse(a.yahoo_down())
+
+
+class RelayConnectionTests(unittest.TestCase):
+    def test_connection(self):
+        from relay.connection import Conn
+        a, b = Conn(), Conn()
+        self.assertFalse(a.is_alive())
+        a.pending.append("ABC")
+        self.assertFalse(b.pending)
+        self.assertTrue(a.daemon)
+        self.assertIsNone(a.sock)
