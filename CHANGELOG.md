@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.7 — 2026-12-13
+
+### Changed
+
+- Moved New York clock conversion to `options.ny_time`. Checked the close in UTC on both sides of the daylight saving transitions.
+
 ## 0.1.6 — 2026-12-13
 
 ### Changed
