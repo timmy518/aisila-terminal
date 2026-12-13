@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.515 — 2026-12-13
+
+### Changed
+
+- Moved resampling and lag comparisons to ui/lab_formula/resampling.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.514 — 2026-12-13
 
 ### Changed
