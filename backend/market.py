@@ -28,13 +28,12 @@ import secret_vault
 from markets.http import SESSION
 from markets.settings import settings
 from markets.hours import _kr_hours, _us_hours, _us_regular
-from markets.universe import ALL_SYMBOLS
 from markets.quotes import QUOTES, SERIES
 from markets.sectors import SECTOR
 from markets.constituents import CONSTITUENTS
 from markets.heatmap import MAP
 from markets.names import NAMES
-from markets.tape_symbols import TAPE_STOCKS, TAPE_STOCKS_KR
+from markets.tape_symbols import TAPE_STOCKS
 from markets.tape_us import TAPE
 from markets.tape_kr import TAPE_KR
 from macro.indicators import INDICATOR
@@ -67,6 +66,7 @@ from markets.instruments import RE_KR_TICKER, RE_US_TICKER
 from research.tipranks import TIPRANKS, tipranks_key
 from research.tipranks_site import TR_SITE
 from research.sec import SEC
+from streaming.trades import FH, FH_COND, _emit, _watched
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -194,15 +194,6 @@ from options.routes import router as options_router
 router.include_router(options_router)
 
 
-# 실시간 시세 합류. 여러 무료 출처가 주는 새 값을 한 줄로 모아 화면에 넘긴다 (화면은 /trades를 끊임없이 이어 받는다).
-#  - Finnhub 웹소켓(f): 미국주식 건별 체결. 열쇠(finnhub_key)를 브라우저에 내보내지 않으려고 서버가 받는다. 무료 등급은 연결 하나에 50종목
-#  - 구글 파이낸스 일괄 조회(g): 미국주식·ETF·지수의 마지막 값을 정규장에는 2초마다, 장외 시간에는 10초마다 (재 보니 장외 시간의 구글 값은 Yahoo보다 1분쯤 늦어 자주 물어도 얻는 것이 없다).
-#    비공식 경로 (간격: data/settings.json의 google_poll_sec, 0이면 끈다)
-#  - 네이버 국내 현재가(n): 국내 종목과 코스피·코스닥을 2초마다 (간격: naver_poll_sec, 0이면 끈다)
-# 화면은 여기에 브라우저가 직접 받는 Yahoo 스트림을 더해, 종목마다 시각이 가장 새로운 값만 쓴다.
-# 조회는 그 시장이 열려 있고 보는 화면이 있을 때만 돈다 (마지막 요청 뒤 1분이면 멈춘다. Finnhub 연결은 5분 뒤)
-FH = {"thread": None, "seen": 0.0, "state": "열쇠 없음", "seq": 0, "trades": [], "want": {}, "count": 0, "bad": "", "waiting": 0, "key": ("", 0.0)}
-FH_COND = threading.Condition()
 # 마지막 가격으로 치지 않는 체결의 조건 번호 (Finnhub 문서의 체결 조건표): 평균가·현금·파생 연동·순서 밖 보고·익일·가격 변동·이전 기준가·매도자 조건·취소·정정·사후 보고·조건부.
 # 이런 것은 지금 시세와 동떨어진 값으로 찍혀 봉에 가짜 꼬리를 만든다
 FH_CODES, FH_RECENT = {}, {}  # 체결 조건 번호 -> 받은 수 (상태에서 본다) / 종목 -> 최근 체결가 15개
@@ -230,23 +221,6 @@ RE_NAVER_TIME = re.compile(r"(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)")
 
 def _fh_key():  # 호출 시점에 암호화 볼트에서 복호화 (메모리 평문 캐시 없음)
     return secret_vault.get_secret("finnhub_key")
-
-
-def _emit(rows):
-    """새 값들을 줄에 넣고 기다리는 화면들을 깨운다. rows: (종목, 가격, 시각 ms, 수량, 출처)"""
-    if not rows: return
-    with FH_COND:
-        for row in rows:
-            FH["seq"] += 1
-            FH["trades"].append((FH["seq"],) + tuple(row))
-        if len(FH["trades"]) > 8000: del FH["trades"][:3000]
-        FH_COND.notify_all()
-
-
-def _watched():  # 화면이 보는 종목: 체결 테이프, 주요 시장 목록, 떠 있는 차트
-    now = time.time()
-    kr = list(TAPE_STOCKS_KR) if now - FH.get("kr_tape", 0.0) < 60 else []  # 국내 테이프는 화면이 볼 때만 (10-28 — 토스 국내 웹소켓 구독·네이버 조회가 그때만 는다)
-    return list(dict.fromkeys(list(TAPE_STOCKS) + ALL_SYMBOLS + kr + [sym for sym, at in FH["want"].items() if now - at < 300]))
 
 
 def _fh_wanted():

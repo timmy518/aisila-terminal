@@ -2,7 +2,7 @@
 "키는 니가 api넣는칸을 따로 만들어줘 그럼 넣을게", "초당10초의 호출제한이 있다는말이 있는데 그것도 확인해서 맞게 설계해봐".
 
 열쇠 넣는 칸 + 연결 시험 + 호출 한도 지키기 (10-27 05시), 그리고 시세 줄 두 갈래 (10-27 사용자 "그렇게 해서 진행해"):
-  ① 국내 종목 실시간 체결 — 웹소켓 trade:kr 로 체결마다 받아 시세 합류 줄(market._emit, 출처 't')에. 화면이 보는 국내 종목(market._watched — 시장 탭 국내 체결 테이프 40종목·차트·리서치 탭)을 먼저, 남는 자리에 지도 탭 한국 지도(kr_map.live_syms). 네이버 2초 조회는 그대로 둔다(예비).
+  ① 국내 종목 실시간 체결 — 웹소켓 trade:kr 로 체결마다 받아 시세 합류 줄(streaming.trades._emit, 출처 't')에. 화면이 보는 국내 종목(streaming.trades._watched — 시장 탭 국내 체결 테이프 40종목·차트·리서치 탭)을 먼저, 남는 자리에 지도 탭 한국 지도(kr_map.live_syms). 네이버 2초 조회는 그대로 둔다(예비).
      11-06(사용자 「토스쪽에서 받는값으로 실시간갱신」 → 한도 확인 뒤 「진행해」): 지도 탭 한국 지도를 보는 동안엔 남는 자리에 지도 종목도(시가총액 큰 순, kr_map.live_syms).
      지도 때문에만 받는 종목의 체결은 kr_map.push(지도 전용 줄 /api/mkt/kmap/ticks)로 — 시세 합류 줄·다른 화면·market 수집(네이버 2초 등)에는 영향 없음.
   ② 미국 — 데이마켓(한국 낮, Yahoo·구글에 값이 없음)에는 늘, 프리·정규·애프터에는 Yahoo가 끊겼을 때만 토스로 채워 yahoo_relay 의 같은 자리에 넣는다.
@@ -253,7 +253,7 @@ def stamp(e):
 
 
 # ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
-# 국내: 화면이 보는 국내 종목(market._watched — 시장 탭 국내 체결 테이프 40종목·차트·리서치 탭)을, 남는 자리에 한국 지도(kr_map.live_syms)를 체결마다 시세 합류 줄에 (market._emit, 출처 't').
+# 국내: 화면이 보는 국내 종목(streaming.trades._watched — 시장 탭 국내 체결 테이프 40종목·차트·리서치 탭)을, 남는 자리에 한국 지도(kr_map.live_syms)를 체결마다 시세 합류 줄에 (streaming.trades._emit, 출처 't').
 #   네이버 2초 조회(출처 'n')는 그대로 둔다: 화면은 종목마다 시각이 가장 새로운 값만 쓰므로 겹쳐도 되고, 토스가 끊기면 네이버가 이어 준다. 국내 장(평일 08~20시)일 때만
 #   + 한국 지도를 보는 동안(11-06) 지도 종목을 시가총액 큰 순으로 남는 자리에 (테이프·차트가 먼저 — kr_wanted). 지도 때문에만 받는 종목의 체결은
 #     시세 합류 줄이 아니라 kr_map.push(지도 전용 줄)로 보낸다(_send_kr) — /trades 를 받는 다른 화면에 가지 않고, market 수집도 깨우지 않는다.
@@ -348,14 +348,14 @@ class WS:
 
 def kr_wanted():
     """지금 붙어 받을 국내 종목 {코드 6자리: 화면의 종목 이름} — 국내 장 시간일 때만.
-    ① 화면이 보는 국내 종목(market._watched — 테이프·차트): /trades 를 1분 안에 부른 화면이 있을 때 (예전 그대로)
+    ① 화면이 보는 국내 종목(streaming.trades._watched — 테이프·차트): /trades 를 1분 안에 부른 화면이 있을 때 (예전 그대로)
     ② 한국 지도를 보는 동안(kr_map.live_syms — 지도 전용 줄 /kmap/ticks 를 30초 안에 부름) 지도 종목을 시가총액 큰 순으로 남는 자리에 (11-06).
-    어느 쪽 때문에 받는지를 KR_ROUTE 에 적어 둔다 — 체결을 넘길 곳(①은 market._emit, ②는 kr_map.push)을 _send_kr 가 가른다"""
-    m = sys.modules.get("market")
-    if m is None or not hasattr(m, "_watched"): return {}
+    어느 쪽 때문에 받는지를 KR_ROUTE 에 적어 둔다 — 체결을 넘길 곳(①은 streaming.trades._emit, ②는 kr_map.push)을 _send_kr 가 가른다"""
+    from streaming.trades import FH, _watched
+    from markets.hours import _kr_hours
     try:
-        if not m._kr_hours(): return {}
-        syms = [s for s in m._watched() if RE_KR.match(s)] if time.time() - m.FH["seen"] <= 60 else []
+        if not _kr_hours(): return {}
+        syms = [s for s in _watched() if RE_KR.match(s)] if time.time() - FH["seen"] <= 60 else []
     except Exception: return {}
     out = {}
     for s in syms:
@@ -398,21 +398,22 @@ KR_PEND, KR_SENT = {}, {}  # 종목 -> [가격, 시각 ms, 쌓인 수량] · 종
 
 
 def _send_kr(rows):
-    """국내 체결 넘기기 (11-06): 한국 지도 때문에만 받는 종목은 kr_map.push(지도 전용 줄)로, 그 밖은 market._emit(시세 합류 줄 — 예전 그대로).
+    """국내 체결 넘기기 (11-06): 한국 지도 때문에만 받는 종목은 kr_map.push(지도 전용 줄)로, 그 밖은 streaming.trades._emit(시세 합류 줄 — 예전 그대로).
     테이프·차트와 지도에 다 든 종목은 둘 다. 지도를 안 보면 KR_ROUTE['map'] 이 비어 전부 예전처럼 시세 합류 줄로 간다"""
     if not rows: return
     mapc, watch, km = KR_ROUTE["map"], KR_ROUTE["watch"], sys.modules.get("kr_map")
     if mapc and km is not None and hasattr(km, "push"):
         km.push([r for r in rows if r[0][:6] in mapc])
         rows = [r for r in rows if r[0][:6] not in mapc or r[0][:6] in watch]
-    m = sys.modules.get("market")
-    if rows and m is not None: m._emit(rows)
+    if rows:
+        from streaming.trades import _emit
+        _emit(rows)
 
 
 def kr_flush(force=False):
     """묶어 둔 국내 체결 가운데 1초가 지난 것(force 면 전부)을 넘긴다 — 국내 웹소켓 스레드에서만 부른다"""
-    m, now = sys.modules.get("market"), time.time()
-    if m is None or not KR_PEND: return
+    now = time.time()
+    if not KR_PEND: return
     rows = []
     for sym, (price, ms, vol) in list(KR_PEND.items()):
         if force or now - KR_SENT.get(sym, 0.0) >= KR_EVERY:
@@ -422,8 +423,6 @@ def kr_flush(force=False):
 
 def emit_trade(kind, sym, price, ms, vol):
     if kind == "kr":
-        m = sys.modules.get("market")
-        if m is None: return False
         pend, now = KR_PEND.get(sym), time.time()
         total = vol + (pend[2] if pend else 0)
         if now - KR_SENT.get(sym, 0.0) >= KR_EVERY:  # 1초가 지났으면 바로 (쌓인 수량과 함께)
@@ -551,10 +550,11 @@ def hours_of(ts):
 
 def us_priority(syms):
     """웹소켓에 먼저 붙일 순서: 차트·시장 목록(지도·테이프 밖) > 테이프 40 > 지도 큰 칸(비중 순)"""
-    m = sys.modules.get("market")
-    try: weight = {r["sym"]: float(r.get("w") or 0) for r in (m.MAP.data or [])} if m else {}
+    from markets.heatmap import MAP
+    from markets.tape_symbols import TAPE_STOCKS
+    try: weight = {r["sym"]: float(r.get("w") or 0) for r in (MAP.data or [])}
     except Exception: weight = {}
-    tape = set(getattr(m, "TAPE_STOCKS", None) or {})
+    tape = set(TAPE_STOCKS)
     return sorted(syms, key=lambda s: (1 if s in tape else 2 if s in weight else 0, -weight.get(s, 0), s))
 
 

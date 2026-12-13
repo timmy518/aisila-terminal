@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.191 — 2026-12-13
+
+### Changed
+
+- Moved the shared trade buffer to `streaming.trades`. Checked Toss delivery, sequence IDs, active subscriptions and priority.
+
 ## 0.1.190 — 2026-12-13
 
 ### Changed
