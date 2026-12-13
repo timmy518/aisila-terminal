@@ -239,3 +239,15 @@ class ResearchNasdaqFilingsTests(unittest.TestCase):
             self.assertEqual(n.nasdaq_filings("AAA-B"), [1])
             self.assertIn("/AAA.B/", request.call_args_list[0].args[0])
             self.assertIn("/AAA.A/", request.call_args_list[1].args[0])
+
+
+class ResearchFilingsTests(unittest.TestCase):
+    def test_filings(self):
+        from research import filings as f
+        from unittest.mock import patch
+        fallback = [{"formType": "10-Q", "filed": "1/3/2026", "view": {"docLink": "invalid"}}]
+        with patch.object(f, "load_sec_filings", side_effect=f.SecResting), patch.object(f, "nasdaq_filings", return_value=fallback):
+            result = f.load_stock_filings("ABC")
+            self.assertEqual(result["source"], "nasdaq")
+            self.assertEqual(result["rows"][0]["filed"], "2026-01-03")
+            self.assertEqual(result["rows"][0]["link"], "")

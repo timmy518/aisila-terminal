@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.171 — 2026-12-13
+
+### Changed
+
+- Moved US filing fallback to `research.filings`. Checked provider selection and invalid link filtering while SEC requests are paused.
+
 ## 0.1.170 — 2026-12-13
 
 ### Changed
