@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.420 — 2026-12-13
+
+### Changed
+
+- Moved vault document validation to `vault_store.document`. Checked absent, malformed and unsupported document formats.
+
 ## 0.1.419 — 2026-12-13
 
 ### Changed

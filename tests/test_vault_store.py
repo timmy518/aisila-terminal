@@ -117,3 +117,29 @@ class VaultStoreMasterTests(unittest.TestCase):
                 with patch("builtins.open") as read:
                     self.assertEqual(source._load_master_key()[1],kid)
                     read.assert_not_called()
+
+
+class VaultStoreDocumentTests(unittest.TestCase):
+    def test_document(self):
+        import secret_vault as v
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import os
+        with TemporaryDirectory() as tmp:
+            master = Path(tmp)/"scratch.key"
+            store = Path(tmp)/"scratch.json"
+            with patch.dict(os.environ,AISILA_MASTER_KEY_FILE=str(master),AISILA_VAULT_FILE=str(store)):
+                self.assertEqual(Path(v.master_key_path()),master)
+                self.assertEqual(Path(v.vault_path()),store)
+                v.clear_cache()
+                self.addCleanup(v.clear_cache)
+                from vault_store.document import _load_vault_doc
+                import json
+                self.assertIsNone(_load_vault_doc())
+                for data in ("not json", "[]", json.dumps({"v":0,"alg":v.ALGORITHM,"keys":{}})):
+                    store.write_text(data,encoding="utf-8")
+                    with self.assertRaises(v.VaultError):
+                        _load_vault_doc()
+                store.write_text(json.dumps({"v":v.VERSION,"alg":v.ALGORITHM,"keys":{}}),encoding="utf-8")
+                self.assertEqual(_load_vault_doc()["keys"],{})

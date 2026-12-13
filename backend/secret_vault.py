@@ -27,28 +27,7 @@ from vault_store.errors import _record_error
 from vault_store.keys import _key_fingerprint
 from vault_store.entries import _decrypt_entry, _encrypt_entry
 from vault_store.master import _load_master_key
-
-def _load_vault_doc():
-    path = vault_path()
-    try:
-        st = os.stat(path)
-    except FileNotFoundError:
-        return None
-    except OSError as e:
-        raise VaultError("암호화 키 파일에 접근할 수 없습니다") from e
-    stamp = (st.st_mtime_ns, st.st_size)
-    if _VAULT_CACHE["path"] == path and _VAULT_CACHE["stamp"] == stamp and _VAULT_CACHE["doc"] is not None:
-        return _VAULT_CACHE["doc"]
-    try:
-        with open(path, "r", encoding="utf-8") as f:
-            doc = json.load(f)
-    except (OSError, ValueError) as e:
-        raise VaultError("암호화 키 파일을 읽지 못했습니다") from e
-    if not isinstance(doc, dict) or doc.get("v") != VERSION or doc.get("alg") != ALGORITHM or not isinstance(doc.get("keys"), dict):
-        raise VaultError("암호화 키 파일 구조가 올바르지 않습니다")
-    _VAULT_CACHE.update(path=path, stamp=stamp, doc=doc)
-    return doc
-
+from vault_store.document import _load_vault_doc
 
 def _atomic_write_json(path, doc):
     parent = os.path.dirname(os.path.abspath(path))
