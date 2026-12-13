@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1018 — 2026-12-13
+
+### Changed
+
+- Moved domestic map row construction to kmap.rows. Checked newer price selection, daily and historical bases, and market weights.
+
 ## 0.1.1017 — 2026-12-13
 
 ### Changed
