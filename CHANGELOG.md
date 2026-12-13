@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.180 — 2026-12-13
+
+### Changed
+
+- Moved Korean short activity requests to `research.kr_short_source`. Checked filtering of missing dates and malformed records.
+
 ## 0.1.179 — 2026-12-13
 
 ### Changed

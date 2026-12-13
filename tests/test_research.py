@@ -354,3 +354,12 @@ class ResearchShortInterestTests(unittest.TestCase):
         from unittest.mock import patch
         with patch.object(s, "nasdaq_api", side_effect=RuntimeError), patch.object(s, "finra_short_volume", return_value=[1]), patch("builtins.print"):
             self.assertEqual(s.load_stock_short("ABC"), {"table": [], "daily": [1]})
+
+
+class ResearchKrShortSourceTests(unittest.TestCase):
+    def test_kr_short_source(self):
+        from research import kr_short_source as s
+        from unittest.mock import patch
+        with patch("toss.get", return_value={"records": [None, {}, {"date": "test"}]}) as get:
+            self.assertEqual(s._kr_short_part("sample"), ([{"date": "test"}], ""))
+            get.assert_called_once_with("sample", {"count": s.KR_SHORT_DAYS})
