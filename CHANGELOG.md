@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1040 — 2026-12-14
+
+### Fixed
+
+- Date the 0.1.1035 changelog entry December 14 in both languages. Its checks began just before midnight in Korea and both commits landed after midnight.
+
 ## 0.1.1039 — 2026-12-14
 
 ### Changed
@@ -26,7 +32,7 @@
 
 - Moved the broker quote client to `broker.client`. Checked allowlist enforcement, invalidation and bounded retries on revoked tokens or throttling.
 
-## 0.1.1035 — 2026-12-13
+## 0.1.1035 — 2026-12-14
 
 ### Changed
 
