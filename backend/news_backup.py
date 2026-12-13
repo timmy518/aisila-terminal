@@ -43,6 +43,7 @@ def start(get_items, settings):
 
 # import requests
 # from bs4 import BeautifulSoup
+# from news_archive.clock import KST, clock_of, day_of, folder_of
 
 # # 사진을 줄여 담는 데 Pillow를 쓴다. 컨테이너 이미지에 없으면 이 폴더의 vendor에 받아 둔 것을 쓰고, 그것도 없으면 서버가 한 번 받아 둔다
 # # (PyPI의 Pillow 10.4.0, 약 5MB. 이미지를 다시 빌드하지 않아도 재시작만으로 켜지게 하려는 것). 끝내 못 구하면 사진을 받은 그대로 담는다
@@ -76,7 +77,6 @@ def start(get_items, settings):
 # MARKER = "_백업 안내.txt"
 # RAW_DIR, INDEX = "_원문 묶음", "_목록.csv"
 # INDEX_COLS = ["게시 시각", "언론사", "제목", "원문 주소", "파일", "결과", "크기(KB)", "id"]
-# KST = 9 * 3600
 # UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36", "Accept-Language": "ko-KR,ko;q=0.9"}
 # SESSION = requests.Session()
 # SESSION.headers.update(UA)
@@ -95,14 +95,6 @@ def start(get_items, settings):
 #     except Exception: server = host
 #     SERVER_OF[host] = (server, time.time())
 #     return server
-
-
-# def day_of(ts): return time.strftime("%Y-%m-%d", time.gmtime(int(ts) + KST))
-# def clock_of(ts): return time.strftime("%Y-%m-%d %H:%M", time.gmtime(int(ts) + KST))
-# def folder_of(root, ts):
-#     """그날의 폴더: 백업 폴더/2026/2026-10/2026-10-06 (사용자 지정)"""
-#     t = time.gmtime(int(ts) + KST)
-#     return os.path.join(root, time.strftime("%Y", t), time.strftime("%Y-%m", t), time.strftime("%Y-%m-%d", t))
 
 
 # FULLWIDTH = str.maketrans({'"': "＂", "?": "？", ":": "：", "/": "／", "\\": "＼", "*": "＊", "<": "＜", ">": "＞", "|": "｜", "\r": " ", "\n": " ", "\t": " "})

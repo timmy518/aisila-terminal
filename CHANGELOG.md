@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1122 — 2026-12-14
+
+### Changed
+
+- Moved archive date partitioning to `news_archive.clock`. Checked year boundaries and midnight in Seoul. Verified the published module remains inactive.
+
 ## 0.1.1121 — 2026-12-14
 
 ### Changed
