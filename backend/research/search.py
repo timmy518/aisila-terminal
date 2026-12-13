@@ -1,5 +1,5 @@
 """종목·지수 검색 API."""
-from research.search_quotes import add_quotes
+from research.search_global import add_global_listings
 from research.search_names import add_local_names
 from research.search_kr import add_korean_listings
 import re
@@ -7,7 +7,6 @@ import time
 
 from fastapi import APIRouter
 
-from markets.http import SESSION
 from markets.names import NAMES
 from news.scripts import RE_HANGUL
 
@@ -31,9 +30,7 @@ def search_symbols(q: str = "", scope: str = ""):
             add_korean_listings(q, rows, seen)
         add_local_names(q, names, rows, seen, wide)
     else:
-        res = SESSION.get("https://query1.finance.yahoo.com/v1/finance/search", params={"q": q, "quotesCount": 16 if wide else 10, "newsCount": 0}, timeout=10)
-        res.raise_for_status()
-        add_quotes(res.json().get("quotes") or [], rows, seen, names, wide, research)
+        add_global_listings(q, rows, seen, names, wide, research)
     if len(SEARCH_CACHE) > 500: SEARCH_CACHE.clear()
     SEARCH_CACHE[key] = (time.time(), rows)
     return {"rows": rows}

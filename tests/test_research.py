@@ -432,11 +432,11 @@ class ResearchNewsTests(unittest.TestCase):
 
 class ResearchSearchTests(unittest.TestCase):
     def test_search(self):
-        from research import search as s
+        from research import search as s, search_global
         from unittest.mock import patch
         kr = {"code": "001234", "typeCode": "KOSDAQ", "nationCode": "KOR", "name": "가나다"}
         us = {"symbol": "ABC", "exchange": "NMS", "quoteType": "EQUITY"}
-        with patch.object(s.SESSION, "get") as get, patch.dict(s.SEARCH_CACHE, clear=True), patch.object(s.NAMES, "get", return_value={}):
+        with patch.object(search_global.SESSION, "get") as get, patch.dict(s.SEARCH_CACHE, clear=True), patch.object(s.NAMES, "get", return_value={}):
             self.assertEqual(s.search_symbols(" ")["rows"], [])
             get.return_value.json.return_value = {"items": [kr]}
             self.assertEqual(s.search_symbols("001234", "research")["rows"][0]["sym"], "001234.KQ")
@@ -563,3 +563,17 @@ class ResearchSearchQuotesTests(unittest.TestCase):
             add_quotes(items,rows,set(),{"ABC":"회사"},wide,research)
             self.assertEqual([i["sym"] for i in rows],expected)
             self.assertEqual(rows[0]["ko"],"회사")
+
+
+class ResearchSearchGlobalTests(unittest.TestCase):
+    def test_search_global(self):
+        from research import search_global as m
+        from unittest.mock import patch
+        with patch.object(m.SESSION,"get") as get:
+            get.return_value.json.return_value={}
+            for wide,limit in [(False,10),(True,16)]:
+                m.add_global_listings("abc",[],set(),{},wide,False)
+                self.assertEqual(get.call_args.kwargs["params"],{"q":"abc","quotesCount":limit,"newsCount":0})
+            get.return_value.raise_for_status.side_effect=ValueError()
+            with self.assertRaises(ValueError):
+                m.add_global_listings("error",[],set(),{},True,True)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1527 — 2026-12-14
+
+### Changed
+
+- Moved global search requests to research.search_global. Checked scope-dependent limits, exclusion of news and propagation of response failures.
+
 ## 0.1.1526 — 2026-12-14
 
 ### Changed
