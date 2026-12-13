@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.933 — 2026-12-13
+
+### Changed
+
+- Extract ordered UI assembly. Checked line endings, out-of-order includes and missing fragments.
+
 ## 0.1.932 — 2026-12-13
 
 ### Changed

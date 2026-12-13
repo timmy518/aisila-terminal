@@ -118,3 +118,13 @@ class UiStorageTests(unittest.TestCase):
             self.assertEqual(read_fragment(root, f.name), b"next")
             with self.assertRaises(ValueError):
                 read_fragment(root, "../demo.js")
+
+
+class UiAssemblyTests(unittest.TestCase):
+    def test_assembly(self):
+        from ui.assembly import assemble
+        parts = {"a": b"start\r\n/* @include b */\r\n/* @include c */", "b": b"B\n", "c": b"C"}
+        self.assertEqual(assemble(["a", "b", "c"], parts.__getitem__), b"start\r\nB\nC")
+        for bad in (["a", "c", "b"], ["a", "b"], ["a", "b", "c", "d"]):
+            with self.assertRaises(ValueError):
+                assemble(bad, parts.__getitem__)
