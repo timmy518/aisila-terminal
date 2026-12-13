@@ -45,6 +45,7 @@
     "terminal/layout/pages.js",
     "terminal/layout/windows.js",
     "terminal/layout/links.js",
-    "terminal/settings/actions.js"
+    "terminal/settings/actions.js",
+    "terminal/settings/dialog.js"
   ]
 }

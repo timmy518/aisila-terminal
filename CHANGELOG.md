@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.287 — 2026-12-13
+
+### Changed
+
+- Moved settings dialog rendering to ui/terminal/settings/dialog.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.286 — 2026-12-13
 
 ### Changed
