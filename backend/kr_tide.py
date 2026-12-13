@@ -29,6 +29,7 @@ import secret_vault
 import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
 from coastal.paths import BASE_FILE, SETTINGS_FILE
 from coastal.policy import EVERY_S, FACTOR, RUN_MIN
+from coastal.smoothing import med3
 
 KST = timezone(timedelta(hours=9))  # 관측 시각·날짜는 한국 시각 (컨테이너 시계가 UTC여도)
 kday = lambda back=0: (datetime.now(KST) - timedelta(days=back)).strftime("%Y%m%d")
@@ -62,9 +63,6 @@ def fetch(code, day, rows=120, page=1):
     if head.get("resultCode") not in ("00", None): raise RuntimeError(f"{head.get('resultCode')} {head.get('resultMsg')}")
     it = (((d.get("body") or {}).get("items") or {}).get("item")) or []
     return sorted((x["obsrvnDt"], float(x["bscTdlvHgt"])) for x in it if x.get("bscTdlvHgt") is not None)
-
-
-def med3(y): return [y[0]] + [sorted(y[i - 1:i + 2])[1] for i in range(1, len(y) - 1)] + [y[-1]] if len(y) >= 3 else list(y)
 
 
 def quad_pred(xs, ys, xq):

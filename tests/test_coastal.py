@@ -163,3 +163,14 @@ class CoastalPolicyTests(unittest.TestCase):
         self.assertEqual((m.FACTOR,m.RUN_MIN,m.EVERY_S),(1.5,3,300))
         self.assertEqual(ioc_tide.FACTOR,kr_tide.FACTOR)
         self.assertEqual(ioc_tide.RUN_MIN,kr_tide.RUN_MIN)
+
+
+class CoastalSmoothingTests(unittest.TestCase):
+    def test_smoothing(self):
+        from coastal.smoothing import med3
+        for values in ([],[1],[1,2]):
+            self.assertEqual(med3(values),values)
+            self.assertIsNot(med3(values),values)
+        example=[1,2,100,3,4]
+        self.assertEqual(med3(example),[1,2,3,4,4])
+        self.assertEqual(example[2],100)

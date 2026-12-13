@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1330 — 2026-12-14
+
+### Changed
+
+- Moved tide median smoothing to `coastal.smoothing`. Verified short sequences, unchanged edges, isolated spikes and input immutability.
+
 ## 0.1.1329 — 2026-12-14
 
 ### Changed
