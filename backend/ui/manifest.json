@@ -288,6 +288,7 @@
   "atlas_assets/atlas.js": [
     "atlas/entry.js",
     "atlas/config.js",
-    "atlas/regions.js"
+    "atlas/regions.js",
+    "atlas/state.js"
   ]
 }

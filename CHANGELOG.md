@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.542 — 2026-12-13
+
+### Changed
+
+- Moved atlas state helpers to ui/atlas/state.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.541 — 2026-12-13
 
 ### Changed
