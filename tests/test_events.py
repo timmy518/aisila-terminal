@@ -199,3 +199,14 @@ class EventsRoutesTests(unittest.TestCase):
         with patch.object(r, "calendar_data", return_value={"earnings": rows, "loading": True}):
             self.assertEqual(r.get_earnings(), {"rows": rows[1:], "loading": True})
             self.assertEqual(r.get_calmonth()["earnings"], rows)
+
+
+class EventsStatusTests(unittest.TestCase):
+    def test_status(self):
+        from events import status as s
+        from unittest.mock import patch
+        with patch.dict(s.CAL, busy=True, ts=930, econ={"d": [1, 2]}, earn={}, div={"a": [], "b": []}, splits=["a"]), \
+             patch.object(s, "_extra_status", return_value={"test": True}):
+            data = s.calendar_status(1000)["달력"]
+            self.assertEqual(data, {"age_sec": 70, "days": {"econ": 1, "earn": 0, "div": 2}, "splits": 1,
+                                    "massive": {"test": True}, "loading": True})

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.209 — 2026-12-13
+
+### Changed
+
+- Moved calendar diagnostics to events.status. Checked age, date counts, split counts and supplemental provider state.
+
 ## 0.1.208 — 2026-12-13
 
 ### Changed

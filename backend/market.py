@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from events.status import calendar_status
 from streaming.candles import router as streaming_candles
 from streaming.routes import router as streaming_routes
 from research.headlines import router as research_headlines
@@ -41,8 +42,6 @@ from macro.sentiment import FEARGREED
 from macro.recession import RECESSION
 from macro.history import SCORE_FILE, score_history
 from events.weekly import CALENDAR
-from events.supplement import _extra_status
-from events.refresh import CAL
 from events.service import calendar_data
 from translation.claude import claude_tr
 from translation.engines import TR, _tr_configured
@@ -129,8 +128,7 @@ def get_status():
     conf = settings()
     engines = [name + (" (쉬는 중)" if TR["skip"].get(name, 0) > now else "") for name in _tr_configured(conf)]
     status ={c.name: {"age_sec": round(now - c.ts) if c.ts else None, "ttl_sec": c.ttl(), "error": c.error, **({"saved_age_sec": round(now - c.saved)} if c.saved else {})} for c in caches}
-    status["달력"] = {"age_sec": round(now - CAL["ts"]) if CAL["ts"] else None, "loading": CAL["busy"],
-                    "days": {kind: len(CAL[kind]) for kind in ("econ", "earn", "div")}, "splits": len(CAL["splits"]), "massive": _extra_status(now)}
+    status.update(calendar_status(now))
     status["번역"] = {"engines": engines or "번역 꺼짐 (선택한 모드에서 사용할 엔진 키 없음)", "last_engine": TR["engine"],
                     "calls": {name: {"calls": v["calls"], "titles": v["titles"], "last_ok_sec": round(now - v["last_ok"]), "counting_for_min": round((now - v["since"]) / 60)} for name, v in TR.get("stats", {}).items()}, "gemini_model": next(iter(TR["model"].values()), None), "cached": len(_tr_cache()), "error": dict(TR["errors"]) or None}
     status["번역"].update({"busy": TR["busy"], "gave_up_1h": sum(1 for until in TR.get("giveup", {}).values() if until > now),  # 엔진을 다 거쳐도 안 돼 한 시간 쉬는 제목 (10-28)
