@@ -6,6 +6,7 @@ PARTS = (
     "theme.css",
     "login.html",
     "setup.html",
+    "recovery.html",
 )
 
 

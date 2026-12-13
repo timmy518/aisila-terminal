@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1178 — 2026-12-14
+
+### Changed
+
+- Moved the account recovery form to access_control/forms/recovery.html. Checked the rendered login and account page against its original bytes.
+
 ## 0.1.1177 — 2026-12-14
 
 ### Changed
