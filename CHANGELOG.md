@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.587 — 2026-12-13
+
+### Changed
+
+- Moved notification consent and navigation to ui/atlas_alert/permission.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.586 — 2026-12-13
 
 ### Changed
