@@ -204,3 +204,10 @@ class RegionalKoreaSectorsTests(unittest.TestCase):
         rows = [{"name": str(i), "changeRate": i} for i in range(20)] + [{"changeRate": None}]
         with patch.object(s, "naver", return_value={"groups": rows}):
             self.assertEqual([r["vals"][0] for r in s.kr_sectors({})["rows"]], list(range(19, 11, -1)) + list(range(7, -1, -1)))
+
+
+class RegionalKoreaSymbolsTests(unittest.TestCase):
+    def test_symbols(self):
+        from regional.korea.symbols import KR_RT_INDEX, KR_IDX, KR_PERF
+        self.assertEqual(len(set(code for code, _, _ in KR_RT_INDEX)), 4)
+        self.assertTrue({sym for _, _, sym in KR_RT_INDEX if sym} <= {r[0] for r in KR_IDX} <= {r[0] for r in KR_PERF})

@@ -46,6 +46,7 @@ from regional.korea.indicators import kr_cards
 from regional.korea.naver import naver_fx, naver_rt
 from regional.korea.flows import kr_flow
 from regional.korea.sectors import kr_sectors
+from regional.korea.symbols import KR_IDX, KR_PERF, KR_RT_INDEX
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -58,9 +59,6 @@ def rt_row(name, r, digits=2, spark=None):
     price, ratio = float(r["closePriceRaw"]), float(r["fluctuationsRatioRaw"])
     note = f"시가 {r.get('openPrice')} · 고가 {r.get('highPrice')} · 저가 {r.get('lowPrice')} · 거래대금 {r.get('accumulatedTradingValue')} · {str(r.get('localTradedAt') or '')[11:19]} 기준 (네이버)"
     return {"name": name, "value": f"{price:,.{digits}f}", "chg": sign(ratio, 2, "%"), "cls": cls(ratio), "note": note, "spark": spark}
-
-
-KR_RT_INDEX = [("KOSPI", "코스피", "^KS11"), ("KOSDAQ", "코스닥", "^KQ11"), ("KPI200", "코스피 200", None), ("FUT", "코스피 200 선물", None)]  # (네이버 코드, 이름, 60일 흐름을 그릴 Yahoo 종목)
 
 
 def kr_market(ctx):
@@ -712,9 +710,6 @@ def crypto_etf(ctx):
 
 # ---------------------------------------------------------------- 지역별 구성: (칸 이름표, 제목, 너비(6칸 중), 만드는 함수)
 
-# 코스피 200 지수는 Yahoo에 지난 값이 없어, 그 지수를 따르는 ETF(KODEX 200)로 본다
-KR_IDX = [("^KS11", "코스피", 2), ("^KQ11", "코스닥", 2), ("069500.KS", "코스피 200 (ETF)", 0), ("KRW=X", "원/달러", 1)]
-KR_PERF = [("^KS11", "코스피"), ("^KQ11", "코스닥"), ("069500.KS", "코스피 200 (ETF)"), ("KRW=X", "원/달러"), ("005930.KS", "삼성전자"), ("000660.KS", "SK하이닉스"), ("373220.KS", "LG에너지솔루션"), ("207940.KS", "삼성바이오로직스")]
 JP_IDX = [("^N225", "닛케이 225", 2), ("1306.T", "TOPIX (ETF)", 1), ("JPY=X", "엔/달러", 2)]
 JP_PERF = [("^N225", "닛케이 225"), ("1306.T", "TOPIX (ETF)"), ("JPY=X", "엔/달러"), ("7203.T", "도요타"), ("6758.T", "소니"), ("8306.T", "미쓰비시UFJ"), ("9984.T", "소프트뱅크그룹"), ("8035.T", "도쿄일렉트론")]
 JP_SECTORS = [("1617.T", "식품"), ("1618.T", "에너지 자원"), ("1619.T", "건설·자재"), ("1620.T", "소재·화학"), ("1621.T", "의약품"), ("1622.T", "자동차·운송기기"), ("1623.T", "철강·비철"), ("1624.T", "기계"), ("1625.T", "전기·정밀"),

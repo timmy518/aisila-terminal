@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.643 — 2026-12-13
+
+### Changed
+
+- Moved Korean regional symbols to `regional.korea.symbols`. Checked the correspondence between live and daily index symbols.
+
 ## 0.1.642 — 2026-12-13
 
 ### Changed
