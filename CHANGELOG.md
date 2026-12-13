@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.350 — 2026-12-13
+
+### Changed
+
+- Moved tape session selection to ui/terminal/tape/session.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.349 — 2026-12-13
 
 ### Changed
