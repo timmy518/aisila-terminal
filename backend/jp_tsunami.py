@@ -13,7 +13,6 @@
 
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
-from coastal.buoys.deviation import deviation
 import math
 import time
 
@@ -25,19 +24,11 @@ from coastal.japan.bulletins import tsunami_state
 from coastal.japan.layer import layer_tsunami
 from coastal.buoys.stations import DART, STALE_H
 from coastal.buoys.read import dart_one
+from coastal.buoys.events import dart_eval
 
 router = APIRouter(prefix="/jp/quake")
 # ---------------------------------------------------------------- NOAA DART 부표
 DART_CACHE = {"at": 0.0, "rows": None}
-def dart_eval(rows):
-    """→ (마지막 시각, 형태, 수심 m, 편차 cm, 이벤트 시작). 형태: 1 = 15분(평소), 2 = 1분, 3 = 15초(이벤트 모드)"""
-    if not rows: return None
-    ts, typ, h = rows[-1]
-    ev = [r for r in rows if r[1] in (2, 3) and ts - r[0] <= 4 * 3600]
-    dev = deviation(rows, ts, h)
-    return ts, ("event" if ev else "normal"), h, dev, (min(r[0] for r in ev) if ev else None)
-
-
 def dart_state():
     with LOCK:
         rows = DART_CACHE["rows"]

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1393 — 2026-12-14
+
+### Changed
+
+- Moved DART measurement modes to `coastal.buoys.events`. Verified the event window, start time and empty observations.
+
 ## 0.1.1392 — 2026-12-14
 
 ### Changed

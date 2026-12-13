@@ -958,3 +958,11 @@ class CoastalBuoysDeviationTests(unittest.TestCase):
         self.assertEqual(deviation(rows,6000,110.3),30.0)
         self.assertIsNone(deviation(rows[:5],6000,110))
         self.assertIsNone(deviation([(600,1,100)]*10,6000,110))
+
+
+class CoastalBuoysEventsTests(unittest.TestCase):
+    def test_events(self):
+        from coastal.buoys.events import dart_eval
+        self.assertIsNone(dart_eval([]))
+        self.assertEqual(dart_eval([(0,2,99),(14400,1,99)]),(14400,"event",99,None,0))
+        self.assertEqual(dart_eval([(0,3,99),(14401,1,99)]),(14401,"normal",99,None,None))
