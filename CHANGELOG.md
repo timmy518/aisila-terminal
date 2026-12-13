@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1240 — 2026-12-14
+
+### Changed
+
+- Moved KMA typhoon observations and tracks to `weather_kr.observations.typhoons`. Verified names and connection of each forecast track to the last analyzed position.
+
 ## 0.1.1239 — 2026-12-14
 
 ### Changed

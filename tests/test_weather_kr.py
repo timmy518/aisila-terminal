@@ -470,3 +470,20 @@ class WeatherKrObservationsQuakesTests(unittest.TestCase):
         self.assertEqual(row[:7],[127,36,"시험 지역",3.1,"최대진도 Ⅳ(가), Ⅲ(나)","국내","참고 문구"])
         self.assertIs(kma.parse_eqk,m.parse_eqk)
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsTyphoonsTests(unittest.TestCase):
+    def test_typhoons(self):
+        from weather_kr.observations import typhoons as m
+        names=m.parse_typ_names("2025 1 0 0 0 0 예시")
+        rows=[
+            "1 2025 1 1 12 0 202501020000 34 129 N 10 970 25 330 160 0 0 0 앞바다",
+            "0 2025 1 1 0 0 202501011200 33 128 N 12 970 25 330 160 0 0 0 앞바다",
+            "0 2025 1 1 0 0 202501010000 32 127 N 15 970 25 330 160 0 0 0 앞바다",
+        ]
+        table,geo=m.parse_typ("\n".join(rows),names)
+        self.assertEqual(len(table["rows"]),3)
+        self.assertEqual(table["rows"][0][-1],"제1호 태풍 예시")
+        past,future=geo["features"]
+        self.assertEqual(past["geometry"]["coordinates"],[[127,32],[128,33]])
+        self.assertEqual(future["geometry"]["coordinates"],[[128,33],[129,34]])
