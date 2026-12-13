@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1233 — 2026-12-14
+
+### Changed
+
+- Moved KMA GTS buoy parsing to `weather_kr.observations.gts_buoys`. Verified bounding boxes, water temperature and records without wave height.
+
 ## 0.1.1232 — 2026-12-14
 
 ### Changed

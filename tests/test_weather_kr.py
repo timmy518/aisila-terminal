@@ -397,3 +397,15 @@ class WeatherKrObservationsGtsShipsTests(unittest.TestCase):
         row=result["rows"][0]
         self.assertEqual(row[1:4],[35,"SHIP",2])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsGtsBuoysTests(unittest.TestCase):
+    def test_gts_buoys(self):
+        from weather_kr.observations import gts_buoys as m
+        line="202501011200 51 127 35 0 0 0 90 7 -4 0 0 1010 0 0 0 0 12"
+        result=m.parse_gts_buoy(line+"\n"+line.replace("127","180"))
+        row,=result["rows"]
+        self.assertEqual(row[3:6],[12,-4,7])
+        self.assertIsNone(row[9])
+        self.assertEqual(m.parse_gts_buoy(line,box=(0,0,1,1))["rows"],[])
+        self.assertEqual(len(row),len(result["cols"]))

@@ -44,10 +44,10 @@ from weather_kr.observations.road import ROAD_COLS, parse_road
 from weather_kr.observations.dust import PM_COLS, parse_pm10
 from weather_kr.observations.uv import UV_COLS, parse_uv
 from weather_kr.observations.north import NKO_COLS, parse_nko
-from weather_kr.observations.bounds import EAST_ASIA
 from weather_kr.observations.sea import SEA_COLS, parse_sea
 from weather_kr.observations.ships import KSHIP_COLS, parse_kship
 from weather_kr.observations.gts_ships import GSHIP_COLS, parse_gts_ship
+from weather_kr.observations.gts_buoys import GBUOY_COLS, parse_gts_buoy
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -56,21 +56,6 @@ router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 글 읽기 도구
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
 # ---------------------------------------------------------------- 4. 레이어: 응답 글 → 표 (읽는 함수는 받기와 떼어 두어 본보기 응답으로 시험할 수 있다)
-GBUOY_COLS = ["lon", "lat", "name", "tw", "ta", "ws", "wd", "to", "pa", "wh", "ts", "stn"]
-def parse_gts_buoy(text, box=EAST_ASIA):
-    """세계 부이 관측(GTS BUOY, 표류 부이 포함): TM STN LON LAT IW DU Q1 WD WS TA TD HM PA PS PT PR Q2 TW PW1 HW1 PW2 HW2"""
-    last = {}
-    for t in by_space(text):
-        if len(t) < 18: continue
-        lon, lat = f(t[2], -181), f(t[3], -91)
-        if lon is None or lat is None or not (box[0] <= lon <= box[2] and box[1] <= lat <= box[3]): continue
-        if t[1] in last and last[t[1]][0] >= t[0]: continue
-        wd, wh = f(t[7]), (f(t[19]) if len(t) > 19 else None)
-        last[t[1]] = (t[0], [lon, lat, "부이 " + t[1], temp(t[17]), temp(t[9]), f(t[8]), wd, turn(wd), f(t[12]), wh or None, epoch(t[0], timezone.utc), t[1]])
-    rows = [v[1] for v in last.values()]
-    return table(GBUOY_COLS, rows, note=odd(text, rows))
-
-
 LGT_COLS = ["lon", "lat", "name", "ka", "amp", "kind", "ts"]
 def parse_lgt(text, limit=6000):
     """낙뢰: 번호 날짜 시각(+09:00) ns 좌표(WKB) 경도 위도 고도 세기(kA) 오차 종류(1 대지, 2 구름) …"""
