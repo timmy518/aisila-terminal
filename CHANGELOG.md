@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.436 — 2026-12-13
+
+### Changed
+
+- Moved cash flow chart and table styles to ui/cashflow/monthly.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.435 — 2026-12-13
 
 ### Changed

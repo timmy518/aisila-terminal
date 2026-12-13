@@ -1,0 +1,12 @@
+        .pie-placeholder { margin: 8px; height: 110px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--text-dim); border: 1px dashed var(--border-dim); font-size: 11px; line-height: 1.6; }
+        .chart-box { padding: 8px; position: relative; height: clamp(260px, 44vh, 440px); }  /* 차트가 화면 폭에 비례해 한없이 커지지 않게 높이를 정한다 */
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+        th { color: var(--text-dim); font-size: 11px; font-weight: normal; border-bottom-color: var(--border-dim); }
+        th:first-child, td:first-child { text-align: left !important; color: var(--text-main); }
+        .val-flow { color: var(--text-bright); }
+        #table-body td { font-weight: normal !important; }
+        #table-body tr:last-child { background: none !important; border-top: 1px solid var(--border-dim) !important; }
+        .total-row td { color: var(--text-accent); border-top: 1px solid var(--border-dim); border-bottom: 0; }
+
