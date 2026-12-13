@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.767 — 2026-12-13
+
+### Changed
+
+- Moved person-related article feeds to `monitoring.topics.search`. Tested escaped publisher names, HTML entities and chronological ordering.
+
 ## 0.1.766 — 2026-12-13
 
 ### Changed

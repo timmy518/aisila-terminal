@@ -17,7 +17,6 @@ from monitoring.traffic.usage import router as traffic_usage
 from monitoring.datasets.registry import register_datasets
 from credential_tags import _key_tag
 import csv
-import html
 import io
 import json
 import math
@@ -30,7 +29,7 @@ from array import array
 from concurrent.futures import ThreadPoolExecutor
 import zipfile
 from datetime import datetime, timedelta, timezone
-from urllib.parse import quote, urlparse
+from urllib.parse import urlparse
 
 import requests
 from fastapi import APIRouter, HTTPException, Request
@@ -47,7 +46,7 @@ from transport.websocket import WebSocket
 from monitoring.cache import ERRORS, MEM, cached
 from monitoring.config import conf
 from monitoring.http import BROWSER, fetch
-from monitoring.records import inside, num, rfc_time, stamp, table
+from monitoring.records import inside, num, stamp, table
 from monitoring.usgs import live_quakes
 from monitoring.warnings import live_kma_warn
 from monitoring.bounds import bbox
@@ -74,6 +73,7 @@ from monitoring.topics.trend_map import live_trends
 from monitoring.topics.social import live_social
 from monitoring.locations.indicator_map import live_wb
 from monitoring.locations.country import live_country
+from monitoring.topics.search import google_news
 router = APIRouter(prefix="/atlas")
 register_datasets()
 # ================================================================ 항공
@@ -629,17 +629,6 @@ def live_frontline(q):
     #                       "geometry": {"type": f["geometry"]["type"], "coordinates": trim(f["geometry"]["coordinates"])}})
     #     return {"type": "FeatureCollection", "features": feats, "ts": body.get("id")}
     # return cached("frontline", 3600, make)
-
-
-def google_news(query, locale):
-    """구글 뉴스 검색 피드: 최근 3일의 기사 제목들."""
-    text = fetch(f"https://news.google.com/rss/search?q={quote(query + ' when:3d')}&{locale}", timeout=20).text
-    out = []
-    for m in re.finditer(r"<item>(.*?)</item>", text, re.S):
-        get = lambda tag: html.unescape((re.search(f"<{tag}[^>]*>(.*?)</{tag}>", m.group(1), re.S) or [None, ""])[1]).strip()
-        src = get("source")
-        out.append({"title": re.sub(r"\s+-\s+" + re.escape(src) + r"$", "", get("title")) if src else get("title"), "link": get("link"), "src": src, "ts": rfc_time(get("pubDate"))})
-    return sorted(out, key=lambda a: -a["ts"])[:25]
 
 
 def live_person(q):

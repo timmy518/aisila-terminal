@@ -980,3 +980,14 @@ class MonitoringLocationsCountryTests(unittest.TestCase):
             data = c.live_country({"iso": "-xx"})
             self.assertEqual([item["ts"] for item in data["news"]], [2, 1])
             self.assertEqual((data["trends"], data["wiki"], data["advisory"], data["stats"]), ([], [1], 2, [3]))
+
+
+class MonitoringTopicsSearchTests(unittest.TestCase):
+    def test_search(self):
+        from monitoring.topics import search as s
+        from unittest.mock import patch
+        with patch.object(s, "fetch") as send:
+            send.return_value.text = ("<item><title>First - A+B</title><source>A+B</source></item>"
+                "<item><title>A &amp; B</title><pubDate>Thu, 01 Jan 2026 00:00:00 GMT</pubDate></item>")
+            rows = s.google_news("sample", "hl=en")
+            self.assertEqual([item["title"] for item in rows], ["A & B", "First"])
