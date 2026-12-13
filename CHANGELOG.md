@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.247 — 2026-12-13
+
+### Changed
+
+- Moved news and social column styles to ui/terminal/news/columns.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.246 — 2026-12-13
 
 ### Changed

@@ -1,0 +1,13 @@
+        /* 뉴스 탭: 왼쪽 속보, 오른쪽 실시간 뉴스. 줄마다 주제 표시가 하나 더 붙는다 */
+        #page-news.active { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px; padding: 6px; }
+        /* 뉴스 탭 하위 탭 줄([뉴스 | 소셜·OSINT], 10-27) — '소셜·OSINT'를 고르면 두 칸 대신 소셜 칸만 */
+        #nw-social { grid-column: 1 / -1; display: none; } #page-news.social > #nw-social { display: flex; } #page-news.social > .panel:not(#nw-social) { display: none; }
+        #page-news .soc-row .plat { color: var(--text-dim); font-size: 10px; } #page-news .soc-row.partisan .ttl { color: var(--text-dim); }  /* 출처 표시(BS·TS·RSS) · 진영 채널은 흐리게 */
+        #page-news .soc-row { grid-template-columns: 62px 50px 170px minmax(0, 1fr); align-items: start; } #page-news .soc-row .ttl { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+        #page-news .brk-row { grid-template-columns: 44px 34px 62px minmax(0, 1fr); } #page-news .news-row { grid-template-columns: 62px 62px 112px minmax(0, 1fr); }
+        #nw-list .news-row { grid-template-columns: 62px 34px 62px 112px minmax(0, 1fr); }  /* 실시간 뉴스: 시각|배지|주제|매체|제목. 배지 칸은 고르기(전체·국내·해외)와 상관없이 늘 둔다 (12-08 사용자). #page-news .news-row 는 소셜 칸 줄에도 걸리므로 배지 칸은 #nw-list 에만 준다 */
+        #page-news .cat { color: var(--text-dim); font-size: 11px; white-space: nowrap; overflow: hidden; }
+        #nw-q { width: 130px; background: #0a0a0a; border: 1px solid var(--border-dim); color: var(--text-bright); font: inherit; font-size: 11px; padding: 0 6px; margin-right: 4px; outline: none; }
+        #nw-q:focus { border-color: var(--text-accent); }
+
+        #heat { position: relative; flex: 1; min-height: 130px; overflow: hidden; }

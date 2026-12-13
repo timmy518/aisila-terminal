@@ -5,6 +5,7 @@
     "terminal/layout/navigation.css",
     "terminal/layout/panels.css",
     "terminal/layout/tabs.css",
-    "terminal/news/rows.css"
+    "terminal/news/rows.css",
+    "terminal/news/columns.css"
   ]
 }
