@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.775 — 2026-12-13
+
+### Changed
+
+- Moved aviation layer responses to `monitoring.aviation.layers`. Verified layer registration and the shared response columns.
+
 ## 0.1.774 — 2026-12-13
 
 ### Changed

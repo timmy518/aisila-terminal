@@ -1073,3 +1073,13 @@ class MonitoringAviationRowsTests(unittest.TestCase):
         with patch.object(r, "sanctions", return_value={}):
             self.assertEqual(r._ac_rows([]), [])
         self.assertIsInstance(r.SANC_SEEN, dict)
+
+
+class MonitoringAviationLayersTests(unittest.TestCase):
+    def test_layers(self):
+        from monitoring.aviation import layers
+        from monitoring.aviation.overview import AC_COLS
+        from atlas import LIVE
+        self.assertIs(LIVE["flights"], layers.live_flights)
+        self.assertIn(layers.live_mil, LIVE.values())
+        self.assertIs(layers.AC_COLS, AC_COLS)
