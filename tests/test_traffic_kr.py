@@ -128,3 +128,17 @@ class TrafficKrRefusalTests(unittest.TestCase):
         self.assertTrue(m.is_refusal(sample))
         sample.text="offline"
         self.assertFalse(m.is_refusal(sample))
+
+
+class TrafficKrCooldownTests(unittest.TestCase):
+    def test_cooldown(self):
+        from traffic_kr import cooldown as m
+        from unittest.mock import patch
+        state={"refused_until":0,"refused_api":{}}
+        with patch.object(m,"USE",state),patch.object(m,"_roll"),patch.object(m,"_save") as save,patch.object(m.time,"time",return_value=100):
+            m.refused("trafficInfo")
+            self.assertEqual(state["refused_until"],0)
+            self.assertEqual(state["refused_api"],{"trafficInfo":100+m.REST})
+            m.refused()
+            self.assertEqual(state["refused_until"],100+m.REST)
+            self.assertEqual(save.call_count,2)

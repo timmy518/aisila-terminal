@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1296 — 2026-12-14
+
+### Changed
+
+- Moved traffic API cooldowns to `traffic_kr.cooldown`. Verified per-API and account-wide pauses with a controlled clock.
+
 ## 0.1.1295 — 2026-12-14
 
 ### Changed

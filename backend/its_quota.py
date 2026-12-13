@@ -13,25 +13,16 @@ CCTV 연구의 영상 모으기(내 PC의 스크립트가 NAS를 거쳐 부른�
     (우리 셈과 그쪽 셈이 달라도 헛호출을 줄이고, 증설이 승인되면 한 시간 안에 저절로 풀린다).
 열쇠 값은 다루지 않는다 — 세고 막기만 한다."""
 import time
-from traffic_kr.limits import API_KO, REST, STOP_AT
+from traffic_kr.limits import API_KO, STOP_AT
 from traffic_kr.state import LOCK, USE
 from traffic_kr.errors import QuotaStop, REFUSED_TEXT
 from traffic_kr.clock import kst
 from traffic_kr.settings import limit, seed
 from traffic_kr.totals import used
-from traffic_kr.ledger import _roll, _save
+from traffic_kr.ledger import _roll
 from traffic_kr.debit import take
 from traffic_kr.refusal import is_refusal
-
-def refused(api=""):
-    """그쪽이 '월간 한도 초과'라고 답했을 때: 그 API를 한 시간 동안 부르지 않는다 (그 뒤 한 번 다시 묻는다). api가 없으면 모두"""
-    with LOCK:
-        _roll()
-        if api: USE["refused_api"][api] = time.time() + REST
-        else: USE["refused_until"] = time.time() + REST
-        USE["refused_at"] = kst("%Y-%m-%d %H:%M") + (f" ({API_KO.get(api, api)})" if api else "")
-    _save(True)
-
+from traffic_kr.cooldown import refused
 
 def status():
     with LOCK:
