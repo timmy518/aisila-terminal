@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.302 — 2026-12-13
+
+### Changed
+
+- Moved market map rendering to ui/terminal/heatmap/map.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.301 — 2026-12-13
 
 ### Changed
