@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1490 — 2026-12-14
+
+### Changed
+
+- Moved finance and economics feeds to social.sources.finance. Verified source order, item counts and active platforms in each edition.
+
 ## 0.1.1489 — 2026-12-14
 
 ### Changed
