@@ -778,3 +778,16 @@ class SeismicAlertsAreaTests(unittest.TestCase):
         from seismic.alerts.area import KR_BOX,KR_WEST
         self.assertEqual(KR_BOX,(123,32,132.5,40.5))
         self.assertEqual(KR_WEST,130.2)
+
+
+class SeismicAlertsMarkersTests(unittest.TestCase):
+    def test_markers(self):
+        from seismic.alerts.markers import comparison_features
+        row=[130,35,4,"j",200,10,"5-","5약","area","title","en"]
+        k=[130.1,35,"k",4.2,"2","국내","",200]
+        self.assertEqual(comparison_features([[137]+row[1:],[131]+row[1:]],[]),[])
+        one,=comparison_features([row],[])
+        self.assertEqual(one["geometry"]["coordinates"],[130,35])
+        a,b=comparison_features([row],[k])
+        self.assertEqual(a["properties"]["kname"],"k")
+        self.assertEqual(b["geometry"],{"type":"LineString","coordinates":[[130.1,35],[130,35]]})

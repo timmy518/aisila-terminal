@@ -13,6 +13,7 @@
   GET /quake/kr_impact → 기상청 국외 지진 정보(7일) — 일본 지진 카드의 '한국 영향'
   레이어 live/kr_quake_jma — 한반도 주변 지진 가운데 일본 기상청도 발표한 것: 일본 기상청 진원(표지) ↔ 한국 기상청 진원(선), 규모·일본 진도 비교
   레이어 live/jp_jma 덮어쓰기 — 일본 지진마다 한국 기상청 국외 지진 정보(국내 영향)를 'kr' 칸에 붙인다"""
+from seismic.alerts.markers import comparison_features
 from seismic.alerts.impact import router as alerts_impact
 from seismic.alerts.feed import router as alerts_feed
 
@@ -21,8 +22,6 @@ from fastapi import APIRouter
 import jp_quake
 from monitoring.kr_quakes import kma_quakes
 from seismic.alerts.distance import km
-from seismic.alerts.matches import pair
-from seismic.alerts.area import KR_BOX, KR_WEST
 
 router = APIRouter(prefix="/quake")
 router.include_router(alerts_feed)
@@ -33,16 +32,7 @@ def layer_kr_jma(q):
     try: jma = jp_quake.layer_jma({}).get("rows") or []
     except Exception: jma = []
     krows, err = kma_quakes()
-    feats = []
-    for r in jma:
-        lon, lat, mag, name, ts, depth, maxi, shindo, prefs, title, en = r
-        if not (KR_BOX[0] <= lon <= KR_BOX[2] and KR_BOX[1] <= lat <= KR_BOX[3]): continue
-        m = pair(r, krows)
-        if not m and lon > KR_WEST: continue
-        props = {"b": f"JMA M{mag:g}", "jname": name, "en": en, "jmag": mag, "jdepth": depth if depth is not None else "", "jshindo": f"{shindo} ({prefs})" if prefs else shindo,
-                 "ts": ts, "kname": m[1][2] if m else "(한국 기상청 짝 없음)", "kmag": m[1][3] if m else "", "kint": m[1][4] if m else "", "dist": round(m[0]) if m else ""}
-        feats.append({"type": "Feature", "properties": props, "geometry": {"type": "Point", "coordinates": [lon, lat]}})
-        if m: feats.append({"type": "Feature", "properties": props, "geometry": {"type": "LineString", "coordinates": [[m[1][0], m[1][1]], [lon, lat]]}})
+    feats = comparison_features(jma, krows)
     out = {"type": "FeatureCollection", "features": feats, "every": 60}
     if err: out["note"] = err
     return out

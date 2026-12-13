@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1453 — 2026-12-14
+
+### Changed
+
+- Moved regional epicenter markers and links to seismic.alerts.markers. Checked conditional links and exclusion of out-of-bounds coordinates.
+
 ## 0.1.1452 — 2026-12-14
 
 ### Changed
