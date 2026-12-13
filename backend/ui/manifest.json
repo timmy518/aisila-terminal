@@ -147,6 +147,7 @@
     "terminal/options/simulation.js",
     "terminal/options/events.js",
     "terminal/research/values.js",
-    "terminal/research/state.js"
+    "terminal/research/state.js",
+    "terminal/research/request.js"
   ]
 }
