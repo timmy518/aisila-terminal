@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1549 — 2026-12-14
+
+### Changed
+
+- Moved social post requests to social.request. Checked Bluesky actor selection and conditional headers for RSS with a mocked session.
+
 ## 0.1.1548 — 2026-12-14
 
 ### Changed

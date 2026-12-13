@@ -1,4 +1,5 @@
 """소셜 계정 조회."""
+from social.request import request_posts
 import hashlib
 import random
 import time
@@ -6,20 +7,12 @@ import time
 from markets.http import SESSION
 from news.times import _parse_date
 from news.topics import _classify
-from social.bluesky import _bsky_handle
-from social.identity import BSKY_DID
 from social.platforms import BSKY
 from social.posts import SocialNoAuth, _social_posts, social_plat
 from social.throttle import _social_throttle
 
 from social.platforms import TG  # 게시본의 미리보기 차단 검사에 사용한다.
-from social.fetch_policy import (
-    BSKY_API,
-    RE_ONLY_LINKS,
-    SOCIAL_BSKY_GONE_REST,
-    SOCIAL_MAX_AGE,
-    SOCIAL_NOAUTH_REST,
-)
+from social.fetch_policy import RE_ONLY_LINKS, SOCIAL_BSKY_GONE_REST, SOCIAL_MAX_AGE, SOCIAL_NOAUTH_REST
 
 SOCIAL_STATE = {}  # 주소 -> {items, next, cond, error}
 def _fetch_social(feed):
@@ -27,11 +20,7 @@ def _fetch_social(feed):
     if url.startswith(TG): return  # 텔레그램 미리보기는 요청하지 않는다.
     state, now = SOCIAL_STATE[url], time.time()
     try:
-        if url.startswith(BSKY):  # 블루스카이는 공개 API (위 BSKY_API) — 한 번 받은 계정은 did 로. ETag 가 없어 조건부 요청은 하지 않는다
-            handle = _bsky_handle(url)
-            res = SESSION.get(BSKY_API, params={"actor": BSKY_DID.get(handle, handle), "limit": 30, "filter": "posts_no_replies"}, timeout=8)
-        else:
-            res = SESSION.get(url, headers=state["cond"], timeout=8)
+        res = request_posts(url, state)
         if res.status_code == 304:  # 바뀐 게 없음 — 계정이 살아 있으니 앞서 실패한 표시를 지운다 (안 지우면 새 글이 올라와 200 을 받을 때까지 오류 계정으로 센다)
             state.update(next=now + every, error=None)
             return

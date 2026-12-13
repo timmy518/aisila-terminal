@@ -319,3 +319,16 @@ class SocialFetchPolicyTests(unittest.TestCase):
         url="https"+"://example.org"
         self.assertTrue(m.RE_ONLY_LINKS.fullmatch(url+" "+url))
         self.assertFalse(m.RE_ONLY_LINKS.fullmatch(url+" test"))
+
+
+class SocialRequestTests(unittest.TestCase):
+    def test_request(self):
+        from social import request as m
+        from unittest.mock import patch
+        with patch.dict(m.BSKY_DID,{"test":"sample"}),patch.object(m.SESSION,"get") as get:
+            state={"cond":{"If-None-Match":"a"}}
+            self.assertIs(m.request_posts(m.BSKY+"test/rss",state),get.return_value)
+            self.assertEqual(get.call_args.kwargs["params"]["actor"],"sample")
+            self.assertNotIn("headers",get.call_args.kwargs)
+            self.assertIs(m.request_posts("sample",state),get.return_value)
+            get.assert_called_with("sample",headers=state["cond"],timeout=8)
