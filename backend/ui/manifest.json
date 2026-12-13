@@ -65,6 +65,7 @@
     "terminal/heatmap/sectors.js",
     "terminal/base/tooltips.js",
     "terminal/heatmap/overview.js",
-    "terminal/heatmap/streams.js"
+    "terminal/heatmap/streams.js",
+    "terminal/heatmap/paint.js"
   ]
 }

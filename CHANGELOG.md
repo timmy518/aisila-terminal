@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.307 — 2026-12-13
+
+### Changed
+
+- Moved batched map tile updates to ui/terminal/heatmap/paint.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.306 — 2026-12-13
 
 ### Changed
