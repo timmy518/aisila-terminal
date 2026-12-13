@@ -413,3 +413,16 @@ class BrokerWorkersTests(unittest.TestCase):
             self.assertEqual(group.add.call_args_list,[call("toss-kr",stream,"kr"),call("toss-us",stream,"us"),call("toss-us-rest",us)])
             stream.assert_not_called()
             us.assert_not_called()
+
+
+class BrokerUsageReportTests(unittest.TestCase):
+    def test_usage_report(self):
+        from broker import usage_report as r, quota
+        from unittest.mock import patch
+        with patch.dict(quota.GROUPS, clear=True):
+            quota.group("SECTOR").update(pause=103.25, seen=10, calls=4)
+            report = r.report_groups(100)
+            self.assertEqual(report["SECTOR"]["use_per_sec"],8)
+            self.assertEqual(report["SECTOR"]["calls"],4)
+            self.assertEqual(report["SECTOR"]["paused_sec"],3.2)
+            self.assertNotIn("RANKING",report)

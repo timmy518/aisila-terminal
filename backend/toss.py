@@ -30,13 +30,14 @@
   - 미국 종목 이름은 토스가 점을 쓴다(BRK.B — Yahoo는 BRK-B). 없는 종목은 오류 없이 빠진다 (10-27 실측).
   - 이 모듈은 시세·종목·장 운영 시간 같은 조회(GET)만 부른다. 계좌·주문·조건주문은 부르지 않는다(ALLOWED 밖은 막는다).
   - 데이터 이용 정책(faq): 투자자 본인의 매매 목적에 한해 이용, 비상업이어도 제3자 배포 금지 → 사이트 전체 로그인 뒤에서만 보인다(혼자 쓰는 터미널)."""
+from broker.usage_report import report_groups
 import time
 
 from fastapi import APIRouter, Body, HTTPException
 
 import secret_vault
 from broker.limits import DOC_LIMIT, SAFETY
-from broker.quota import GROUPS, limit_of, usage
+from broker.quota import GROUPS, usage
 from broker.state import SET_LOCK, STATE, TOKEN, TOKEN_LOCK
 from broker.config import KEYS, RE_KEY_VALUE, conf
 from broker.errors import TossError
@@ -75,13 +76,7 @@ def put_key(body: dict = Body(default={})):
 @router.get("/status")
 def status():
     now = time.time()
-    groups = {}
-    for name in sorted(set(DOC_LIMIT) | set(GROUPS)):
-        g = GROUPS.get(name)
-        if not g and name not in ("MARKET_DATA", "MARKET_DATA_CHART", "MARKET_INFO", "STOCK", "MARKET_INDICATOR", "AUTH"): continue
-        groups[name] = {"doc": DOC_LIMIT.get(name), "seen": (g or {}).get("seen") or None, "use_per_sec": round(limit_of(name) * SAFETY, 2),
-                        "calls": (g or {}).get("calls", 0), "hits429": (g or {}).get("hits429", 0),
-                        "paused_sec": round(max(0.0, (g or {}).get("pause", 0) - now), 1), "last": (g or {}).get("last", "")}
+    groups = report_groups(now)
     return {"keys": {k: bool(conf(k)) for k in KEYS}, "key_for": KEYS,
             "token": {"have": bool(TOKEN["value"]), "left_sec": int(max(0, TOKEN["until"] - now)) if TOKEN["value"] else 0, "issued": TOKEN["issued"],
                       "revoked_seen": TOKEN["revoked"], "fail": TOKEN["fail"]},

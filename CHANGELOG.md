@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1056 — 2026-12-14
+
+### Changed
+
+- Moved broker limit reporting to broker.usage_report. Checked observed limits, remaining wait time and inactive groups.
+
 ## 0.1.1055 — 2026-12-14
 
 ### Changed
