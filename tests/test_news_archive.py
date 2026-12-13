@@ -18,3 +18,23 @@ class NewsArchiveClockTests(unittest.TestCase):
         self.assertEqual(c.day_of(53999),"1970-01-01")
         self.assertEqual(c.clock_of(54000),"1970-01-02 00:00")
         self.assertEqual(Path(c.folder_of("out", 31536000-9*3600)),Path("out")/"1971"/"1971-01"/"1971-01-01")
+
+
+class NewsArchiveFilenamesTests(unittest.TestCase):
+    def test_filenames(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "filenames.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.filenames import file_name
+        name=file_name(dict(title="새  기사? "+("가"*100),src="A/B",ts=0))
+        self.assertTrue(name.startswith("1970-01-01 [A／B] 새 기사？"))
+        self.assertLessEqual(len(name.encode()),200)
+        self.assertNotIn("/",name)

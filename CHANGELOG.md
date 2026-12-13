@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1123 — 2026-12-14
+
+### Changed
+
+- Moved archive file naming to `news_archive.filenames`. Checked UTF-8 byte limits and filename sanitation. Verified the published module remains inactive.
+
 ## 0.1.1122 — 2026-12-14
 
 ### Changed

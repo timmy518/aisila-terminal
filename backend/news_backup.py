@@ -44,6 +44,7 @@ def start(get_items, settings):
 # import requests
 # from bs4 import BeautifulSoup
 # from news_archive.clock import KST, clock_of, day_of, folder_of
+# from news_archive.filenames import file_name
 
 # # 사진을 줄여 담는 데 Pillow를 쓴다. 컨테이너 이미지에 없으면 이 폴더의 vendor에 받아 둔 것을 쓰고, 그것도 없으면 서버가 한 번 받아 둔다
 # # (PyPI의 Pillow 10.4.0, 약 5MB. 이미지를 다시 빌드하지 않아도 재시작만으로 켜지게 하려는 것). 끝내 못 구하면 사진을 받은 그대로 담는다
@@ -95,14 +96,6 @@ def start(get_items, settings):
 #     except Exception: server = host
 #     SERVER_OF[host] = (server, time.time())
 #     return server
-
-
-# FULLWIDTH = str.maketrans({'"': "＂", "?": "？", ":": "：", "/": "／", "\\": "＼", "*": "＊", "<": "＜", ">": "＞", "|": "｜", "\r": " ", "\n": " ", "\t": " "})
-# def file_name(item):
-#     """yyyy-mm-dd [언론사명] 제목 (날짜는 폴더와 같은 꼴). 파일 이름에 못 쓰는 글자는 비슷한 전각 글자로 바꾸고, 너무 길면 자른다 (NAS의 이름 한도는 255바이트)"""
-#     name = f"{day_of(item['ts'])} [{str(item['src']).translate(FULLWIDTH).strip()}] {' '.join(str(item['title']).translate(FULLWIDTH).split())}".rstrip(". ")
-#     while len(name.encode("utf-8")) > 200: name = name[:-1]
-#     return name.rstrip(". ")
 
 
 # def fetch(url, referer=None, limit=3_000_000):
