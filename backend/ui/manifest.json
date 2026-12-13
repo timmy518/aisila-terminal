@@ -154,6 +154,7 @@
     "terminal/research/targets.js",
     "terminal/research/ratings.js",
     "terminal/research/profile.js",
-    "terminal/research/short_interest.js"
+    "terminal/research/short_interest.js",
+    "terminal/research/korean_short.js"
   ]
 }

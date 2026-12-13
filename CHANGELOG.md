@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.396 — 2026-12-13
+
+### Changed
+
+- Moved Korean short sale views to ui/terminal/research/korean_short.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.395 — 2026-12-13
 
 ### Changed
