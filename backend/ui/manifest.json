@@ -334,6 +334,7 @@
     "lab_formula2/entry.js",
     "lab_formula2/returns.js",
     "lab_formula2/distributions.js",
+    "lab_formula2/mean_tests.js",
     "lab_formula2/tests.js",
     "lab_formula2/autocorrelation.js",
     "lab_formula2/unit_root.js",

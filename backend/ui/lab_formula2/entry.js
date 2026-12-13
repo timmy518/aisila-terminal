@@ -4,6 +4,7 @@
     'use strict';
 /* @include lab_formula2/returns.js */
 /* @include lab_formula2/distributions.js */
+/* @include lab_formula2/mean_tests.js */
 /* @include lab_formula2/tests.js */
 /* @include lab_formula2/autocorrelation.js */
 /* @include lab_formula2/unit_root.js */
