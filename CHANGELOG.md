@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1572 — 2026-12-14
+
+### Changed
+
+- Moved federal funds futures month codes to `macro.contract_months`. Verified all twelve codes and December rollover.
+
 ## 0.1.1571 — 2026-12-14
 
 ### Changed

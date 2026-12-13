@@ -237,3 +237,11 @@ class MacroDailyTests(unittest.TestCase):
             stop.wait.side_effect = [False, True]
             d._record_daily(stop)
             self.assertEqual(record.call_count, 1)
+
+
+class MacroContractMonthsTests(unittest.TestCase):
+    def test_contract_months(self):
+        from macro.contract_months import MONTH_CODE, _next_month
+        self.assertEqual(len(set(MONTH_CODE)),12)
+        self.assertEqual(_next_month(2026,11),(2026,12))
+        self.assertEqual(_next_month(2026,12),(2027,1))

@@ -9,13 +9,7 @@ from macro.rate_odds import _odds, _range_odds
 from markets.cache import Cache
 from markets.series import _closes
 from markets.spark import yahoo_spark
-
-MONTH_CODE = "FGHJKMNQUVXZ"  # 선물 월물 코드 (1월~12월)
-
-
-def _next_month(y, m):
-    return (y + 1, 1) if m == 12 else (y, m + 1)
-
+from macro.contract_months import MONTH_CODE, _next_month
 
 def load_fomc():
     """연방기금 선물 가격에서 회의별 예상 금리를 계산한다 (CME FedWatch와 같은 원리의 근사치)."""
