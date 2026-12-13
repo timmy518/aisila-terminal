@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.374 — 2026-12-13
+
+### Changed
+
+- Moved option pricing functions to ui/terminal/options/pricing.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.373 — 2026-12-13
 
 ### Changed
