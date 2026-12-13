@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1339 — 2026-12-14
+
+### Changed
+
+- Moved Korean coastal station settings to `coastal.korea.stations`. Verified coordinates for all 18 stations and the display-only subset.
+
 ## 0.1.1338 — 2026-12-14
 
 ### Changed

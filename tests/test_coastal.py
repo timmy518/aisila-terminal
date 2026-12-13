@@ -263,3 +263,14 @@ class CoastalCandidatesTests(unittest.TestCase):
         self.assertEqual(candidates([over,other,show],True),[over,other])
         self.assertEqual(len(candidates([over,over],False)),2)
         self.assertEqual(candidates([show],True),[])
+
+
+class CoastalKoreaStationsTests(unittest.TestCase):
+    def test_stations(self):
+        from coastal.korea.stations import STATIONS,SHOW_ONLY
+        self.assertEqual(len(STATIONS),18)
+        self.assertEqual(len(SHOW_ONLY),2)
+        self.assertTrue(SHOW_ONLY.issubset(STATIONS))
+        for name,lon,lat in STATIONS.values():
+            self.assertTrue(name)
+            self.assertTrue(120<lon<135 and 30<lat<40)
