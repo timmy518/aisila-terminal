@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1562 — 2026-12-14
+
+### Changed
+
+- Moved Yahoo quote acceptance to relay.pricing. Checked invalid messages, price filtering, rounding, sequence numbers and counters.
+
 ## 0.1.1561 — 2026-12-14
 
 ### Changed

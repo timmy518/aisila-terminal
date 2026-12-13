@@ -201,3 +201,14 @@ class RelayMessagesTests(unittest.TestCase):
         take.assert_called_with(b"next")
         with self.assertRaises(ConnectionError):
             consume(sock,frame(8,b""),[],take)
+
+
+class RelayPricingTests(unittest.TestCase):
+    def test_pricing(self):
+        from relay import pricing as m
+        from unittest.mock import patch
+        with patch.dict(m.STATE,seq=40,msgs=0),patch.dict(m.LAST,clear=True),patch.object(m,"decode",side_effect=[{"sym":"A","price":0},{"sym":"A","price":3.1234566,"time":9}]):
+            for text in [b"?",b"{}",b'{"type":"pricing"}',b'{"type":"pricing","message":"x"}',b'{"type":"pricing","message":"y"}']:
+                m.take_price(text)
+            self.assertEqual((m.STATE["seq"],m.STATE["msgs"]),(41,1))
+            self.assertEqual(m.LAST,{"A":[41,3.123457,None,9]})

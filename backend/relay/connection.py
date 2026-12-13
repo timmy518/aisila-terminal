@@ -1,17 +1,16 @@
 """Yahoo 중계 연결."""
+from relay.pricing import take_price
 from relay.messages import consume
 from relay.upgrade import upgrade
 import json
 import socket
 import ssl
-import struct
 import threading
 import time
 
 from relay.frames import frame
 from relay.limits import IDLE
-from relay.protobuf import decode
-from relay.state import LAST, LOCK, NEWS, STATE
+from relay.state import LOCK, STATE
 
 HOST, PATH = "streamer.finance.yahoo.com", "/?version=2"
 
@@ -60,13 +59,4 @@ class Conn(threading.Thread):
         except OSError: pass
 
     def take(self, text):
-        try:
-            msg = json.loads(text)
-            if msg.get("type") != "pricing": return
-            t = decode(msg["message"])
-        except (ValueError, KeyError, IndexError, struct.error): return
-        if not t.get("sym") or not (t.get("price") or 0) > 0: return
-        with LOCK:
-            STATE["seq"] += 1; STATE["msgs"] += 1
-            LAST[t["sym"]] = [STATE["seq"], round(t["price"], 6), t.get("hours"), t.get("time")]
-        with NEWS: NEWS.notify_all()
+        take_price(text)
