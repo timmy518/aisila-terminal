@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1377 — 2026-12-14
+
+### Changed
+
+- Moved JMA bulletin values to `coastal.japan.values`. Checked singleton and list inputs, timestamps and bulletin filenames.
+
 ## 0.1.1376 — 2026-12-14
 
 ### Changed

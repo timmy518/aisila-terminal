@@ -747,3 +747,17 @@ class CoastalJapanCodesTests(unittest.TestCase):
         self.assertIn("110",m.EAST_SEA)
         self.assertEqual(m.ko("欠測"),"결측")
         self.assertEqual(m.ko("sample"),"sample")
+
+
+class CoastalJapanValuesTests(unittest.TestCase):
+    def test_values(self):
+        from coastal.japan import values as m
+        self.assertEqual(m.items({"a":1}),[{"a":1}])
+        self.assertEqual(m.items([1,2]),[1,2])
+        self.assertEqual(m.items(None),[])
+        self.assertEqual(m.txt({"value":0,"description":"sample"}),"0")
+        self.assertEqual(m.txt({"value":"","description":"sample"}),"sample")
+        self.assertEqual(m.epoch("1970-01-01T09:00:00+09:00"),0)
+        self.assertIsNone(m.epoch("invalid"))
+        self.assertEqual(m.kind_of("a_VTSE41_b.json"),"VTSE41")
+        self.assertEqual(m.kind_of("sample"),"")

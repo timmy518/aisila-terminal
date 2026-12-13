@@ -23,26 +23,9 @@ from coastal.japan.areas import areas
 from coastal.japan.client import HTTP, TSU_DATA, TSU_LIST
 from coastal.japan.state import CACHE, DETAIL, LOCK
 from coastal.japan.codes import COND_KO, EAST_SEA, INIT_KO, KIND, WARN, ko
+from coastal.japan.values import epoch, items, kind_of, txt
 
 router = APIRouter(prefix="/jp/quake")
-def items(x): return x if isinstance(x, list) else [x] if isinstance(x, dict) else []
-
-
-def txt(v):
-    """값이 글이면 그대로, {'value': …, 'description': …} 같은 꾸러미면 쓸 만한 것을 골라 글로"""
-    if v is None: return ""
-    if isinstance(v, dict):
-        for k in ("value", "#text", "text", "description", "Name", "name"):
-            if v.get(k) not in (None, ""): return str(v[k])
-        return ""
-    return str(v)
-
-
-def epoch(s):
-    try: return int(datetime.fromisoformat(str(s)).timestamp())
-    except (TypeError, ValueError): return None
-
-
 def height_text(h):
     """예상·관측 높이 → 짧은 글 (표지에 쓴다): '10m超'→'10m+', '5'→'5m', '<0.2'→'<0.2m', '巨大'→'거대'"""
     h = txt(h).strip()
@@ -60,9 +43,6 @@ def detail(name):
     if len(DETAIL) > 60: DETAIL.pop(next(iter(DETAIL)))
     DETAIL[name] = body
     return body
-
-
-def kind_of(name): return (re.search(r"_(VTSE\d\d)_", name or "") or [None, ""])[1]
 
 
 def tsunami_state():
