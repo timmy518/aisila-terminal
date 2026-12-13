@@ -587,3 +587,17 @@ class WeatherKrSourcesEventsTests(unittest.TestCase):
             self.assertEqual(m.make_eqk()["rows"],[])
             self.assertEqual([c.args[2] for c in source.call_args_list],["lgt","eqk"])
             self.assertEqual([c.args for c in now.call_args_list],[(60,),(),(43200,),()])
+
+
+class WeatherKrSourcesAviationTests(unittest.TestCase):
+    def test_aviation(self):
+        from weather_kr.sources import aviation as m
+        from unittest.mock import patch
+        from datetime import datetime
+        with patch.object(m,"hub_text",return_value="") as source,patch.object(m,"stations",return_value={}) as lookup, \
+             patch.object(m,"utc_now",return_value=datetime(2025,1,1)) as now:
+            m.make_amos()
+            m.make_amdar()
+            lookup.assert_called_once_with("AIR")
+            self.assertEqual([c.args[2] for c in source.call_args_list],["amos","amdar"])
+            self.assertEqual([c.args for c in now.call_args_list],[(720,60),(-60,60)])

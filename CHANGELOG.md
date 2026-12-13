@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1249 — 2026-12-14
+
+### Changed
+
+- Moved KMA aviation requests to `weather_kr.sources.aviation`. Checked airport lookup and aircraft observation windows.
+
 ## 0.1.1248 — 2026-12-14
 
 ### Changed
