@@ -30,6 +30,7 @@
     "terminal/heatmap/page.html",
     "terminal/research/page.html",
     "terminal/macro/page.html",
-    "terminal/charts/page.html"
+    "terminal/charts/page.html",
+    "terminal/options/page.html"
   ]
 }
