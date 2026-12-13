@@ -446,3 +446,15 @@ class SeismicMonitorStaticRouteTests(unittest.TestCase):
             self.assertEqual(m.quake_static("base").body,b"GIF-test")
             self.assertEqual(m.quake_static("base").headers["cache-control"],"private, max-age=86400")
             self.assertEqual(get.call_count,2)
+
+
+class SeismicMonitorStatusTests(unittest.TestCase):
+    def test_status(self):
+        if not _monitor_code(self, "status"):
+            return
+        from seismic.monitor import status as m
+        from unittest.mock import patch
+        with patch.dict(m.CLOCK,at=10,offset=1.37),patch.dict(m.EVENT,cur=dict(id="a",last=3,n=2,level=4,top=[1])),patch.dict(m.SHAKE,{"1":None,"3":None},clear=True),patch.object(m.time,"time",return_value=18):
+            out=m.status()
+            self.assertEqual((out["synced"],out["synced_ago_s"],out["offset_s"],out["shake_last"]),(True,8,1.4,"3"))
+            self.assertEqual(out["event"],dict(id="a",last=3,n=2,level=4))

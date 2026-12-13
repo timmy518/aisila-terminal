@@ -13,19 +13,17 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.current_route import router as monitor_current_route
 # import math
 # import re
-# import time
 # from datetime import timedelta
 
 # from fastapi import APIRouter
 # from seismic.labels import PREF_KO, SHINDO_KO
 # from seismic.reports import layer_jma
 # from seismic.monitor.times import parse, stamp
-# from seismic.monitor.state import PICS
-# from seismic.monitor.clock import CLOCK, now_t
+# from seismic.monitor.clock import now_t
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.stations import PTS
-# from seismic.monitor.history import EVENT, SHAKE
 # from seismic.monitor.frames import shake_at
+# from seismic.monitor.status import status
 
 # router = APIRouter(prefix="/jp/quake")
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
@@ -34,14 +32,6 @@ LAYERS = {"jp_jma": layer_jma}
 # router.include_router(monitor_points_route)
 
 # router.include_router(monitor_image_route)
-
-# def status():
-#     ev = EVENT["cur"]
-#     return {"synced": CLOCK["offset"] is not None, "offset_s": round(CLOCK["offset"], 1) if CLOCK["offset"] is not None else None,
-#             "synced_ago_s": round(time.time() - CLOCK["at"]) if CLOCK["at"] else None, "error": CLOCK["error"], "pictures": len(PICS),
-#             "points": len(PTS["list"] or []), "points_error": PTS["error"], "shake_last": max(SHAKE) if SHAKE else None,
-#             "event": {k: ev[k] for k in ("id", "last", "level", "n") if k in ev} if ev else None}
-
 
 # router.include_router(monitor_static_route)
 

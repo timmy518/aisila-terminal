@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1428 — 2026-12-14
+
+### Changed
+
+- Moved strong motion status summaries to `seismic.monitor.status`. Checked synchronization offset, the newest frame and event field selection.
+
 ## 0.1.1427 — 2026-12-14
 
 ### Changed
