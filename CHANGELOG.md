@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.103 — 2026-12-13
+
+### Changed
+
+- Moved the optional Claude translator to `translation.claude`. Verified the stop file in an isolated data directory.
+
 ## 0.1.102 — 2026-12-13
 
 ### Changed

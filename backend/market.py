@@ -66,6 +66,7 @@ from news.notices import _is_junk
 from news.categories import RE_PHOTO, item_cat
 from news.times import _parse_date
 from news.flash import is_flash
+from translation.claude import claude_tr
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -94,11 +95,6 @@ router = APIRouter(prefix="/api/mkt")
 GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash"]
 TR_FILE = os.path.join(DATA_DIR, "translations.json")
 TR = {"cache": None, "busy": False, "engine": None, "errors": {}, "skip": {}, "model": {}, "model_skip": {}}  # skip: 엔진 -> 이 시각까지 쉰다, model: 설정한 모델 -> 실제로 된 모델
-try:
-    import claude_tr  # 뉴스 제목 번역 — Claude 엔진 (10-27 사용자 "2번방식": 시장 탭·어려운 문자는 Sonnet, 나머지 Haiku · 임시방편, claude_tr.py)
-except Exception as e:
-    claude_tr = None
-    print(f"[market] claude_tr 불러오기 실패: {e}")
 TR_ENGINES = ((("claude", "claude_api_key"),) if claude_tr else ()) + (("gemini", "gemini_api_key"), ("apps-script", "translate_gas_url"))  # 앞의 것부터 시도 (claude_api_key 를 비우면 Claude 는 빠진다)
 TR_BATCH, TR_PER_PASS = 40, 400  # 한 번 호출에 제목 40개, 한 회차에 400개까지(10-28 120→400: 상시 번역이 뉴스 하루치·소셜 전부를 본다). 나머지는 다음 회차에
 TR_BATCH_CHARS = 4000  # 한 묶음 글자 수 합 상한 (뉴스 제목 40개는 약 3천 자라 그대로 40개, 긴 소셜 글은 10~20개씩)
