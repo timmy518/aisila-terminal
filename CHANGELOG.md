@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.809 — 2026-12-13
+
+### Changed
+
+- Extract exchange-day reference prices. Verified the reference close across intraday updates.
+
 ## 0.1.808 — 2026-12-13
 
 ### Changed

@@ -15,7 +15,6 @@
             liveCharts.add(entry);
             stops.push(bindLiveCanvas(head, body, chart));
             let bars = [], prevClose = null, gmt = 0;  // bars: { raw(초), open, high, low, close, vol }
-            const dayOf = (x) => Math.floor((x.raw + gmt) / 86400);  // 거래소 날짜
             const paintHead = () => paintLivePrice(head, bars, prevClose);
             const shape = (x) => ({ timestamp: x.raw * 1000, open: x.open, high: x.high, low: x.low, close: x.close, volume: x.vol });
             const paintLast = () => { chart.updateData(shape(bars[bars.length - 1])); paintHead(); };
@@ -23,8 +22,7 @@
                 bars = rows.map(([t, o, h, l, c, v]) => ({ raw: t, open: o, high: h, low: l, close: c, vol: v }));
                 if (bars.length) chart.setPriceVolumePrecision(bars[bars.length - 1].close >= 1 ? 2 : 5, 0);
                 chart.applyNewData(bars.map(shape));
-                prevClose = null;  // 등락률의 기준: 분·시간봉이면 전 거래일의 마지막 값, 일·주봉이면 앞 봉
-                if (intraday && bars.length) { const today = dayOf(bars[bars.length - 1]); for (let i = bars.length - 1; i >= 0; i--) if (dayOf(bars[i]) < today) { prevClose = bars[i].close; break; } }
+                prevClose = previousLiveClose(bars, intraday, gmt);
                 paintHead();
             };
             const onPrice = (price, ms, added) => {
