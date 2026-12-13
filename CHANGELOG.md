@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.574 — 2026-12-13
+
+### Changed
+
+- Moved route history and vessel details to ui/atlas/history.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.573 — 2026-12-13
 
 ### Changed
