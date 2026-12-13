@@ -143,3 +143,14 @@ class MacroLiquidityTests(unittest.TestCase):
             out = m.load_liquidity()
             self.assertEqual((out["net"], out["chg13"]), (3.5, 0))
             self.assertEqual(len(out["spark"]), 14)
+
+
+class MacroSentimentTests(unittest.TestCase):
+    def test_sentiment(self):
+        from macro import sentiment as s
+        from unittest.mock import patch
+        with patch.object(s.requests, "get") as get, patch("builtins.print"):
+            get.return_value.json.return_value = {"data": [{"value": "38", "value_classification": "Fear"}]}
+            out = s.load_feargreed()
+            self.assertIsNone(out["stock"])
+            self.assertEqual((out["crypto"]["rating"], out["crypto"]["score"], out["crypto"]["week"]), ("fear", 38, None))

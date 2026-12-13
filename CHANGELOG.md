@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.70 — 2026-12-13
+
+### Changed
+
+- Moved market sentiment indicators to `macro.sentiment`. Checked partial history and independent sentiment sources.
+
 ## 0.1.69 — 2026-12-13
 
 ### Changed
