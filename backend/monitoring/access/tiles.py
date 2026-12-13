@@ -1,5 +1,4 @@
 """브이월드 지도 타일 API."""
-import re
 import time
 
 import requests
@@ -34,8 +33,7 @@ def tile_vworld(layer: str, z: int, y: int, x: int, request: Request):
             raise HTTPException(status_code=502, detail="브이월드 연결 실패")
         kind = res.headers.get("Content-Type", "")
         if res.status_code != 200 or not kind.startswith("image/"):  # 열쇠가 틀리면 200에 오류 글(XML)이 온다
-            why = re.search(r"<ExceptionText>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</ExceptionText>", res.text, re.S) if "xml" in kind else None
-            ERRORS["vworld"] = f"{time.strftime('%H:%M')} 브이월드 HTTP {res.status_code}: {(why.group(1) if why else '').replace(key, '…')[:80]}"
+            ERRORS["vworld"] = f"{time.strftime('%H:%M')} 브이월드 HTTP {res.status_code} 타일 응답 오류"
             raise HTTPException(status_code=404, detail="타일 없음")
         hit = (res.content, kind)
         ERRORS.pop("vworld", None)

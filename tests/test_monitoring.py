@@ -1407,3 +1407,23 @@ class MonitoringErrorPrivacyTests(unittest.TestCase):
                 self.assertEqual(result.exception.status_code,503)
                 self.assertIn("sample limit",result.exception.detail)
             limited.assert_called_once()
+
+
+class MonitoringTileErrorPrivacyTests(unittest.TestCase):
+    def test_tile_error_privacy(self):
+        from monitoring.access import tiles as m
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from secrets import token_hex
+        from urllib.parse import quote
+        value=token_hex(5)+"/"+token_hex(4)
+        encoded=quote(value,safe="")
+        with patch.object(m,"conf",return_value=value),patch.object(m,"TILE_HTTP") as client,patch.dict(m.TILE_MEM,clear=True), \
+             patch.dict(m.ERRORS,clear=True):
+            client.get.return_value=SimpleNamespace(status_code=200,headers={"Content-Type":"application/xml"},
+                                                    text="<ExceptionText>"+encoded+"</ExceptionText>")
+            with self.assertRaises(m.HTTPException) as result:
+                m.tile_vworld("Base",6,0,0,SimpleNamespace(headers={}))
+            self.assertEqual(result.exception.status_code,404)
+            self.assertIn("HTTP 200",m.ERRORS["vworld"])
+            self.assertFalse(value in str(m.ERRORS) or encoded in str(m.ERRORS))

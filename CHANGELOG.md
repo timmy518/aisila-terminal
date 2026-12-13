@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1315 — 2026-12-14
+
+### Fixed
+
+- Retained HTTP status and error category for invalid tile responses. Checked that echoed URL-encoded data stays out of status.
+
 ## 0.1.1314 — 2026-12-14
 
 ### Fixed
