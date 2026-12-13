@@ -187,6 +187,7 @@
     "cashflow/expenses.html",
     "cashflow/palette.js",
     "cashflow/amounts.js",
-    "cashflow/fields.js"
+    "cashflow/fields.js",
+    "cashflow/calculate.js"
   ]
 }
