@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1293 — 2026-12-14
+
+### Changed
+
+- Moved traffic usage persistence to `traffic_kr.ledger`. Verified writes, same-month recovery and rollover using temporary storage.
+
 ## 0.1.1292 — 2026-12-14
 
 ### Changed

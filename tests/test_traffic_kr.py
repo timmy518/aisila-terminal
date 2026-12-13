@@ -71,3 +71,25 @@ class TrafficKrTotalsTests(unittest.TestCase):
             self.assertEqual(m.used("a"),35)
             self.assertEqual(m.used("b"),5)
             self.assertEqual(m.used("other"),0)
+
+
+class TrafficKrLedgerTests(unittest.TestCase):
+    def test_ledger(self):
+        from traffic_kr import ledger as m
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as tmp,patch.object(m,"DATA_DIR",tmp),patch.object(m,"USAGE_FILE",str(Path(tmp)/"sample.json")), \
+             patch.object(m,"USE",{"month":""}),patch.object(m,"SAVED",{"at":0}),patch.object(m,"kst",return_value="2025-01") as month:
+            m._roll()
+            m.USE.update(calls=12,api_h={"010200":{"a":7}},refused_api={"a":100})
+            m._save(True)
+            m.USE.clear()
+            m.USE.update(month="")
+            m._roll()
+            self.assertEqual(m.USE["calls"],12)
+            self.assertEqual(m.USE["api_h"],{"010200":{"a":7}})
+            month.return_value="2025-02"
+            m._roll()
+            self.assertEqual(m.USE["calls"],0)
+            self.assertFalse(m.USE["refused_api"])
