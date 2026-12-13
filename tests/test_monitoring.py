@@ -782,3 +782,12 @@ class MonitoringWeatherFiresTests(unittest.TestCase):
         with patch.object(f, "fetch") as send, patch.object(f, "cached", side_effect=lambda k, t, make: make()):
             send.return_value.text = "confidence,latitude,longitude,frp\nl,3,4,9\nh,1,2,3\nn,1.01,2.01,5.5\n"
             self.assertEqual(f.live_fires({})["rows"], [[2, 1, 5.5, 2]])
+
+
+class MonitoringWeatherRadarTests(unittest.TestCase):
+    def test_radar(self):
+        from monitoring.weather import radar as r
+        from unittest.mock import patch
+        with patch.object(r, "fetch") as send, patch.object(r, "cached", side_effect=lambda k, t, make: make()):
+            send.return_value.json.return_value = {"host": "site", "radar": {"past": [{}, {"path": "/latest", "time": 15}]}}
+            self.assertEqual(r.live_radar({}), {"ts": 15, "tiles": "site/latest/256/{z}/{x}/{y}/2/1_1.png"})

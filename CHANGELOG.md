@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.751 — 2026-12-13
+
+### Changed
+
+- Moved rain radar tiles to `monitoring.weather.radar`. Checked the latest radar frame and map tile placeholders.
+
 ## 0.1.750 — 2026-12-13
 
 ### Changed

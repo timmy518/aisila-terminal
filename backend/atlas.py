@@ -64,6 +64,7 @@ from monitoring.access.settings import KEYS
 from monitoring.weather.events import live_eonet
 from monitoring.weather.alerts import live_gdacs
 from monitoring.weather.fires import live_fires
+from monitoring.weather.radar import live_radar
 router = APIRouter(prefix="/atlas")
 register_datasets()
 from monitoring.paths import SET_DIR
@@ -568,15 +569,6 @@ def live_launches(q):
                          (pad.get("location") or {}).get("name") or pad.get("name") or "", (r.get("launch_service_provider") or {}).get("name") or "", ((r.get("mission") or {}).get("description") or "")[:300]])
         return table(["lon", "lat", "name", "status", "ts", "place", "who", "text"], rows)
     return cached("launches", 3600, make)
-
-
-def live_radar(q):
-    """비 레이더 타일 주소 (RainViewer). 타일은 브라우저가 직접 받는다."""
-    def make():
-        body = fetch("https://api.rainviewer.com/public/weather-maps.json").json()
-        last = (body.get("radar") or {}).get("past")[-1]
-        return {"tiles": f"{body['host']}{last['path']}/256/{{z}}/{{x}}/{{y}}/2/1_1.png", "ts": last["time"]}
-    return cached("radar", 300, make)
 
 
 def live_gpsjam(q):
