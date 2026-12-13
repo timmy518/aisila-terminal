@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.376 — 2026-12-13
+
+### Changed
+
+- Moved options display labels to ui/terminal/options/labels.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.375 — 2026-12-13
 
 ### Changed
