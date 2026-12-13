@@ -1042,3 +1042,13 @@ class MonitoringAviationPacingTests(unittest.TestCase):
             for left, interval in [(None, 30), (2001, 30), (2000, 60), (800, 150), (200, 300)]:
                 p.OPENSKY["left"] = left
                 self.assertEqual(p._pace(30, True), interval)
+
+
+class MonitoringAviationSourceTests(unittest.TestCase):
+    def test_source(self):
+        from monitoring.aviation import source as s
+        from unittest.mock import patch
+        with patch.object(s, "_token", return_value=None), patch.object(s, "fetch") as get, patch.dict(s.OPENSKY):
+            get.return_value.headers = {}
+            get.return_value.json.return_value = {"time": 10, "states": []}
+            self.assertEqual(s._opensky(), ([], 10))
