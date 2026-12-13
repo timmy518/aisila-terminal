@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.198 — 2026-12-13
+
+### Changed
+
+- Moved long polling for trades to `streaming.routes`. Checked cursor handling and waiting-client cleanup.
+
 ## 0.1.197 — 2026-12-13
 
 ### Changed

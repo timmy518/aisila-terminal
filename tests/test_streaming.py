@@ -106,3 +106,17 @@ class StreamingPollingTests(unittest.TestCase):
         with patch.dict(p.FH, seen=0), patch.dict(p.POLL["naver"], thread="old", state="받는 중"):
             p._poll_run("naver", *p.POLLERS["naver"])
             self.assertIsNone(p.POLL["naver"]["thread"])
+
+
+class StreamingRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from streaming import routes as r
+        from unittest.mock import patch
+        rows = [(1, "X", 2, 100, 1, "f"), (2, "A", 3, 200, 4, "f")]
+        with patch.dict(r.FH, want={}, seq=2, trades=rows, waiting=0), patch.dict(r.POLLERS, clear=True), \
+             patch.object(r, "_fh_key", return_value=""), patch.object(r.time, "sleep"):
+            out = r.get_trades(after=1, syms="A,123456.KS,***")
+            self.assertEqual(out["rows"], [list(rows[-1][1:])])
+            self.assertEqual(out["seq"], 2)
+            self.assertEqual(set(r.FH["want"]), {"A", "123456.KS"})
+            self.assertEqual(r.FH["waiting"], 0)
