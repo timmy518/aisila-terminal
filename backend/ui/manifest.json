@@ -60,6 +60,7 @@
     "terminal/settings/service_requests.js",
     "terminal/settings/services.js",
     "terminal/settings/events.js",
+    "terminal/news/watch_terms.js",
     "terminal/news/watch.js",
     "terminal/quotes/format.js",
     "terminal/quotes/ticker.js",

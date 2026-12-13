@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.936 — 2026-12-13
+
+### Changed
+
+- Extract news watch filters. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.935 — 2026-12-13
 
 ### Changed
