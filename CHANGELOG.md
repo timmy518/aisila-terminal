@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1656 — 2026-12-14
+
+### Changed
+
+- Move the edition-specific monitor assertions to a shared test helper. Verified identical function and test bodies.
+
 ## 0.1.1655 — 2026-12-14
 
 ### Changed
