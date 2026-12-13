@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.113 — 2026-12-13
+
+### Changed
+
+- Moved the social feed catalog to `social.catalog`. Checked account counts and Telegram exclusion from the public edition.
+
 ## 0.1.112 — 2026-12-13
 
 ### Changed
