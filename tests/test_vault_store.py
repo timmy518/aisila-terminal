@@ -75,3 +75,20 @@ class VaultStoreKeysTests(unittest.TestCase):
         for data in (b"?",b"hex:ff",b"base64:AA=="):
             with self.assertRaises(VaultError):
                 k._parse_master_key(data)
+
+
+class VaultStoreEntriesTests(unittest.TestCase):
+    def test_entries(self):
+        from vault_store import entries as e
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        from secret_vault import VaultError
+        import base64
+        cipher=AESGCM(AESGCM.generate_key(bit_length=256))
+        a,b=[e._encrypt_entry(cipher,"entry","시험") for _ in range(2)]
+        self.assertTrue(a["n"]!=b["n"])
+        self.assertEqual(e._decrypt_entry(cipher,"entry",a),"시험")
+        data=bytearray(base64.b64decode(a["ct"]))
+        data[0]^=1
+        for name,entry in [("different",a),("entry",{}),("entry",dict(a,n="!")),("entry",dict(a,ct=base64.b64encode(data).decode()))]:
+            with self.assertRaises(VaultError):
+                e._decrypt_entry(cipher,name,entry)

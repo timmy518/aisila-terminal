@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.418 — 2026-12-13
+
+### Changed
+
+- Moved vault entry encryption to `vault_store.entries`. Used an ephemeral key for round trips, nonce uniqueness, associated-name mismatch and corruption tests.
+
 ## 0.1.417 — 2026-12-13
 
 ### Changed

@@ -12,7 +12,6 @@ import json
 import os
 import threading
 
-from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from vault_store.names import (
     ALL_SECRET_KEYS,
@@ -21,11 +20,12 @@ from vault_store.names import (
     SETTINGS_SECRET_KEYS,
     is_secret_key,
 )
-from vault_store.format import ALGORITHM, KEY_BYTES, NONCE_BYTES, VERSION, VaultError, _aad, _now_iso
+from vault_store.format import ALGORITHM, KEY_BYTES, NONCE_BYTES, VERSION, VaultError, _now_iso
 from vault_store.paths import BASE, CONTAINER_MASTER_PATH, data_dir, master_key_path, vault_path
 from vault_store.cache import _KEY_CACHE, _LOCK, _VAULT_CACHE, clear_cache
 from vault_store.errors import _record_error
 from vault_store.keys import _key_fingerprint, _parse_master_key
+from vault_store.entries import _decrypt_entry, _encrypt_entry
 
 def _load_master_key():
     path = master_key_path()
@@ -92,33 +92,6 @@ def _atomic_write_json(path, doc):
                 os.remove(tmp)
             except OSError:
                 pass
-
-
-def _encrypt_entry(aesgcm, name, value):
-    nonce = os.urandom(NONCE_BYTES)
-    ct = aesgcm.encrypt(nonce, value.encode("utf-8"), _aad(name))
-    return {
-        "n": base64.b64encode(nonce).decode("ascii"),
-        "ct": base64.b64encode(ct).decode("ascii"),
-        "at": _now_iso(),
-    }
-
-
-def _decrypt_entry(aesgcm, name, entry):
-    if not isinstance(entry, dict) or "n" not in entry or "ct" not in entry:
-        raise VaultError("암호화 항목 형식이 올바르지 않습니다: " + str(name))
-    try:
-        nonce = base64.b64decode(str(entry["n"]).encode("ascii"), validate=True)
-        ct = base64.b64decode(str(entry["ct"]).encode("ascii"), validate=True)
-    except Exception as e:
-        raise VaultError("암호화 항목 base64가 손상됐습니다: " + str(name)) from e
-    if len(nonce) != NONCE_BYTES:
-        raise VaultError("Nonce 길이가 올바르지 않습니다: " + str(name))
-    try:
-        plain = aesgcm.decrypt(nonce, ct, _aad(name))
-    except InvalidTag as e:
-        raise VaultError("복호화 인증 태그 검증 실패 (마스터키 불일치 또는 위변조): " + str(name)) from e
-    return plain.decode("utf-8")
 
 
 def init_master_key(path=None, overwrite=False):
