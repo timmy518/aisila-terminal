@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.791 — 2026-12-13
+
+### Changed
+
+- Moved the GDELT archive reader to `monitoring.topics.archives`. Verified malformed rows are skipped in a synthetic archive.
+
 ## 0.1.790 — 2026-12-13
 
 ### Changed

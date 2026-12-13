@@ -1252,3 +1252,18 @@ class MonitoringTopicsArticleTitlesTests(unittest.TestCase):
         base = "https" + "://example.test/"
         self.assertEqual(_slug(base + "1234"), "example.test")
         self.assertEqual(_slug(base + "a-long-example-article.html"), "A long example article")
+
+
+class MonitoringTopicsArchivesTests(unittest.TestCase):
+    def test_archives(self):
+        from monitoring.topics import archives as a
+        from unittest.mock import patch
+        import zipfile
+        from io import BytesIO
+        file = BytesIO()
+        with zipfile.ZipFile(file, "w") as archive:
+            archive.writestr("example.tsv", b"empty\trow\n")
+        with patch.object(a, "fetch") as read, patch.dict(a.GD, events={}):
+            read.return_value.content = file.getvalue()
+            a._gd_file("example")
+            self.assertEqual(a.GD["events"], {})
