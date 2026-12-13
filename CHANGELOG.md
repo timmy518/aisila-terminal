@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1412 — 2026-12-14
+
+### Changed
+
+- Moved strong motion thresholds to `seismic.monitor.thresholds`. Checked the distance, rise, hold time and display boundaries.
+
 ## 0.1.1411 — 2026-12-14
 
 ### Changed

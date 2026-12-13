@@ -28,6 +28,7 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.pictures import IMG, picture
 # from seismic.monitor.distance import km
+# from seismic.monitor.thresholds import APART_KM, EVENT_HOLD, FLOOR, MIN_PTS, NEAR_KM, RISE, SHOW_FROM
 
 # router = APIRouter(prefix="/jp/quake")
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
@@ -35,9 +36,6 @@ LAYERS = {"jp_jma": layer_jma}
 
 # # ---- 실시간 진도 (2026-10-26)
 # POINTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "atlas_data", "jp_quake", "points.json")
-# NEAR_KM, RISE, FLOOR, MIN_PTS, EVENT_HOLD = 60.0, 1.0, -0.5, 3, 60  # 흔들림 감지 규칙 (머리말)
-# APART_KM = 300.0  # 이어 보는 동안이라도 가장 센 곳이 처음 잡힌 곳에서 이만큼 넘게 떨어지면 다른 흔들림으로 본다
-# SHOW_FROM = 0.5  # 실시간 진도 이 값(진도 1에 해당) 이상인 관측점만 화면으로 보낸다 — 흔들리는 관측점은 값이 낮아도 보낸다
 # PTS = {"list": None, "near": None, "error": "", "about": None}
 # HIST = deque(maxlen=12)  # (t, [관측점마다 실시간 진도 | None]) — 이어지는 초만
 # SHAKE = {}  # t -> 결과

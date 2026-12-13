@@ -202,3 +202,12 @@ class SeismicMonitorDistanceTests(unittest.TestCase):
         self.assertEqual(km(a,a),0)
         self.assertAlmostEqual(km(a,(36,138)),111.32)
         self.assertAlmostEqual(km(a,b),km(b,a))
+
+
+class SeismicMonitorThresholdsTests(unittest.TestCase):
+    def test_thresholds(self):
+        if not _monitor_code(self, "thresholds"):
+            return
+        from seismic.monitor import thresholds as m
+        self.assertEqual((m.NEAR_KM,m.RISE,m.FLOOR,m.MIN_PTS),(60,1,-0.5,3))
+        self.assertEqual((m.EVENT_HOLD,m.APART_KM,m.SHOW_FROM),(60,300,0.5))
