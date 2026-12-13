@@ -282,3 +282,15 @@ class NewsPrivacyTests(unittest.TestCase):
         })
         self.assertEqual(errors, {"feeds.example.test #1": "수집 실패", "feeds.example.test #2": "HTTP 403", "feed #4": "수집 실패"})
         self.assertNotIn("private", dumps(errors))
+
+
+class NewsAttributionTests(unittest.TestCase):
+    def test_attribution(self):
+        from news import attribution as m
+        from unittest.mock import patch
+        url="https"+"://sample.org/feed"
+        row={"source":"daily","title":"한글 뉴스 - daily","link":"null/article?a=1&amp;b=2"}
+        with patch.object(m,"GN_RENAME",{"daily":"sample"}),patch.object(m,"GN_BLOCK",{"skip"}):
+            self.assertEqual(m.attribution(row,None,url,"en"),("한글 뉴스","https"+"://sample.org/article?a=1&b=2","sample","ko"))
+            self.assertIsNone(m.attribution(dict(row,source="skip"),None,url,"en"))
+            self.assertEqual(m.attribution(dict(row,title="Press: Example"),"Press",url,"en")[0],"Example")

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1540 — 2026-12-14
+
+### Changed
+
+- Moved article title and publisher normalization to news.attribution. Checked repeated source names, Korean detection, link repair and blocked sources.
+
 ## 0.1.1539 — 2026-12-14
 
 ### Changed

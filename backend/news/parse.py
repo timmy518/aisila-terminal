@@ -1,21 +1,11 @@
 """기사 정규화와 유효 시간."""
+from news.attribution import attribution
 import hashlib
-import html
 
 from news.catalog import WIDE_FEEDS
 from news.categories import RE_PHOTO, item_cat
-from news.headlines import clean_title
 from news.notices import _is_junk
-from news.scripts import RE_HANGUL
-from news.sources.exceptions import (
-    FEED_CLOCK_FIX,
-    FLASH_FEEDS,
-    GN_BLOCK,
-    GN_RENAME,
-    MIXED_FEEDS,
-    NEWS_MAX_AGE,
-    NO_DATE_FEEDS,
-)
+from news.sources.exceptions import FEED_CLOCK_FIX, FLASH_FEEDS, MIXED_FEEDS, NEWS_MAX_AGE, NO_DATE_FEEDS
 from news.times import _parse_date
 from news.xml_entries import xml_entries
 
@@ -25,17 +15,9 @@ def parse_entries(root, feed, state, now):
     items, dropped = [], 0
     known, seen = state.get("seen"), {}  # 날짜만 주는 목록에서 기사를 처음 본 때. 서버가 켜지고 첫 수집이면 known은 None
     for f, sections in xml_entries(root):
-        title = clean_title(f.get("title", ""))
-        link, name, item_lang = html.unescape(f.get("link", "")), src, lang  # 주소의 '&'를 두 번 감싸 보내는 피드가 있다
-        if link.startswith("null/"): link = "https://" + url.split("/")[2] + link[4:]  # 사이트 주소 없이 'null/article/…'로 보내는 피드 (산케이, 10-26)
-        if src is None:  # 구글 뉴스: 매체 이름이 항목에 있고 제목 끝에도 붙어 있다
-            raw_name = f.get("source", "")
-            name = GN_RENAME.get(raw_name, raw_name)
-            if not name or name in GN_BLOCK: continue
-            if title.endswith(" - " + raw_name): title = title[:-len(raw_name) - 3]
-            if RE_HANGUL.search(title): item_lang = "ko"
-        elif title.startswith(src + ": "):  # 제목 앞에 매체 이름을 붙여 보내는 피드 (FinancialJuice)
-            title = title[len(src) + 2:]
+        fields = attribution(f, src, url, lang)
+        if fields is None: continue
+        title, link, name, item_lang = fields
         when = f.get("pubDate") or f.get("date") or f.get("published") or f.get("updated") or ""
         ts = _parse_date(when, lang)
         if not when and url in NO_DATE_FEEDS: ts = seen[link] = (known or {}).get(link) or (now if known is not None else 0)
