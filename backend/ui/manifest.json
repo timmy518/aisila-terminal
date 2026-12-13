@@ -370,6 +370,7 @@
     "atlas_quake/locations.js",
     "atlas_quake/pins.js",
     "atlas_quake/placement.js",
-    "atlas_quake/updates.js"
+    "atlas_quake/updates.js",
+    "atlas_quake/padding.js"
   ]
 }
