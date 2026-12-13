@@ -383,3 +383,15 @@ class MonitoringCamerasCanadaBcTests(unittest.TestCase):
             provider.canada_bc(rows)
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0][:2], rows[0][3], rows[0][-1]), ([1, 2], "img", "CA"))
+
+
+class MonitoringCamerasSpainTests(unittest.TestCase):
+    def test_spain(self):
+        from monitoring.cameras import spain as provider
+        from unittest.mock import patch
+        rows = []
+        with patch.object(provider, "fetch") as query:
+            query.return_value.content = b'<a:device><n:latitude>2</n:latitude><n:longitude>1</n:longitude><n:deviceUrl>sample</n:deviceUrl></a:device>'
+            provider.spain(rows)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0][:2], rows[0][3], rows[0][-1]), ([1, 2], "img", "ES"))

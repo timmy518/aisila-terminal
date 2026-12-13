@@ -1,4 +1,5 @@
 """교통 카메라 자료 조립."""
+from monitoring.cameras.spain import spain
 from monitoring.cameras.canada_bc import canada_bc
 from monitoring.cameras.iceland import iceland
 from monitoring.cameras.newzealand import newzealand
@@ -6,9 +7,7 @@ from monitoring.cameras.hongkong import hongkong
 from monitoring.cameras.finland import finland
 from monitoring.cameras.london import london
 from monitoring.cameras.usa import usa
-import re
 
-from monitoring.http import fetch
 from monitoring.records import table
 
 def build_cams():
@@ -17,12 +16,6 @@ def build_cams():
     def source(name, fn):
         try: before = len(rows); fn(); print(f"[atlas] 카메라 {name}: {len(rows) - before}대")
         except Exception as e: errors.append(f"{name} {type(e).__name__}")
-    def spain():
-        text = fetch("https://nap.dgt.es/datex2/v3/dgt/DevicePublication/camaras_datex2_v36.xml", timeout=120).content.decode("utf-8", "replace")
-        for m in re.finditer(r"<(?:\w+:)?device\b.*?</(?:\w+:)?device>", text, re.S):
-            get = lambda tag: (re.search(rf"<(?:\w+:)?{tag}>([^<]+)<", m.group(0)) or [None, ""])[1].strip()
-            if get("latitude") and get("deviceUrl"):
-                rows.append([round(float(get("longitude")), 4), round(float(get("latitude")), 4), " ".join(x for x in (get("roadName"), get("roadDestination")) if x) or "DGT", "img", get("deviceUrl"), "스페인 교통총국", "ES"])
-    for name, fn in (("미국", lambda: usa(rows)), ("런던", lambda: london(rows)), ("핀란드", lambda: finland(rows)), ("홍콩", lambda: hongkong(rows)), ("뉴질랜드", lambda: newzealand(rows)), ("아이슬란드", lambda: iceland(rows)), ("캐나다 BC", lambda: canada_bc(rows)), ("스페인", spain)): source(name, fn)
+    for name, fn in (("미국", lambda: usa(rows)), ("런던", lambda: london(rows)), ("핀란드", lambda: finland(rows)), ("홍콩", lambda: hongkong(rows)), ("뉴질랜드", lambda: newzealand(rows)), ("아이슬란드", lambda: iceland(rows)), ("캐나다 BC", lambda: canada_bc(rows)), ("스페인", lambda: spain(rows))): source(name, fn)
     if not rows: raise RuntimeError("카메라 목록을 하나도 받지 못함: " + ", ".join(errors))
     return table(["lon", "lat", "name", "kind", "url", "src", "iso"], rows, errors=errors)

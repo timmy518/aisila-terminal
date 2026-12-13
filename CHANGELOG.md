@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.723 — 2026-12-13
+
+### Changed
+
+- Moved Spain traffic camera records to monitoring.cameras.spain. Verified region, coordinate order and media type using a synthetic response.
+
 ## 0.1.722 — 2026-12-13
 
 ### Changed
