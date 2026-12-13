@@ -254,3 +254,22 @@ class MacroImpliedRatesTests(unittest.TestCase):
         with patch.object(m,"yahoo_spark",return_value={"ZQZ26.CBT":{"close":[96,None]},"ZQG27.CBT":{"close":[95,97]}}) as request:
             self.assertEqual(m.monthly_rates("2026-12-01",["2027-01-12"]),{(2026,12):4,(2027,2):3})
             request.assert_called_once_with(["ZQZ26.CBT","ZQF27.CBT","ZQG27.CBT"],"5d","1d")
+
+
+class MacroRatePathTests(unittest.TestCase):
+    def test_rate_path(self):
+        from macro import rate_path as m
+        from unittest.mock import patch
+        meetings=["2027-01-10","2027-02-10"]
+        implied={(2027,1):4,(2027,2):3.75,(2027,3):3.5}
+        with patch.object(m.INDICATOR,"get",return_value={"effr":4}) as read:
+            path=m.meeting_path(meetings,implied)
+            self.assertEqual([(p["before"],p["after"]) for p in path],[(4,4),(4,3.5)])
+            read.assert_called_once_with()
+            read.reset_mock()
+            m.meeting_path(meetings,{**implied,(2026,12):4})
+            read.assert_not_called()
+            with self.assertRaises(RuntimeError):
+                m.meeting_path(["2027-01-31"],{(2027,1):4})
+            with self.assertRaises(RuntimeError):
+                m.meeting_path(meetings,{})

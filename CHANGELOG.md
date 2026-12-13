@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1574 — 2026-12-14
+
+### Changed
+
+- Moved meeting rate paths to macro.rate_path. Checked adjacent meetings, the effective rate fallback, end-of-month boundaries and missing inputs.
+
 ## 0.1.1573 — 2026-12-14
 
 ### Changed
