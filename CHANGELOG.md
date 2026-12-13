@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.825 — 2026-12-13
+
+### Fixed
+
+- Skip bar series without a finite axis range. Tested all-empty bars and a valid line paired with an empty right axis.
+
 ## 0.1.824 — 2026-12-13
 
 ### Added

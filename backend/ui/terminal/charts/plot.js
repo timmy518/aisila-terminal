@@ -50,7 +50,9 @@
         for (let i = 0; i < n; i += every) svg += `<text x="${xAt(i)}" y="${H - 5}" text-anchor="middle">${xFmt(o.xs[i])}</text>`;
         const bars = o.series.filter((s) => s.type === 'bar'), bw = Math.max(1, step * 0.82 / Math.max(1, bars.length));
         bars.forEach((s, b) => {
-            const axis = s.axis || 'l', base = yAt(Math.max(ranges[axis][0], Math.min(0, ranges[axis][1])), axis);
+            const axis = s.axis || 'l';
+            if (!ranges[axis]) return;
+            const base = yAt(Math.max(ranges[axis][0], Math.min(0, ranges[axis][1])), axis);
             s.ys.forEach((v, i) => {
                 if (v == null || !isFinite(v) || v === 0) return;
                 const y = yAt(v, axis), x = xAt(i) - bw * bars.length / 2 + bw * b;

@@ -60,6 +60,12 @@ module.exports = async function plotDisplay(parts) {
     draw({...data, zoom: null, minStep: 100, focus: 6});
     assert.ok(box.scrollLeft > 0);
     assert.match(box.innerHTML, /position:sticky/);
+    const noBars = {type: 'bar', ys: [null, undefined, NaN]};
+    draw({xs: [1, 2, 3], series: [noBars]});
+    assert.doesNotMatch(box.innerHTML, /<rect |NaN|Infinity/);
+    draw({xs: [1, 2, 3], series: [{...noBars, axis: 'r'}, {ys: [2, 1, 3]}]});
+    assert.match(box.innerHTML, /<path /);
+    assert.doesNotMatch(box.innerHTML, /<rect |NaN|Infinity/);
 };
 module.exports.canvas = canvas;
 
