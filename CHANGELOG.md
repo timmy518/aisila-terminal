@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1584 — 2026-12-14
+
+### Changed
+
+- Moved Korean chart fallback and fund yields to cashflow.kr_chart. Checked market order, price precedence, fund yield conversion and skipped lookups.
+
 ## 0.1.1583 — 2026-12-14
 
 ### Changed

@@ -256,3 +256,15 @@ class CashflowRoutesTests(unittest.TestCase):
             self.assertEqual(result.status_code, 200)
             self.assertEqual(result.json()["asset_summary"]["total_krw"], 250000)
             self.assertEqual(result.json()["monthly_cashflow"]["3"], 2500)
+
+
+class CashflowKrChartTests(unittest.TestCase):
+    def test_kr_chart(self):
+        from cashflow.kr_chart import fill_chart_data
+        from unittest.mock import Mock,call
+        query=Mock(side_effect=[(0,0),(100,0),(120,7)])
+        self.assertEqual(fill_chart_data("001",200,0,2.5,query),(200,5,True))
+        self.assertEqual(query.call_args_list,[call("001.KS"),call("001.KQ")])
+        self.assertEqual(fill_chart_data("002",0,0,3,query),(120,7,True))
+        self.assertEqual(fill_chart_data("003",12,5,3,query),(12,5,False))
+        self.assertEqual(query.call_count,3)
