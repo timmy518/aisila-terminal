@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.308 — 2026-12-13
+
+### Changed
+
+- Moved map session switching to ui/terminal/heatmap/session.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.307 — 2026-12-13
 
 ### Changed
