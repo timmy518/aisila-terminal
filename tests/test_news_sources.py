@@ -36,3 +36,11 @@ class SourceCatalogTests(unittest.TestCase):
             *feeds.NEWS_SEARCH,
             *feeds.WORLD_SECTIONS,
         ])
+
+    def test_culture(self):
+        from news.sources import culture as feeds
+        self.check_rows([
+            *feeds.KOREAN_CULTURE,
+            *feeds.KOREAN_SPORTS,
+            *feeds.WORLD_CULTURE,
+        ])
