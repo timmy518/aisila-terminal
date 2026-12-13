@@ -7,6 +7,7 @@ PARTS = (
     "login.html",
     "setup.html",
     "recovery.html",
+    "change.html",
 )
 
 
