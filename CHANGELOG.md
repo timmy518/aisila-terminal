@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.620 — 2026-12-13
+
+### Fixed
+
+- Keep request URLs and reflected text out of cache status, stale-data messages and logs. Preserve status codes, maintenance notices, previous data and the retry interval.
+
 ## 0.1.619 — 2026-12-13
 
 ### Changed

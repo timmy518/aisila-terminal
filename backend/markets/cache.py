@@ -4,9 +4,10 @@ import os
 import threading
 import time
 
+from markets.cache_failure import cache_failure
 from markets.settings import DATA_DIR
 
-# 뉴스 매체가 많아서 호스트별 연결을 넉넉히 유지한다. 상대가 먼저 끊은 연결을 재사용하다 실패하면 한 번 다시 시도
+
 class Cache:
     """TTL 캐시. 만료된 뒤 첫 요청이 직접 갱신한다. 실패하면 기존 값을 돌려주고 재시도 간격을 늘린다."""
 
@@ -34,17 +35,18 @@ class Cache:
                     tmp = os.path.join(KEEP_DIR, self.keep + ".tmp")
                     with open(tmp, "w", encoding="utf-8") as f: json.dump({"ts": self.ts, "data": self.data}, f, ensure_ascii=False)
                     os.replace(tmp, os.path.join(KEEP_DIR, self.keep))
-                except (OSError, TypeError, ValueError) as e: print(f"[market] {self.name} 저장 실패: {e}")
+                except (OSError, TypeError, ValueError):
+                    print(f"[market] {self.name} 저장 실패")
         except Exception as e:
             self.wait = min(max(self.wait * 2, 10), 300)  # 차단당하지 않게 10초에서 최대 5분까지 늘린다
-            self.error = f"{type(e).__name__}: {e}"
+            self.error = cache_failure(e)
             print(f"[market] {self.name} 갱신 실패: {self.error}")
         self.tried = time.time()
 
     def stale(self):
         """화면에 알릴 것: 새로 받지 못하고 있으면 {error, saved(디스크 값을 받은 시각 or None)} · 괜찮으면 None"""
         if not self.error: return None
-        return {"error": self.error.split(": ", 1)[-1], "saved": self.saved if self.saved is not None else (self.ts or None)}
+        return {"error": self.error, "saved": self.saved if self.saved is not None else (self.ts or None)}
 
     def get(self):
         if time.time() - self.ts > self.ttl():
