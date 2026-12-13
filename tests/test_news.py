@@ -71,3 +71,12 @@ class NewsTimesTests(unittest.TestCase):
         self.assertEqual(_parse_date("1970-01-01T09:00:00Z", "ko"), 32400)
         self.assertEqual(_parse_date("Thu, 01 Jan 1970 09:00:00 +09:00", "en"), 0)
         self.assertIsNone(_parse_date("bad", "en"))
+
+
+class NewsFlashTests(unittest.TestCase):
+    def test_flash(self):
+        from news.flash import is_flash
+        self.assertTrue(is_flash({"lang": "ko", "title": "[긴급] 공지"}))
+        self.assertTrue(is_flash({"lang": "ja", "title": "速報 sample"}))
+        self.assertTrue(is_flash({"flash": 1}))
+        self.assertFalse(is_flash({"lang": "en", "title": "ordinary update"}))

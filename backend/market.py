@@ -65,6 +65,7 @@ from news.topics import _classify
 from news.notices import _is_junk
 from news.categories import RE_PHOTO, item_cat
 from news.times import _parse_date
+from news.flash import is_flash
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -2083,10 +2084,6 @@ FEED_CLOCK_FIX = {"https://www.daejonilbo.com/rss/allArticle.xml": 9 * 3600}  # 
 FEED_STATE = {}  # 주소 -> {items, next(다음 수집 시각), cond(ETag 등), error}
 # 속보 전용 피드. 여기서 온 기사는 속보 테이프에 올린다 (국내 것은 증시·전쟁·정치·크립토로 분류된 것만)
 FLASH_FEEDS = {"https://www.financialjuice.com/feed.ashx?xy=rss", "https://feeds.content.dowjones.io/public/rss/mw_bulletins", "https://www.newsis.com/RSS/sokbo.xml"}
-RE_FLASH_KO = re.compile(r"속보|[\[(<]\s*(?:[1-9]보|긴급)\s*[\])>]")  # 화면(terminal.html)의 속보 판정과 같은 규칙
-# 국내가 아닌 기사 전부. 영어 밖의 속보 표시(10-26)는 제목 맨 앞이나 【 】 머리표일 때만 친다 ("中国でも速報"처럼 문장 속 낱말은 아님)
-RE_FLASH_EN = re.compile(r"\b(breaking|just in|alert)\b|^\s*[【\[]?\s*(?:速報|速报|快讯|快訊|突发|突發|عاجل|срочно|молния|терміново|pilne)|\beilmeldung\b|última hora|\balerte\b", re.I)
-is_flash = lambda i: bool(i.get("flash") or (RE_FLASH_KO if i["lang"] == "ko" else RE_FLASH_EN).search(i["title"]))
 FEED_POOL = ThreadPoolExecutor(max_workers=60)  # 처음 켰을 때 한 바퀴 도는 시간을 줄인다 (피드 280개쯤일 때 40, 10-27 세계 매체를 더해 700개를 넘어 60)
 
 

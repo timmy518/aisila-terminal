@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.102 — 2026-12-13
+
+### Changed
+
+- Moved multilingual breaking news detection to `news.flash`. Checked translated markers and provider flags.
+
 ## 0.1.101 — 2026-12-13
 
 ### Changed
