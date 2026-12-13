@@ -309,6 +309,7 @@
     "atlas/switches.js",
     "atlas/overlays.js",
     "atlas/satellites.js",
-    "atlas/categories.js"
+    "atlas/categories.js",
+    "atlas/credentials.js"
   ]
 }
