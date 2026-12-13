@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.408 — 2026-12-13
+
+### Changed
+
+- Moved terminal refresh registration to ui/terminal/startup/jobs.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.407 — 2026-12-13
 
 ### Changed
