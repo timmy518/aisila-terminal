@@ -341,3 +341,25 @@ class TranslationAcceptedTests(unittest.TestCase):
             self.assertEqual(new,{"b":"결과"})
             self.assertEqual(cache,{"a":"기존","b":"결과"})
             ok.assert_called_once_with("test",1)
+
+
+class TranslationClaudeBatchTests(unittest.TestCase):
+    def test_claude_batch(self):
+        from translation import claude_batch as m
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        ctx=SimpleNamespace(conf={},lang_of={},market_titles=set(),prompt_of=lambda chunk:"test")
+        rows=["a"]
+        def rejected(*args,**kw):
+            kw["fails"].add(0)
+            return [None]
+        with patch.dict(m.TR,skip={"claude":200}),patch.object(m.time,"time",return_value=100),patch.object(m,"claude_tr") as engine:
+            self.assertEqual(m.translate_chunk(rows,ctx),(rows,None,None,set()))
+            engine.translate.assert_not_called()
+            m.TR["skip"].clear()
+            engine.translate.side_effect=rejected
+            self.assertEqual(m.translate_chunk(rows,ctx),(rows,[None],None,{0}))
+            engine.translate.side_effect=ValueError()
+            fail=m.translate_chunk(rows,ctx)
+            self.assertIsInstance(fail[2],ValueError)
+            self.assertEqual(fail[3],set())

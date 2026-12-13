@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1480 — 2026-12-14
+
+### Changed
+
+- Moved Claude batch execution to translation.claude_batch. Distinguished a paused engine, rejected titles and request exceptions with mocks.
+
 ## 0.1.1479 — 2026-12-14
 
 ### Changed

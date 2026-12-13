@@ -1,4 +1,5 @@
 """뉴스·소셜 번역 순서."""
+from translation.claude_batch import translate_chunk
 from translation.accepted import store_titles
 from translation.context import prepare_pass
 from translation.cooldowns import prune_cooldowns
@@ -40,10 +41,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
             chunks = context.split(mine)
 
             def one(chunk):
-                fails = set()  # Claude 가 답은 했는데 못 쓴 자리 (호출 오류·상한·쉬는 중은 넣지 않는다 — 다음 회차에 다시 Claude 로)
-                if TR["skip"].get("claude", 0) > time.time(): return chunk, None, None, fails  # 앞 묶음에서 쉬기 시작했으면 부르지 않는다
-                try: return chunk, claude_tr.translate(chunk, conf, context.lang_of, context.market_titles, context.prompt_of(chunk), fails=fails), None, fails
-                except Exception as e: return chunk, None, e, set()
+                return translate_chunk(chunk, context)
             with ThreadPoolExecutor(max_workers=TR_CLAUDE_PAR) as pool:
                 for chunk, out, err, fails in pool.map(one, chunks):
                     if err is not None: _tr_fail("claude", err)
