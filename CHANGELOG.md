@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1617 — 2026-12-14
+
+### Changed
+
+- Used the same per-host delay calculation on startup and refresh. Verified subdomain settings and independent queue positions.
+
 ## 0.1.1616 — 2026-12-14
 
 ### Fixed

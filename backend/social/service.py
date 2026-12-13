@@ -1,7 +1,7 @@
 """소셜 글 갱신·병합."""
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
-from urllib.parse import urlparse
+from social.turns import turn_delay
 
 from markets.cache import Cache
 from social.catalog import FEEDS_SOCIAL
@@ -20,10 +20,8 @@ def load_social():
     # — 화면에 기본으로 보이는 묶음(SOCIAL_FIRST_GRPS) 먼저. 동시 요청 수도 사이트마다 묶고(_fetch_social_paced), 막히면(401·403·429) _fetch_social 이 그 계정만 30분 쉰다
     turn = {}
     for feed in sorted((f for f in FEEDS_SOCIAL if f[1] not in SOCIAL_STATE), key=lambda f: f[3] not in SOCIAL_FIRST_GRPS):
-        host = (urlparse(feed[1]).hostname or "").lower()
-        gap = next((g for h, g in SOCIAL_FIRST_GAP.items() if host == h or host.endswith("." + h)), 0)
-        k = turn.get(host, 0); turn[host] = k + 1
-        SOCIAL_STATE[feed[1]] = {"items": [], "next": now + k * gap, "cond": {}, "error": None}
+        delay = turn_delay(feed[1], turn, SOCIAL_FIRST_GAP)
+        SOCIAL_STATE[feed[1]] = {"items": [], "next": now + delay, "cond": {}, "error": None}
     for feed in FEEDS_SOCIAL:
         state = SOCIAL_STATE[feed[1]]
         if state["next"] <= now:
@@ -33,10 +31,8 @@ def load_social():
     # (30분 쉰 계정 151곳이 한꺼번에 풀리면 블루스카이만 2분 넘게 줄을 선다)
     turn, keyed = {}, []
     for feed in due:
-        host = (urlparse(feed[1]).hostname or "").lower()
-        gap = next((g for h, g in SOCIAL_SEND_GAP.items() if host == h or host.endswith("." + h)), 0)
-        k = turn.get(host, 0); turn[host] = k + 1
-        keyed.append((k * gap, len(keyed), feed))
+        delay = turn_delay(feed[1], turn, SOCIAL_SEND_GAP)
+        keyed.append((delay, len(keyed), feed))
     due = [f for _, _, f in sorted(keyed)]
     wait([SOCIAL_POOL.submit(_fetch_social_paced, feed) for feed in due], timeout=30 if cold else 10)  # 처음 한 번은 30초까지 기다려 첫 화면부터 채운다
     seen, items = set(), []

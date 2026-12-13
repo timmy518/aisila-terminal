@@ -377,3 +377,12 @@ class SocialFreshnessTests(unittest.TestCase):
             self.assertIsNone(state["error"])
             self.assertAlmostEqual(state["next"],155)
             random.assert_called_once_with(0.85,1.15)
+
+
+class SocialTurnsTests(unittest.TestCase):
+    def test_turns(self):
+        from social.turns import turn_delay
+        turn={}
+        urls=["//A.Example.test/1","//other.test/2","//a.example.test/3","//example.test/4","//other.test/5"]
+        self.assertEqual([turn_delay(u,turn,{"example.test":2}) for u in urls],[0,0,2,0,0])
+        self.assertEqual(turn,{"a.example.test":2,"other.test":2,"example.test":1})
