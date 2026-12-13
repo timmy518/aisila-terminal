@@ -32,6 +32,7 @@ from options.pricing import _bs_greeks, _bs_iv
 from options.trading_days import _us_step
 from options.ny_time import _ny_now, _ny_ts
 from options.sessions import NY_CLOSE, _live_session, _md_session
+from options.contracts import _opt_key, _opt_parse_occ_symbol
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -4584,7 +4585,6 @@ def get_status():
 # 종목 하나의 시세·애널리스트·공매도·내부자·공시·뉴스·장중 거래량·옵션 체인. 화면이 종목을 열 때만 받고, 종목별로 잠깐씩 기억해 둔다.
 
 RE_SYMBOL = re.compile(r"^[A-Z^][A-Z0-9.\-]{0,9}$")
-RE_OCC = re.compile(r"^([A-Z]+)(\d{2})(\d{2})(\d{2})([CP])(\d{8})$")  # 옵션 종목 코드: 기초자산 + 만기(YYMMDD) + 콜/풋 + 행사가×1000
 NASDAQ_API = "https://api.nasdaq.com/api"
 YAHOO = {"session": None, "crumb": None, "lock": threading.Lock()}
 STOCK_CACHE = {}  # (종류, 종목) -> Cache
@@ -5317,17 +5317,6 @@ def _f(v):
 def _i(v):
     x = _f(v)
     return int(x) if x is not None else None
-
-
-def _opt_key(root, yy, mm, dd, side, strike):
-    """계약 열쇠 (뿌리, 만기 YYYY-MM-DD, C/P, 행사가) — 출처끼리 맞춰 볼 때 쓴다. 행사가는 소수 셋째 자리로 맞춘다"""
-    return (root, "20" + yy + "-" + mm + "-" + dd, side, round(strike, 3))
-
-
-def _opt_parse_occ_symbol(text):
-    """'AAPL261218C00345000' · 'O:AAPL261218C00345000' · 'AAPL  261218C00345000' → 계약 열쇠 (못 읽으면 None)"""
-    m = RE_OCC.match(str(text or "").replace("O:", "", 1).replace(" ", ""))
-    return _opt_key(m.group(1), m.group(2), m.group(3), m.group(4), m.group(5), int(m.group(6)) / 1000) if m else None
 
 
 def _md_budget(res):

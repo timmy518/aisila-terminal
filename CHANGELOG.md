@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.9 — 2026-12-13
+
+### Changed
+
+- Moved OCC contract parsing to `options.contracts`. Verified prefixes, padding, fractional strikes and invalid contract types.
+
 ## 0.1.8 — 2026-12-13
 
 ### Changed

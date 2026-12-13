@@ -37,3 +37,12 @@ class SessionTests(unittest.TestCase):
         self.assertFalse(_live_session(_ny_ts(monday, NY_CLOSE))[1])
         self.assertEqual(_md_session(opening)[0], date(2026, 12, 3))
         self.assertEqual(_md_session(opening + 1)[0], date(2026, 12, 4))
+
+
+class ContractTests(unittest.TestCase):
+    def test_osi_variants(self):
+        from options.contracts import _opt_parse_occ_symbol
+
+        expected = ("SPXW", "2027-01-15", "P", 4500.125)
+        self.assertEqual(_opt_parse_occ_symbol("O:SPXW  270115P04500125"), expected)
+        self.assertIsNone(_opt_parse_occ_symbol("SPXW270115#04500125"))
