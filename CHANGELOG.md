@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1560 — 2026-12-14
+
+### Changed
+
+- Moved the Yahoo relay upgrade handshake to relay.upgrade. Checked fragmented responses, size limits, early closes, refusals and trailing bytes.
+
 ## 0.1.1559 — 2026-12-14
 
 ### Changed

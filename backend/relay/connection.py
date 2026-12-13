@@ -1,7 +1,6 @@
 """Yahoo 중계 연결."""
-import base64
+from relay.upgrade import upgrade
 import json
-import os
 import socket
 import ssl
 import struct
@@ -40,17 +39,7 @@ class Conn(threading.Thread):
     def session(self):
         raw = socket.create_connection((HOST, 443), timeout=15)
         self.sock = sock = ssl.create_default_context().wrap_socket(raw, server_hostname=HOST)
-        key = base64.b64encode(os.urandom(16)).decode()
-        sock.sendall((f"GET {PATH} HTTP/1.1\r\nHost: {HOST}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {key}\r\n"
-                      "Sec-WebSocket-Version: 13\r\nUser-Agent: Mozilla/5.0 (AISiLa Terminal)\r\n\r\n").encode())
-        buf = b""
-        while b"\r\n\r\n" not in buf:
-            chunk = sock.recv(4096)
-            if not chunk: raise ConnectionError("응답 없이 닫힘")
-            buf += chunk
-            if len(buf) > 65536: raise ConnectionError("응답 머리가 너무 김")
-        head, buf = buf.split(b"\r\n\r\n", 1)
-        if b" 101" not in head.split(b"\r\n", 1)[0]: raise ConnectionError(head.split(b"\r\n", 1)[0].decode("latin-1")[:60])
+        buf = upgrade(sock, HOST, PATH)
         with LOCK: first, self.pending = list(self.syms), []
         sock.sendall(frame(1, json.dumps({"subscribe": first}).encode()))
         self.state = "열림"; STATE["open_at"] = time.time()

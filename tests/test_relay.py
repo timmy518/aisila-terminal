@@ -170,3 +170,17 @@ class RelayMountTests(unittest.TestCase):
         self.assertIs(y.yahoo_down, availability.yahoo_down)
         self.assertIs(y.inject, supplement.inject)
         self.assertEqual([r.path for r in y.router.routes], ["/api/mkt/yrelay", "/api/mkt/yrelay/status"])
+
+
+class RelayUpgradeTests(unittest.TestCase):
+    def test_upgrade(self):
+        from relay.upgrade import upgrade
+        from unittest.mock import Mock
+        sock=Mock()
+        sock.recv.side_effect=[b"HTTP/1.1 10",b"1 Switching\r\n\r",b"\nnext"]
+        self.assertEqual(upgrade(sock,"example.invalid","/stream"),b"next")
+        self.assertIn(b"GET /stream HTTP/1.1\r\nHost: example.invalid",sock.sendall.call_args.args[0])
+        for piece in [b"",b"HTTP/1.1 400\r\n\r\n",b"X"*65537]:
+            sock.recv.side_effect=[piece]
+            with self.assertRaises(ConnectionError):
+                upgrade(sock,"example.invalid","/")
