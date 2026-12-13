@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.217 — 2026-12-13
+
+### Changed
+
+- Limited the market entry point to route mounting and local subscriptions. Tested the common prefix and unique registration of core endpoints.
+
 ## 0.1.216 — 2026-12-13
 
 ### Changed

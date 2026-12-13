@@ -301,3 +301,13 @@ class MarketsStatusTests(unittest.TestCase):
             self.assertEqual(data["뉴스백업"], "게시본에서 원문 수집 중지")
         else:
             self.assertIsInstance(data["뉴스백업"], dict)
+
+
+class MarketsRouterTests(unittest.TestCase):
+    def test_router(self):
+        from market import router
+        from collections import Counter
+        paths = Counter(r.path for r in router.routes)
+        self.assertTrue(all(path.startswith("/api/mkt/") for path in paths))
+        for endpoint in ("news", "news/social", "status", "stock/{sym}/options", "trades", "candles", "search"):
+            self.assertEqual(paths["/api/mkt/" + endpoint], 1)
