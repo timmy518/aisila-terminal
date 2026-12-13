@@ -113,6 +113,7 @@
     "terminal/charts/exchanges.js",
     "terminal/charts/examples.js",
     "terminal/charts/sources.js",
+    "terminal/charts/fallback.js",
     "terminal/charts/search.js",
     "terminal/charts/realtime/frame.js",
     "terminal/charts/realtime/theme.js",
