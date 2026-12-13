@@ -603,3 +603,17 @@ class SeismicMonitorAlertCacheTests(unittest.TestCase):
             self.assertEqual(m.C["eew"],(103,None))
             self.assertIsNone(m.eew_now())
             get.assert_called_once_with("t")
+
+
+class SeismicAlertsRulesTests(unittest.TestCase):
+    def test_rules(self):
+        import main
+        from monitoring.quake_cache import C
+        from seismic.alerts.rules import RULES
+        self.assertEqual(len(RULES),6)
+        self.assertIn("3.5",RULES[0])
+        self.assertIn("4.0",RULES[0])
+        self.assertIn("관측 최대 진도",RULES[2])
+        private=len(main.app.routes)==86
+        self.assertEqual("예상 최대 진도" in RULES[2],private)
+        self.assertEqual("eew" in C,private)

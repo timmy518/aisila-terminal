@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1440 — 2026-12-14
+
+### Changed
+
+- Moved earthquake and tide notification descriptions to `seismic.alerts.rules`. Checked notification ordering and the edition-specific Japanese earthquake text.
+
 ## 0.1.1439 — 2026-12-14
 
 ### Changed

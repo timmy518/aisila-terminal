@@ -27,14 +27,9 @@ import tsunami_gate  # 조위계 쓰나미 근거 — 지진·공식 정보 (202
 from monitoring.kr_quakes import kma_quakes
 from seismic.alerts.criteria import JP_SHINDO, KR_LAND, KR_SEA, RECENT_S, RE_SEA
 # from seismic.monitor.alerts import append_early
+from seismic.alerts.rules import RULES
 
 router = APIRouter(prefix="/quake")
-RULES = [f"한국(기상청 재난문자 기준): 육지 규모 {KR_LAND} 이상 · 바다 규모 {KR_SEA} 이상 · 국외 지진은 국내 진도가 있을 때",
-         "한국 기상청 지진해일 특보·정보: 경보·주의보는 발효 중인 동안 · 정보는 발표 뒤 30분 안 (해제는 알리지 않음)",
-         "일본 기상청 발표: 관측 최대 진도 5약 이상 · 쓰나미 주의보 이상",
-         f"한국 해안 조위(국립해양조사원 18곳): 관측소마다 평소 흔들림(상위 0.1%)의 {kr_tide.FACTOR}배를 {kr_tide.RUN_MIN}분 넘게 넘는 곳이 2곳 이상 — 공식 쓰나미 정보가 있으면 1곳",
-         f"동아시아 해안 조위(IOC 해수면 감시 — 일본·러시아·부산·사이판): 같은 규칙 ({ioc_tide.FACTOR}배 · {ioc_tide.RUN_MIN}분 · 2곳, 공식 정보가 있으면 1곳)",
-         "조위 두 규칙 공통 (2026-11-02): " + tsunami_gate.RULE]
 def km(a, b):  # (위도, 경도)
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
     return 6371 * 2 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
