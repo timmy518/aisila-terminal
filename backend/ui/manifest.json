@@ -43,6 +43,7 @@
     "terminal/base/filters.js",
     "terminal/layout/clock.js",
     "terminal/layout/pages.js",
-    "terminal/layout/windows.js"
+    "terminal/layout/windows.js",
+    "terminal/layout/links.js"
   ]
 }
