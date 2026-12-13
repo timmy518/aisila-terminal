@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1491 — 2026-12-14
+
+### Changed
+
+- Moved company and technology feeds to social.sources.companies. Verified source order, item counts and active platforms in each edition.
+
 ## 0.1.1490 — 2026-12-14
 
 ### Changed
