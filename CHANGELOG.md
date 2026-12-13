@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.635 — 2026-12-13
+
+### Changed
+
+- Moved year-over-year comparisons to `regional.growth`. Tested missing and zero comparison values.
+
 ## 0.1.634 — 2026-12-13
 
 ### Changed

@@ -105,3 +105,10 @@ class RegionalCalendarTimeTests(unittest.TestCase):
         from datetime import datetime, timezone
         instant = datetime(2025, 1, 1, 15, tzinfo=timezone.utc)
         self.assertEqual(instant.astimezone(KST).isoformat(), "2025-01-02T00:00:00+09:00")
+
+
+class RegionalGrowthTests(unittest.TestCase):
+    def test_growth(self):
+        from regional.growth import yoy
+        rows = [("202401", 100), ("202402", 0), ("202501", 125), ("202502", 12), ("202503", 5)]
+        self.assertEqual(yoy(rows), [("202501", 25)])

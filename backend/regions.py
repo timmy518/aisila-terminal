@@ -41,6 +41,7 @@ from regional.quotes import market_panel
 from regional.performance import perf_panel, sector_panel
 from regional.rates import curve_panel, rate_row, spread_row
 from regional.calendar_time import KST
+from regional.growth import yoy
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -95,16 +96,6 @@ def kr_rate_rows(ctx):
             spread_row("신용 스프레드 (AA-−국고 3년)", r["AA-"], r["3년"], "회사채 AA- 3년에서 국고채 3년을 뺀 값. 벌어지면 기업 자금 사정이 나빠진다는 신호"),
             spread_row("하이일드 스프레드 (BBB-−AA-)", r["BBB-"], r["AA-"], "회사채 BBB-에서 AA-를 뺀 값")]
     return {"kind": "rows", "sub": f"한국은행 ECOS · {period(r['3년'][-1][0])} 기준", "rows": [x for x in rows if x]}
-
-
-def yoy(points):
-    """월별 지수·금액 → 전년 같은 달 대비 증감률(%)"""
-    by = dict(points)
-    out = []
-    for when, v in points:
-        base = by.get(str(int(when[:4]) - 1) + when[4:])
-        if base: out.append((when, (v / base - 1) * 100))
-    return out
 
 
 def kr_cards(ctx):
