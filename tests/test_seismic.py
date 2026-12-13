@@ -791,3 +791,11 @@ class SeismicAlertsMarkersTests(unittest.TestCase):
         a,b=comparison_features([row],[k])
         self.assertEqual(a["properties"]["kname"],"k")
         self.assertEqual(b["geometry"],{"type":"LineString","coordinates":[[130.1,35],[130,35]]})
+
+
+class SeismicAlertsKoreanMapTests(unittest.TestCase):
+    def test_korean_map(self):
+        from seismic.alerts import korean_map as m
+        from unittest.mock import patch
+        with patch.object(m.jp_quake,"layer_jma",side_effect=ValueError()),patch.object(m,"kma_quakes",return_value=([],"sample")):
+            self.assertEqual(m.layer_kr_jma({}),dict(type="FeatureCollection",features=[],every=60,note="sample"))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1454 — 2026-12-14
+
+### Changed
+
+- Moved regional epicenter comparison layer to `seismic.alerts.korean_map`. Checked empty maps on source failure, diagnostic notes and refresh periods.
+
 ## 0.1.1453 — 2026-12-14
 
 ### Changed
