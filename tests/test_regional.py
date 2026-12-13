@@ -479,3 +479,15 @@ class RegionalChinaRatesTests(unittest.TestCase):
             else:
                 self.assertEqual(len(r.cn_curve({})["points"]), 4)
                 self.assertEqual(r.cn_rate_rows({})["rows"][-1]["value"], "-2.00%p")
+
+
+class RegionalEuropeEcbTests(unittest.TestCase):
+    def test_ecb(self):
+        from regional.europe import ecb
+        from unittest.mock import patch
+        with patch.object(ecb, "get") as query:
+            query.return_value.text = "KEY,TIME_PERIOD,OBS_VALUE\nA,2025-01,3.5\nB,2025-02,2\nA,2025-02,x"
+            self.assertEqual(ecb.ecb("test", 5), {"A": [("2025-01", 3.5)], "B": [("2025-02", 2)]})
+            query.return_value.text = ""
+            with self.assertRaises(RuntimeError):
+                ecb.ecb("test", 5)

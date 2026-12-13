@@ -17,8 +17,6 @@
 from macro.fred import fred_series
 from macro.sentiment import FEARGREED
 from markets.cache import Cache
-import csv
-import io
 import math
 import re
 import threading
@@ -56,6 +54,7 @@ from regional.japan.rates import jp_curve, jp_rate_rows
 from regional.japan.indicators import jp_cards
 from regional.china.indicators import cn_cards
 from regional.china.rates import cn_curve, cn_rate_rows
+from regional.europe.ecb import ecb
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -73,16 +72,6 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 중국: 이스트머니(지표·국채 금리) + Yahoo
 
 # ---------------------------------------------------------------- 유럽: 유럽중앙은행(금리 곡선·정책금리·자산·스트레스) + Eurostat(실업률·성장률) + FRED(물가) + Yahoo
-
-def ecb(key, n):
-    """유럽중앙은행 자료 창구 (열쇠 없이 열려 있다): {계열 이름: [(시점, 값)…]}"""
-    out = {}
-    for r in csv.DictReader(io.StringIO(get(f"https://data-api.ecb.europa.eu/service/data/{key}?lastNObservations={n}&format=csvdata", timeout=20).text)):
-        try: out.setdefault(r["KEY"], []).append((r["TIME_PERIOD"], float(r["OBS_VALUE"])))
-        except (KeyError, ValueError): pass
-    if not out: raise RuntimeError("유럽중앙은행: 자료 없음")
-    return out
-
 
 def eurostat(code, query):
     d = get(f"https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/{code}?format=JSON&lang=EN&{query}", timeout=20).json()

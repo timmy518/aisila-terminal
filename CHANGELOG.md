@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.664 — 2026-12-13
+
+### Changed
+
+- Moved ECB CSV parsing to `regional.europe.ecb`. Tested keyed series, malformed observations and empty responses.
+
 ## 0.1.663 — 2026-12-13
 
 ### Changed
