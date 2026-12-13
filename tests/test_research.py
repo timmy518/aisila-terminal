@@ -21,3 +21,14 @@ class ResearchCacheTests(unittest.TestCase):
             self.assertEqual(stock_cached("A", "X", load, 300), 1)
             self.assertEqual(stock_cached("B", "X", load, 300), 2)
             self.assertEqual(load.call_count, 2)
+
+
+class ResearchValuesTests(unittest.TestCase):
+    def test_values(self):
+        from research.values import _num, _us_date, _raw
+        self.assertEqual(_num("(1,250.5)"), -1250.5)
+        self.assertIsNone(_num("N/A"))
+        self.assertEqual(_us_date("1/5/2026"), "2026-01-05")
+        self.assertEqual(_us_date(""), "")
+        self.assertEqual(_raw({"data": {"raw": 0}}, "data"), 0)
+        self.assertIsNone(_raw(None, "missing"))

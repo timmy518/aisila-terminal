@@ -89,6 +89,7 @@ from translation.dispatch import TR_CLAUDE_NO_SEC
 from translation.service import translations_for
 from translation.continuous import TR_ALWAYS, _translate_always
 from markets.instruments import RE_KR_TICKER, RE_US_TICKER
+from research.values import _num, _raw, _us_date
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -230,23 +231,6 @@ def research_symbol(sym):
             raise HTTPException(status_code=404, detail="해당 거래소에서 종목을 찾지 못했습니다")
         return listed
     return clean_symbol(sym)
-
-
-def _num(text):
-    """'$1,234.5', '12,345', '(1,200)' 같은 표기를 숫자로. 못 읽으면 None."""
-    try: return float(re.sub(r"[,$%\s]", "", str(text)).replace("(", "-").replace(")", ""))
-    except ValueError: return None
-
-
-def _us_date(text):
-    """'9/30/2026' -> '2026-09-30', 못 읽으면 '' (종목 상세용 — 달력의 배당·분할은 못 읽으면 ValueError 를 내는 _cal_us_date)"""
-    m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{4})", text or "")
-    return f"{m.group(3)}-{int(m.group(1)):02d}-{int(m.group(2)):02d}" if m else ""
-
-
-def _raw(block, key):
-    v = (block or {}).get(key)
-    return v.get("raw") if isinstance(v, dict) else v
 
 
 def _yahoo_session(renew=False):

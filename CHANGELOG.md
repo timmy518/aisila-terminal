@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.155 — 2026-12-13
+
+### Changed
+
+- Moved research value normalization to `research.values`. Checked accounting negatives, US dates, nested fields and zeros.
+
 ## 0.1.154 — 2026-12-13
 
 ### Changed
