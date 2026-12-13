@@ -105,6 +105,7 @@
     "terminal/charts/realtime/history.js",
     "terminal/charts/realtime/messages.js",
     "terminal/charts/realtime/socket.js",
+    "terminal/charts/realtime/volume.js",
     "terminal/charts/live.js",
     "terminal/charts/indicators.js",
     "terminal/charts/widgets.js",
