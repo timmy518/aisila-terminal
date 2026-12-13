@@ -151,3 +151,23 @@ class SeismicMonitorClockTests(unittest.TestCase):
             self.assertEqual(m.now_t(),"20250101000015")
             self.assertTrue(m.CLOCK["error"])
             self.assertEqual(m.CLOCK["at"],106)
+
+
+class SeismicMonitorEarlyTests(unittest.TestCase):
+    def test_early(self):
+        if not _monitor_code(self, "early"):
+            return
+        from seismic.monitor import early as m
+        from unittest.mock import patch
+        import jp_quake
+        self.assertIs(m.eew_at,jp_quake.eew_at)
+        with patch.dict(m.EEW,{},clear=True),patch.object(m,"get") as get:
+            get.return_value.json.return_value={}
+            self.assertIsNone(m.eew_at("1"))
+            self.assertIsNone(m.eew_at("1"))
+            get.assert_called_once()
+            get.return_value.json.return_value={"result":{"status":"success"},"report_time":"sample","unknown":2,"report_num":3}
+            row=m.eew_at("2")
+            self.assertEqual(set(row),set(m.EEW_FIELDS))
+            self.assertEqual(row["report_num"],"3")
+            self.assertIs(m.eew_at("2"),row)

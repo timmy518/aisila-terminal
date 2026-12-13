@@ -22,15 +22,14 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.labels import PREF_KO, SHINDO_KO
 # from seismic.reports import layer_jma
 # from seismic.monitor.times import parse, stamp
-# from seismic.monitor.state import EEW, KEEP, PICS, SLOCK
+# from seismic.monitor.state import KEEP, PICS, SLOCK
 # from seismic.monitor.client import get
 # from seismic.monitor.clock import CLOCK, now_t
+# from seismic.monitor.early import eew_at
 
 # router = APIRouter(prefix="/jp/quake")
 # IMG = {"rt": "/data/map_img/RealTimeImg/jma_s/{d}/{t}.jma_s.gif", "ps": "/data/map_img/PSWaveImg/eew/{d}/{t}.eew.gif", "est": "/data/map_img/EstShindoImg/eew/{d}/{t}.eew.gif"}
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
-# EEW_FIELDS = ("report_time", "origin_time", "region_code", "region_name", "latitude", "longitude", "depth", "magunitude", "calcintensity",
-#               "report_num", "report_id", "is_final", "is_cancel", "is_training", "alertflg")
 # RE_T = re.compile(r"^\d{14}$")
 
 # # ---- 실시간 진도 (2026-10-26)
@@ -42,18 +41,6 @@ LAYERS = {"jp_jma": layer_jma}
 # HIST = deque(maxlen=12)  # (t, [관측점마다 실시간 진도 | None]) — 이어지는 초만
 # SHAKE = {}  # t -> 결과
 # EVENT = {"cur": None}
-
-
-# def eew_at(t):
-#     """그 초의 긴급지진속보 (없으면 None). 같은 초는 한 번만 받는다"""
-#     if t in EEW: return EEW[t]
-#     body = get(f"/webservice/hypo/eew/{t}.json").json()
-#     out = None
-#     if (body.get("result") or {}).get("status") == "success" and body.get("report_time"):
-#         out = {k: str(body.get(k) or "") for k in EEW_FIELDS}
-#     if len(EEW) > 300: EEW.clear()
-#     EEW[t] = out
-#     return out
 
 
 # def picture(kind, t):

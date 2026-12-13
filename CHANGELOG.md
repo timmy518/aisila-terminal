@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1409 — 2026-12-14
+
+### Changed
+
+- Moved early report retrieval to `seismic.monitor.early`. Checked caching of empty reports and filtering to the expected fields.
+
 ## 0.1.1408 — 2026-12-14
 
 ### Changed
