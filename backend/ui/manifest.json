@@ -367,6 +367,7 @@
     "atlas_quake/list.js",
     "atlas_quake/tsunami.js",
     "atlas_quake/selection.js",
-    "atlas_quake/locations.js"
+    "atlas_quake/locations.js",
+    "atlas_quake/pins.js"
   ]
 }
