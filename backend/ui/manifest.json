@@ -222,6 +222,7 @@
     "lab/sidebar.js",
     "lab/selections.js",
     "lab/saved.js",
-    "lab/views.js"
+    "lab/views.js",
+    "lab/display.js"
   ]
 }
