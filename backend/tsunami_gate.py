@@ -12,12 +12,13 @@
      표시만 하고 기준은 올리지 않는다 — 폭풍 중에 진짜 쓰나미가 와도 놓치지 않게.
 근거가 없으면 조위계는 '기준 넘음'을 「조위 이상 — 쓰나미 근거 없음(풍랑·부진동 가능)」(state anom)으로 두고 알림을 내지 않는다.
 다른 모듈은 _sources()·_official() 안에서만 불러온다 — 이 파일을 불러올 때는 표준 모듈만 쓰므로 불러오는 차례가 꼬이지 않는다."""
+from coastal.signals.warnings import collect_warnings
 from coastal.signals.kma import collect_kma
 from coastal.signals.usgs import collect_usgs
 import threading
 import time
-from coastal.signals.rules import DEPTH_MAX, EVERY_S, RULE, WINDOW_S, WX_KINDS, WX_KM, reach
-from coastal.signals.distance import km, num
+from coastal.signals.rules import DEPTH_MAX, EVERY_S, RULE, WINDOW_S, WX_KM, reach
+from coastal.signals.distance import km
 from coastal.signals.official import _official, official
 
 LOCK = threading.Lock()
@@ -29,15 +30,7 @@ def _sources():
     quakes, wx, official, errs = [], [], "", []
     collect_usgs(quakes, errs)
     collect_kma(quakes, errs)
-    try:
-        from monitoring.warnings import live_kma_warn
-        t = live_kma_warn({})
-        cols = t.get("cols") or []
-        for r in t.get("rows") or []:
-            d = dict(zip(cols, r))
-            lat, lon = num(d.get("lat")), num(d.get("lon"))
-            if d.get("kind") in WX_KINDS and lat is not None and lon is not None: wx.append({"lat": lat, "lon": lon, "name": str(d.get("name") or d.get("kind"))})
-    except Exception as e: errs.append("기상특보: " + type(e).__name__)
+    collect_warnings(wx, errs)
     official = _official(errs)
     return quakes, wx, official, errs
 

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1321 — 2026-12-14
+
+### Changed
+
+- Moved weather input for tide signals to coastal.signals.warnings. Verified weather-type selection and exclusion of records without coordinates.
+
 ## 0.1.1320 — 2026-12-14
 
 ### Changed

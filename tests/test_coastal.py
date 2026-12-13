@@ -58,3 +58,15 @@ class CoastalSignalsKmaTests(unittest.TestCase):
         self.assertEqual(len(errors),1)
         self.assertIsNone(rows[0]["depth"])
         self.assertEqual(rows[0]["ts"],400)
+
+
+class CoastalSignalsWarningsTests(unittest.TestCase):
+    def test_warnings(self):
+        from coastal.signals import warnings as m
+        from unittest.mock import patch
+        rows,errors=[],[]
+        sample={"cols":["lon","lat","kind"],"rows":[[128,37,"호우"],[129,35,"강풍"],[127,38,"풍랑"],[None,36,"풍랑"]]}
+        with patch("monitoring.warnings.live_kma_warn",return_value=sample):
+            m.collect_warnings(rows,errors)
+        self.assertEqual([r["name"] for r in rows],["강풍","풍랑"])
+        self.assertFalse(errors)
