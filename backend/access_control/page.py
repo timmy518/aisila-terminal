@@ -11,6 +11,7 @@ PARTS = (
     "mail.html",
     "shared.js",
     "sections.js",
+    "populate.js",
 )
 
 

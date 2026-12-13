@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1183 — 2026-12-14
+
+### Changed
+
+- Moved email form population to access_control/forms/populate.js. Checked the rendered login and account page against its original bytes.
+
 ## 0.1.1182 — 2026-12-14
 
 ### Changed
