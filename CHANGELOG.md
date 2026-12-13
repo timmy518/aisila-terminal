@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1287 — 2026-12-14
+
+### Changed
+
+- Moved traffic API limits to `traffic_kr.limits`. Verified per-use cutoffs and the traffic endpoint dictionary.
+
 ## 0.1.1286 — 2026-12-14
 
 ### Changed
