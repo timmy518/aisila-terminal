@@ -426,3 +426,20 @@ class BrokerUsageReportTests(unittest.TestCase):
             self.assertEqual(report["SECTOR"]["calls"],4)
             self.assertEqual(report["SECTOR"]["paused_sec"],3.2)
             self.assertNotIn("RANKING",report)
+
+
+class BrokerSettingsTests(unittest.TestCase):
+    def test_settings(self):
+        from broker import settings as s
+        from fastapi import HTTPException
+        from unittest.mock import patch
+        with patch.object(s.secret_vault,"set_secret") as store, patch.dict(s.TOKEN,value="stub",until=1500), patch.dict(s.STATE):
+            for name,value in (("other","a"),("toss_client_id","a b")):
+                with self.assertRaises(HTTPException) as e:
+                    s.put_key(dict(name=name,value=value))
+                self.assertEqual(e.exception.status_code,400)
+            store.assert_not_called()
+            result = s.put_key(dict(name="toss_client_id",value=" fixture "))
+            store.assert_called_once_with("toss_client_id","fixture")
+            self.assertEqual(result, {"name":"toss_client_id","ok":True,"set":True})
+            self.assertEqual((s.TOKEN["value"],s.TOKEN["until"]), ("",0))

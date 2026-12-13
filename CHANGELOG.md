@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1057 — 2026-12-14
+
+### Changed
+
+- Moved the broker settings endpoint to `broker.settings`. Verified input constraints, credential invalidation and a value-free response with a mocked vault.
+
 ## 0.1.1056 — 2026-12-14
 
 ### Changed
