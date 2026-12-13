@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1058 — 2026-12-14
+
+### Changed
+
+- Moved the broker status endpoint to `broker.diagnostics`. Verified boolean key indicators, token lifetime and redaction of raw values.
+
 ## 0.1.1057 — 2026-12-14
 
 ### Changed

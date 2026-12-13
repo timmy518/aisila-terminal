@@ -443,3 +443,16 @@ class BrokerSettingsTests(unittest.TestCase):
             store.assert_called_once_with("toss_client_id","fixture")
             self.assertEqual(result, {"name":"toss_client_id","ok":True,"set":True})
             self.assertEqual((s.TOKEN["value"],s.TOKEN["until"]), ("",0))
+
+
+class BrokerDiagnosticsTests(unittest.TestCase):
+    def test_diagnostics(self):
+        from broker import diagnostics as d
+        from unittest.mock import patch
+        with patch.object(d,"public_ip",return_value=""), patch.object(d,"conf",return_value="private-sample"), \
+             patch.dict(d.TOKEN,value="opaque-fixture",until=105), patch.dict(d.GROUPS,clear=True), patch.object(d.time,"time",return_value=100):
+            result = d.status()
+            self.assertEqual(result["token"]["left_sec"],5)
+            self.assertTrue(all(v is True for v in result["keys"].values()))
+            self.assertNotIn("opaque-fixture",str(result))
+            self.assertNotIn("private-sample",str(result))

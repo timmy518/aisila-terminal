@@ -30,26 +30,21 @@
   - 미국 종목 이름은 토스가 점을 쓴다(BRK.B — Yahoo는 BRK-B). 없는 종목은 오류 없이 빠진다 (10-27 실측).
   - 이 모듈은 시세·종목·장 운영 시간 같은 조회(GET)만 부른다. 계좌·주문·조건주문은 부르지 않는다(ALLOWED 밖은 막는다).
   - 데이터 이용 정책(faq): 투자자 본인의 매매 목적에 한해 이용, 비상업이어도 제3자 배포 금지 → 사이트 전체 로그인 뒤에서만 보인다(혼자 쓰는 터미널)."""
+from broker.diagnostics import router as broker_diagnostics
 from broker.settings import router as broker_settings
-from broker.usage_report import report_groups
-import time
 
 from fastapi import APIRouter
 
-from broker.limits import DOC_LIMIT, SAFETY
-from broker.quota import GROUPS, usage
-from broker.state import STATE, TOKEN
-from broker.config import KEYS, conf
+from broker.limits import DOC_LIMIT
+from broker.quota import GROUPS
+from broker.config import conf
 from broker.errors import TossError
-from broker.diagnosis import public_ip
 from broker.response import iso_ms
 from broker.tokens import token
 from broker.client import get
 from broker.channels import DECL, KR_ROUTE, STREAMS, SUBS
 from broker.socket import WS
 from broker.subscriptions import kr_live_codes, us_wanted
-from broker.us_state import SESS, SESSION_KO, US, US_REST_EVERY
-from broker.hours import session_of
 from broker.us_order import us_priority
 from broker.stream import stream_loop
 from broker.workers import register_workers
@@ -59,21 +54,7 @@ router = APIRouter(prefix="/api/mkt/toss")
 # ---------------------------------------------------------------- ② 미국 — 데이마켓엔 늘, 프리·정규·애프터엔 Yahoo가 끊겼을 때만
 router.include_router(broker_settings)
 
-@router.get("/status")
-def status():
-    now = time.time()
-    groups = report_groups(now)
-    return {"keys": {k: bool(conf(k)) for k in KEYS}, "key_for": KEYS,
-            "token": {"have": bool(TOKEN["value"]), "left_sec": int(max(0, TOKEN["until"] - now)) if TOKEN["value"] else 0, "issued": TOKEN["issued"],
-                      "revoked_seen": TOKEN["revoked"], "fail": TOKEN["fail"]},
-            "groups": groups, "error": STATE["error"], "public_ip": public_ip(), "safety": SAFETY,
-            "streams": {kind: {**{k: S[k] for k in ("state", "codes", "subscribed", "msgs", "trades", "connects", "error")}, "rejected": len(S["rejected"]),
-                               "last_trade_sec": round(now - S["last_trade"]) if S["last_trade"] else None} for kind, S in STREAMS.items()},
-            "us": {**{k: US[k] for k in ("mode", "src", "polls", "rows", "ws_syms", "rest_syms", "missing", "error")}, "session": SESSION_KO.get(session_of() or "", ""),
-                   "rest_every": US_REST_EVERY * (2 if usage("MARKET_DATA") > 0.5 else 1), "cal_error": SESS["error"],
-                   "day_windows": [time.strftime("%m-%d %H:%M", time.gmtime(a + 9 * 3600)) + "~" + time.strftime("%H:%M", time.gmtime(b + 9 * 3600)) for a, b, name in SESS["windows"] if name == "dayMarket"]},
-            "usage": {name: round(usage(name), 3) for name in GROUPS}}
-
+router.include_router(broker_diagnostics)
 
 @router.post("/test")
 def test():
