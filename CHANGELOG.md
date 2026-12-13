@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1493 — 2026-12-14
+
+### Changed
+
+- Moved partisan feeds to social.sources.partisan. Verified source order, item counts and active platforms in each edition.
+
 ## 0.1.1492 — 2026-12-14
 
 ### Changed

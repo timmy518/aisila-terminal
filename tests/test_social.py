@@ -257,3 +257,17 @@ class SocialSourcesMediaTests(unittest.TestCase):
         self.assertEqual(len(expected),116 if public else 133)
         self.assertEqual(sum(url.startswith(TG) for _,url,_,_,_ in expected),0 if public else 17)
         self.assertTrue(all(name and lang and delay>0 for name,_,lang,_,delay in expected))
+
+
+class SocialSourcesPartisanTests(unittest.TestCase):
+    def test_partisan(self):
+        from social.sources.partisan import PARTISAN
+        from social.catalog import FEEDS_SOCIAL
+        from social.platforms import TG
+        import main
+        public=len(main.app.routes)==81
+        expected=[row for row in FEEDS_SOCIAL if row[3]=="partisan"]
+        self.assertEqual(PARTISAN,expected)
+        self.assertEqual(len(expected),1 if public else 34)
+        self.assertEqual(sum(url.startswith(TG) for _,url,_,_,_ in expected),0 if public else 33)
+        self.assertTrue(all(name and lang and delay>0 for name,_,lang,_,delay in expected))
