@@ -299,6 +299,7 @@
     "atlas/region_switch.js",
     "atlas/icons.js",
     "atlas/base.js",
-    "atlas/weather.js"
+    "atlas/weather.js",
+    "atlas/globe.js"
   ]
 }

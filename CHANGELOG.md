@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.553 — 2026-12-13
+
+### Changed
+
+- Moved globe view switching to ui/atlas/globe.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.552 — 2026-12-13
 
 ### Changed
