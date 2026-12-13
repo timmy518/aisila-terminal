@@ -113,3 +113,15 @@ class MarketsSectorsTests(unittest.TestCase):
             quotes.return_value = {}
             with self.assertRaises(RuntimeError):
                 sectors.load_sectors()
+
+
+class MarketsWorkbookTests(unittest.TestCase):
+    def test_workbook(self):
+        from markets.workbook import _xlsx_rows
+        import io, zipfile
+        stream = io.BytesIO()
+        ns = 'xmlns="http' + '://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+        with zipfile.ZipFile(stream, "w") as book:
+            book.writestr("xl/sharedStrings.xml", f'<sst {ns}><si><r><t>A</t></r><r><t>B</t></r></si></sst>')
+            book.writestr("xl/worksheets/sheet1.xml", f'<sheet {ns}><row><c r="B1" t="s"><v>0</v></c><c r="AA1"><v>4</v></c></row></sheet>')
+        self.assertEqual(_xlsx_rows(stream.getvalue()), [["", "AB"] + [""] * 24 + ["4"]])

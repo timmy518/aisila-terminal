@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.48 — 2026-12-13
+
+### Changed
+
+- Moved the holdings spreadsheet reader to `markets.workbook`. Verified shared strings, sparse columns and column AA.
+
 ## 0.1.47 — 2026-12-13
 
 ### Changed
