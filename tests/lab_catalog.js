@@ -84,4 +84,48 @@ module.exports = async function labCatalog(parts) {
     await click({country: ''});
     assert.equal(ui['lab-cat-message'].style.display, 'none');
     assert.equal(ui['lab-paste'].value, draft['lab-paste']);
+
+    function enter(text) {
+        ui['lab-find'].value = text;
+        ctx.onCatalogInput({target: ui['lab-find']});
+    }
+    function fire() {
+        assert.equal(timers.size, 1);
+        const [id, fn] = timers.entries().next().value;
+        timers.delete(id);
+        return fn();
+    }
+    enter('first');
+    const old = fire();
+    const stale = requests.shift();
+    enter('second');
+    assert.match(ui['lab-cat'].innerHTML, /찾는 중/);
+    assert.doesNotMatch(ui['lab-cat'].innerHTML, /찾은 것이 없습니다/);
+    const current = fire();
+    const latest = requests.shift();
+    assert.ok(latest.url.endsWith('q=second'));
+    latest.resolve({rows: [{key: 'test:x', name: 'latest'}]});
+    await current;
+    stale.reject(new Error('old request failed'));
+    await old;
+    assert.match(ui['lab-cat'].innerHTML, /latest/);
+    const nested = click({set: 'id/1'});
+    assert.doesNotMatch(ui['lab-cat'].innerHTML, /찾은 것이 없습니다/);
+    const pending = requests.shift();
+    assert.ok(pending.url.endsWith('id%2F1'));
+    await click({a: 'back'});
+    pending.resolve({rows: [{key: 'test:y', name: 'obsolete'}]});
+    await nested;
+    assert.doesNotMatch(ui['lab-cat'].innerHTML, /obsolete/);
+    enter('gone');
+    enter('');
+    assert.equal(timers.size, 0);
+    assert.doesNotMatch(ui['lab-cat'].innerHTML, /찾는 중/);
+    enter('changed');
+    const changed = fire();
+    await click({country: 'KR'});
+    requests.shift().resolve({rows: [{key: 'test:z', name: 'ignored'}]});
+    await changed;
+    assert.doesNotMatch(ui['lab-cat'].innerHTML, /ignored/);
+    assert.equal(ui['lab-paste'].value, draft['lab-paste']);
 };

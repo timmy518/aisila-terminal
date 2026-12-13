@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.982 — 2026-12-13
+
+### Fixed
+
+- Ignore stale lab search and dataset replies after changing the query, closing a result or switching countries. Tested cancellation and reversed completion order.
+
 ## 0.1.981 — 2026-12-13
 
 ### Fixed
