@@ -44,6 +44,7 @@ from weather_kr.observations.road import ROAD_COLS, parse_road
 from weather_kr.observations.dust import PM_COLS, parse_pm10
 from weather_kr.observations.uv import UV_COLS, parse_uv
 from weather_kr.observations.north import NKO_COLS, parse_nko
+from weather_kr.observations.bounds import EAST_ASIA
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -83,7 +84,6 @@ def parse_kship(text):
     return table(KSHIP_COLS, rows, note=odd(text, rows))
 
 
-EAST_ASIA = (100.0, 0.0, 165.0, 60.0)  # 세계 선박·부이 자료에서 남길 범위 (서, 남, 동, 북)
 GSHIP_COLS = ["lon", "lat", "name", "ta", "td", "hm", "ws", "wd", "to", "ps", "tw", "ts"]
 def parse_gts_ship(text, box=EAST_ASIA):
     """세계 선박 관측(GTS SHIP): TM 이름 LAT LON … 10 WD 11 WS 12 TA 13 TD 14 HM 15 PA 16 PS … 30 TW. 범위 안의 것만, 배마다 가장 새 줄만"""

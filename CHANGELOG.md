@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1229 — 2026-12-14
+
+### Changed
+
+- Moved KMA marine observation bounds to `weather_kr.observations.bounds`. Verified the East Asian extent shared by ship and buoy observations.
+
 ## 0.1.1228 — 2026-12-14
 
 ### Changed

@@ -360,3 +360,9 @@ class WeatherKrObservationsNorthTests(unittest.TestCase):
         row,=result["rows"]
         self.assertEqual(row[3:8],[-5,40,3,180,0])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsBoundsTests(unittest.TestCase):
+    def test_bounds(self):
+        from weather_kr.observations.bounds import EAST_ASIA
+        self.assertEqual(EAST_ASIA,(100,0,165,60))
