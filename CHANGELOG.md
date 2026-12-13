@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.98 — 2026-12-13
+
+### Changed
+
+- Moved sports and entertainment sections to `news.sections`. Checked composite section labels and business exceptions.
+
 ## 0.1.97 — 2026-12-13
 
 ### Changed

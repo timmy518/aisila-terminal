@@ -38,3 +38,11 @@ class NewsNoticesTests(unittest.TestCase):
         self.assertTrue(_is_junk("[부고] 성명", "/example", "ko"))
         self.assertTrue(_is_junk("日本銀行", "", "en"))
         self.assertFalse(_is_junk("日本銀行", "", "ja"))
+
+
+class NewsSectionsTests(unittest.TestCase):
+    def test_sections(self):
+        from news.sections import _is_soft, _soft_section
+        self.assertTrue(_soft_section("News/Entertainment"))
+        self.assertTrue(_is_soft("결과", "", ["스포츠|일반"]))
+        self.assertFalse(_is_soft("기업 매출 발표", "", ["스포츠"]))
