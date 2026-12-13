@@ -1083,3 +1083,15 @@ class MonitoringAviationLayersTests(unittest.TestCase):
         self.assertIs(LIVE["flights"], layers.live_flights)
         self.assertIn(layers.live_mil, LIVE.values())
         self.assertIs(layers.AC_COLS, AC_COLS)
+
+
+class MonitoringAviationHistoryTests(unittest.TestCase):
+    def test_history(self):
+        from monitoring.aviation import history as h
+        from unittest.mock import patch
+        with patch.object(h.requests, "get") as send:
+            send.return_value.status_code = 200
+            send.return_value.json.return_value = {"timestamp": 3, "trace": [[0, None], [2, 1, 2, 3]]}
+            self.assertEqual(h._trace_day("sample", 0), [(5, 1, 2, 3, 0, "")])
+            send.return_value.status_code = 404
+            self.assertEqual(h._trace_day("sample", 1), [])

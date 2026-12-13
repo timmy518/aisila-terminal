@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.776 — 2026-12-13
+
+### Changed
+
+- Moved daily aviation history parsing to `monitoring.aviation.history`. Tested malformed entries and unavailable history with synthetic data.
+
 ## 0.1.775 — 2026-12-13
 
 ### Changed
