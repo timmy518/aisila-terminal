@@ -1,20 +1,18 @@
 """도로 돌발 목록과 시각 필터."""
 from monitoring.traffic.incident_lifetime import active_incident
 from monitoring.traffic.incident_time import incident_stamp
-import re
 import time
 
 from monitoring.traffic.messages import event_text
+from monitoring.traffic.incident_words import (
+    RE_ACCIDENT_WORD,
+    RE_ETC_CLOSED,
+    RE_ETC_SERVICE,
+    RE_ETC_WORK,
+    RE_ROAD_REQUEST,
+)
 
 INCIDENT_COLS = ["lon", "lat", "name", "kind", "road", "dir", "lanes", "detail", "ts", "until"]
-RE_ACCIDENT_WORD = re.compile(r"사고|추돌|충돌|전복|전도|화재|고장|낙하물|견인")
-RE_ROAD_REQUEST = re.compile(r"국민참여단|포트홀|보도블록|맨홀|보수|요청|바랍니다|해\s*주세요|제보|민원")  # 도로를 고쳐 달라는 시민 신고
-# 도로공사가 '기타'로 올리는 안내를 가른다: 차단(임시폐쇄·장기차단·통행 제한), 공사(작업), 휴게소 안내(화장실·주유소 이용불가)
-RE_ETC_CLOSED = re.compile(r"폐쇄|차단|통제|통행\s*제한|진입\s*금지|우회")
-RE_ETC_WORK = re.compile(r"공사|작업|보수|정비")
-RE_ETC_SERVICE = re.compile(r"화장실|주유소|충전소|휴게소|영업|이용\s*불가|점검")
-
-
 def incident_rows(items, accidents, now=None):
     """돌발 상황을 지도에 올릴 줄로. accidents: 참이면 교통사고만, 거짓이면 그 밖(공사·작업·기상·재난 등). 끝난 것과 묵은 것은 뺀다 (사고는 이틀, 그 밖은 끝나는 때가 지났으면).
     사고로 분류돼 오지만 실은 도로를 고쳐 달라는 시민 신고(포트홀 등)는 어느 쪽에도 넣지 않고, 정체 알림(소통 정보)도 넣지 않는다"""

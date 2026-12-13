@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1591 — 2026-12-14
+
+### Changed
+
+- Moved road incident vocabulary to `monitoring.traffic.incident_words`. Checked vocabulary for accidents, requests, closures, works and rest areas.
+
 ## 0.1.1590 — 2026-12-14
 
 ### Changed

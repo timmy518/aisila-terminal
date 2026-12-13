@@ -1449,3 +1449,11 @@ class MonitoringTrafficIncidentLifetimeTests(unittest.TestCase):
             self.assertFalse(active_incident(accident,today-2,today-1,today))
             self.assertTrue(active_incident(accident,today-2,today,today))
         self.assertFalse(active_incident(True,0,today+1,today))
+
+
+class MonitoringTrafficIncidentWordsTests(unittest.TestCase):
+    def test_incident_words(self):
+        from monitoring.traffic import incident_words as w
+        for expr,text in [(w.RE_ACCIDENT_WORD,"차량 추돌"),(w.RE_ROAD_REQUEST,"포트홀"),(w.RE_ETC_CLOSED,"진입 금지"),(w.RE_ETC_WORK,"공사"),(w.RE_ETC_SERVICE,"휴게소")]:
+            self.assertTrue(expr.search(text))
+        self.assertFalse(w.RE_ACCIDENT_WORD.search("보수 요청"))
