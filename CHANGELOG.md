@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1575 — 2026-12-14
+
+### Changed
+
+- Moved the rate forecast response to macro.forecast_summary. Checked target bounds, probability labels, rounding and response shape.
+
 ## 0.1.1574 — 2026-12-14
 
 ### Changed

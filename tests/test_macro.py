@@ -273,3 +273,14 @@ class MacroRatePathTests(unittest.TestCase):
                 m.meeting_path(["2027-01-31"],{(2027,1):4})
             with self.assertRaises(RuntimeError):
                 m.meeting_path(meetings,{})
+
+
+class MacroForecastSummaryTests(unittest.TestCase):
+    def test_forecast_summary(self):
+        from macro.forecast_summary import summarize_path
+        path=[{"date":"2027-03-10","before":4.000001,"after":4.000001},{"date":"2027-05-01","before":4.000001,"after":3.750001}]
+        row=summarize_path(path)
+        self.assertEqual(row["base"],[4.0,4.25])
+        self.assertEqual(row["path"][0]["odds"],[{"label":"동결","pct":100}])
+        self.assertEqual(row["path"][1]["ranges"],[{"lo":3.75,"hi":4.0,"pct":100.0}])
+        self.assertEqual(row["path"][1]["after"],3.75)
