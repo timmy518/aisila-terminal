@@ -908,3 +908,19 @@ class CoastalJapanBulletinsTests(unittest.TestCase):
             clock.return_value=1039
             self.assertIs(m.tsunami_state(),empty)
             self.assertEqual(client.get.call_count,2)
+
+
+class CoastalJapanLayerTests(unittest.TestCase):
+    def test_layer(self):
+        from coastal.japan import layer as m
+        from unittest.mock import patch
+        import main
+        areas=m.areas()
+        code=next(iter(areas))
+        record={"code":code,"name":"sample","en":"sample","kcode":"51","kind":"sample","height":"1m","cond":"","arrival":None}
+        with patch.object(m,"tsunami_state",return_value={"areas":[{"code":"missing"},record],"error":""}):
+            features=m.layer_tsunami({})["features"]
+            self.assertEqual([f["geometry"]["coordinates"] for f in features[:-1]],areas[code]["lines"])
+            self.assertEqual(features[-1]["geometry"]["coordinates"],areas[code]["label"])
+            self.assertEqual(features[-1]["properties"]["b"],"1m")
+            self.assertEqual(len(features[-1]["properties"]),10 if len(main.app.routes)==86 else 9)

@@ -23,23 +23,9 @@ from coastal.japan.client import HTTP
 from coastal.japan.state import LOCK
 from coastal.japan.codes import EAST_SEA
 from coastal.japan.bulletins import tsunami_state
+from coastal.japan.layer import layer_tsunami
 
 router = APIRouter(prefix="/jp/quake")
-def layer_tsunami(q):
-    """레이어 '쓰나미 경보·주의보·예보' — 살아 있는 구역의 해안선(색 = 종류) + 구역마다 예상 높이 표지"""
-    st, A, feats = tsunami_state(), areas(), []
-    for a in st["areas"]:
-        geo = A.get(a["code"])
-        if not geo: continue
-        props = {k: a[k] for k in ("code", "name", "en", "kcode", "kind", "height", "cond")}
-        props.update(arrival=a["arrival"] or "", b=a["height"] or a["kind"].split(" (")[0])
-        for line in geo["lines"]: feats.append({"type": "Feature", "properties": props, "geometry": {"type": "LineString", "coordinates": line}})
-        if geo.get("label"): feats.append({"type": "Feature", "properties": props, "geometry": {"type": "Point", "coordinates": geo["label"]}})
-    out = {"type": "FeatureCollection", "features": feats, "every": 30}
-    if st["error"]: out["error"] = st["error"]
-    return out
-
-
 # ---------------------------------------------------------------- NOAA DART 부표
 DART = {  # 번호: (위도, 경도, 이름) — NDBC activestations.xml (2026-10-27)
     "21413": (32.651, 148.110, "도쿄 남동 700해리"), "21418": (38.840, 148.753, "도쿄 북동 450해리"), "21419": (44.401, 155.653, "쿠릴 열도 남동"),

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1389 — 2026-12-14
+
+### Changed
+
+- Moved JMA tsunami zone rendering to `coastal.japan.layer`. Verified coastline and marker coordinates against official areas and ignored unknown zones.
+
 ## 0.1.1388 — 2026-12-14
 
 ### Changed
