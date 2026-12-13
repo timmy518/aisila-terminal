@@ -551,3 +551,13 @@ class OptionsProvidersTradyticsVolatilityTests(unittest.TestCase):
         self.assertFalse(uses_percent([]))
         self.assertFalse(uses_percent([{"iv":3},{"iv":0},{}]))
         self.assertTrue(uses_percent([{"iv":"35"},{"iv":0.2},{"iv":"20"}]))
+
+
+class OptionsProvidersTradyticsContractsTests(unittest.TestCase):
+    def test_tradytics_contracts(self):
+        from options.providers.tradytics_contracts import contract_key
+        r={"type":"put","strike":"101.25","expiry":"2027-02-19"}
+        self.assertEqual(contract_key("X",r),("X","2027-02-19","P",101.25))
+        self.assertEqual(contract_key("X",dict(r,contract="X271217C00100000")),("X","2027-12-17","C",100))
+        self.assertIsNone(contract_key("X",{}))
+        self.assertIsNone(contract_key("X",dict(r,type="wrong")))

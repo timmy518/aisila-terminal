@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1514 — 2026-12-14
+
+### Changed
+
+- Moved Tradytics contract identification to options.providers.tradytics_contracts. Checked OCC symbol priority and fallback to separate expiry, type and strike fields.
+
 ## 0.1.1513 — 2026-12-14
 
 ### Changed
