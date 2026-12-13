@@ -267,6 +267,7 @@
     "lab_formula2/entry.js",
     "lab_formula2/returns.js",
     "lab_formula2/distributions.js",
-    "lab_formula2/tests.js"
+    "lab_formula2/tests.js",
+    "lab_formula2/stationarity.js"
   ]
 }

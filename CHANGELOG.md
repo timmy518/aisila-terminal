@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.527 — 2026-12-13
+
+### Changed
+
+- Moved autocorrelation and stationarity tests to ui/lab_formula2/stationarity.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.526 — 2026-12-13
 
 ### Changed
