@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.893 — 2026-12-13
+
+### Changed
+
+- Extract lag and cross-correlation measures. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.892 — 2026-12-13
 
 ### Changed

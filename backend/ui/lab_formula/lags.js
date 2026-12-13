@@ -1,0 +1,3 @@
+    def('ccf', '시차상관', C4, '시차를 바꿔 가며 낸 상관계수 표. 시차가 +면 둘째 자료가 그만큼 앞선다', ['s:자료1', 's:자료2', 'n:최대시차=12'], 'table', (a, b, n) => table(['시차', '상관계수', '쌍의 수'], ccfRows(a, b, Math.round(n)), '시차별 상관'));
+    def('bestlag', '최적시차', C4, '상관계수가 가장 큰 시차 (+면 둘째 자료가 앞선다)', ['s:자료1', 's:자료2', 'n:최대시차=12'], 'num', (a, b, n) => ccfRows(a, b, Math.round(n)).filter((r) => ok(r[1])).sort((p, q) => q[1] - p[1])[0][0]);
+    def('acf', '자기상관', C4, '자기 자신의 과거 값과의 상관계수 표', ['s:자료', 'n:최대시차=12'], 'table', (s, n) => { const a = vals(s); return table(['시차', '자기상관'], Array.from({ length: Math.round(n) }, (_, k) => [k + 1, pearson(a.slice(k + 1), a.slice(0, a.length - k - 1))]), '자기상관'); });
