@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.571 — 2026-12-13
+
+### Changed
+
+- Moved atlas sidebar actions to ui/atlas/actions.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.570 — 2026-12-13
 
 ### Changed

@@ -317,6 +317,7 @@
     "atlas/search.js",
     "atlas/sidebar.js",
     "atlas/incidents.js",
-    "atlas/tour.js"
+    "atlas/tour.js",
+    "atlas/actions.js"
   ]
 }
