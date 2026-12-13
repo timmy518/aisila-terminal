@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1652 — 2026-12-14
+
+### Changed
+
+- Move 9 IOC baseline processing test classes into a dedicated suite. Verified the original test bodies and discovery count.
+
 ## 0.1.1651 — 2026-12-14
 
 ### Changed
