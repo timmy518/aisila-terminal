@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.385 — 2026-12-13
+
+### Changed
+
+- Moved the options strategy simulator to ui/terminal/options/simulation.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.384 — 2026-12-13
 
 ### Changed
