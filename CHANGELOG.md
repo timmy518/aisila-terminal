@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1537 — 2026-12-14
+
+### Changed
+
+- Moved mean analyst target selection to research.target_mean. Checked ticker matching and unavailable targets using local examples.
+
 ## 0.1.1536 — 2026-12-14
 
 ### Changed

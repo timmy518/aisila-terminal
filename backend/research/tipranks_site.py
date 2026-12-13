@@ -1,4 +1,5 @@
 """TipRanks 웹 조회 경계."""
+from research.target_mean import target_mean
 import threading
 import time
 from datetime import datetime
@@ -25,10 +26,7 @@ def load_tipranks_site(sym):
     # if res.status_code in (400, 404): raise LookupError("TipRanks에 없는 종목")  # ETF 등. 오류로 치지 않는다
     # res.raise_for_status()
     # models = res.json().get("models") or {}
-    # stock = next((s for s in models.get("stocks") or [] if str(s.get("_id", "")).upper() == ticker), {})
-    # con = (stock.get("analystRatings") or {}).get("all") or {}
-    # mean = (con.get("priceTarget") or {}).get("value")
-    # if not con.get("total") or not mean: raise RuntimeError("TipRanks 합의치 없음")  # ETF나 애널리스트가 안 다루는 종목
+    # con, mean = target_mean(models, ticker)
     # experts = {e.get("_id"): e for e in models.get("experts") or []}
     # rows = []
     # # TipRanks 화면에 나오는 순서 그대로 (최신순이고, 같은 날짜 안의 순서도 그쪽이 정해 준 대로). 그 순서표에 없는 것은 날짜순으로 뒤에 붙인다

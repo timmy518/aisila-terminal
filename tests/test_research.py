@@ -667,3 +667,13 @@ class ResearchRatingLabelsTests(unittest.TestCase):
         self.assertEqual([TR_SITE_ACTION[a] for a in ("upgraded","downgraded","resumed")],["up","down","init"])
         self.assertEqual(TR_SITE_RATING["moderateSell"],"underperform")
         self.assertEqual(TR_SITE_RATING["strongBuy"],"strong_buy")
+
+
+class ResearchTargetMeanTests(unittest.TestCase):
+    def test_target_mean(self):
+        from research.target_mean import target_mean
+        summary={"total":2,"priceTarget":{"value":106}}
+        models={"stocks":[{"_id":"X"},{"_id":"abc","analystRatings":{"all":summary}}]}
+        self.assertEqual(target_mean(models,"ABC"),(summary,106))
+        with self.assertRaises(RuntimeError):
+            target_mean(models,"X")
