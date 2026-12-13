@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1479 — 2026-12-14
+
+### Changed
+
+- Moved immediate translation cache updates to translation.accepted. Checked that each successful batch updates both result stores and counts exactly once.
+
 ## 0.1.1478 — 2026-12-14
 
 ### Changed

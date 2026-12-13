@@ -1,4 +1,5 @@
 """뉴스·소셜 번역 순서."""
+from translation.accepted import store_titles
 from translation.context import prepare_pass
 from translation.cooldowns import prune_cooldowns
 from translation.fallback_batches import fallback_batches
@@ -52,7 +53,8 @@ def _translate_pending(titles, limit=TR_PER_PASS):
                     for i in fails:
                         if out[i] is None: no[chunk[i]] = time.time()
                     good = translated_titles(chunk, out)
-                    if good: new.update(good); cache.update(good); _tr_ok("claude", len(good))  # 바로 캐시에 (화면이 회차 끝을 기다리지 않게)
+                    if good:
+                        store_titles("claude", good, new, cache)
                     rest += [t for t in chunk if t not in good]  # 검사에 걸린 것·허용 언어 밖은 다음 엔진으로
             if len(no) > TR_CLAUDE_NO_MAX:
                 for t in sorted(no, key=no.get)[:len(no) - TR_CLAUDE_NO_MAX]: del no[t]
@@ -70,7 +72,9 @@ def _translate_pending(titles, limit=TR_PER_PASS):
                     if not isinstance(out, list) or len(out) != len(pending): raise RuntimeError("번역 개수가 원문과 다름")
                     good = translated_titles(pending, out)
                     check_translation(name, good, context.lang_of)
-                    if good: new.update(good); cache.update(good); _tr_ok(name, len(good)); done = True
+                    if good:
+                        store_titles(name, good, new, cache)
+                        done = True
                     pending = [t for t in pending if t not in good]
                     if not pending: break
                 except Exception as e:

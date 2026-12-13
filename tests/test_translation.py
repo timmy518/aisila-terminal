@@ -328,3 +328,16 @@ class TranslationContextTests(unittest.TestCase):
             self.assertIs(c.call,providers.return_value)
             providers.assert_called_once_with(c.conf,c.lang_of)
             titles.assert_called_once()
+
+
+class TranslationAcceptedTests(unittest.TestCase):
+    def test_accepted(self):
+        from translation import accepted as m
+        from unittest.mock import patch
+        cache={"a":"기존"}
+        new={}
+        with patch.object(m,"_tr_ok") as ok:
+            m.store_titles("test",{"b":"결과"},new,cache)
+            self.assertEqual(new,{"b":"결과"})
+            self.assertEqual(cache,{"a":"기존","b":"결과"})
+            ok.assert_called_once_with("test",1)
