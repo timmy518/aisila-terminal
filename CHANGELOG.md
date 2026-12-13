@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.941 — 2026-12-13
+
+### Changed
+
+- Extract US market session controls. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.940 — 2026-12-13
 
 ### Changed

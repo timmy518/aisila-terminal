@@ -80,6 +80,7 @@
     "terminal/heatmap/overview.js",
     "terminal/heatmap/streams.js",
     "terminal/heatmap/paint.js",
+    "terminal/heatmap/regular_hours.js",
     "terminal/heatmap/session.js",
     "terminal/heatmap/request.js",
     "terminal/heatmap/venues.js",
