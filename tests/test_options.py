@@ -486,3 +486,19 @@ class OptionsProvidersMarketdataDatesTests(unittest.TestCase):
         self.assertIsNone(retry_day(402,{},msg,session,{previous}))
         self.assertEqual(retry_day(404,{"s":"no_data"},"Closed",session,set()),previous)
         self.assertIsNone(retry_day(200,{},"ok",session,set()))
+
+
+class OptionsProvidersMarketdataErrorsTests(unittest.TestCase):
+    def test_marketdata_errors(self):
+        from options.providers import marketdata_errors as m
+        from unittest.mock import patch
+        st=dict(pause=0,reset=200)
+        with patch.object(m.time,"time",return_value=100):
+            with self.assertRaises(RuntimeError):
+                m.raise_error(429,{},st,350)
+            self.assertEqual(st["pause"],200)
+            with self.assertRaisesRegex(RuntimeError,"401"):
+                m.raise_error(401,{},st,350)
+            self.assertEqual(st["pause"],1900)
+            with self.assertRaises(m.OptSkip):
+                m.raise_error(404,{},st,350)

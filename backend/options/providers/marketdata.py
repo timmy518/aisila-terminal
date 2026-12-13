@@ -1,12 +1,11 @@
 """MarketData.app 옵션 조회."""
+from options.providers.marketdata_errors import raise_error
 from options.providers.marketdata_dates import retry_day
 from options.providers.marketdata_cost import check_cost
 import time
-from datetime import datetime
 from urllib.parse import quote
 
 import secret_vault
-from markets.hours import KST
 from markets.http import SESSION
 from options.quota import OPT_SRC, _md_budget
 from options.sessions import _md_session
@@ -40,14 +39,7 @@ def _opt_marketdata(code, roots):
         if day:
             session = day
             continue
-        if res.status_code == 429:
-            st["pause"] = st["reset"] if (st.get("reset") or 0) > time.time() else nxt
-            raise RuntimeError("오늘 크레딧을 다 씀 — 미 동부 9:30(한국 " + datetime.fromtimestamp(st["pause"], KST).strftime("%H:%M") + ")에 다시")
-        if res.status_code in (401, 403):
-            st["pause"] = time.time() + 1800
-            raise RuntimeError(f"열쇠가 맞지 않음 (HTTP {res.status_code})")
-        if body.get("s") == "no_data" or res.status_code == 404: raise OptSkip(f"그 종목 옵션 없음 (HTTP {res.status_code})")
-        raise RuntimeError(f"HTTP {res.status_code}")
+        raise_error(res.status_code, body, st, nxt)
     raise RuntimeError("열린 날짜를 찾지 못함")
 
 

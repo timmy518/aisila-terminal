@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1509 — 2026-12-14
+
+### Changed
+
+- Moved MarketData failure cooldowns to options.providers.marketdata_errors. Distinguished authentication cooldowns, quota resets and absent contracts.
+
 ## 0.1.1508 — 2026-12-14
 
 ### Changed
