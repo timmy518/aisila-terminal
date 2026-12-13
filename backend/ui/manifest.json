@@ -142,6 +142,7 @@
     "terminal/options/strikes.js",
     "terminal/options/volatility.js",
     "terminal/options/greeks.js",
-    "terminal/options/chain.js"
+    "terminal/options/chain.js",
+    "terminal/options/strategies.js"
   ]
 }

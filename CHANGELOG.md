@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.384 — 2026-12-13
+
+### Changed
+
+- Moved strategy templates and payoff calculations to ui/terminal/options/strategies.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.383 — 2026-12-13
 
 ### Changed
