@@ -7,13 +7,13 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
+# from seismic.monitor.features import wave_features
 # from seismic.monitor.attributes import attributes
 # from seismic.monitor.status_route import router as monitor_status_route
 # from seismic.monitor.static_route import router as monitor_static_route
 # from seismic.monitor.image_route import router as monitor_image_route
 # from seismic.monitor.points_route import router as monitor_points_route
 # from seismic.monitor.current_route import router as monitor_current_route
-# import math
 # import re
 
 # from fastapi import APIRouter
@@ -22,8 +22,6 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.clock import now_t
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.stations_layer import layer_shake
-# from seismic.monitor.ring import ring
-# from seismic.monitor.velocity import VP, VS
 
 # router = APIRouter(prefix="/jp/quake")
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
@@ -52,11 +50,7 @@ LAYERS = {"jp_jma": layer_jma}
 #     if not 0 <= sec <= 300: return empty
 #     depth = float(re.sub(r"[^\d.]", "", e.get("depth") or "") or 10)
 #     props = attributes(e)
-#     feats = []
-#     for kind, v in (("S", VS), ("P", VP)):
-#         r2 = (v * sec) ** 2 - depth ** 2
-#         if r2 > 0: feats.append({"type": "Feature", "properties": dict(props, kind=kind), "geometry": {"type": "Polygon", "coordinates": [ring(lon, lat, math.sqrt(r2))]}})
-#     feats.append({"type": "Feature", "properties": dict(props, kind="epi"), "geometry": {"type": "Polygon", "coordinates": [ring(lon, lat, 6, 24)]}})
+#     feats = wave_features(lon, lat, sec, depth, props)
 #     return {"type": "FeatureCollection", "features": feats, "every": 1}
 
 

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1435 — 2026-12-14
+
+### Changed
+
+- Moved wavefront and epicenter features to seismic.monitor.features. Checked geometry selection by depth and elapsed time without mutating input properties.
+
 ## 0.1.1434 — 2026-12-14
 
 ### Changed

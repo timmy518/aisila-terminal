@@ -524,3 +524,16 @@ class SeismicMonitorAttributesTests(unittest.TestCase):
         from seismic.monitor.attributes import attributes
         params=attributes(dict(origin_time="20250101000000",calcintensity="6強",report_num="2",is_final="true",is_training="true",alertflg="警報"))
         self.assertEqual((params["num"],params["shindo"],params["alert"]),("제2보 · 최종","6강","경보 · 훈련"))
+
+
+class SeismicMonitorFeaturesTests(unittest.TestCase):
+    def test_features(self):
+        if not _monitor_code(self, "features"):
+            return
+        from seismic.monitor.features import wave_features
+        props={"name":"test"}
+        for sec,expected in [(0,["epi"]),(2,["P","epi"]),(3,["S","P","epi"])]:
+            items=wave_features(135,35,sec,10,props)
+            self.assertEqual([o["properties"]["kind"] for o in items],expected)
+            self.assertEqual(items[-1]["geometry"]["type"],"Polygon")
+        self.assertEqual(props,{"name":"test"})
