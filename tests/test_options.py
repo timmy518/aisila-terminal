@@ -583,3 +583,11 @@ class OptionsProvidersTradyticsSessionTests(unittest.TestCase):
             self.assertEqual(m.session_date("2025-01-09","2025-01-10"),date(2025,1,9))
             self.assertEqual(m.session_date("","2025-01-10"),date(2025,1,10))
             self.assertEqual(m.session_date("",""),date(2025,1,10))
+
+
+class OptionsProvidersOccRowsTests(unittest.TestCase):
+    def test_occ_rows(self):
+        from options.providers.occ_rows import open_interest
+        data=b"wrong\nX\t\t2027\t1\t5\t101\t25\tCP\t1,200\t0\n"
+        self.assertEqual(open_interest(data,("X",)),{("X","2027-01-05","C",101.25):1200,("X","2027-01-05","P",101.25):0})
+        self.assertEqual(open_interest(data,("Y",)),{})

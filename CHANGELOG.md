@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1517 — 2026-12-14
+
+### Changed
+
+- Moved OCC open interest table parsing to options.providers.occ_rows. Checked unrelated symbols, tabular parsing, fractional strikes and zero interest.
+
 ## 0.1.1516 — 2026-12-14
 
 ### Changed
