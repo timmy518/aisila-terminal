@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.508 — 2026-12-13
+
+### Changed
+
+- Moved formula series types and frequency inference to ui/lab_formula/series.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.507 — 2026-12-13
 
 ### Changed
