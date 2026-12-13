@@ -309,3 +309,13 @@ class ResearchOwnershipTests(unittest.TestCase):
                 chunks.return_value = [content]
                 self.assertEqual(o.dart_ownership_changes("sample"), {"rows": []})
             self.assertTrue(request.call_args.kwargs["stream"])
+
+
+class ResearchWorkersTests(unittest.TestCase):
+    def test_workers(self):
+        from research.workers import STOCK_POOL, _safe
+        from unittest.mock import patch
+        def parse(value):
+            return _safe(lambda: int(value), None)
+        with patch("builtins.print"):
+            self.assertEqual(list(STOCK_POOL.map(parse, ["1", "unknown", "3"])), [1, None, 3])

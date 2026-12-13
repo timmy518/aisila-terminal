@@ -16,7 +16,6 @@ import re
 import threading
 import time
 import xml.etree.ElementTree as ET
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
@@ -99,6 +98,7 @@ from research.sec import SEC
 from research.filings import load_stock_filings
 from research.dart_filings import load_dart_filings
 from research.ownership import dart_ownership_changes
+from research.workers import STOCK_POOL, _safe
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -213,7 +213,6 @@ def get_status():
 # 종목 하나의 시세·애널리스트·공매도·내부자·공시·뉴스·장중 거래량·옵션 체인. 화면이 종목을 열 때만 받고, 종목별로 잠깐씩 기억해 둔다.
 
 FINRA_DAYS, FINRA_LOCK = {}, threading.Lock()  # 'YYYYMMDD' -> 그날 파일 내용 (없으면 None과 확인 시각)
-STOCK_POOL = ThreadPoolExecutor(max_workers=12)
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 live_ttl = lambda: 60 if map_ttl() == 120 else 900  # 장중에는 1분, 장이 닫혀 있으면 15분
 
@@ -348,13 +347,6 @@ def load_stock_news(sym):
             items.append({**it, "lang": "ko" if RE_HANGUL.search(it["title"]) else "en"})
     if not items: raise RuntimeError("종목 뉴스 없음")
     return sorted(items, key=lambda i: -i["ts"])[:40]
-
-
-def _safe(fn, fallback):
-    try: return fn()
-    except Exception as e:
-        print(f"[market] 종목 자료 일부 실패: {type(e).__name__}: {str(e)[:120]}")
-        return fallback
 
 
 def load_stock_intraday(sym):

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.176 — 2026-12-13
+
+### Changed
+
+- Moved the research worker pool to `research.workers`. Checked partial failures within a batch.
+
 ## 0.1.175 — 2026-12-13
 
 ### Changed
