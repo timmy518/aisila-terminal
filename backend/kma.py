@@ -52,6 +52,7 @@ from weather_kr.observations.airports import AMOS_COLS, parse_amos
 from weather_kr.observations.aircraft import AMDAR_COLS, parse_amdar
 from weather_kr.observations.upper import UPPER_COLS, parse_upper
 from weather_kr.observations.wind_profile import WPF_COLS, parse_wpf
+from weather_kr.observations.lightning import LGT_COLS, parse_lgt
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -60,21 +61,6 @@ router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 글 읽기 도구
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
 # ---------------------------------------------------------------- 4. 레이어: 응답 글 → 표 (읽는 함수는 받기와 떼어 두어 본보기 응답으로 시험할 수 있다)
-LGT_COLS = ["lon", "lat", "name", "ka", "amp", "kind", "ts"]
-def parse_lgt(text, limit=6000):
-    """낙뢰: 번호 날짜 시각(+09:00) ns 좌표(WKB) 경도 위도 고도 세기(kA) 오차 종류(1 대지, 2 구름) …"""
-    rows = []
-    for t in by_space(text):
-        if len(t) < 11: continue
-        lon, lat, ka = f(t[5], -181), f(t[6], -91), f(t[8], -9000)
-        if lon is None or lat is None: continue
-        try: ts = int(datetime.strptime(t[1] + " " + t[2][:8], "%Y-%m-%d %H:%M:%S").replace(tzinfo=KST).timestamp())
-        except ValueError: ts = 0
-        kind = {"1": "대지 방전", "2": "구름 방전"}.get(t[10], t[10])
-        rows.append([lon, lat, f"낙뢰 {ka if ka is not None else '?'}kA", ka, None if ka is None else abs(ka), kind, ts])
-    return table(LGT_COLS, rows[-limit:], shown=len(rows), note="")
-
-
 EQK_COLS = ["lon", "lat", "name", "mag", "int", "kind", "rem", "ts"]
 RE_SHAKE = re.compile(r"^(최대진도\s*)?[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩIVX]+(\(.*\))?$")
 def parse_eqk(text):

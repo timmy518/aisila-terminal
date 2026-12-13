@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1238 — 2026-12-14
+
+### Changed
+
+- Moved KMA lightning observation parsing to `weather_kr.observations.lightning`. Checked signed and absolute current, row truncation and total count.
+
 ## 0.1.1237 — 2026-12-14
 
 ### Changed

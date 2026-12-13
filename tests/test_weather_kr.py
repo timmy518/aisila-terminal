@@ -448,3 +448,14 @@ class WeatherKrObservationsWindProfileTests(unittest.TestCase):
         row,=result["rows"]
         self.assertEqual(row[3:12],[7,40,8,180,None,None,None,None,0])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsLightningTests(unittest.TestCase):
+    def test_lightning(self):
+        from weather_kr.observations import lightning as m
+        line="1 2025-01-01 12:00:00 0 sample 127 35 0 -23.5 0 1"
+        result=m.parse_lgt(line+"\n"+line.replace("12:00:00","12:00:01"),limit=1)
+        row,=result["rows"]
+        self.assertEqual(row[3:6],[-23.5,23.5,"대지 방전"])
+        self.assertEqual(result["shown"],2)
+        self.assertEqual(len(row),len(result["cols"]))
