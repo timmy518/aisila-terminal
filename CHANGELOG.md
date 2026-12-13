@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1598 — 2026-12-14
+
+### Changed
+
+- Moved partial vessel reports to monitoring.maritime.small_craft. Checked out-of-order name, type and call sign updates.
+
 ## 0.1.1597 — 2026-12-14
 
 ### Changed

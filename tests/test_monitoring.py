@@ -1523,3 +1523,13 @@ class MonitoringMaritimeStaticDataTests(unittest.TestCase):
         self.assertEqual((ship["name"],ship["length"],ship["beam"],ship["call"],ship["dest"]),("Sample",15,2,"EX","Test"))
         apply_static(ship,{"Name":" New ","MaximumStaticDraught":3})
         self.assertEqual((ship["name"],ship["draught"]),("New",3))
+
+
+class MonitoringMaritimeSmallCraftTests(unittest.TestCase):
+    def test_small_craft(self):
+        from monitoring.maritime.small_craft import apply_report
+        ship={}
+        apply_report(ship,{"ReportB":{"ShipType":30,"CallSign":" X "}})
+        apply_report(ship,{"ReportA":{"Name":" Sample "}})
+        apply_report(ship,{"ReportA":{"Name":" "},"ReportB":{"CallSign":""}})
+        self.assertEqual(ship,{"name":"Sample","call":"X","type":30})

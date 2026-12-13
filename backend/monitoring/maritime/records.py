@@ -1,4 +1,5 @@
 """선박 수신 기록."""
+from monitoring.maritime.small_craft import apply_report
 from monitoring.maritime.static_data import apply_static
 import json
 import time
@@ -19,10 +20,7 @@ def _ais_take(text):
     if kind == "ShipStaticData":
         apply_static(ship, p)
     elif kind == "StaticDataReport":  # 소형선(B급)의 이름과 선종
-        a, b = p.get("ReportA") or {}, p.get("ReportB") or {}
-        if (a.get("Name") or "").strip(): ship["name"] = a["Name"].strip()
-        if b.get("ShipType"): ship["type"] = b["ShipType"]
-        if (b.get("CallSign") or "").strip(): ship["call"] = b["CallSign"].strip()
+        apply_report(ship, p)
     else:
         if meta.get("latitude") is None or not (-90 <= meta["latitude"] <= 90) or not (-180 <= meta["longitude"] <= 180): return
         now, cog = time.time(), p.get("Cog") or 0
