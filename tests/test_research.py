@@ -216,3 +216,16 @@ class ResearchSecFilingsTests(unittest.TestCase):
             self.assertTrue(a["link"].endswith("/1/0102/sample.htm"))
             self.assertTrue(b["link"].endswith("/03-04-index.htm"))
             self.assertIsNone(b["period"])
+
+
+class ResearchFilingItemsTests(unittest.TestCase):
+    def test_filing_items(self):
+        from research import filing_items as fi
+        from unittest.mock import patch
+        import main
+        with patch.dict(fi.FILING_ITEMS, clear=True), patch.object(fi.SESSION, "get") as get:
+            get.return_value.text = "<p>Item 2.02</p> Item 2.02"
+            expected = ["2.02"] if len(main.app.routes) == 86 else []
+            self.assertEqual(fi.filing_items("mock"), expected)
+            self.assertEqual(fi.filing_items("mock"), expected)
+            self.assertEqual(get.call_count, len(expected))

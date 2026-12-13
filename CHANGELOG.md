@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.169 — 2026-12-13
+
+### Changed
+
+- Moved filing item extraction to `research.filing_items`. Checked deduplication and the disabled public document fetch.
+
 ## 0.1.168 — 2026-12-13
 
 ### Changed
