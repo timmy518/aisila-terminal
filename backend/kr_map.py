@@ -20,7 +20,7 @@ market.py 를 불러오지 않는다(PC 시험 때 market 을 불러오면 바�
 """
 import json, os, re, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import datetime
 from urllib.parse import quote
 
 import requests
@@ -28,9 +28,9 @@ from fastapi import APIRouter
 
 import toss
 from kmap.values import INDEXES, _num
+from kmap.clock import KST, _kr_open, _ms_day, _today
 
 router = APIRouter(prefix="/api/mkt")
-KST = timezone(timedelta(hours=9))
 DATA_DIR = os.getenv("TERMINAL_DATA_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")  # market.DATA_DIR 와 같은 곳
 SECT_FILE = os.path.join(DATA_DIR, "kr_sectors.json")
 SECT_TTL, SECT_RETRY = 20 * 3600, 600  # 업종 자료를 다시 받는 간격 · 실패하면 10분 뒤 다시
@@ -42,12 +42,6 @@ SECT = {"data": None, "busy": False, "error": None, "tried": 0.0, "progress": ""
 SECT_LOCK = threading.Lock()
 QUOTES, HIST = {}, {}  # idx -> (받은 시각, {종목: …}) — 가격은 짧게, 일봉은 3시간
 Q_LOCK = threading.Lock()
-
-
-def _kr_open():
-    """평일 서울 08~20시 (대체거래소 장전·장후 포함 — market._kr_hours 와 같은 범위)"""
-    kst = datetime.now(KST)
-    return kst.weekday() < 5 and 8 <= kst.hour < 20
 
 
 # ---------------------------------------------------------------- 업종 (토스 섹터, 하루 한 번)
@@ -339,15 +333,6 @@ LIVE_LOCK = threading.Lock()
 TICKS = {"seq": 0, "rows": [], "waiting": 0}  # 지도 전용 줄: (번호, Yahoo 꼴, 가격, 체결 시각 ms, 출처) — 번호는 1씩 늘어 앞에서만 잘린다
 TICK_COND = threading.Condition()
 TOSS_LAST = {}  # 코드 6자리 -> (가격, 체결 시각 ms) — 토스에서 받은 마지막 값 (/kmap 은 오늘 것만 쓴다)
-
-
-def _today():
-    return datetime.now(KST).strftime("%Y-%m-%d")
-
-
-def _ms_day(ms):
-    """체결 시각(ms) → 서울 날짜 'YYYY-MM-DD' (없으면 '')"""
-    return datetime.fromtimestamp(ms / 1000, KST).strftime("%Y-%m-%d") if ms else ""
 
 
 def _viewing():

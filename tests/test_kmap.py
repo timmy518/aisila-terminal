@@ -7,3 +7,17 @@ class KmapValuesTests(unittest.TestCase):
         self.assertEqual(INDEXES["k200"][:2], ("KOSPI", 200))
         self.assertEqual(INDEXES["q150"][:2], ("KOSDAQ", 150))
         self.assertEqual([_num(v) for v in [None, "bad", "12.5"]], [0, 0, 12.5])
+
+
+class KmapClockTests(unittest.TestCase):
+    def test_clock(self):
+        from kmap import clock as c
+        from datetime import datetime
+        from unittest.mock import patch
+        start = datetime(2026, 1, 5, tzinfo=c.KST).timestamp() * 1000
+        self.assertEqual([c._ms_day(v) for v in [None, start - 1, start]], ["", "2026-01-04", "2026-01-05"])
+        with patch.object(c, "datetime") as mock:
+            for day, hour, expected in [(4, 10, False), (5, 7, False), (5, 8, True), (5, 19, True), (5, 20, False)]:
+                mock.now.return_value = datetime(2026, 1, day, hour, tzinfo=c.KST)
+                self.assertEqual(c._kr_open(), expected)
+                self.assertEqual(c._today(), f"2026-01-{day:02d}")

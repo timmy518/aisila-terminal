@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.998 — 2026-12-13
+
+### Changed
+
+- Moved Korean market map time conversion to `kmap.clock`. Tested Seoul midnight, weekdays and extended trading hours.
+
 ## 0.1.997 — 2026-12-13
 
 ### Changed
