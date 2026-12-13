@@ -26,12 +26,13 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 import secret_vault
 from access_control.paths import CODE_FILE
-from access_control.policy import COOKIE, DAYS, ITER, RE_HOST, RE_MAIL, SMTP_OF
+from access_control.policy import COOKIE, DAYS, RE_HOST, RE_MAIL, SMTP_OF
 from access_control.state import FAILS, LOCK, MAILS, RESET, TESTS
 from access_control.account_file import load, save
 from access_control.secrets import _api_token, _session_secret, setting
 from access_control.bootstrap import state
 from access_control.passwords import check_new, digest, same
+from access_control.user import set_user
 
 def sign(s, payload):
     raw = base64.urlsafe_b64encode(json.dumps(payload, separators=(",", ":")).encode()).decode().rstrip("=")
@@ -84,12 +85,6 @@ def give_cookie(response, request, s):
     user = s["user"]
     response.set_cookie(COOKIE, sign(s, {"id": user["id"], "ver": user["ver"], "exp": int(time.time()) + DAYS * 86400}), max_age=DAYS * 86400, httponly=True, secure=secure(request), samesite="lax", path="/")
     return response
-
-
-def set_user(s, uid, pw):
-    salt = secrets.token_hex(16)
-    s["user"] = {"id": uid, "salt": salt, "hash": digest(pw, salt), "iter": ITER, "ver": secrets.token_hex(8), "at": time.strftime("%Y-%m-%d %H:%M:%S")}
-    save(s)
 
 
 def mail_conf():

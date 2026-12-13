@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1164 — 2026-12-14
+
+### Changed
+
+- Moved account version updates to `access_control.user`. Verified session version renewal and the absence of the input password from the saved record.
+
 ## 0.1.1163 — 2026-12-14
 
 ### Changed

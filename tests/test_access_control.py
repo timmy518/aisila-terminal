@@ -90,3 +90,19 @@ class AccessControlPasswordsTests(unittest.TestCase):
         self.assertTrue(p.check_new("sample","short"))
         self.assertTrue(p.check_new("invalid space",value))
         self.assertFalse(p.same(p.digest(value,token_hex(16)),p.digest(value,token_hex(16))))
+
+
+class AccessControlUserTests(unittest.TestCase):
+    def test_user(self):
+        from access_control import user as u
+        from unittest.mock import patch
+        from secrets import token_hex
+        sample=token_hex(16)
+        record={}
+        with patch.object(u,"save") as save:
+            u.set_user(record,"sample",sample)
+            old=record["user"]["ver"]
+            u.set_user(record,"sample",sample)
+            self.assertTrue(old!=record["user"]["ver"])
+            self.assertEqual(save.call_count,2)
+            self.assertFalse(sample in str(record))
