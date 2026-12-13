@@ -98,22 +98,7 @@
 /* @include terminal/macro/region_panel.js */
 /* @include terminal/macro/region_updates.js */
 /* @include terminal/macro/markets.js */
-
-    // 미 국채 경매: 서버의 지역 자료 'us'(regions.py)에서 받는다. 위는 다가오는 경매, 아래는 최근 결과
-    function renderAuctions(data) {
-        const p = data && data.panels && data.panels.find((x) => x.id === 'auctions');
-        if (!p || p.kind !== 'rows') { $('auctions').innerHTML = noData; return; }
-        $('auc-sub').textContent = p.sub || '';
-        $('auctions').innerHTML = p.rows.map((r) => `<div class="rg-row" title="${esc(r.note || '')}"><span class="nm">${esc(r.name)}</span><span class="val">${esc(r.value)}</span><span class="${r.cls || 'flat'}">${esc(r.chg || '')}</span><svg></svg></div>`).join('') || '<div class="empty">경매 자료가 없습니다</div>';
-    }
-    async function loadMacro() {
-        getJSON('/api/mkt/region/us').then(renderAuctions).catch(() => { $('auctions').innerHTML = '<div class="empty">경매 자료는 서버를 다시 켠 뒤에 나옵니다</div>'; });
-        try { macro = await getJSON('/api/mkt/macro'); }
-        catch (err) { if (!macro) $('score').innerHTML = '<div class="empty">매크로 데이터를 불러오지 못했습니다</div>'; throw err; }
-        asOf('history-sub', macro.ts);
-        renderScore(); renderHistory(); renderIndicators(); renderFomc(); renderCurve(); renderLiquidity(); renderRecession(); renderFearGreed();
-        renderAssets(); renderSectorTable(); renderVol();
-    }
+/* @include terminal/macro/request.js */
 
     // ---------------------------------------------------------------- 실시간 차트: 공개 차트 라이브러리 KLineChart(아파치 2.0)에 우리가 받는 실시간 시세를 그린다. 지표와 그리기 도구가 들어 있다
     // 지난 봉은 서버(/api/mkt/candles, Yahoo)나 바이낸스에서 받고, 그 뒤는 Yahoo 스트림의 틱·바이낸스의 봉 흐름으로 마지막 봉을 고쳐 나간다

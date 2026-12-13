@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.325 — 2026-12-13
+
+### Changed
+
+- Moved auction rendering and macro loading to ui/terminal/macro/request.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.324 — 2026-12-13
 
 ### Changed

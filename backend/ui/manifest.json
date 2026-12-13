@@ -83,6 +83,7 @@
     "terminal/sentiment/groups.js",
     "terminal/macro/region_panel.js",
     "terminal/macro/region_updates.js",
-    "terminal/macro/markets.js"
+    "terminal/macro/markets.js",
+    "terminal/macro/request.js"
   ]
 }
