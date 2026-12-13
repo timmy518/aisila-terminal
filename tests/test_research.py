@@ -229,3 +229,13 @@ class ResearchFilingItemsTests(unittest.TestCase):
             self.assertEqual(fi.filing_items("mock"), expected)
             self.assertEqual(fi.filing_items("mock"), expected)
             self.assertEqual(get.call_count, len(expected))
+
+
+class ResearchNasdaqFilingsTests(unittest.TestCase):
+    def test_nasdaq_filings(self):
+        from research import nasdaq_filings as n
+        from unittest.mock import patch
+        with patch.object(n, "nasdaq_api", side_effect=[{}, {"rows": [1]}]) as request:
+            self.assertEqual(n.nasdaq_filings("AAA-B"), [1])
+            self.assertIn("/AAA.B/", request.call_args_list[0].args[0])
+            self.assertIn("/AAA.A/", request.call_args_list[1].args[0])

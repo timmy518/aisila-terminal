@@ -101,6 +101,7 @@ from research.analyst import load_stock_analyst
 from research.sec import SEC, SecResting
 from research.sec_filings import SEC_ITEMS, load_sec_filings
 from research.filing_items import FILING_ITEMS_PER, filing_items
+from research.nasdaq_filings import nasdaq_filings
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -218,17 +219,6 @@ FINRA_DAYS, FINRA_LOCK = {}, threading.Lock()  # 'YYYYMMDD' -> 그날 파일 내
 STOCK_POOL = ThreadPoolExecutor(max_workers=12)
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 live_ttl = lambda: 60 if map_ttl() == 120 else 900  # 장중에는 1분, 장이 닫혀 있으면 15분
-
-
-def nasdaq_filings(sym):
-    """나스닥의 공시 목록. 종류주(BRK.B 등)는 나스닥이 공시를 한 종류에만 달아 두어 0건이 나온다 — 같은 회사의 다른 종류(A↔B)로 다시 묻는다"""
-    ask = lambda code: (nasdaq_api(f"company/{code}/sec-filings?limit=40&sortColumn=filed&sortOrder=desc&IsQuoteMedia=true") or {}).get("rows") or []
-    code = nasdaq_symbol(sym)
-    rows = ask(code)
-    if not rows and re.fullmatch(r"[A-Z]+\.[AB]", code):
-        try: rows = ask(code[:-1] + ("A" if code.endswith("B") else "B"))
-        except Exception: pass
-    return rows
 
 
 def dart_request(resource, *, stream=False, **params):

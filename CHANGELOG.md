@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.170 — 2026-12-13
+
+### Changed
+
+- Moved Nasdaq filing lookup to `research.nasdaq_filings`. Checked class A and B lookup order.
+
 ## 0.1.169 — 2026-12-13
 
 ### Changed
