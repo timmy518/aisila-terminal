@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.223 — 2026-12-13
+
+### Changed
+
+- Moved shared income accounting to cashflow.tracking. Checked independent switches and cumulative values.
+
 ## 0.1.222 — 2026-12-13
 
 ### Changed

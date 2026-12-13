@@ -52,3 +52,15 @@ class CashflowCategoriesTests(unittest.TestCase):
         self.assertEqual(manual_tax(asset)[:3], (0.154, False, False))
         asset.asset_type, asset.apply_tax = "bond", False
         self.assertEqual(manual_tax(asset), (0.154, True, False, "미적용 (세전 수령)"))
+
+
+class CashflowTrackingTests(unittest.TestCase):
+    def test_tracking(self):
+        from cashflow.tracking import record_income
+        from types import SimpleNamespace
+        totals = dict(financial_income_pre_tax=0.0, health_qual_income=0.0, health_prem_income=0.0)
+        item = SimpleNamespace(apply_health=True, apply_tax=False)
+        self.assertEqual(record_income(totals, item, 20, 0.1, financial=False, pension=True), 20)
+        item.apply_health, item.apply_tax = False, True
+        self.assertEqual(record_income(totals, item, 30, 0.1), 27)
+        self.assertEqual(list(totals.values()), [30, 20, 10])

@@ -1,4 +1,5 @@
 """Build the 14-slot cashflow report with caller-supplied prices and exchange rate."""
+from cashflow.tracking import record_income
 from cashflow.categories import manual_tax
 from cashflow.income import annual_income
 from cashflow.models import PortfolioRequest
@@ -32,17 +33,9 @@ def simulate(portfolio: PortfolioRequest, usd_to_krw, get_stock_data_us, get_sto
             asset_summary["domestic_breakdown"].append({"name": asset.name, "value_krw": asset.principal})
 
         pre_tax_annual = annual_income(asset)
-        if is_financial: tax_tracking["financial_income_pre_tax"] += pre_tax_annual
-
-        if asset.apply_health:
-            if is_pension:
-                tax_tracking["health_qual_income"] += pre_tax_annual
-                tax_tracking["health_prem_income"] += pre_tax_annual * 0.5
-            else:
-                tax_tracking["health_qual_income"] += pre_tax_annual
-                tax_tracking["health_prem_income"] += pre_tax_annual
-
-        post_tax_annual = pre_tax_annual * (1 - tax_rate) if asset.apply_tax else pre_tax_annual
+        post_tax_annual = record_income(
+            tax_tracking, asset, pre_tax_annual, tax_rate, financial=is_financial, pension=is_pension
+        )
 
         # 🚀 [핵심 수정] 정기예금 분리 적용 구조
         if asset.asset_type == 'deposit':
@@ -77,13 +70,7 @@ def simulate(portfolio: PortfolioRequest, usd_to_krw, get_stock_data_us, get_sto
             asset_summary["foreign_breakdown"].append({"name": stock.ticker.upper(), "value_usd": value_usd, "value_krw": value_krw})
 
             pre_tax_annual = div_usd * stock.shares * usd_to_krw
-            tax_tracking["financial_income_pre_tax"] += pre_tax_annual
-
-            if stock.apply_health:
-                tax_tracking["health_qual_income"] += pre_tax_annual
-                tax_tracking["health_prem_income"] += pre_tax_annual
-
-            post_tax_annual = pre_tax_annual * (1 - 0.150) if stock.apply_tax else pre_tax_annual
+            post_tax_annual = record_income(tax_tracking, stock, pre_tax_annual, 0.150)
             tax_str = "적용됨 (15.0% 해외주식 배당소득세)" if stock.apply_tax else "미적용 (세전 수령)"
             for m in [2, 5, 8, 11]: amts[m] = post_tax_annual / 4; monthly_cashflow[m+1] += post_tax_annual / 4
 
@@ -96,13 +83,7 @@ def simulate(portfolio: PortfolioRequest, usd_to_krw, get_stock_data_us, get_sto
             asset_summary["domestic_breakdown"].append({"name": stock.ticker.upper(), "value_krw": value_krw})
 
             pre_tax_annual = div_krw * stock.shares
-            tax_tracking["financial_income_pre_tax"] += pre_tax_annual
-
-            if stock.apply_health:
-                tax_tracking["health_qual_income"] += pre_tax_annual
-                tax_tracking["health_prem_income"] += pre_tax_annual
-
-            post_tax_annual = pre_tax_annual * (1 - 0.154) if stock.apply_tax else pre_tax_annual
+            post_tax_annual = record_income(tax_tracking, stock, pre_tax_annual, 0.154)
             tax_str = "적용됨 (15.4% 국내주식 배당소득세)" if stock.apply_tax else "미적용 (세전 수령)"
             for m in [3, 11]: amts[m] = post_tax_annual / 2; monthly_cashflow[m+1] += post_tax_annual / 2
 
