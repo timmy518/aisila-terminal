@@ -342,3 +342,12 @@ class WeatherKrObservationsDustTests(unittest.TestCase):
         self.assertEqual(row[3],32)
         self.assertEqual(result["miss"],1)
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsUvTests(unittest.TestCase):
+    def test_uv(self):
+        from weather_kr.observations import uv as m
+        result=m.parse_uv("TIME 1 B A EUV UVB UVA\n202501011200 1 0 0 1 4 7",{},{"1":[126,36,"sample"]})
+        row,=result["rows"]
+        self.assertEqual(row[2:5],["sample",4,7])
+        self.assertEqual(len(row),len(result["cols"]))

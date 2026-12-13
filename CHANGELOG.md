@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1227 — 2026-12-14
+
+### Changed
+
+- Moved KMA ultraviolet observation parsing to `weather_kr.observations.uv`. Verified header exclusion, secondary station lookup and UV index order.
+
 ## 0.1.1226 — 2026-12-14
 
 ### Changed
