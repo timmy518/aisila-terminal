@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1317 — 2026-12-14
+
+### Changed
+
+- Moved coastal distance calculations to `coastal.signals.distance`. Verified distance symmetry, a date-line crossing and numeric conversion.
+
 ## 0.1.1316 — 2026-12-14
 
 ### Changed
