@@ -246,6 +246,7 @@
     "lab_formula/entry.js",
     "lab_formula/tokenize.js",
     "lab_formula/parser.js",
-    "lab_formula/series.js"
+    "lab_formula/series.js",
+    "lab_formula/alignment.js"
   ]
 }
