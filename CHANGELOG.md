@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1535 — 2026-12-14
+
+### Changed
+
+- Moved Nasdaq analyst consensus to research.consensus. Checked previous estimates, weighted recommendation levels and omission of missing trend data.
+
 ## 0.1.1534 — 2026-12-14
 
 ### Changed

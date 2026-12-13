@@ -644,3 +644,18 @@ class ResearchRecommendationsTests(unittest.TestCase):
         self.assertEqual(len(value["recent"]),80)
         self.assertEqual(value["recent"][-1]["firm"],"79")
         self.assertEqual(recommendations({})["count"],0)
+
+
+class ResearchConsensusTests(unittest.TestCase):
+    def test_consensus(self):
+        from research.consensus import apply_consensus
+        whole={"mean":121,"count":21}
+        for counts,rating in [((3,0,0),"strong_buy"),((1,1,0),"buy"),((0,1,0),"hold"),((0,1,1),"underperform"),((0,0,1),"sell")]:
+            out={"source":"old"}
+            c=dict(zip(("buy","hold","sell"),counts),priceTarget=99)
+            apply_consensus({"consensusOverview":c,"historicalConsensus":[{"y":100,"x":10},{}]},out,whole)
+            self.assertEqual((out["source"],out["rating"],out["all"]),("nasdaq",rating,whole))
+            self.assertEqual(len(out["trend"]),1)
+        out={"source":"old"}
+        apply_consensus({"consensusOverview":{"priceTarget":30}},out,None)
+        self.assertEqual(out,{"source":"old"})
