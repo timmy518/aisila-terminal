@@ -276,3 +276,11 @@ class OptionsTradyticsErrorsTests(unittest.TestCase):
                 self.assertEqual(m.OPT_SRC["tradytics"]["day_left"],7)
                 self.assertEqual(m.OPT_SRC["tradytics"]["day_reset"],"")
                 self.assertNotIn("sample",str(m.OPT_SRC["tradytics"]))
+
+
+class OptionsSymbolsTests(unittest.TestCase):
+    def test_symbols(self):
+        from options.symbols import contract_roots
+        self.assertEqual(contract_roots("^SPX"),("SPX",("SPX","SPXW")))
+        self.assertEqual(contract_roots("BRK.B"),("BRKB",("BRKB",)))
+        self.assertEqual(contract_roots("BRK-B"),("BRKB",("BRKB",)))

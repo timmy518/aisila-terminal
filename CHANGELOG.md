@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1494 — 2026-12-14
+
+### Changed
+
+- Moved option contract roots to options.symbols. Checked regular and weekly index roots and punctuation in symbols.
+
 ## 0.1.1493 — 2026-12-14
 
 ### Changed

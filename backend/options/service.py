@@ -1,8 +1,9 @@
 """옵션 체인 조합."""
+from options.symbols import contract_roots
 import time
 from datetime import datetime, timezone
 
-from options.catalog import OPT_FIELDS, OPT_NAMES, OPT_ROOTS
+from options.catalog import OPT_FIELDS, OPT_NAMES
 from options.enrichment import _opt_fill, _opt_iv30
 from options.fallback import OPT_FETCH, _opt_order
 from options.ny_time import _ny_ts
@@ -14,8 +15,7 @@ from options.values import OptSkip, _opt_err
 
 def load_stock_options(sym):
     """옵션 체인 전체 (출처 넷을 차례대로 · 빈 칸은 서로 채움 — 맨 위 설명). 지표 계산은 화면이 한다"""
-    code = sym.replace("-", "").replace(".", "").lstrip("^")
-    roots = OPT_ROOTS.get(code, (code,))
+    code, roots = contract_roots(sym)
     tried, base, used = [], None, ""
     for src in _opt_order():
         try:
