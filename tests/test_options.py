@@ -613,3 +613,15 @@ class OptionsInvalidExpiryTests(unittest.TestCase):
             item,=active_expirations(rows,"marketdata")
         self.assertEqual(item["date"],"2099-12-18")
         self.assertEqual(len(item["calls"]),1)
+
+
+class OptionsMaturityTests(unittest.TestCase):
+    def test_maturity(self):
+        from options.maturity import years_remaining
+        from datetime import datetime,timezone
+        for month,hour in ((1,21),(7,20)):
+            close=datetime(2025,month,17,hour,tzinfo=timezone.utc)
+            key=close.date().isoformat()
+            self.assertEqual(years_remaining(key,close.timestamp()),0)
+            self.assertEqual(years_remaining(key,close.timestamp()-86400),1/365)
+            self.assertLess(years_remaining(key,close.timestamp()+1),0)

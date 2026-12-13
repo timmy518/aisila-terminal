@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1519 — 2026-12-14
+
+### Changed
+
+- Moved option time to expiration to `options.maturity`. Verified the shared time calculation at both winter and summer New York closing times.
+
 ## 0.1.1518 — 2026-12-14
 
 ### Fixed
