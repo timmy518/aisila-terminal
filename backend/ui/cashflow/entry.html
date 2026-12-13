@@ -31,29 +31,7 @@
         
 /* @include cashflow/totals.html */
 /* @include cashflow/monthly.html */
-        <div class="panel expense-container">
-            <div class="panel-title">세금 · 건강보험료 추정 <span class="sub">세전 소득 기준 추정치 · 실제 부과액은 공제 항목에 따라 다릅니다</span></div>
-            
-            <div class="expense-grid">
-                <div class="expense-box">
-                    <h3>금융소득종합과세</h3>
-                    <p class="meta-info">이자·배당 합계가 연 2,000만 원을 넘으면 종합과세 대상</p>
-                    <p class="data-row">금융소득 (세전) <span class="dots"></span> <strong id="val-fin-income" style="color:var(--text-bright);">0원</strong></p>
-                    <div class="status-panel" id="status-comp-tax">계산 전</div>
-                </div>
-
-                <div class="expense-box">
-                    <h3>건강보험료</h3>
-                    <p class="meta-info">피부양자 자격: 합산소득이 연 2,000만 원을 넘으면 상실 (연금은 100% 반영)</p>
-                    <p class="data-row">자격 판단용 합산소득 <span class="dots"></span> <strong id="val-qual-income" style="color:var(--text-bright);">0원</strong></p>
-                    <p class="meta-info" id="status-qual-text"></p>
-                    
-                    <p class="data-row">보험료 산정용 소득 <span class="dots"></span> <strong id="val-prem-income" style="color:var(--text-bright);">0원</strong></p>
-                    <p class="meta-info">연금소득은 50%만 반영 · 보험료율 8%로 추정</p>
-                    <div class="status-panel" id="status-health-ins">계산 전</div>
-                </div>
-            </div>
-        </div>
+/* @include cashflow/expenses.html */
     </div>
 </div>
 

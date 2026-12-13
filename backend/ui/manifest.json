@@ -183,6 +183,7 @@
     "cashflow/bonds.html",
     "cashflow/income.html",
     "cashflow/totals.html",
-    "cashflow/monthly.html"
+    "cashflow/monthly.html",
+    "cashflow/expenses.html"
   ]
 }

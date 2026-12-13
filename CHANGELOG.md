@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.445 — 2026-12-13
+
+### Changed
+
+- Moved expense estimate markup to ui/cashflow/expenses.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.444 — 2026-12-13
 
 ### Changed
