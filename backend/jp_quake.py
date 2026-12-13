@@ -15,21 +15,20 @@ LAYERS = {"jp_jma": layer_jma}
 # import re
 # import time
 # from collections import deque
-# from datetime import datetime, timedelta
+# from datetime import timedelta
 
 # from fastapi import APIRouter, HTTPException
 # from fastapi.responses import Response
 # from seismic.labels import PREF_KO, SHINDO_KO
 # from seismic.reports import layer_jma
-# from seismic.monitor.times import JST, parse, stamp
-# from seismic.monitor.state import EEW, KEEP, LOCK, PICS, SLOCK
+# from seismic.monitor.times import parse, stamp
+# from seismic.monitor.state import EEW, KEEP, PICS, SLOCK
 # from seismic.monitor.client import get
+# from seismic.monitor.clock import CLOCK, now_t
 
 # router = APIRouter(prefix="/jp/quake")
 # IMG = {"rt": "/data/map_img/RealTimeImg/jma_s/{d}/{t}.jma_s.gif", "ps": "/data/map_img/PSWaveImg/eew/{d}/{t}.eew.gif", "est": "/data/map_img/EstShindoImg/eew/{d}/{t}.eew.gif"}
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
-# SYNC_EVERY, LAG = 15, 1  # 초. 강진 모니터 시각을 다시 맞추는 간격 · 그림이 올라오기를 기다리는 몫
-# CLOCK = {"offset": None, "at": 0.0, "error": ""}  # offset = 강진 모니터 시각 - 이 서버 시각 (초)
 # EEW_FIELDS = ("report_time", "origin_time", "region_code", "region_name", "latitude", "longitude", "depth", "magunitude", "calcintensity",
 #               "report_num", "report_id", "is_final", "is_cancel", "is_training", "alertflg")
 # RE_T = re.compile(r"^\d{14}$")
@@ -43,21 +42,6 @@ LAYERS = {"jp_jma": layer_jma}
 # HIST = deque(maxlen=12)  # (t, [관측점마다 실시간 진도 | None]) — 이어지는 초만
 # SHAKE = {}  # t -> 결과
 # EVENT = {"cur": None}
-
-
-# def now_t():
-#     """강진 모니터의 지금 시각 (그림이 올라와 있을 만한 것). 15초마다 latest.json으로 맞춘다"""
-#     with LOCK:
-#         if CLOCK["offset"] is None or time.time() - CLOCK["at"] > SYNC_EVERY:
-#             try:
-#                 body = get("/webservice/server/pros/latest.json").json()
-#                 latest = datetime.strptime(body["latest_time"], "%Y/%m/%d %H:%M:%S").replace(tzinfo=JST)
-#                 CLOCK.update(offset=latest.timestamp() - time.time(), at=time.time(), error="")
-#             except Exception as e:
-#                 CLOCK["error"] = str(e)[:120] if isinstance(e, RuntimeError) else f"강진 모니터 시각을 읽지 못했습니다 ({type(e).__name__})"
-#                 if CLOCK["offset"] is None: raise RuntimeError(CLOCK["error"]) from None
-#                 CLOCK["at"] = time.time() - SYNC_EVERY + 5  # 5초 뒤 다시
-#         return stamp(datetime.fromtimestamp(int(time.time() + CLOCK["offset"]) - LAG, JST))
 
 
 # def eew_at(t):

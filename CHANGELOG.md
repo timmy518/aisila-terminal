@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1408 — 2026-12-14
+
+### Changed
+
+- Moved strong motion clock synchronization to `seismic.monitor.clock`. Checked the image delay, cache reuse, cold failure and retry timing.
+
 ## 0.1.1407 — 2026-12-14
 
 ### Changed

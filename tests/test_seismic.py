@@ -126,3 +126,28 @@ class SeismicMonitorClientTests(unittest.TestCase):
                 m.get("/sample")
             self.assertNotIn("sample",str(exc.exception))
             self.assertEqual(m.LAST["at"],8.04)
+
+
+class SeismicMonitorClockTests(unittest.TestCase):
+    def test_clock(self):
+        if not _monitor_code(self, "clock"):
+            return
+        from seismic.monitor import clock as m
+        from unittest.mock import patch
+        import jp_quake
+        self.assertIs(jp_quake.now_t,m.now_t)
+        with patch.dict(m.CLOCK,offset=None,at=0.0,error=""),patch.object(m.time,"time",return_value=100.0) as now,patch.object(m,"get") as get:
+            get.side_effect=ValueError()
+            with self.assertRaises(RuntimeError):
+                m.now_t()
+            get.side_effect=None
+            get.return_value.json.return_value={"latest_time":"2025/01/01 00:00:00"}
+            self.assertEqual(m.now_t(),"20241231235959")
+            now.return_value+=5
+            self.assertEqual(m.now_t(),"20250101000004")
+            self.assertEqual(get.call_count,2)
+            now.return_value+=11
+            get.side_effect=ValueError()
+            self.assertEqual(m.now_t(),"20250101000015")
+            self.assertTrue(m.CLOCK["error"])
+            self.assertEqual(m.CLOCK["at"],106)
