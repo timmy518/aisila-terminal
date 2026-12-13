@@ -60,6 +60,11 @@ module.exports = async function chartSession(parts) {
     await settle();
     assert.equal(x.node('.rt-chg').textContent, '+1.00%');
     assert.equal(x.calls.find(r => r[0] === 'createIndicator')[1].name, 'MA');
+    const candles = [{raw: 20}];
+    const updated = [];
+    x.events.updateRecentBars(candles, [[21], [5], [20], [17], [21], [22]], b => updated.push(b.raw));
+    assert.deepEqual(updated, [20, 21, 22]);
+    assert.equal(candles.length, 3);
     const [entry] = x.events.liveCharts;
     entry.setInds(['VOL']);
     assert.equal(x.calls.filter(r => r[0] === 'removeIndicator').length, 1);

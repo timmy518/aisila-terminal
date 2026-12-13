@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.811 — 2026-12-13
+
+### Changed
+
+- Extract recent candle reconciliation. Checked the five-bar limit, replacement and appending.
+
 ## 0.1.810 — 2026-12-13
 
 ### Changed

@@ -124,7 +124,7 @@
                             try {
                                 const fresh = await getJSON(`/api/mkt/candles?sym=${encodeURIComponent(sym)}&tf=${tf}`);
                                 if (dead) return;
-                                fresh.rows.slice(-5).forEach(([t, o, h, l, c, v]) => { const end = bars[bars.length - 1]; if (!end || t < end.raw) return; const bar = { raw: t, open: o, high: h, low: l, close: c, vol: v }; if (t === end.raw) bars[bars.length - 1] = bar; else bars.push(bar); chart.updateData(shape(bar)); });
+                                updateRecentBars(bars, fresh.rows, bar => chart.updateData(shape(bar)));
                                 paintHead();
                                 if (fresh.delay != null && fresh.delay !== late) { late = fresh.delay; showName(); }
                                 if (Date.now() - lastAt > 90000) idle();
