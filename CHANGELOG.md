@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.759 — 2026-12-13
+
+### Changed
+
+- Moved location-based news rows to `monitoring.topics.map`. Verified news row fields, source and language against a synthetic location.
+
 ## 0.1.758 — 2026-12-13
 
 ### Changed

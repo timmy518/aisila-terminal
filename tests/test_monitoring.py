@@ -880,3 +880,13 @@ class MonitoringTopicsLocalTests(unittest.TestCase):
         from unittest.mock import patch
         with patch.object(NEWS, "get", side_effect=[[1], None, RuntimeError()]):
             self.assertEqual([news_items(), news_items(), news_items()], [[1], [], []])
+
+
+class MonitoringTopicsMapTests(unittest.TestCase):
+    def test_map(self):
+        from monitoring.topics import map as m
+        from unittest.mock import patch
+        stories = [{"title": "Test", "src": "Source", "lang": "en", "ts": 7.8}]
+        with patch.object(m, "gazetteer", return_value={}), patch.object(m, "news_items", return_value=stories), \
+             patch.object(m, "locate", return_value=[(1, 2, "City")]), patch.object(m, "cached", side_effect=lambda k, t, fn: fn()):
+            self.assertEqual(m.live_news({})["rows"], [[1, 2, "Test", "", 7, "", "City", "Source", "en"]])
