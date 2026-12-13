@@ -29,5 +29,7 @@ def _emit(rows):
 
 def _watched():  # 화면이 보는 종목: 체결 테이프, 주요 시장 목록, 떠 있는 차트
     now = time.time()
-    kr = list(TAPE_STOCKS_KR) if now - FH.get("kr_tape", 0.0) < 60 else []  # 국내 테이프는 화면이 볼 때만 (10-28 — 토스 국내 웹소켓 구독·네이버 조회가 그때만 는다)
-    return list(dict.fromkeys(list(TAPE_STOCKS) + ALL_SYMBOLS + kr + [sym for sym, at in FH["want"].items() if now - at < 300]))
+    with FH_COND:
+        wanted = FH["want"].copy()
+        kr = list(TAPE_STOCKS_KR) if now - FH.get("kr_tape", 0.0) < 60 else []  # 국내 테이프는 화면이 볼 때만 (10-28 — 토스 국내 웹소켓 구독·네이버 조회가 그때만 는다)
+    return list(dict.fromkeys(list(TAPE_STOCKS) + ALL_SYMBOLS + kr + [sym for sym, at in wanted.items() if now - at < 300]))

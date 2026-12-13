@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.463 — 2026-12-13
+
+### Fixed
+
+- Snapshot watched symbols under the trade lock before filtering. Verified a concurrent chart addition leaves the current result intact and appears in the next one.
+
 ## 0.1.462 — 2026-12-13
 
 ### Changed

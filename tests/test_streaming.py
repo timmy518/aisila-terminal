@@ -305,3 +305,32 @@ class StreamingTradePageTests(unittest.TestCase):
             self.assertEqual(m.get_rows(1899),[])
             m.FH["trades"]=[]
             self.assertFalse(m.get_rows(0))
+
+
+class StreamingWatchSnapshotTests(unittest.TestCase):
+    def test_watch_snapshot(self):
+        from streaming import finnhub_symbols as f, interest, trades
+        from unittest.mock import patch
+        from threading import Event, Thread
+        with patch.dict(f.FH,want={"ZZA":99}), patch.object(f,'TAPE_STOCKS',[]), \
+             patch.object(f.time,"time",return_value=100),patch.object(f,"RE_US_TICKER") as matcher:
+            reading,added=Event(),Event()
+            def watch():
+                if reading.wait(5):
+                    interest.watch_symbols("ZZB","",100)
+                    added.set()
+            def match(symbol):
+                reading.set()
+                self.assertTrue(added.wait(5))
+                return True
+            matcher.match.side_effect=match
+            writer=Thread(target=watch)
+            writer.start()
+            try:
+                self.assertEqual(f._fh_wanted(),{"ZZA"})
+            finally:
+                reading.set()
+                writer.join(5)
+            self.assertFalse(writer.is_alive())
+            self.assertEqual(f._fh_wanted(),{"ZZA","ZZB"})
+            self.assertIn("ZZB",trades._watched())
