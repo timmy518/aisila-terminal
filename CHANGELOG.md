@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.423 — 2026-12-13
+
+### Changed
+
+- Moved vault secret reads to `vault_store.read`. Checked empty fields and the strict and optional read modes using a disposable store.
+
 ## 0.1.422 — 2026-12-13
 
 ### Changed

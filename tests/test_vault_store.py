@@ -194,3 +194,30 @@ class VaultStoreInitializeTests(unittest.TestCase):
                 self.assertTrue(master.read_bytes()==before)
                 self.assertEqual(v.status()["key_id"],kid)
                 self.assertFalse(store.exists())
+
+
+class VaultStoreReadTests(unittest.TestCase):
+    def test_read(self):
+        import secret_vault as v
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import os
+        with TemporaryDirectory() as tmp:
+            master = Path(tmp)/"scratch.key"
+            store = Path(tmp)/"scratch.json"
+            with patch.dict(os.environ,AISILA_MASTER_KEY_FILE=str(master),AISILA_VAULT_FILE=str(store)):
+                self.assertEqual(Path(v.master_key_path()),master)
+                self.assertEqual(Path(v.vault_path()),store)
+                v.clear_cache()
+                self.addCleanup(v.clear_cache)
+                from vault_store.read import get_secret,has_secret
+                self.assertEqual(get_secret("",strict=True),"")
+                with patch("builtins.print"):
+                    self.assertFalse(has_secret("sample"))
+                    with self.assertRaises(v.VaultError):
+                        get_secret("sample",strict=True)
+                v.init_master_key()
+                self.assertFalse(has_secret("sample",strict=True))
+                v.set_secret("sample"," demo ")
+                self.assertEqual(get_secret("sample",strict=True),"demo")
