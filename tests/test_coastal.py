@@ -977,3 +977,20 @@ class CoastalBuoysStationTests(unittest.TestCase):
             self.assertEqual([r["mode"] for r in (a,b,c)],["normal","stale","stale"])
             self.assertIsNone(b["dev"])
             self.assertEqual(c["error"],"HTTP 404")
+
+
+class CoastalBuoysSnapshotTests(unittest.TestCase):
+    def test_snapshot(self):
+        from coastal.buoys import snapshot as m
+        from unittest.mock import patch
+        with patch.object(m,"DART_CACHE",{"at":0,"rows":None}),patch.object(m,"DART",{"1":(32,140,"sample")}), \
+             patch.object(m.time,"time",return_value=1000) as clock,patch.object(m.time,"sleep"), \
+             patch.object(m,"station",side_effect=[{"mode":"event"},{"mode":"normal"}]) as station:
+            first=m.dart_state()
+            clock.return_value=1059
+            self.assertIs(m.dart_state(),first)
+            clock.return_value=1060
+            second=m.dart_state()
+            clock.return_value=1359
+            self.assertIs(m.dart_state(),second)
+            self.assertEqual(station.call_count,2)

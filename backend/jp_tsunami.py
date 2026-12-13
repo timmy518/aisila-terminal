@@ -13,35 +13,17 @@
 
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
-from coastal.buoys.station import station
 import math
-import time
 
 from fastapi import APIRouter
 from coastal.japan.areas import areas
-from coastal.japan.state import LOCK
 from coastal.japan.codes import EAST_SEA
 from coastal.japan.bulletins import tsunami_state
 from coastal.japan.layer import layer_tsunami
-from coastal.buoys.stations import DART
+from coastal.buoys.snapshot import dart_state
 
 router = APIRouter(prefix="/jp/quake")
 # ---------------------------------------------------------------- NOAA DART 부표
-DART_CACHE = {"at": 0.0, "rows": None}
-def dart_state():
-    with LOCK:
-        rows = DART_CACHE["rows"]
-        fresh = 60 if rows and any(r["mode"] == "event" for r in rows) else 300
-        if rows is not None and time.time() - DART_CACHE["at"] < fresh: return rows
-    out = []
-    for sid, (lat, lon, name) in DART.items():
-        r = station(sid, lat, lon, name)
-        out.append(r)
-        time.sleep(0.3)  # 한 줄로 천천히
-    with LOCK: DART_CACHE.update(at=time.time(), rows=out)
-    return out
-
-
 MODE_KO = {"event": "이벤트 모드 (부표가 해수면 이상 감지)", "normal": "평소 (15분 값, 1시간마다)", "stale": "자료 끊김"}
 BADGE = {"event": "감지", "normal": "DART", "stale": "끊김"}
 

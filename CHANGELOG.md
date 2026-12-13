@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1395 — 2026-12-14
+
+### Changed
+
+- Moved DART refresh timing to `coastal.buoys.snapshot`. Verified mode-dependent refresh times with a controlled clock.
+
 ## 0.1.1394 — 2026-12-14
 
 ### Changed
