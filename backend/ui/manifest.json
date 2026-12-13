@@ -149,6 +149,7 @@
     "terminal/research/values.js",
     "terminal/research/state.js",
     "terminal/research/request.js",
-    "terminal/research/header.js"
+    "terminal/research/header.js",
+    "terminal/research/chart.js"
   ]
 }
