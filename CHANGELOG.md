@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.99 — 2026-12-13
+
+### Changed
+
+- Moved Korean section classification to `news.korean`. Checked section defaults and cryptocurrency precedence.
+
 ## 0.1.98 — 2026-12-13
 
 ### Changed

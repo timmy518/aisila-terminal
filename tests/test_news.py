@@ -46,3 +46,11 @@ class NewsSectionsTests(unittest.TestCase):
         self.assertTrue(_soft_section("News/Entertainment"))
         self.assertTrue(_is_soft("결과", "", ["스포츠|일반"]))
         self.assertFalse(_is_soft("기업 매출 발표", "", ["스포츠"]))
+
+
+class NewsKoreanTests(unittest.TestCase):
+    def test_korean(self):
+        from news.korean import _ko_default
+        self.assertEqual(_ko_default("", ["경제/기업"], "general"), "market")
+        self.assertEqual(_ko_default("", ["정치"], "general"), "politics")
+        self.assertEqual(_ko_default("", ["정치"], "crypto"), "crypto")
