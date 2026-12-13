@@ -24,6 +24,7 @@ def start(get_items, settings):
 # 안전 장치: 백업 폴더에 '_백업 안내.txt'가 있어야만 쓴다 (엉뚱한 폴더가 이어졌을 때 거기에 쌓지 않으려고).
 # 받는 속도: 기사마다 한 번, 같은 서버는 3초에 한 번 이하 (한 서버를 같이 쓰는 사이트들은 한데 묶어 센다). 막는 사이트는 30분 쉬고(계속 막으면 두 배씩, 길어도 12시간) 그 기사는 목록에만 남긴다 (우회하지 않는다).
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
+# from news_archive.recovery import failed_item
 # from news_archive.raw import stage_raw
 # from news_archive import pictures
 # import os
@@ -31,7 +32,6 @@ def start(get_items, settings):
 # import time
 # from urllib.parse import urlparse
 
-# import requests
 # from news_archive.clock import KST, clock_of, day_of, folder_of
 # from news_archive.filenames import file_name
 # from news_archive.state import HOST_BLOCKS, HOST_FAILS, HOST_NEXT, HOST_REST, STATE
@@ -72,16 +72,9 @@ def start(get_items, settings):
 #             STATE["saved"] += 1; STATE["total_saved"] += 1
 #             STATE["last"], STATE["last_at"] = name[:80], time.time()
 #     except Exception as e:
-#         refused = isinstance(e, (requests.ConnectionError, requests.Timeout)) or str(e)[:1] == "5"
-#         if refused: HOST_FAILS[host] = HOST_FAILS.get(host, 0) + 1
-#         if str(e) in ("403", "429", "401") or (refused and HOST_FAILS[host] >= 4):  # 막거나 연결을 계속 받아 주지 않는 사이트는 30분 쉰다. 쉬고 나서도 또 막히면 두 배씩 더 쉰다
-#             HOST_BLOCKS[host] = HOST_BLOCKS.get(host, 0) + 1
-#             HOST_REST[host] = time.time() + min(1800 * 2 ** (HOST_BLOCKS[host] - 1), 12 * 3600)
-#         if refused and item.get("_tries", 0) < 2:  # 잠깐의 연결 문제일 수 있다: 목록에 적지 않고 10분 뒤에 다시
-#             item["_tries"], item["_after"] = item.get("_tries", 0) + 1, time.time() + 600
+#         result = failed_item(item, host, e)
+#         if result is None:
 #             return None
-#         result = "받지 못함: " + (type(e).__name__ if not isinstance(e, IOError) or not str(e) else str(e))[:60]
-#         STATE["failed"] += 1
 #     if not name and not result.startswith("받지"): STATE["skipped"] += 1
 #     index_add(folder, [clock_of(item["ts"]), item["src"], item["title"], link or item["link"], name + ".html" if name else "", result, size // 1024, item["id"]])
 #     return result

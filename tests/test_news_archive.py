@@ -516,3 +516,30 @@ class NewsArchiveRawTests(unittest.TestCase):
             stage_raw(root,dict(src="A/B",ts=0,id="test"),b"sample")
             path=Path(root)/RAW_DIR/"임시"/"1970-01-01"/"A_B__test.html.gz"
             self.assertEqual(gzip.decompress(path.read_bytes()),b"sample")
+
+
+class NewsArchiveRecoveryTests(unittest.TestCase):
+    def test_recovery(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "recovery.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import recovery as r
+        from unittest.mock import patch
+        with patch.dict(r.HOST_FAILS,clear=True),patch.dict(r.HOST_REST,clear=True),patch.dict(r.HOST_BLOCKS,clear=True),patch.dict(r.STATE,failed=0),patch.object(r.time,"time",return_value=100):
+            it={}
+            for i in [1,2]:
+                self.assertIsNone(r.failed_item(it,"test",r.requests.Timeout()))
+                self.assertEqual(it,{"_tries":i,"_after":700})
+            self.assertTrue(r.failed_item(it,"test",r.requests.Timeout()).startswith("받지 못함"))
+            for delay in [1800,3600]:
+                r.failed_item(it,"other",IOError("429"))
+                self.assertEqual(r.HOST_REST["other"],100+delay)
+            self.assertEqual(r.STATE["failed"],3)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1146 — 2026-12-14
+
+### Changed
+
+- Moved archive retry handling to news_archive.recovery. Checked transient retry limits and cooldown on refusal. Checked that the published implementation stays disabled.
+
 ## 0.1.1145 — 2026-12-14
 
 ### Changed
