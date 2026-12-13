@@ -282,6 +282,7 @@
     "atlas/map.css",
     "atlas/catalog.css",
     "atlas/details.css",
-    "atlas/mobile.css"
+    "atlas/mobile.css",
+    "atlas/credentials.css"
   ]
 }
