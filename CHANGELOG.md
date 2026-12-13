@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1284 — 2026-12-14
+
+### Changed
+
+- Moved KMA layer registration to `weather_kr.registry`. Verified all 21 KMA layer identifiers and the tsunami handler binding.
+
 ## 0.1.1283 — 2026-12-14
 
 ### Changed

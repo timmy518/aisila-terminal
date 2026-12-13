@@ -1014,3 +1014,14 @@ class WeatherKrTsunamiRoutesTests(unittest.TestCase):
         sample={"current":False,"areas":[]}
         with patch.object(m,"tsunami_state",return_value=sample):
             self.assertIs(m.get_tsunami(),sample)
+
+
+class WeatherKrRegistryTests(unittest.TestCase):
+    def test_registry(self):
+        from weather_kr.registry import LIVE
+        from weather_kr.tsunami.layer import live_tsunami
+        import kma
+        self.assertIs(kma.LIVE,LIVE)
+        self.assertEqual(len(LIVE),21)
+        self.assertTrue(all(name.startswith("kma_") and callable(handler) for name,handler in LIVE.items()))
+        self.assertIs(LIVE["kma_tsunami"],live_tsunami)
