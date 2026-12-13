@@ -344,5 +344,9 @@
     "atlas_alert/display.js",
     "atlas_alert/poll.js",
     "atlas_alert/timer.js"
+  ],
+  "atlas_assets/atlas_quake.js": [
+    "atlas_quake/entry.js",
+    "atlas_quake/config.js"
   ]
 }
