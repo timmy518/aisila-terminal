@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.676 — 2026-12-13
+
+### Changed
+
+- Moved sentiment percentile scoring to `regional.crypto.percentile`. Verified minimum history and inverse ranking.
+
 ## 0.1.675 — 2026-12-13
 
 ### Changed

@@ -618,3 +618,11 @@ class RegionalCryptoSectorsTests(unittest.TestCase):
             query.return_value.json.return_value = [{"id": name, "market_cap_change_24h": v}
                 for (name, _), v in zip(s.SECTORS, (-2, 1, None))]
             self.assertEqual([r["vals"] for r in s.crypto_sectors({})["rows"]], [[1], [-2]])
+
+
+class RegionalCryptoPercentileTests(unittest.TestCase):
+    def test_percentile(self):
+        from regional.crypto.percentile import rank
+        self.assertIsNone(rank(4, [None] + list(range(29))))
+        self.assertEqual(rank(5, range(30)), 20)
+        self.assertEqual(rank(5, range(30), invert=True), 80)
