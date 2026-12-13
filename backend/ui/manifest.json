@@ -219,6 +219,7 @@
     "lab/candles.js",
     "lab/chart.js",
     "lab/results.js",
-    "lab/sidebar.js"
+    "lab/sidebar.js",
+    "lab/selections.js"
   ]
 }
