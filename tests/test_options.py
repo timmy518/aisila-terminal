@@ -334,3 +334,11 @@ class OptionsInterestOnlyTests(unittest.TestCase):
             self.assertEqual(m.with_interest_fallback(base,"a",{},[]),(base,"a",[]))
             with self.assertRaisesRegex(RuntimeError,"OCC"):
                 m.with_interest_fallback(None,"",{},[dict(src="OCC",why="skip")])
+
+
+class OptionsExpirationRowsTests(unittest.TestCase):
+    def test_expiration_rows(self):
+        from options.expiration_rows import option_row
+        row=[95,1.23456,2,0,None,4,0.123456,None,0.123456,None,1]
+        self.assertEqual(option_row(row),[95,1.2346,2,0,0,4,0.1235,0,0.12346,0,1])
+        self.assertIsNone(row[4])

@@ -1,4 +1,5 @@
 """옵션 체인 조합."""
+from options.expiration_rows import option_row
 from options.interest_only import with_interest_fallback
 from options.interest import fetch_interest
 from options.selection import choose_chain
@@ -27,7 +28,7 @@ def load_stock_options(sym):
     for key, r in base["chain"].items():
         if key[1] not in gone: gone[key[1]] = _ny_ts(datetime.strptime(key[1], "%Y-%m-%d").date(), NY_CLOSE) <= now
         if gone[key[1]]: continue  # 끝난 만기(그날 16:00 ET 지남) — 직전 장 자료에는 그날·그 뒤 끝난 만기가 들어 있다 (예전 CBOE 체인도 장이 끝나면 그날 만기를 뺐다)
-        row = [r[0], round(r[1], 4), round(r[2], 4), round(r[3], 4), int(r[4] or 0), int(r[5] or 0)] + [round(v or 0, d) for v, d in zip(r[6:], (4, 4, 5, 4, 4))]
+        row = option_row(r)
         expiries.setdefault(key[1], {"C": [], "P": []})[key[2]].append(row)
     if not expiries: raise RuntimeError("남은 만기가 없음 (" + OPT_NAMES[used] + ")")
     exps = [{"date": day, "calls": sorted(v["C"]), "puts": sorted(v["P"])} for day, v in sorted(expiries.items())]

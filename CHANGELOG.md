@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1498 — 2026-12-14
+
+### Changed
+
+- Moved option row precision to options.expiration_rows. Checked integer counts, missing values and precision for each displayed field.
+
 ## 0.1.1497 — 2026-12-14
 
 ### Changed
