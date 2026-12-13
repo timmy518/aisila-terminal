@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1329 — 2026-12-14
+
+### Changed
+
+- Moved shared tide thresholds to `coastal.policy`. Checked the existing shared values and domestic refresh interval.
+
 ## 0.1.1328 — 2026-12-14
 
 ### Changed

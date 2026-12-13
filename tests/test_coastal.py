@@ -154,3 +154,12 @@ class CoastalPathsTests(unittest.TestCase):
         from app_paths import BASE
         self.assertEqual(Path(m.SETTINGS_FILE),Path(data_dir())/"settings.json")
         self.assertEqual(Path(m.BASE_FILE),Path(BASE)/"atlas_data"/"kr_tide"/"baseline.json")
+
+
+class CoastalPolicyTests(unittest.TestCase):
+    def test_policy(self):
+        from coastal import policy as m
+        import ioc_tide,kr_tide
+        self.assertEqual((m.FACTOR,m.RUN_MIN,m.EVERY_S),(1.5,3,300))
+        self.assertEqual(ioc_tide.FACTOR,kr_tide.FACTOR)
+        self.assertEqual(ioc_tide.RUN_MIN,kr_tide.RUN_MIN)

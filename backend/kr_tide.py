@@ -28,6 +28,7 @@ import requests
 import secret_vault
 import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
 from coastal.paths import BASE_FILE, SETTINGS_FILE
+from coastal.policy import EVERY_S, FACTOR, RUN_MIN
 
 KST = timezone(timedelta(hours=9))  # 관측 시각·날짜는 한국 시각 (컨테이너 시계가 UTC여도)
 kday = lambda back=0: (datetime.now(KST) - timedelta(days=back)).strftime("%Y%m%d")
@@ -41,7 +42,6 @@ STATIONS = {  # 코드: (이름, 경도, 위도) — 2026-10-27 DT_0001~0110 을
     "DT_0062": ("마산", 128.576, 35.197), "DT_0016": ("여수", 127.766, 34.747), "DT_0031": ("거문도", 127.309, 34.028), "DT_0004": ("제주", 126.543, 33.528),
     "DT_0010": ("서귀포", 126.562, 33.240), "DT_0022": ("성산포", 126.928, 33.475)}
 SHOW_ONLY = {"DT_0063", "DT_0031"}  # 가덕도·거문도: 평소에도 2m 가까운 튐 — 지도에만
-FACTOR, RUN_MIN, EVERY_S = 1.5, 3, 300  # 기준 = p999 × FACTOR · 이만큼(분) 넘게 이어져야 · 받는 간격(초)
 LOCK = threading.Lock()
 STATE = {"at": 0.0, "busy": False, "rows": {}, "error": "", "base_at": 0.0, "base": None}
 
