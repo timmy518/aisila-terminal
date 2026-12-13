@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.234 — 2026-12-13
+
+### Changed
+
+- Moved exchange rate fallback to `cashflow.exchange`. Checked quote priority, short-circuiting and disabled web access in the public build.
+
 ## 0.1.233 — 2026-12-13
 
 ### Changed
