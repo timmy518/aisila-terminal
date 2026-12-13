@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.595 — 2026-12-13
+
+### Changed
+
+- Moved Korean tsunami updates to ui/atlas_quake/korea.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.594 — 2026-12-13
 
 ### Changed
