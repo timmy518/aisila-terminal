@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1518 — 2026-12-14
+
+### Fixed
+
+- Reject invalid calendar dates when constructing option keys so one malformed contract cannot hide valid expirations. Tested leap days and mixed responses.
+
 ## 0.1.1517 — 2026-12-14
 
 ### Changed

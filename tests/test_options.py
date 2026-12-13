@@ -591,3 +591,25 @@ class OptionsProvidersOccRowsTests(unittest.TestCase):
         data=b"wrong\nX\t\t2027\t1\t5\t101\t25\tCP\t1,200\t0\n"
         self.assertEqual(open_interest(data,("X",)),{("X","2027-01-05","C",101.25):1200,("X","2027-01-05","P",101.25):0})
         self.assertEqual(open_interest(data,("Y",)),{})
+
+
+class OptionsInvalidExpiryTests(unittest.TestCase):
+    def test_invalid_expiry(self):
+        from options.contracts import _opt_parse_occ_symbol
+        from options.expirations import active_expirations
+        from options.providers.occ_rows import open_interest
+        from options.providers.marketdata_rows import _md_parse
+        from options.providers.tradytics_contracts import contract_key
+        from unittest.mock import patch
+        self.assertIsNone(_opt_parse_occ_symbol("X990230P00100000"))
+        self.assertIsNone(_opt_parse_occ_symbol("X270229P00100000"))
+        self.assertEqual(_opt_parse_occ_symbol("X280229P00100000")[1],"2028-02-29")
+        self.assertIsNone(contract_key("X",{"expiry":"2099-13-01","type":"put","strike":100}))
+        data=b"X\t\t2099\t2\t30\t100\t00\tCP\t2\t1\nX\t\t2099\t12\t18\t100\t00\tC\t3\t1\n"
+        self.assertEqual(open_interest(data,("X",)),{("X","2099-12-18","C",100):3})
+        body={"optionSymbol":["X990230P00100000","X991218C00100000"]}
+        rows=_md_parse(body,("X",))["chain"]
+        with patch("options.expirations.time.time",return_value=1700000000):
+            item,=active_expirations(rows,"marketdata")
+        self.assertEqual(item["date"],"2099-12-18")
+        self.assertEqual(len(item["calls"]),1)
