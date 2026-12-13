@@ -67,6 +67,13 @@ module.exports = async function chartSession(parts) {
     assert.equal(delta({vol: 19}), 3);
     assert.equal(delta({vol: 3}), 0);
     assert.equal(delta({vol: 7}), 4);
+    const header = {};
+    const latency = x.events.yahooLatency('TEST=F', {}, header, () => {});
+    assert.match(header.innerHTML, /rt-late/);
+    latency.tickStatus({time: Date.now()}, {});
+    assert.match(header.innerHTML, /rt-late/);
+    latency.tickStatus({src: 'direct'}, {});
+    assert.doesNotMatch(header.innerHTML, /rt-late/);
     const candles = [{raw: 20}];
     const updated = [];
     x.events.updateRecentBars(candles, [[21], [5], [20], [17], [21], [22]], b => updated.push(b.raw));

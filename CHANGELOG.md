@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.819 — 2026-12-13
+
+### Changed
+
+- Extract feed delay measurement and labels. Checked delayed contracts, the first tick and transitions to a live source.
+
 ## 0.1.818 — 2026-12-13
 
 ### Changed
