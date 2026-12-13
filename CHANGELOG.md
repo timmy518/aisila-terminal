@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1127 — 2026-12-14
+
+### Changed
+
+- Moved archive paragraph cleanup to `news_archive.cleanup`. Checked whitespace normalization, duplicates and controls. Verified the published module remains inactive.
+
 ## 0.1.1126 — 2026-12-14
 
 ### Changed

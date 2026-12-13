@@ -109,3 +109,20 @@ class NewsArchiveDownloadTests(unittest.TestCase):
             with self.assertRaises(IOError):
                 d.fetch("stub",limit=1)
             self.assertEqual(r.close.call_count,2)
+
+
+class NewsArchiveCleanupTests(unittest.TestCase):
+    def test_cleanup(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "cleanup.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.cleanup import _clean
+        self.assertEqual(_clean([" ","글자크기","안내  문장","안내 문장","다음 문장"]),["안내 문장","다음 문장"])

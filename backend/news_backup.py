@@ -47,6 +47,7 @@ def start(get_items, settings):
 # from news_archive.state import HOST_BLOCKS, HOST_FAILS, HOST_NEXT, HOST_REST, STATE
 # from news_archive.hosts import server_of
 # from news_archive.download import fetch
+# from news_archive.cleanup import _clean
 
 # # 사진을 줄여 담는 데 Pillow를 쓴다. 컨테이너 이미지에 없으면 이 폴더의 vendor에 받아 둔 것을 쓰고, 그것도 없으면 서버가 한 번 받아 둔다
 # # (PyPI의 Pillow 10.4.0, 약 5MB. 이미지를 다시 빌드하지 않아도 재시작만으로 켜지게 하려는 것). 끝내 못 구하면 사진을 받은 그대로 담는다
@@ -92,23 +93,9 @@ def start(get_items, settings):
 #               "#cont_newstext", "#article-end-body", "#newsView", ".article_detail_area .news_content", ".body_wrap .content", ".art-main .body", "#article-content .wsw",
 #               ".articleBody",  # 서울신문 연예(en.seoul.co.kr)
 #               ".news-article"]  # 2026-10-11: TV리포트 (BBC 코리아는 틀 이름이 바뀌는 사이트라 '문장이 많은 덩어리'로 받는다)
-# JUNK_LINE = re.compile(r"^(기자|이미지 확대|글자크기|글자 크기|공유하기|공유|프린트|인쇄|스크랩|닫기|확대|축소|가|가\+|가-|URL 복사|URL복사|기사저장|댓글|구독|구독하기|제보하기|\[?사진\]?|관련기사|광고|AD|\|"
-#                        r"|기자명|작게|크게|트윗하기|Facebook|Kakao|link|top버튼|ADVERTISEMENT|기사의 본문 내용은 이 글자크기로 변경됩니다\.)$")
 # # 본문 틀이 기사 아래의 기자 소개·공유 단추·추천 기사·댓글 칸까지 감싸고 있는 사이트가 많다. 본문 문장이 세 줄 넘게 나온 뒤에 이런 줄을 만나면 거기서 끊는다
 # TAIL_CUT = re.compile(r"^(.{0,14}다른\s?기사(\s?더?\s?보기)?(\s?\+)?|기자의 전체기사|SNS 기사보내기|이 기사를 공유합니다|내 댓글 모음|오늘의 추천기사|현재 분류 최신 기사|댓글 운영규정|로그인 후 댓글작성이 가능합니다\."
 #                       r"|좋아요|추천해요|응원수|정기후원|후원하기|주요뉴스|함께 보면 좋은 기사|기사는 어떠셨나요\?|많이 본 기사|기사 추천|기사 관련 정보)$")
-# JUNK_PART = re.compile(r"무단\s*전재|재배포\s*금지|저작권자|Copyright|All rights reserved|ⓒ|©|카카오톡.*제보|제보는|네이버.*구독|기사제보", re.I)
-
-
-# def _clean(lines):
-#     out, seen = [], set()
-#     for line in lines:
-#         line = " ".join(str(line).split())
-#         if len(line) < 2 or line in seen or JUNK_LINE.match(line) or (len(line) < 90 and JUNK_PART.search(line)): continue
-#         seen.add(line); out.append(line)
-#     return out
-
-
 # def _trim_tail(lines):
 #     """기사 아래에 붙은 것(기자 소개, 공유 단추, 추천 기사, 댓글 칸)을 끊는다. 끊으면 본문 문장의 절반 넘게 사라지는 자리에서는 끊지 않는다 (기사 중간에 낀 상자일 수 있다)"""
 #     prose = [bool(RE_PROSE.search(line)) for line in lines]
