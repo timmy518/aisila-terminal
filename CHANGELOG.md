@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1031 — 2026-12-13
+
+### Changed
+
+- Moved broker connection diagnostics to `broker.diagnosis`. Checked resolver failure, IP hints and unrecognized codes.
+
 ## 0.1.1030 — 2026-12-13
 
 ### Changed

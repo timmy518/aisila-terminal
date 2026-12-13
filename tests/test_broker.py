@@ -84,3 +84,14 @@ class BrokerErrorsTests(unittest.TestCase):
         e = TossError("stage","code","x"*130,"tip")
         self.assertEqual((e.step,e.code,e.tip),("stage","code","tip"))
         self.assertTrue(stamp(e).endswith("TossError: "+"x"*120))
+
+
+class BrokerDiagnosisTests(unittest.TestCase):
+    def test_diagnosis(self):
+        from broker import diagnosis as d
+        from unittest.mock import patch
+        with patch.object(d,"conf",return_value="test.invalid"), patch.object(d.socket,"gethostbyname",side_effect=[OSError(),"192.0.2.1"]):
+            self.assertEqual(d.public_ip(),"")
+            self.assertIn("192.0.2.1", d.hint(403,"ip-not-allowed"))
+        self.assertIn("점검", d.hint(503,"maintenance"))
+        self.assertEqual(d.hint(500,"other"),"")
