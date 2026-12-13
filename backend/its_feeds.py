@@ -18,12 +18,9 @@ from traffic_kr.feed_state import ERRORS
 from traffic_kr.read import get
 from traffic_kr.coordinates import lonlat, where
 from traffic_kr.timestamps import stamp
+from traffic_kr.tables import INCIDENT_COLS, VMS_COLS
 
 # ---------------------------------------------------------------- 도로전광표지(VMS)
-VMS_COLS = ["lon", "lat", "name", "road", "dir", "msg", "lines", "id"]
-
-
-INCIDENT_COLS = ["lon", "lat", "name", "kind", "road", "dir", "lanes", "detail", "ts", "until"]  # atlas.py의 돌발 레이어와 같은 칸 ('사건' 목록이 같은 식으로 읽는다)
 DIS_KIND = {"D03": "침수", "D04": "하천범람", "D06": "땅꺼짐", "D07": "화재(산불)"}
 # 상태 값: 안내문의 차례대로 번호를 붙인 것으로 본다 (내 추정 — 2026-10-17에 받은 D03 침수 한 건이 '6'이었다). 끝난 상태는 지도에서 뺀다
 DIS_STATE = {"D03": {"1": "발표", "2": "대치", "3": "해제", "4": "대치해제", "5": "연장", "6": "변경", "7": "변경해제"},

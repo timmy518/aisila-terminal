@@ -278,3 +278,13 @@ class TrafficKrTimestampsTests(unittest.TestCase):
         self.assertEqual(stamp("1970-01-02 00:01"),15*3600+60)
         self.assertEqual(stamp("1970-01-02 00:01:05"),15*3600+65)
         self.assertEqual(stamp("missing"),0)
+
+
+class TrafficKrTablesTests(unittest.TestCase):
+    def test_tables(self):
+        from traffic_kr import tables as m
+        self.assertEqual(len(m.VMS_COLS),8)
+        self.assertEqual(len(m.INCIDENT_COLS),10)
+        for fields in (m.VMS_COLS,m.INCIDENT_COLS):
+            self.assertEqual(fields[:3],["lon","lat","name"])
+            self.assertEqual(len(fields),len(set(fields)))

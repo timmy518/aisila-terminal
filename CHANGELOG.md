@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1308 — 2026-12-14
+
+### Changed
+
+- Moved traffic table columns to `traffic_kr.tables`. Verified sign and incident column counts and coordinate order.
+
 ## 0.1.1307 — 2026-12-14
 
 ### Changed
