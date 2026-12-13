@@ -172,3 +172,13 @@ class TranslationNumbersExtraTests(unittest.TestCase):
         self.assertFalse(extra_number("test","en",[],[(100,False)])[0])
         self.assertTrue(extra_number("test","en",[],[(99,False)])[0])
         self.assertTrue(extra_number("۱۴۰۵","fa",[],[(2026,False)])[0])
+
+
+class TranslationNumbersContractTests(unittest.TestCase):
+    def test_contract(self):
+        from numcheck import check, intl_units
+        for s,k,l in [("4 mil millones","40억","es"),("15億3000万","15억 3천만","ja"),("FY26","2026년","en"),("2 billion 300 million","23억","en"),("2,5 Mio.","250만","de")]:
+            self.assertEqual(check(s,k,l),(True,""))
+        self.assertFalse(check("2 million","2000만","en")[0])
+        self.assertEqual(check("€2 million","200만 원","en"),(False,"통화가 원으로 바뀜"))
+        self.assertEqual(intl_units("1 crore"),"10 million")

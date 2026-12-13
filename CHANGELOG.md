@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1100 — 2026-12-14
+
+### Changed
+
+- Preserved number-checking entry points and validation order. Tested five languages, scale discrepancies and currency changes.
+
 ## 0.1.1099 — 2026-12-14
 
 ### Changed
