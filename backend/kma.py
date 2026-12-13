@@ -12,6 +12,7 @@
                  · 한국 탭 쓰나미 알림 띠(/kma/tsunami) · 지진 알림(quake_alerts) · 조위계 쓰나미 근거(tsunami_gate — 공식 발표가 먼저). 자료·주기의 까닭은 그 칸 머리말.
 
 atlas.py가 끝에서 attach()로 설정 읽기·붙잡기 함수를 넘겨주고 LIVE와 router를 가져간다. 응답 꼴은 2026-10-12에 실제 응답을 받아 확인했다."""
+from weather_kr.query import query
 from weather_kr.item_route import router as weather_kr_item_route
 from weather_kr.catalog_route import router as weather_kr_catalog_route
 from weather_kr.usage_route import router as weather_kr_usage_route
@@ -65,7 +66,7 @@ from weather_kr.sources.events import make_eqk, make_lgt
 from weather_kr.sources.aviation import make_amdar, make_amos
 from weather_kr.sources.upper import make_upper, make_wpf
 from weather_kr.typhoon_layers import live_typ, live_typ_track
-from weather_kr.catalog_policy import CAPS, RE_VALUE, allowed_params
+from weather_kr.catalog_policy import CAPS
 from weather_kr.catalog import catalog
 from weather_kr.table_preview import guess_table
 
@@ -99,10 +100,7 @@ def get_call(item_id: str, request: Request):
     """목록의 API 하나를 부른다. 인자는 그 API의 안내에 있는 이름만, 값은 글자·숫자·몇 가지 기호만 받는다. _as=img|file 이면 받은 것을 그대로(그림·파일) 내준다"""
     item = catalog()["items"].get(item_id)
     if not item: raise HTTPException(status_code=404, detail="없는 API")
-    q, names = dict(request.query_params), allowed_params(item)
-    raw_as = q.get("_as", "")
-    params = {k: v for k, v in q.items() if k in names and RE_VALUE.match(v)}
-    skipped = sorted(k for k in q if k not in params and k != "_as")
+    raw_as, params, skipped = query(item, request)
     kind = item["kind"]
     if kind == "file" and raw_as != "file": return {"kind": "file", "note": "파일을 내려받는 API입니다. '파일 받기'를 누르면 40MB까지 받습니다 (받은 크기만큼 하루 용량에서 나갑니다)."}
     memo = item_id + "?" + "&".join(f"{k}={params[k]}" for k in sorted(params))

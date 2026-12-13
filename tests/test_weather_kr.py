@@ -702,3 +702,11 @@ class WeatherKrItemRouteTests(unittest.TestCase):
             result=m.get_item("1")
             self.assertEqual(result["params"],[["tm","20250101","date","format"]])
             self.assertEqual(set(result["now"]),{"kst","utc"})
+
+
+class WeatherKrQueryTests(unittest.TestCase):
+    def test_query(self):
+        from types import SimpleNamespace
+        from weather_kr.query import query
+        request=SimpleNamespace(query_params={"tm":"2025","long":"a"*81,"unknown":"x","_as":"img"})
+        self.assertEqual(query({"sample":{"tm":"","long":""}},request),("img",{"tm":"2025"},["long","unknown"]))

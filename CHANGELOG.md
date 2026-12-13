@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1259 — 2026-12-14
+
+### Changed
+
+- Moved KMA catalog query selection to weather_kr.query. Checked declared fields, value constraints, skipped names and output mode.
+
 ## 0.1.1258 — 2026-12-14
 
 ### Changed
