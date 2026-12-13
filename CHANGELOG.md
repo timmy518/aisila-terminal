@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.225 — 2026-12-13
+
+### Changed
+
+- Moved manual position reporting to cashflow.manual. Checked deposit principal and annual payment across the summary and detail row.
+
 ## 0.1.224 — 2026-12-13
 
 ### Changed

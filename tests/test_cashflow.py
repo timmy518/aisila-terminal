@@ -75,3 +75,17 @@ class CashflowScheduleTests(unittest.TestCase):
         self.assertEqual(allocate(totals, SCHEDULES[12], 12)[11], 1)
         self.assertEqual(allocate(totals, (), 20), [0] * 14)
         self.assertEqual((totals[12], totals[13], totals[14]), (11, 0, 60))
+
+
+class CashflowManualTests(unittest.TestCase):
+    def test_manual(self):
+        from cashflow.manual import add_manual
+        from cashflow.models import ManualAsset
+        asset = ManualAsset(asset_type="deposit", name="sample", principal=100, annual_rate=0.1, payment_frequency=12)
+        totals, details = dict.fromkeys(range(1, 15), 0), []
+        values = {"domestic_krw": 0, "total_krw": 0, "domestic_breakdown": []}
+        tracking = dict(financial_income_pre_tax=0, health_qual_income=0, health_prem_income=0)
+        add_manual([asset], totals, details, values, tracking)
+        self.assertEqual(values["total_krw"], 100)
+        self.assertEqual(details[0]["data"][-1], 10)
+        self.assertEqual(sum(totals.values()), 10)

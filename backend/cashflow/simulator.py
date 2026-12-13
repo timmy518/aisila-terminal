@@ -1,8 +1,7 @@
 """Build the 14-slot cashflow report with caller-supplied prices and exchange rate."""
+from cashflow.manual import add_manual
 from cashflow.schedule import SCHEDULES, allocate
 from cashflow.tracking import record_income
-from cashflow.categories import manual_tax
-from cashflow.income import annual_income
 from cashflow.models import PortfolioRequest
 
 
@@ -24,25 +23,7 @@ def simulate(portfolio: PortfolioRequest, usd_to_krw, get_stock_data_us, get_sto
         "health_prem_income": 0.0
     }
 
-    # 1. 고정/수동 자산 연산 (채권, 예금, 임대, 연금)
-    for asset in portfolio.manual_assets:
-        tax_rate, is_financial, is_pension, tax_str = manual_tax(asset)
-        if asset.asset_type in ['bond', 'deposit']:
-            asset_summary["domestic_krw"] += asset.principal
-            asset_summary["total_krw"] += asset.principal
-            asset_summary["domestic_breakdown"].append({"name": asset.name, "value_krw": asset.principal})
-
-        pre_tax_annual = annual_income(asset)
-        post_tax_annual = record_income(
-            tax_tracking, asset, pre_tax_annual, tax_rate, financial=is_financial, pension=is_pension
-        )
-
-        slots = (14,) if asset.asset_type == "deposit" else SCHEDULES.get(asset.payment_frequency, ())
-        amts = allocate(monthly_cashflow, slots, post_tax_annual)
-
-        display_name = f"{asset.name} (세후)" if asset.apply_tax else f"{asset.name} (세전)"
-        detailed_monthly.append({"name": display_name, "data": amts, "tax_info": tax_str})
-
+    add_manual(portfolio.manual_assets, monthly_cashflow, detailed_monthly, asset_summary, tax_tracking)
     # 2. 실시간 주식/ETF 자산 연산
     for stock in portfolio.stocks:
         pre_tax_annual = 0.0
