@@ -227,3 +227,13 @@ class RegionalKoreaMarketTests(unittest.TestCase):
             self.assertEqual([r["cls"] for r in result["rows"]], ["down", "up"])
             MEMO.clear()
             self.assertEqual(m.kr_market(ctx)["rows"][0]["value"], "2,900.00")
+
+
+class RegionalKoreaPerformanceTests(unittest.TestCase):
+    def test_performance(self):
+        from regional.korea import performance as p
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(p, "naver_rt", return_value={"KOSPI": {"fluctuationsRatioRaw": 1.235}}):
+            panel = p.kr_perf({"px": {"^KS11": [(n, 100) for n in range(25)]}})
+            self.assertEqual(panel["rows"][0]["vals"], [1.24, 0, 0, 0])

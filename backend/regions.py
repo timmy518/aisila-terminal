@@ -43,11 +43,11 @@ from regional.calendar_time import KST
 from regional.growth import yoy
 from regional.korea.rates import kr_curve, kr_rate_rows
 from regional.korea.indicators import kr_cards
-from regional.korea.naver import naver_fx, naver_rt
 from regional.korea.flows import kr_flow
 from regional.korea.sectors import kr_sectors
-from regional.korea.symbols import KR_IDX, KR_PERF, KR_RT_INDEX
+from regional.korea.symbols import KR_IDX, KR_PERF
 from regional.korea.market import kr_market
+from regional.korea.performance import kr_perf
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -55,22 +55,6 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 한국: 한국은행 ECOS(열쇠) + 네이버 + Yahoo
 
 # ---- 한국의 실시간 값 (네이버). 지수·환율·종목은 장중에 몇 초마다 바뀐다. 금리(ECOS)는 하루에 한 번, 경제지표는 달마다라 실시간이 없다
-
-def kr_perf(ctx):
-    """자산 성적의 1일 칸을 네이버 실시간 등락률로 바꾼다 (나머지 칸은 Yahoo 일별 종가)"""
-    panel = perf_panel(ctx["px"], KR_PERF)
-    try:
-        idx = memo("kr_rt_index", 2, lambda: naver_rt("index", [code for code, *_ in KR_RT_INDEX]))
-        stocks = memo("kr_rt_stock", 2, lambda: naver_rt("stock", [sym[:6] for sym, _ in KR_PERF if re.fullmatch(r"\d{6}\.K[SQ]", sym)]))
-        live = {"^KS11": idx.get("KOSPI"), "^KQ11": idx.get("KOSDAQ")}
-        for row in panel["rows"]:
-            r = live.get(row["sym"]) or stocks.get(row["sym"][:6])
-            if r: row["vals"][0] = round(float(r["fluctuationsRatioRaw"]), 2)
-            elif row["sym"] == "KRW=X": row["vals"][0] = round(memo("kr_fx", 15, naver_fx)["ratio"], 2)
-        panel["sub"] = "1일은 네이버 실시간 · 나머지는 Yahoo 일별 종가"
-    except Exception as e: print(f"[regions] 한국 실시간 종목 실패: {type(e).__name__}: {str(e)[:80]}")
-    return panel
-
 
 def kr_live(ctx):
     """한국 화면에서 실시간으로 바뀌는 칸만 다시 만든다: 시장·자산 성적(네이버 실시간, 2초 붙잡음), 수급·시장 폭과 업종 등락(15초 붙잡음)"""

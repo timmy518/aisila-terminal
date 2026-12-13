@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.645 — 2026-12-13
+
+### Changed
+
+- Moved Korean intraday performance to `regional.korea.performance`. Checked intraday updates affect only the first period.
+
 ## 0.1.644 — 2026-12-13
 
 ### Changed
