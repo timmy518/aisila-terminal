@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.327 — 2026-12-13
+
+### Changed
+
+- Moved chart symbol aliases to ui/terminal/charts/aliases.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.326 — 2026-12-13
 
 ### Changed
