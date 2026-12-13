@@ -248,6 +248,7 @@
     "lab_formula/parser.js",
     "lab_formula/series.js",
     "lab_formula/alignment.js",
-    "lab_formula/statistics.js"
+    "lab_formula/statistics.js",
+    "lab_formula/ranks.js"
   ]
 }
