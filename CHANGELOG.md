@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1184 — 2026-12-14
+
+### Changed
+
+- Moved account navigation and startup to access_control/forms/navigation.js. Checked the rendered login and account page against its original bytes.
+
 ## 0.1.1183 — 2026-12-14
 
 ### Changed
