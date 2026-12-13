@@ -1,6 +1,6 @@
 """MarketData.app 옵션 조회."""
+from options.providers.marketdata_dates import retry_day
 from options.providers.marketdata_cost import check_cost
-import re
 import time
 from datetime import datetime
 from urllib.parse import quote
@@ -10,7 +10,6 @@ from markets.hours import KST
 from markets.http import SESSION
 from options.quota import OPT_SRC, _md_budget
 from options.sessions import _md_session
-from options.trading_days import _us_step
 from options.values import OptSkip
 from options.providers.marketdata_rows import _md_parse
 
@@ -37,12 +36,9 @@ def _opt_marketdata(code, roots):
             check_cost(body, used, st, nxt)
             got.update(session=session, live=False, next=nxt, note="직전 장 마감 · 미결제약정은 그 전 거래일 정산")
             return got
-        if res.status_code == 402 and "latest available is" in msg:  # 아직 안 열린 날 — 그쪽이 알려 준 가장 새 날로 (오류 응답은 크레딧을 안 쓴다)
-            m = re.search(r"latest available is (\d{4})-(\d{2})-(\d{2})", msg)
-            day = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3))).date() if m else None
-            if day and day not in asked: session = day; continue
-        if body.get("s") == "no_data" and "closed" in msg.lower():  # 미리 셀 수 없는 휴장일 — 하루 더 물러난다
-            session = _us_step(session, -1)
+        day = retry_day(res.status_code, body, msg, session, asked)
+        if day:
+            session = day
             continue
         if res.status_code == 429:
             st["pause"] = st["reset"] if (st.get("reset") or 0) > time.time() else nxt

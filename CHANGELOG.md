@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1508 — 2026-12-14
+
+### Changed
+
+- Moved MarketData session retries to options.providers.marketdata_dates. Checked the latest available date, repeated dates and the closed-market fallback.
+
 ## 0.1.1507 — 2026-12-14
 
 ### Changed

@@ -473,3 +473,16 @@ class OptionsProvidersMarketdataCostTests(unittest.TestCase):
             st["reset"]=75
             m.check_cost({},11,st,300)
             self.assertEqual(st["pause"],300)
+
+
+class OptionsProvidersMarketdataDatesTests(unittest.TestCase):
+    def test_marketdata_dates(self):
+        from options.providers.marketdata_dates import retry_day
+        from datetime import date
+        session=date(2025,1,13)
+        previous=date(2025,1,10)
+        msg="latest available is 2025-01-10"
+        self.assertEqual(retry_day(402,{},msg,session,set()),previous)
+        self.assertIsNone(retry_day(402,{},msg,session,{previous}))
+        self.assertEqual(retry_day(404,{"s":"no_data"},"Closed",session,set()),previous)
+        self.assertIsNone(retry_day(200,{},"ok",session,set()))
