@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1061 — 2026-12-14
+
+### Changed
+
+- Moved lab observation dates to `series_lab.period`. Checked annual, monthly, quarterly, half-yearly and weekly labels and invalid dates.
+
 ## 0.1.1060 — 2026-12-14
 
 ### Changed
