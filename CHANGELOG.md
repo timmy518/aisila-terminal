@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.628 — 2026-12-13
+
+### Changed
+
+- Moved regional daily closing series to `regional.closes`. Verified symbol deduplication and removal of missing closes.
+
 ## 0.1.627 — 2026-12-13
 
 ### Changed

@@ -48,3 +48,12 @@ class RegionalCardsTests(unittest.TestCase):
         self.assertEqual(card("A", [(1, 2)], str)["dir"], 0)
         row = card("A", list(enumerate(range(50))), str)
         self.assertEqual((row["dir"], row["value"], len(row["spark"])), (1, "49", 36))
+
+
+class RegionalClosesTests(unittest.TestCase):
+    def test_closes(self):
+        from regional.closes import closes
+        from unittest.mock import patch
+        with patch("markets.spark.yahoo_spark", return_value={"X": {"timestamp": [1, 2], "close": [None, 5]}}) as quote:
+            self.assertEqual(closes(["X", "X", "Y"]), {"X": [(2, 5)], "Y": []})
+            quote.assert_called_once_with(["X", "Y"], "1y", "1d")

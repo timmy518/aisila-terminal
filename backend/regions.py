@@ -36,6 +36,7 @@ from regional.http import HTTP, get
 from regional.memo import memo
 from regional.formats import cls, period, sign, usd
 from regional.cards import card, thin
+from regional.closes import closes
 
 router = APIRouter(prefix="/region")
 KST = timezone(timedelta(hours=9))
@@ -44,13 +45,6 @@ KST = timezone(timedelta(hours=9))
 
 
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
-
-def closes(symbols, rng="1y"):
-    """Yahoo 일별 종가: {종목: [(시각, 종가)…]}"""
-    from markets.spark import yahoo_spark
-    raw = yahoo_spark(list(dict.fromkeys(symbols)), rng, "1d")
-    return {s: [(t, c) for t, c in zip((raw.get(s) or {}).get("timestamp") or [], (raw.get(s) or {}).get("close") or []) if c is not None] for s in symbols}
-
 
 def realized_vol(series, days=20):
     """최근 days일 일간 수익률의 표준편차를 연율로 (%). 변동성 지수가 없는 시장에서 대신 쓴다"""
