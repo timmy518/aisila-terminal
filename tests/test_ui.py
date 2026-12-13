@@ -32,3 +32,15 @@ class UiAssetsTests(unittest.TestCase):
                 self.assertEqual(a.page("terminal.html"), "start\n22")
                 last.unlink()
                 self.assertIsNone(a.page("terminal.html"))
+
+
+class UiPagesTests(unittest.TestCase):
+    def test_pages(self):
+        import asyncio
+        from ui import pages as p
+        from ui.assets import page
+        from unittest.mock import patch
+        self.assertEqual(asyncio.run(p.get_terminal_page()), page("terminal.html"))
+        self.assertEqual(asyncio.run(p.get_index_page()), page("index.html"))
+        with patch.object(p, "page", side_effect=[None, "fallback"]):
+            self.assertEqual(asyncio.run(p.get_terminal_page()), "fallback")

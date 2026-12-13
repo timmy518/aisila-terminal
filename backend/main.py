@@ -1,3 +1,4 @@
+from ui.pages import router as page_routes
 from cashflow.routes import router as cashflow_routes
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -31,22 +32,7 @@ app_routes.install(app, workers)
 import auth
 auth.install(app)
 
-def read_page(filename: str) -> Optional[str]:
-    path = os.path.join(os.path.dirname(__file__), filename)
-    if not os.path.exists(path): return None
-    with open(path, "r", encoding="utf-8") as f: return f.read()
-
-# 메인은 터미널 셸(terminal.html). 파일이 없으면 기존 현금흐름 화면을 그대로 보여준다
-@app.get("/", response_class=HTMLResponse)
-async def get_terminal_page():
-    return read_page("terminal.html") or read_page("index.html") or "<h1>index.html Not Found</h1>"
-
-@app.get("/cashflow", response_class=HTMLResponse)
-async def get_index_page():
-    return read_page("index.html") or "<h1>index.html Not Found</h1>"
-
-# 네비 전용 화면 (2026-10-18, 사용자: "네비기능만 저사이트에서 별도 분리가 필요해"): 관제 지도의 길 찾기·안내만 띄운다. 앱(AISiLa 내비)의 '네비' 모드가 연다.
-
+app.include_router(page_routes)
 app.include_router(cashflow_routes)
 
 if __name__ == "__main__":

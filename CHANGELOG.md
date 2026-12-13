@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.239 — 2026-12-13
+
+### Changed
+
+- Moved the two page handlers into ui.pages. Verified the legacy fallback when the terminal shell is unavailable.
+
 ## 0.1.238 — 2026-12-13
 
 ### Added
