@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.301 — 2026-12-13
+
+### Changed
+
+- Moved treemap layout and colors to ui/terminal/heatmap/layout.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.300 — 2026-12-13
 
 ### Changed

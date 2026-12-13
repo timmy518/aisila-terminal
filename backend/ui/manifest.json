@@ -59,6 +59,7 @@
     "terminal/streams/trades.js",
     "terminal/streams/decode.js",
     "terminal/streams/stocks.js",
-    "terminal/streams/relay.js"
+    "terminal/streams/relay.js",
+    "terminal/heatmap/layout.js"
   ]
 }
