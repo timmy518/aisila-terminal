@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.523 — 2026-12-13
+
+### Changed
+
+- Moved the formula evaluator to ui/lab_formula/evaluator.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.522 — 2026-12-13
 
 ### Changed
