@@ -133,3 +133,19 @@ class KmapSelectionTests(unittest.TestCase):
             self.assertEqual((row["sym"], row["sector"]), ("A", "S"))
             self.assertEqual(s._basis("k200", actual, [row])["listed"], 2)
             self.assertEqual("게시본" in s._basis("k200", None, [])["why"], len(main.app.routes) == 81)
+
+
+class KmapNaverTests(unittest.TestCase):
+    def test_naver(self):
+        from kmap import naver as n
+        from unittest.mock import patch
+        from datetime import datetime
+        at = "2026-01-02T12:00:00+09:00"
+        rows = [{}, dict(itemCode="A", closePriceRaw=103, fluctuationsRatioRaw=3, localTradedAt=at, compareToPreviousClosePriceRaw=3)]
+        with patch.object(n.HTTP, "get") as read, patch.object(n.time, "sleep") as wait:
+            read.return_value.json.return_value = {"datas": rows}
+            data = n.naver_quotes(["A"] * 51)
+            self.assertEqual(read.call_count, 2)
+            wait.assert_called_once_with(0.3)
+            self.assertEqual(data, {"A": (103, 3, at[:10], 100, int(datetime.fromisoformat(at).timestamp()*1000))})
+            self.assertEqual(n._naver_ms("bad"), 0)

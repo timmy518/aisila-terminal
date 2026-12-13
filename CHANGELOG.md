@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1006 — 2026-12-13
+
+### Changed
+
+- Moved Naver prices for the Korean map to `kmap.naver`. Tested batch size, quote time and reconstruction of the prior close from the change amount.
+
 ## 0.1.1005 — 2026-12-13
 
 ### Changed

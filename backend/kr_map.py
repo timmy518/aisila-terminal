@@ -18,7 +18,7 @@
 토스 호출은 toss.get 위에서만(허용 주소·묶음 빠르기·토큰 한 개). 하루 약 (대·중분류 섹터 수 + 2 + 몇)번.
 market.py 를 불러오지 않는다(PC 시험 때 market 을 불러오면 바깥 수집이 실제로 돈다 — 10-28 번역 창 사고).
 """
-import os, re, sys, threading, time
+import os, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from urllib.parse import quote
@@ -28,11 +28,12 @@ from fastapi import APIRouter
 import toss
 from kmap.values import INDEXES, _num
 from kmap.clock import KST, _kr_open, _ms_day, _today
-from kmap.transport import HTTP, NAVER_RT
+from kmap.transport import HTTP
 from kmap.sector_source import SECT
 from kmap.sector_cache import ensure_sectors
 from kmap.membership_cache import cons_of, ensure_cons
 from kmap.selection import _basis, pick
+from kmap.naver import naver_quotes
 
 router = APIRouter(prefix="/api/mkt")
 QUOTES, HIST = {}, {}  # idx -> (받은 시각, {종목: …}) — 가격은 짧게, 일봉은 3시간
@@ -43,35 +44,6 @@ Q_LOCK = threading.Lock()
 
 # ---------------------------------------------------------------- 구성 종목 (운용사 ETF 구성 종목, 6시간마다)
 # ---------------------------------------------------------------- 가격 (네이버 실시간) · 일봉 (Yahoo)
-
-RE_NAVER_AT = re.compile(r"(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)")
-
-
-def _naver_ms(text):
-    """네이버 localTradedAt('2026-11-06T15:30:00+09:00' 꼴, 서울 시각) → ms (못 읽으면 0)"""
-    m = RE_NAVER_AT.match(str(text or ""))
-    if not m: return 0
-    y, mo, d, h, mi, s = map(int, m.groups())
-    return int(datetime(y, mo, d, h, mi, s, tzinfo=KST).timestamp() * 1000)
-
-
-def naver_quotes(codes):
-    """{종목: (가격, 1D 등락률 %, 거래일 'YYYY-MM-DD', 전일 종가(= 가격 − 전일 대비 금액, 모르면 None), 마지막 체결 시각 ms)} — 50종목씩, 사이 0.3초.
-    전일 종가는 반올림된 등락률로 거꾸로 세지 않고 전일 대비 금액으로 정확히 센다 (11-06 — 등락률로 세면 받을 때마다 1D 끝자리가 흔들렸다, 검토 지적)"""
-    out = {}
-    for i in range(0, len(codes), 50):
-        res = HTTP.get(NAVER_RT + ",".join(codes[i:i + 50]), headers={"Referer": "https://m.stock.naver.com/"}, timeout=8)
-        res.raise_for_status()
-        for row in res.json().get("datas") or []:
-            code, price = str(row.get("itemCode") or ""), _num(row.get("closePriceRaw"))
-            if not code or not price: continue
-            at = str(row.get("localTradedAt") or "")
-            try: change = float(row.get("compareToPreviousClosePriceRaw"))
-            except (TypeError, ValueError): change = None
-            out[code] = (price, _num(row.get("fluctuationsRatioRaw")), at[:10], price - change if change is not None and price - change > 0 else None, _naver_ms(at))
-        if i + 50 < len(codes): time.sleep(0.3)
-    return out
-
 
 def yahoo_daily(symbols):
     """{Yahoo 종목: [(날짜 'YYYY-MM-DD' 서울, 종가), …]} — 3개월 일봉, 한 번에 20종목 (market.yahoo_spark 와 같은 주소)"""
