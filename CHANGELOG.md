@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1407 — 2026-12-14
+
+### Changed
+
+- Moved strong motion request pacing to `seismic.monitor.client`. Checked the time gap, timing on failure and omission of addresses from errors.
+
 ## 0.1.1406 — 2026-12-14
 
 ### Changed

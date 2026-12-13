@@ -17,24 +17,19 @@ LAYERS = {"jp_jma": layer_jma}
 # from collections import deque
 # from datetime import datetime, timedelta
 
-# import requests
 # from fastapi import APIRouter, HTTPException
 # from fastapi.responses import Response
 # from seismic.labels import PREF_KO, SHINDO_KO
 # from seismic.reports import layer_jma
 # from seismic.monitor.times import JST, parse, stamp
-# from seismic.monitor.state import EEW, KEEP, LINE, LOCK, PICS, SLOCK
+# from seismic.monitor.state import EEW, KEEP, LOCK, PICS, SLOCK
+# from seismic.monitor.client import get
 
 # router = APIRouter(prefix="/jp/quake")
-# KMONI = "http://www.kmoni.bosai.go.jp"
-# HTTP = requests.Session()
-# HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)"})
 # IMG = {"rt": "/data/map_img/RealTimeImg/jma_s/{d}/{t}.jma_s.gif", "ps": "/data/map_img/PSWaveImg/eew/{d}/{t}.eew.gif", "est": "/data/map_img/EstShindoImg/eew/{d}/{t}.eew.gif"}
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
 # SYNC_EVERY, LAG = 15, 1  # 초. 강진 모니터 시각을 다시 맞추는 간격 · 그림이 올라오기를 기다리는 몫
-# GAP = 0.12  # 초. 강진 모니터로 나가는 요청 사이의 최소 간격 (여러 화면이 열려 있어도 한 줄로)
 # CLOCK = {"offset": None, "at": 0.0, "error": ""}  # offset = 강진 모니터 시각 - 이 서버 시각 (초)
-# LAST = {"at": 0.0}
 # EEW_FIELDS = ("report_time", "origin_time", "region_code", "region_name", "latitude", "longitude", "depth", "magunitude", "calcintensity",
 #               "report_num", "report_id", "is_final", "is_cancel", "is_training", "alertflg")
 # RE_T = re.compile(r"^\d{14}$")
@@ -48,17 +43,6 @@ LAYERS = {"jp_jma": layer_jma}
 # HIST = deque(maxlen=12)  # (t, [관측점마다 실시간 진도 | None]) — 이어지는 초만
 # SHAKE = {}  # t -> 결과
 # EVENT = {"cur": None}
-
-
-# def get(path, timeout=6):
-#     """강진 모니터에 한 줄로 (요청 사이 GAP초). 실패하면 RuntimeError (주소는 싣지 않는다)"""
-#     with LINE:
-#         wait = LAST["at"] + GAP - time.time()
-#         if wait > 0: time.sleep(wait)
-#         try: res = HTTP.get(KMONI + path, timeout=timeout)
-#         except Exception as e: raise RuntimeError(f"강진 모니터에 닿지 못했습니다 ({type(e).__name__})") from None
-#         finally: LAST["at"] = time.time()
-#     return res
 
 
 # def now_t():

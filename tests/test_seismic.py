@@ -109,3 +109,20 @@ class SeismicMonitorStateTests(unittest.TestCase):
             self.assertTrue(m.LINE.locked())
             self.assertFalse(m.LOCK.locked())
             self.assertFalse(m.SLOCK.locked())
+
+
+class SeismicMonitorClientTests(unittest.TestCase):
+    def test_client(self):
+        if not _monitor_code(self, "client"):
+            return
+        from seismic.monitor import client as m
+        from unittest.mock import patch
+        with patch.dict(m.LAST,at=8.0),patch.object(m.time,"time",return_value=8.04),patch.object(m.time,"sleep") as pause,patch.object(m.HTTP,"get") as get:
+            self.assertIs(m.get("/sample",2),get.return_value)
+            get.assert_called_once_with(m.KMONI+"/sample",timeout=2)
+            self.assertAlmostEqual(pause.call_args.args[0],0.08)
+            get.side_effect=ValueError("sample address")
+            with self.assertRaises(RuntimeError) as exc:
+                m.get("/sample")
+            self.assertNotIn("sample",str(exc.exception))
+            self.assertEqual(m.LAST["at"],8.04)
