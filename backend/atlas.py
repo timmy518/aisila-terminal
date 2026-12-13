@@ -57,6 +57,7 @@ from monitoring.datasets.plants import build_plants
 from monitoring.datasets.ports import build_ports
 from monitoring.datasets.cables import build_cables, build_landing
 from monitoring.datasets.wikidata import _point, sparql
+from monitoring.datasets.institutions import build_gov
 router = APIRouter(prefix="/atlas")
 from monitoring.paths import ASSET_DIR, SET_DIR
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
@@ -64,22 +65,6 @@ KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 �
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
         "kma_key": "한국 기상특보 (기상청 API허브)", "seoul_key": "서울 돌발 정보 (서울 열린데이터광장 TOPIS)", "vworld_key": "대한민국 지도 (브이월드)",
         "ioc_slsmf_key": "쓰나미 감시 — 동아시아 해안 조위계 (IOC 해수면 감시 · 2026-10-27 연결, ioc_tide.py)"}
-GOV_KINDS = [("Q245016", "군 기지"), ("Q695850", "공군 기지"), ("Q1324633", "해군 기지"), ("Q192350", "정부 부처"), ("Q481289", "관저"), ("Q66344", "중앙은행"),
-             ("Q47913", "정보기관"), ("Q7138926", "의회"), ("Q194188", "우주 기지"), ("Q11691", "증권거래소"), ("Q3917681", "대사관")]
-def build_gov():
-    """정부·군 시설의 위치 (Wikidata). 종류를 늘리려면 GOV_KINDS에 (Wikidata 번호, 이름)을 더한다."""
-    rows, seen = [], set()
-    for qid, kind in GOV_KINDS:
-        found = sparql("SELECT ?x ?ko ?en ?coord ?iso WHERE { ?x wdt:P31 wd:%s ; wdt:P625 ?coord . OPTIONAL { ?x wdt:P17 ?c . ?c wdt:P297 ?iso } "
-                       "OPTIONAL { ?x rdfs:label ?ko FILTER(lang(?ko) = 'ko') } OPTIONAL { ?x rdfs:label ?en FILTER(lang(?en) = 'en') } }" % qid)
-        for b in found:
-            at, name = _point(b.get("coord")), b.get("ko") or b.get("en")
-            if at and name and b["x"] not in seen:
-                seen.add(b["x"]); rows.append([at[0], at[1], name, kind, b.get("iso") or "", b["x"].rsplit("/", 1)[1]])
-        time.sleep(1.5)
-    return table(["lon", "lat", "name", "kind", "iso", "qid"], rows)
-
-
 MINISTERS = [("Q7330070", "외무장관", 0.7), ("Q2518691", "국방장관", 1.05), ("Q7614320", "재무장관", 1.4)]  # (Wikidata의 직책 종류, 이름, 수도에서 옆으로 비켜 놓을 경도)
 def build_people():
     """나라별 국가원수·정부수반과 외무·국방·재무장관 (Wikidata). 자리는 그 나라의 수도. 사람의 실제 위치가 아니다.

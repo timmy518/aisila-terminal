@@ -233,3 +233,13 @@ class MonitoringDatasetsWikidataTests(unittest.TestCase):
             self.assertEqual(w.sparql("test"), [{"x": "test"}])
         self.assertEqual(w._point("Point(-1.00001 2.34561)"), (-1, 2.3456))
         self.assertIsNone(w._point("invalid"))
+
+
+class MonitoringDatasetsInstitutionsTests(unittest.TestCase):
+    def test_institutions(self):
+        from monitoring.datasets import institutions as i
+        from unittest.mock import patch
+        item = {"x": "test/sample", "en": "Example", "coord": "Point(0 0)"}
+        with patch.object(i, "GOV_KINDS", [("sample", "test")]), patch.object(i, "sparql", return_value=[item, {}, item]), \
+             patch.object(i.time, "sleep"):
+            self.assertEqual(i.build_gov()["rows"], [[0, 0, "Example", "test", "", "sample"]])
