@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.202 — 2026-12-13
+
+### Changed
+
+- Moved the chart endpoint to `streaming.candles`. Checked fallback to daily bars, caching and input validation.
+
 ## 0.1.201 — 2026-12-13
 
 ### Changed
