@@ -80,19 +80,9 @@ from monitoring.aviation.summary import live_hot_airports
 from monitoring.maritime.types import SHIP_COLS, ship_kind
 from monitoring.maritime.records import AIS
 from monitoring.maritime.stream import _ais_run
+from monitoring.maritime.finland import _finland_ships
 router = APIRouter(prefix="/atlas")
 register_datasets()
-def _finland_ships():
-    head = {**BROWSER, "Digitraffic-User": "AISiLa-terminal"}
-    names = cached("ships_fi_names", 6 * 3600, lambda: {v["mmsi"]: (v.get("name") or "", v.get("shipType") or 0, v.get("destination") or "") for v in fetch("https://meri.digitraffic.fi/api/ais/v1/vessels", timeout=60, headers=head).json()})
-    rows, now = [], time.time()
-    for f in fetch("https://meri.digitraffic.fi/api/ais/v1/locations", timeout=40, headers=head).json()["features"]:
-        p, at, known = f["properties"], f["geometry"]["coordinates"], names.get(f.get("mmsi") or f["properties"].get("mmsi")) or ("", 0, "")
-        seen = (p.get("timestampExternal") or 0) / 1000
-        if now - seen < 3600: rows.append([round(at[0], 4), round(at[1], 4), round(p.get("cog") or 0), round(p.get("sog") or 0, 1), known[0], known[1], f.get("mmsi") or p.get("mmsi"), known[2], int(seen), ship_kind(known[1]), ""])
-    return rows
-
-
 VF_KIND = {2: "예인·작업선", 3: "여객선", 4: "화물선", 5: "어선", 6: "유조선", 7: "관공선·군함"}  # 우리가 AIS 선종을 아는 배 836척과 맞대어 확인한 값. 0과 1은 레저·미상 등 기타
 VF_GATE = {"at": 0.0}
 def web_ships(box, zoom):

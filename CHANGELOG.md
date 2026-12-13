@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.784 — 2026-12-13
+
+### Changed
+
+- Moved Finnish maritime records to `monitoring.maritime.finland`. Verified vessel names, types and stale entry filtering.
+
 ## 0.1.783 — 2026-12-13
 
 ### Changed

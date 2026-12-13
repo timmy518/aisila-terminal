@@ -1174,3 +1174,15 @@ class MonitoringMaritimeStreamTests(unittest.TestCase):
             self.assertIsNone(s.AIS["thread"])
             self.assertIn("쉬는 중", s.AIS["state"])
             ws.assert_not_called()
+
+
+class MonitoringMaritimeFinlandTests(unittest.TestCase):
+    def test_finland(self):
+        from monitoring.maritime import finland as f
+        from unittest.mock import patch
+        item = {"geometry": {"coordinates": [1, 2]}, "mmsi": 1}
+        with patch.object(f, "cached", return_value={1: ("Sample", 30, "Town")}), \
+             patch.object(f, "fetch") as send, patch.object(f.time, "time", return_value=5000):
+            send.return_value.json.return_value = {"features": [dict(item, properties={"timestampExternal": ts}) for ts in (5000000, 0)]}
+            row, = f._finland_ships()
+            self.assertEqual(row[4:10], ["Sample", 30, 1, "Town", 5000, "어선"])
