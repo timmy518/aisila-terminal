@@ -35,46 +35,7 @@
 /* @include terminal/layout/header.html */
 <main id="pages">
     <div id="ana-tabs"></div>  <!-- 분석 탭의 하위 탭 줄 (리서치·매크로·랩·전쟁 — showPage 가 채운다) -->
-    <section class="page" id="page-market">
-        <div class="col">
-            <div class="panel">
-                <div class="panel-title">증시 속보 <span class="sub" id="brk-sub"></span><span class="right" id="brk-side"></span></div>
-                <div id="breaking"><div class="empty">불러오는 중...</div></div>
-            </div>
-            <div class="panel grow">
-                <div class="panel-title">실시간 뉴스 <span class="sub" id="news-count"></span></div>
-                <div class="news-filters" id="news-filters"></div>
-                <div class="panel-body" id="news"><div class="empty">불러오는 중...</div></div>
-            </div>
-        </div>
-
-        <div class="col">
-            <div class="panel grow">
-                <div class="panel-title">섹터 히트맵 <span class="sub" id="heat-sub"></span><span class="right" id="heat-tf"></span></div>
-                <div id="heat"></div>
-            </div>
-            <div class="panel grow">
-                <div class="panel-title">주요 경제일정 <span class="sub">미국</span>
-                    <span class="right"><button type="button" class="chip" id="cal-prev" aria-label="이전 달">◀</button><span id="cal-month"></span><button type="button" class="chip" id="cal-next" aria-label="다음 달">▶</button><button type="button" class="chip" id="cal-today">오늘</button></span>
-                </div>
-                <div id="cal-grid"></div>
-                <div class="news-filters"><span id="cal-scope"></span><span class="sep"><button type="button" class="chip" id="cal-fj" title="FinancialJuice 공식 달력 위젯을 크게 엽니다">FJ 달력 ↗</button></span></div>
-                <div class="panel-body" id="calendar"><div class="empty">불러오는 중...</div></div>
-            </div>
-        </div>
-
-        <div class="col">
-            <div class="panel tape">
-                <div class="panel-title"><span id="tape-title">체결 테이프</span> <span class="sub dead" id="tape-status">연결 중</span><span class="right" id="tape-mode"></span></div>
-                <div class="panel-body" id="tape"></div>
-            </div>
-            <div class="panel grow">
-                <div class="panel-title">주요 시장 <span class="sub" id="mk-live">10초 갱신</span><span class="right" id="mk-tf"></span></div>
-                <div class="panel-body" id="markets"><div class="empty">불러오는 중...</div></div>
-            </div>
-        </div>
-    </section>
-
+/* @include terminal/quotes/page.html */
     <!-- 뉴스 탭: 주제와 관계없이 모든 속보와 실시간 뉴스 (시장 탭은 증시 관련만 보여준다) -->
     <section class="page" id="page-news">
         <div class="macro-bar"><span id="nw-views" title="소셜·OSINT: 오픈소스 정보 계정 글만 따로 봅니다"></span><span class="sub" id="nw-view-note"></span></div>

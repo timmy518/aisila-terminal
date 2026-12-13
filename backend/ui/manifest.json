@@ -24,6 +24,7 @@
     "terminal/charts/grid.css",
     "terminal/layout/mobile.css",
     "terminal/settings/dialog.css",
-    "terminal/layout/header.html"
+    "terminal/layout/header.html",
+    "terminal/quotes/page.html"
   ]
 }
