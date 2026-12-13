@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.709 — 2026-12-13
+
+### Changed
+
+- Moved shared Wikidata decoding to `monitoring.datasets.wikidata`. Checked flattened bindings and rejected invalid coordinates.
+
 ## 0.1.708 — 2026-12-13
 
 ### Changed

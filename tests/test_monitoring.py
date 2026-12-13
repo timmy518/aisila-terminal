@@ -222,3 +222,14 @@ class MonitoringDatasetsCablesTests(unittest.TestCase):
             self.assertEqual(c.build_cables()["features"], [])
             self.assertEqual(c.build_landing()["rows"], [])
             self.assertEqual(query.call_count, 2 if len(main.app.routes) == 86 else 0)
+
+
+class MonitoringDatasetsWikidataTests(unittest.TestCase):
+    def test_wikidata(self):
+        from monitoring.datasets import wikidata as w
+        from unittest.mock import patch
+        with patch.object(w.requests, "get") as query:
+            query.return_value.json.return_value = {"results": {"bindings": [{"x": {"value": "test"}}]}}
+            self.assertEqual(w.sparql("test"), [{"x": "test"}])
+        self.assertEqual(w._point("Point(-1.00001 2.34561)"), (-1, 2.3456))
+        self.assertIsNone(w._point("invalid"))

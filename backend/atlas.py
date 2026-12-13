@@ -56,6 +56,7 @@ from monitoring.datasets.airports import build_airports
 from monitoring.datasets.plants import build_plants
 from monitoring.datasets.ports import build_ports
 from monitoring.datasets.cables import build_cables, build_landing
+from monitoring.datasets.wikidata import _point, sparql
 router = APIRouter(prefix="/atlas")
 from monitoring.paths import ASSET_DIR, SET_DIR
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
@@ -63,15 +64,6 @@ KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 �
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
         "kma_key": "한국 기상특보 (기상청 API허브)", "seoul_key": "서울 돌발 정보 (서울 열린데이터광장 TOPIS)", "vworld_key": "대한민국 지도 (브이월드)",
         "ioc_slsmf_key": "쓰나미 감시 — 동아시아 해안 조위계 (IOC 해수면 감시 · 2026-10-27 연결, ioc_tide.py)"}
-def sparql(query):
-    res = requests.get("https://query.wikidata.org/sparql", params={"format": "json", "query": query}, headers=POLITE, timeout=120)
-    res.raise_for_status()
-    return [{k: v["value"] for k, v in b.items()} for b in res.json()["results"]["bindings"]]
-def _point(wkt):
-    m = re.match(r"Point\(([-\d.]+) ([-\d.]+)\)", wkt or "")
-    return (round(float(m.group(1)), 4), round(float(m.group(2)), 4)) if m else None
-
-
 GOV_KINDS = [("Q245016", "군 기지"), ("Q695850", "공군 기지"), ("Q1324633", "해군 기지"), ("Q192350", "정부 부처"), ("Q481289", "관저"), ("Q66344", "중앙은행"),
              ("Q47913", "정보기관"), ("Q7138926", "의회"), ("Q194188", "우주 기지"), ("Q11691", "증권거래소"), ("Q3917681", "대사관")]
 def build_gov():
