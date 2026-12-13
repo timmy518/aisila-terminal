@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.139 — 2026-12-13
+
+### Changed
+
+- Moved news catalog assembly to `news.catalog`. Checked ordering and staggering for 1,499 public feeds and 1,500 in the local deployment.
+
 ## 0.1.138 — 2026-12-13
 
 ### Changed

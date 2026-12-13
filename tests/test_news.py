@@ -108,3 +108,22 @@ class NewsSourcesExceptionsTests(unittest.TestCase):
         self.assertTrue(e.NO_DATE_FEEDS)
         self.assertTrue(e.FLASH_FEEDS)
         self.assertTrue(e.MIXED_FEEDS)
+
+
+class NewsCatalogTests(unittest.TestCase):
+    def test_catalog(self):
+        from news import catalog as c
+        from unittest.mock import patch
+        import main
+        public = len(main.app.routes) == 81
+        self.assertEqual(len(c.FEEDS), 1499 if public else 1500)
+        self.assertEqual(c._LOCAL_POS, 454 + 814)
+        self.assertFalse(public and any(r[0] == "964" for r in c.FEEDS))
+        self.assertTrue(c.STAGGER_FEEDS <= {row[1] for row in c.FEEDS})
+        with patch.object(c, "FEEDS", list(c.FEEDS)), patch.object(c, "WIDE_FEEDS", set(c.WIDE_FEEDS)):
+            entry = ("example", "feed", "en", "general", 600)
+            count = len(c.FEEDS)
+            c.include_local_sources([entry, entry])
+            self.assertEqual(len(c.FEEDS), count + 1)
+            self.assertEqual(c.FEEDS[c._LOCAL_POS], entry)
+            self.assertIn("feed", c.WIDE_FEEDS)
