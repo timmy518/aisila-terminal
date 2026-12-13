@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1401 — 2026-12-14
+
+### Changed
+
+- Moved JMA region and intensity labels to `seismic.labels`. Checked all prefecture codes and the split intensity levels.
+
 ## 0.1.1400 — 2026-12-14
 
 ### Changed

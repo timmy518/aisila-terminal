@@ -25,3 +25,12 @@ class SeismicReportsTests(unittest.TestCase):
             self.assertEqual(row[5:8],[10,"5-","5약"])
             self.assertEqual(m.layer_jma({})["rows"],[row])
             self.assertEqual(get.call_count,1)
+
+
+class SeismicLabelsTests(unittest.TestCase):
+    def test_labels(self):
+        from seismic.labels import PREF_KO,SHINDO_KO
+        self.assertEqual(len(PREF_KO),48)
+        self.assertEqual(PREF_KO[13],"도쿄")
+        self.assertEqual(PREF_KO[47],"오키나와")
+        self.assertEqual([SHINDO_KO[k] for k in ("5-","5+","6-","6+")],["5약","5강","6약","6강"])

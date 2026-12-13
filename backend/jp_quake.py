@@ -21,7 +21,8 @@ LAYERS = {"jp_jma": layer_jma}
 # import requests
 # from fastapi import APIRouter, HTTPException
 # from fastapi.responses import Response
-# from seismic.reports import PREF_KO, SHINDO_KO, layer_jma
+# from seismic.labels import PREF_KO, SHINDO_KO
+# from seismic.reports import layer_jma
 
 # router = APIRouter(prefix="/jp/quake")
 # KMONI = "http://www.kmoni.bosai.go.jp"
