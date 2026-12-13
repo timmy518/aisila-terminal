@@ -21,8 +21,7 @@ from vault_store.names import (
 )
 from vault_store.format import ALGORITHM, KEY_BYTES, NONCE_BYTES, VERSION, VaultError, _now_iso
 from vault_store.paths import BASE, CONTAINER_MASTER_PATH, data_dir, master_key_path, vault_path
-from vault_store.cache import _LOCK, _VAULT_CACHE, clear_cache
-from vault_store.errors import _record_error
+from vault_store.cache import _LOCK, clear_cache
 from vault_store.keys import _key_fingerprint
 from vault_store.entries import _decrypt_entry, _encrypt_entry
 from vault_store.master import _load_master_key
@@ -30,45 +29,7 @@ from vault_store.document import _load_vault_doc
 from vault_store.atomic import _atomic_write_json
 from vault_store.initialize import init_master_key
 from vault_store.read import get_secret, has_secret
-
-def set_many(mapping):
-    """여러 키를 한 번의 원자적 쓰기로 저장·삭제한다. 빈 값이면 해당 키를 제거한다."""
-    if not isinstance(mapping, dict):
-        raise ValueError("mapping must be a dict")
-    with _LOCK:
-        master, kid = _load_master_key()
-        doc = _load_vault_doc()
-        if doc is None:
-            doc = {"v": VERSION, "alg": ALGORITHM, "key_id": kid, "updated_at": _now_iso(), "keys": {}}
-        else:
-            if doc.get("key_id") and doc.get("key_id") != kid:
-                raise VaultError("마스터키 지문(key_id)이 암호화 파일과 일치하지 않습니다")
-            doc = {"v": VERSION, "alg": ALGORITHM, "key_id": kid, "updated_at": _now_iso(), "keys": dict(doc["keys"])}
-        aesgcm = AESGCM(master)
-        for raw_name, raw_val in mapping.items():
-            name = str(raw_name or "").strip()
-            if not name:
-                continue
-            val = str(raw_val or "").strip()
-            if not val:
-                doc["keys"].pop(name, None)
-            else:
-                doc["keys"][name] = _encrypt_entry(aesgcm, name, val)
-        path = vault_path()
-        _atomic_write_json(path, doc)
-        st = os.stat(path)
-        _VAULT_CACHE.update(path=path, stamp=(st.st_mtime_ns, st.st_size), doc=doc)
-        _record_error("")
-        return len(doc["keys"])
-
-
-def set_secret(name, value):
-    return set_many({name: value})
-
-
-def delete_secret(name):
-    return set_many({name: ""})
-
+from vault_store.write import delete_secret, set_many, set_secret
 
 def list_names():
     """저장된 키 이름 목록만 반환한다(값은 절대 반환하지 않는다)."""

@@ -221,3 +221,30 @@ class VaultStoreReadTests(unittest.TestCase):
                 self.assertFalse(has_secret("sample",strict=True))
                 v.set_secret("sample"," demo ")
                 self.assertEqual(get_secret("sample",strict=True),"demo")
+
+
+class VaultStoreWriteTests(unittest.TestCase):
+    def test_write(self):
+        import secret_vault as v
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import os
+        with TemporaryDirectory() as tmp:
+            master = Path(tmp)/"scratch.key"
+            store = Path(tmp)/"scratch.json"
+            with patch.dict(os.environ,AISILA_MASTER_KEY_FILE=str(master),AISILA_VAULT_FILE=str(store)):
+                self.assertEqual(Path(v.master_key_path()),master)
+                self.assertEqual(Path(v.vault_path()),store)
+                v.clear_cache()
+                self.addCleanup(v.clear_cache)
+                from vault_store import write as w
+                v.init_master_key()
+                self.assertEqual(w.set_many({"a":"임시 시험 문구","b":"other"}),2)
+                self.assertNotIn("임시 시험 문구", store.read_text(encoding="utf-8"))
+                self.assertEqual(w.delete_secret("b"),1)
+                v.clear_cache()
+                self.assertEqual(v.get_secret("a",strict=True),"임시 시험 문구")
+                self.assertFalse(v.has_secret("b"))
+                with self.assertRaises(ValueError):
+                    w.set_many([])
