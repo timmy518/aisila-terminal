@@ -177,32 +177,7 @@
 /* @include terminal/research/navigation.js */
 /* @include terminal/base/scheduler.js */
 /* @include terminal/startup/market.js */
-    $('cal-grid').onclick = (ev) => { const day = ev.target.closest('button')?.dataset.day; if (day) { calPick = day; renderCalendar(); } };
-    const moveMonth = (step) => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + step, 1); renderCalendar(); };
-    $('cal-prev').onclick = () => moveMonth(-1);
-    $('cal-next').onclick = () => moveMonth(1);
-    $('cal-today').onclick = () => { calPick = ''; calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1); renderCalendar(); };
-    chips('cal-scope', [['main', '주요'], ['all', '전체']], calScope, (v) => { calScope = v; store.set('calScope', v); renderCalendar(); });
-    $('calendar').onclick = (ev) => { const key = ev.target.closest('[data-more]')?.dataset.more; if (key) { calOpen[key] = !calOpen[key]; renderCalendar(); } };
-    $('cal-fj').onclick = () => toggleFj(true);
-    $('fj-close').onclick = () => toggleFj(false);
-    renderCalendar();
-    $('fomc').onclick = (ev) => { const bar = ev.target.closest('[data-i]'); if (bar) { fomcPick = Number(bar.dataset.i); renderFomc(); } };
-    chips('fomc-mode', [['range', '구간 확률'], ['move', '누적 변화']], fomcMode, (v) => { fomcMode = v; store.set('fomcMode', v); if (macro) renderFomc(); });
-    $('fomc-mode').title = '구간 확률: 회의마다의 인상·인하 확률을 이어 붙인 목표금리 구간별 확률 (CME FedWatch·인베스팅 금리 모니터 방식) / 누적 변화: 예상 금리가 지금보다 얼마나 움직였는지를 가까운 두 칸으로 나눈 간이 표시';
-    chips('score-tf', [['d1', '1일'], ['d20', '20일']], scorePeriod, (v) => { scorePeriod = v; store.set('scorePeriod', v); renderScore(); });
-    chips('macro-regions', MACRO_REGIONS, macroRegion, (v) => { macroRegion = v; store.set('macroRegion', v); renderRegion(); if (v !== 'us') loadRegion().catch((err) => console.warn(err)); });
-    renderRegion();
-    chips('ch-engine', [['live', '실시간'], ['tv', 'TradingView']], chartEngine, (v) => { chartEngine = v; store.set('chartEngine', v); buildCharts(); });
-    tradeLoop();
-    renderInds();
-    $('ch-inds').onclick = (ev) => { const name = ev.target.dataset.ind; if (name) toggleInd(name); };
-    chips('ch-interval', [['1', '1분'], ['5', '5분'], ['15', '15분'], ['60', '1시간'], ['240', '4시간'], ['D', '1일']], chartInterval, (v) => { chartInterval = v; store.set('chartInterval', v); buildCharts(); });
-    chips('ch-layout', Object.keys(CHART_LAYOUTS).map((k) => [k, k.replace('x', '×')]), chartLayout, (v) => { chartLayout = v; store.set('chartLayout', v); buildCharts(); });
-    $('ch-symbols').value = chartSymbols.join(', ');
-    $('ch-edit').onclick = () => { $('ch-editor').hidden = !$('ch-editor').hidden; };
-    $('ch-apply').onclick = () => { const list = $('ch-symbols').value.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean); if (list.length) setCharts(list); };
-    $('ch-reset').onclick = () => setCharts(CHART_DEFAULTS);
+/* @include terminal/startup/controls.js */
     $('news-filters').innerHTML = '<span id="news-cat"></span><span class="sep"><span class="sub" id="news-ko-note"></span><button type="button" class="chip" id="news-tr">번역</button><button type="button" class="chip" id="news-orig" title="영어 제목을 번역하지 않고 원문 그대로 봅니다 (번역된 제목에 마우스를 올려도 원문이 나옵니다)">원문</button><span id="news-lang"></span></span>';
     $('news-orig').onclick = $('nw-orig').onclick = $('nw-soc-orig').onclick = () => { newsOrig = !newsOrig; store.set('newsOrig', newsOrig ? '1' : '0'); renderNews(); renderAllNews(); renderSocial(); };  // 시장 탭과 뉴스 탭이 같이 쓴다
     $('news-tr').onclick = requestTranslation;

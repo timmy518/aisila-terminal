@@ -162,6 +162,7 @@
     "terminal/research/feed.js",
     "terminal/research/navigation.js",
     "terminal/base/scheduler.js",
-    "terminal/startup/market.js"
+    "terminal/startup/market.js",
+    "terminal/startup/controls.js"
   ]
 }

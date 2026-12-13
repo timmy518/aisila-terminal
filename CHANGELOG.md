@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.404 — 2026-12-13
+
+### Changed
+
+- Moved calendar and chart initialization to ui/terminal/startup/controls.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.403 — 2026-12-13
 
 ### Changed
