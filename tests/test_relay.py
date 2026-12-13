@@ -130,3 +130,20 @@ class RelayFallbackTests(unittest.TestCase):
              patch.dict(f.GOOGLE, exch={}, thread=None):
             f.google_loop()
             send.assert_not_called()
+
+
+class RelayQuotesTests(unittest.TestCase):
+    def test_quotes(self):
+        from relay import quotes as q
+        from unittest.mock import patch
+        from fastapi import HTTPException
+        with patch.object(q, "want") as want, patch.object(q, "yahoo_down", return_value=False), \
+             patch.dict(q.STATE, seq=7, conns=[]), patch.object(q, "LAST", {"A": [7, 2, 3, 4]}), \
+             patch.object(q.NEWS, "wait") as wait, patch.dict(q.EXTRA, clear=True):
+            with self.assertRaises(HTTPException):
+                q.yrelay(syms="!")
+            result = q.yrelay(after=20, syms="a,A,!,,b")
+            want.assert_called_once_with(["A", "B"])
+            self.assertEqual((result["seq"], result["rows"]), (7, [["A", 2, 3, 4]]))
+            self.assertEqual(q.yrelay(after=7, syms="a", wait=12)["rows"], [])
+            wait.assert_called_once_with(timeout=3.0)

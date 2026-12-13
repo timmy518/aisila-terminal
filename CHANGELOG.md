@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.994 — 2026-12-13
+
+### Changed
+
+- Moved the quote relay endpoint to `relay.quotes`. Tested symbol normalization, sequence recovery and the wait limit.
+
 ## 0.1.993 — 2026-12-13
 
 ### Changed

@@ -16,46 +16,16 @@ NAS가 대신 Yahoo 스트림에 붙어 받은 값을 넘긴다. 직접 되는 �
   - 토스 (10-27 사용자 "그렇게 해서 진행해" · "로직상 아낄수있는부분은 아낄수있게"): toss.py 가 inject() 로 같은 자리에 넣는다. toss.py 는 WANTED(화면이 부른 종목)를 보고 정한다.
     데이마켓(한국 낮 — Yahoo·구글에 값이 없음)에는 늘(답의 src 'toss-day', 장 구분 4), 프리·정규·애프터에는 Yahoo가 끊겼을 때만(src 'toss-fb').
     토스가 대신 받는 동안엔 구글 예비를 돌리지 않는다(겹쳐 부르지 않게). 토스가 못 하면(열쇠 없음·한도 여유 없음) 구글이 그대로 맡는다."""
-import re
-import threading
+from relay.quotes import router as relay_quotes
 import time
 
-from fastapi import APIRouter, HTTPException, Query
-from relay.state import EXTRA, GOOGLE, LAST, LOCK, NEWS, STATE, WANTED
-from relay.supplement import inject, toss_covering
+from fastapi import APIRouter
+from relay.state import EXTRA, GOOGLE, LAST, LOCK, STATE, WANTED
+from relay.supplement import inject
 from relay.availability import yahoo_down
-from relay.subscriptions import want
-from relay.fallback import google_loop
 
 router = APIRouter(prefix="/api/mkt")
-RE_SYM = re.compile(r"^[A-Z0-9^=.\-]{1,15}$")
-@router.get("/yrelay")
-def yrelay(after: int = 0, syms: str = "", group: str = Query("", alias="set"), wait: float = 0):
-    names = [s for s in syms.upper().split(",") if s][:300]
-    if group == "map":
-        try:
-            from markets.heatmap import MAP
-            names += [r["sym"] for r in (MAP.data or MAP.get() or [])]  # 다시 켠 직후 아직 아무도 지도를 안 불렀으면 여기서 받아 둔다 (10-27)
-        except Exception: pass
-    names = [s for s in dict.fromkeys(names) if RE_SYM.match(s)]
-    if not names: raise HTTPException(status_code=400, detail="종목이 없습니다")
-    want(names)
-    # 게시용에서 웹 자동 수집 중지
-    # if yahoo_down() and GOOGLE["thread"] is None and not toss_covering():  # 구글 예비 경로 (Yahoo가 막혀 있고 토스도 대신 받지 않을 때만)
-    #     GOOGLE["thread"] = threading.Thread(target=google_loop, daemon=True); GOOGLE["thread"].start()
-    def pick(since):
-        with LOCK:
-            if since > STATE["seq"]: since = 0  # 서버가 다시 켜져 번호가 처음부터
-            return [[s, v[1], v[2], v[3]] for s, v in LAST.items() if v[0] > since], STATE["seq"], sum(1 for c in STATE["conns"] if c.alive and c.state == "열림")
-
-    rows, seq, opened = pick(after)
-    if not rows and wait > 0:  # 새 값이 없으면 들어올 때까지(최대 wait초) 기다린다
-        with NEWS: NEWS.wait(timeout=min(wait, 3.0))
-        rows, seq, opened = pick(after)
-    toss = max(("toss-day", "toss-fb"), key=lambda k: EXTRA.get(k, [0.0, 0])[0])  # 토스가 10초 안에 값을 넣었으면 그 갈래
-    toss_on = time.time() - EXTRA.get(toss, [0.0, 0])[0] < 10
-    return {"seq": seq, "rows": rows, "open": opened, "src": "google" if GOOGLE["thread"] is not None else toss if toss_on else "yahoo"}
-
+router.include_router(relay_quotes)
 
 @router.get("/yrelay/status")
 def yrelay_status():
