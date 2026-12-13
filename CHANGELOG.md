@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1452 — 2026-12-14
+
+### Changed
+
+- Moved regional earthquake map bounds to `seismic.alerts.area`. Checked the regional box and the eastern limit for unmatched reports.
+
 ## 0.1.1451 — 2026-12-14
 
 ### Changed

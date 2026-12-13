@@ -771,3 +771,10 @@ class SeismicAlertsMatchesTests(unittest.TestCase):
         f=[131]+k[1:]
         self.assertEqual(pair(j,[f,k]),(0.0,k))
         self.assertIsNone(pair(j,[k[:7]+[None],k[:7]+[381],[135]+k[1:]]))
+
+
+class SeismicAlertsAreaTests(unittest.TestCase):
+    def test_area(self):
+        from seismic.alerts.area import KR_BOX,KR_WEST
+        self.assertEqual(KR_BOX,(123,32,132.5,40.5))
+        self.assertEqual(KR_WEST,130.2)

@@ -22,15 +22,12 @@ import jp_quake
 from monitoring.kr_quakes import kma_quakes
 from seismic.alerts.distance import km
 from seismic.alerts.matches import pair
+from seismic.alerts.area import KR_BOX, KR_WEST
 
 router = APIRouter(prefix="/quake")
 router.include_router(alerts_feed)
 
 # ---------------------------------------------------------------- 한반도 주변: 일본 기상청 진원 ↔ 한국 기상청 진원
-KR_BOX = (123.0, 32.0, 132.5, 40.5)  # 서·남·동·북 — 이 안의 일본 기상청 지진만
-KR_WEST = 130.2  # 한국 기상청 짝이 없으면 이 경도보다 서쪽(대한해협·한반도 쪽)만 — 규슈·야마구치 내륙의 작은 지진은 한국 탭에 띄우지 않는다 (2026-10-27)
-
-
 def layer_kr_jma(q):
     """레이어 '일본 기상청 진원 (한반도 주변)' — 일본 기상청 진원 표지 + 한국 기상청 진원으로 잇는 선"""
     try: jma = jp_quake.layer_jma({}).get("rows") or []
