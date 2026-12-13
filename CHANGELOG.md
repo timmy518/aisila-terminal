@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.838 — 2026-12-13
+
+### Changed
+
+- Extract cash-flow currency formatting. Checked shared label formatting in both currencies.
+
 ## 0.1.837 — 2026-12-13
 
 ### Added

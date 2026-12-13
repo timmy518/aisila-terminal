@@ -1,6 +1,3 @@
-    const formatKRW = (num) => new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 }).format(num);
-    const formatUSD = (num) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
-
     async function runSimulation() {
         const payload = { manual_assets: [], stocks: [] };
 
