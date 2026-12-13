@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1271 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami coastal zone matching to `weather_kr.tsunami.coast`. Checked administrative aliases, specific zone precedence and no-match cases.
+
 ## 0.1.1270 — 2026-12-14
 
 ### Changed

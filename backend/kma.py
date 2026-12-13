@@ -17,7 +17,6 @@ from weather_kr.item_route import router as weather_kr_item_route
 from weather_kr.catalog_route import router as weather_kr_catalog_route
 from weather_kr.usage_route import router as weather_kr_usage_route
 import json
-import re
 import threading
 import time
 from datetime import datetime, timedelta
@@ -74,6 +73,7 @@ from weather_kr.tsunami.clean import tsu_clean, tsu_fail
 from weather_kr.tsunami.times import tsu_current, tsu_epoch, tsu_when
 from weather_kr.tsunami.bulletins import parse_tsunami
 from weather_kr.tsunami.levels import TSU_CAT, TSU_KO, tsu_level
+from weather_kr.tsunami.coast import tsu_places
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -100,31 +100,7 @@ router.include_router(weather_kr_item_route)
 # ---------------------------------------------------------------- 6. 지진해일 특보·정보 (기상청 공식 발표)
 TSU_BOX = (117.0, 28.0, 139.5, 43.5)  # 대한민국 탭 지도가 갈 수 있는 범위(atlas.js REGIONS) — 진앙이 이 밖이면 자동 확대·알림 자리로 쓰지 않는다
 TSU_COAST = (128.3, 34.4, 131.0, 38.7)  # 경보·주의보인데 해안 구역을 못 찾았을 때 볼 곳 — 한국 동해안·남동 해안 (알림 띠 자동 확대의 바탕 범위와 같다)
-# 특보는 해안 구역 이름으로 나온다 → 구역 이름의 낱말로 그 해안의 대략 자리에 찍는다(기상청이 경계를 주지 않는다 — 기상특보 레이어와 같은 방식).
-# 앞의 것부터 보고 맞은 낱말은 지워, 뒤의 넓은 이름(도 이름)이 또 맞지 않게 한다. 시·군 이름은 쓰지 않는다(강원·경남 둘 다 고성이 있듯 겹친다).
-TSU_SHORT = (("강원특별자치도", "강원"), ("강원도", "강원"), ("경상북도", "경북"), ("경상남도", "경남"), ("전라남도", "전남"), ("전북특별자치도", "전북"), ("전라북도", "전북"),
-             ("충청남도", "충남"), ("제주특별자치도", "제주"), ("제주도", "제주"), ("부산광역시", "부산"), ("울산광역시", "울산"), ("인천광역시", "인천"), ("경기도", "경기"))
-TSU_ZONES = [
-    (("울릉",), 130.905, 37.484), (("독도",), 131.866, 37.241), (("서해5도", "백령", "연평"), 124.71, 37.85), (("흑산", "홍도"), 125.43, 34.68), (("거문도",), 127.31, 34.03), (("추자",), 126.30, 33.95),
-    (("강원북부",), 128.60, 38.20), (("강원중부",), 128.95, 37.78), (("강원남부",), 129.17, 37.42), (("경북북부",), 129.42, 36.75), (("경북남부",), 129.45, 35.98), (("울산",), 129.42, 35.50),
-    (("부산",), 129.10, 35.12), (("경남동부", "거제"), 128.68, 34.88), (("경남서부",), 128.00, 34.85), (("전남동부",), 127.70, 34.75), (("전남서부",), 126.55, 34.45),
-    (("제주북부",), 126.53, 33.52), (("제주남부",), 126.56, 33.24), (("제주동부",), 126.88, 33.46), (("제주서부",), 126.24, 33.38),
-    (("충남북부",), 126.30, 36.80), (("충남남부",), 126.50, 36.25), (("전북북부",), 126.62, 35.95), (("전북남부",), 126.48, 35.55), (("인천", "경기"), 126.55, 37.38),
-    (("강원",), 128.95, 37.78), (("경북",), 129.43, 36.40), (("경남",), 128.40, 34.86), (("전남",), 126.90, 34.55), (("전북",), 126.55, 35.75), (("충남",), 126.35, 36.55), (("제주",), 126.53, 33.38)]
 TSU_COLS = ["lon", "lat", "name", "b", "kind", "what", "area", "msg", "loc", "mag", "eq", "ts", "text", "state"]
-
-
-def tsu_places(text):
-    """해안 구역 글 → [(맞은 낱말, 경도, 위도)] — 하나도 못 맞추면 빈 목록"""
-    s = re.sub(r"\s+", "", str(text or ""))
-    for full, short in TSU_SHORT: s = s.replace(full, short)
-    out = []
-    for keys, lon, lat in TSU_ZONES:
-        hit = [k for k in keys if k in s]
-        if not hit: continue
-        for k in hit: s = s.replace(k, "|")
-        out.append((hit[0], lon, lat))
-    return out
 
 
 def tsu_items(x):

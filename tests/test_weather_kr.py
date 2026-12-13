@@ -845,3 +845,11 @@ class WeatherKrTsunamiLevelsTests(unittest.TestCase):
         for record,level in [({"warn":"a","adv":"b"},3),({"adv":"a","warn_off":"b"},2),({"msg":"경보 해제"},0),({"msg":"정보"},1)]:
             self.assertEqual(m.tsu_level(record),level)
             self.assertIn(level,m.TSU_KO)
+
+
+class WeatherKrTsunamiCoastTests(unittest.TestCase):
+    def test_coast(self):
+        from weather_kr.tsunami import coast as m
+        places=m.tsu_places("강원특별자치도 북부, 부산광역시")
+        self.assertEqual([p[0] for p in places],["강원북부","부산"])
+        self.assertEqual(m.tsu_places("해당 없음"),[])
