@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.19 — 2026-12-13
+
+### Changed
+
+- Moved option provider quota tracking to `options.quota`. Checked missing headers and cumulative credits.
+
 ## 0.1.18 — 2026-12-13
 
 ### Changed

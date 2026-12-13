@@ -39,6 +39,7 @@ from research.symbols import RE_SYMBOL, clean_symbol
 from research.cache import STOCK_CACHE, stock_cached
 from options.values import OptSkip, _f, _i, _opt_err
 from options.catalog import OPT_FIELDS, OPT_KEYS, OPT_NAMES, OPT_ROOTS, RE_OPT_KEY
+from options.quota import OPT_SRC, _md_budget
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -5177,22 +5178,10 @@ def load_stock_intraday(sym):
 
 
 OPT_ORDER = ("marketdata", "alpaca", "tradytics")  # 기본 차례: 사용자가 고른 MarketData.app → 하루 한도 없는 Alpaca → 하루 50번뿐인 Tradytics (OCC 는 늘 마지막에 미결제약정만)
-OPT_SRC = {k: {"calls": 0, "ok": 0.0, "error": "", "pause": 0.0, "last": ""} for k in OPT_NAMES}  # 출처별 상태 (/options/status — 열쇠 값은 담지 않는다)
-OPT_SRC["marketdata"].update(limit=None, remaining=None, reset=None, consumed=0, last_cost=None)
-OPT_SRC["tradytics"].update(day_left=None, day_reset="")
 ALPACA_DATA, ALPACA_TRADE = "https://data.alpaca.markets", "https://paper-api.alpaca.markets"
 TRADY = {"lock": threading.Lock(), "last": 0.0}
 TRADY_SESSION = requests.Session()  # Tradytics 는 열쇠가 주소(apiKey)에 들어간다 — 다시 시도 없는 따로 된 연결이라 urllib3 의 'Retrying … 주소' 경고 글이 기록에 남지 않는다
 TRADY_SESSION.headers.update(HEADERS)
-def _md_budget(res):
-    """MarketData.app 응답 머리의 크레딧을 적고 이번에 쓴 크레딧을 돌려준다 (열쇠 없이 부르면 모두 0 — 그때는 적지 않는다)"""
-    st, h = OPT_SRC["marketdata"], res.headers
-    lim, left, reset, used = (_i(h.get("X-Api-Ratelimit-" + k)) for k in ("Limit", "Remaining", "Reset", "Consumed"))
-    if lim: st.update(limit=lim, remaining=left, reset=reset)
-    if used: st.update(consumed=st["consumed"] + used, last_cost=used)
-    return used
-
-
 def _opt_marketdata(code, roots):
     tok = secret_vault.get_secret("marketdata_token")
     if not tok and code != "AAPL": raise OptSkip("열쇠 없음")

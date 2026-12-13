@@ -76,3 +76,16 @@ class OptionsCatalogTests(unittest.TestCase):
         self.assertEqual(OPT_ROOTS["SPX"], ("SPX", "SPXW"))
         self.assertEqual(OPT_FIELDS[5:8], ["oi", "iv", "delta"])
         self.assertEqual(set(OPT_KEYS.values()), {"marketdata", "alpaca", "tradytics"})
+
+
+class OptionsQuotaTests(unittest.TestCase):
+    def test_quota(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from options.quota import OPT_SRC, _md_budget
+        with patch.dict(OPT_SRC["marketdata"], {"consumed": 4}):
+            self.assertIsNone(_md_budget(SimpleNamespace(headers={})))
+            headers = {"X-Api-Ratelimit-Consumed": "2", "X-Api-Ratelimit-Limit": "10"}
+            self.assertEqual(_md_budget(SimpleNamespace(headers=headers)), 2)
+            self.assertEqual(OPT_SRC["marketdata"]["consumed"], 6)
+            self.assertEqual(OPT_SRC["marketdata"]["limit"], 10)
