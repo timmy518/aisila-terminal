@@ -25,7 +25,7 @@ import requests
 from fastapi import APIRouter, HTTPException
 
 import secret_vault
-from markets.http import HEADERS, SESSION
+from markets.http import SESSION
 from markets.settings import settings
 from markets.cache import Cache
 from research.symbols import RE_SYMBOL, clean_symbol
@@ -91,6 +91,7 @@ from translation.continuous import TR_ALWAYS, _translate_always
 from markets.instruments import RE_KR_TICKER, RE_US_TICKER
 from research.values import _num, _raw, _us_date
 from research.korean import load_kr_basic, research_symbol
+from research.yahoo_session import _yahoo_session
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -205,24 +206,10 @@ def get_status():
 # 종목 하나의 시세·애널리스트·공매도·내부자·공시·뉴스·장중 거래량·옵션 체인. 화면이 종목을 열 때만 받고, 종목별로 잠깐씩 기억해 둔다.
 
 NASDAQ_API = "https://api.nasdaq.com/api"
-YAHOO = {"session": None, "crumb": None, "lock": threading.Lock()}
 FINRA_DAYS, FINRA_LOCK = {}, threading.Lock()  # 'YYYYMMDD' -> 그날 파일 내용 (없으면 None과 확인 시각)
 STOCK_POOL = ThreadPoolExecutor(max_workers=12)
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 live_ttl = lambda: 60 if map_ttl() == 120 else 900  # 장중에는 1분, 장이 닫혀 있으면 15분
-
-
-def _yahoo_session(renew=False):
-    """Yahoo 종목 요약은 쿠키와 인증값(crumb)이 있어야 열린다. 한 번 받아 두고 막히면 다시 받는다."""
-    with YAHOO["lock"]:
-        if renew or YAHOO["crumb"] is None:
-            s = requests.Session()
-            s.headers.update(HEADERS)
-            s.get("https://fc.yahoo.com", timeout=10)  # 쿠키만 받으면 된다 (응답 자체는 404)
-            crumb = s.get("https://query1.finance.yahoo.com/v1/test/getcrumb", timeout=10).text.strip()
-            if not crumb or "<" in crumb or len(crumb) > 40: raise RuntimeError("Yahoo 인증값을 받지 못함")
-            YAHOO.update(session=s, crumb=crumb)
-        return YAHOO["session"], YAHOO["crumb"]
 
 
 def yahoo_summary(sym, modules):

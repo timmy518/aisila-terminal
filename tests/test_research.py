@@ -50,3 +50,18 @@ class ResearchKoreanTests(unittest.TestCase):
             get.return_value.json.return_value = {"itemCode": "000001"}
             with self.assertRaises(ValueError):
                 k.load_kr_basic("005930")
+
+
+class ResearchYahooSessionTests(unittest.TestCase):
+    def test_yahoo_session(self):
+        from research import yahoo_session as y
+        from unittest.mock import patch
+        with patch.dict(y.YAHOO, crumb=None, session=None), patch.object(y.requests, "Session") as factory:
+            session = factory.return_value
+            session.get.return_value.text = "test"
+            for _ in range(2):
+                self.assertEqual(y._yahoo_session(), (session, "test"))
+            factory.assert_called_once()
+            session.get.return_value.text = "<html>"
+            with self.assertRaises(RuntimeError):
+                y._yahoo_session(renew=True)
