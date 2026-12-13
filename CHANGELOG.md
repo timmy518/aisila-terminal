@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.77 — 2026-12-13
+
+### Changed
+
+- Moved calendar labels to `events.titles`. Checked period suffixes and unknown event titles.
+
 ## 0.1.76 — 2026-12-13
 
 ### Changed
