@@ -15,8 +15,6 @@ from monitoring.datasets.routes import router as datasets_routes
 from monitoring.access.settings import router as access_settings
 from monitoring.traffic.usage import router as traffic_usage
 from monitoring.datasets.registry import register_datasets
-import csv
-import io
 import os
 import threading
 import time
@@ -33,7 +31,6 @@ import kr_tide  # 한국 해안 조위계(국립해양조사원 1분 조위) —
 import ioc_tide  # 동아시아 해안 조위계(IOC 해수면 감시 1분 자료, 일본·러시아·부산·사이판 39곳) — 쓰나미 의심 감지 (ioc_tide.py, 2026-10-27)
 from monitoring.cache import ERRORS, MEM, cached
 from monitoring.config import conf
-from monitoring.http import fetch
 from monitoring.usgs import live_quakes
 from monitoring.warnings import live_kma_warn
 from monitoring.datasets.storage import SETS, set_path
@@ -73,40 +70,9 @@ from monitoring.maritime.ports import live_hot_ports
 from monitoring.topics.archives import GD
 from monitoring.topics.updates import live_conflict
 from monitoring.topics.optional import live_ucdp
+from monitoring.locations.optional import live_frontline, live_gpsjam
 router = APIRouter(prefix="/atlas")
 register_datasets()
-def live_gpsjam(q):
-    # 게시용에서는 웹 지도 내부 자료를 수집하지 않습니다.
-    return {"day": None, "cols": ["h3", "good", "bad"], "rows": []}
-    # """GPS 교란이 의심되는 칸 (gpsjam.org의 하루치). 칸은 H3 번호이고 브라우저에서 모양으로 바꾼다."""
-    # def make():
-    #     day = fetch("https://gpsjam.org/data/manifest.csv").text.strip().splitlines()[-1].split(",")[0]
-    #     rows = []
-    #     for r in csv.DictReader(io.StringIO(fetch(f"https://gpsjam.org/data/{day}-h3_4.csv", timeout=90).text)):
-    #         good, bad = int(r["count_good_aircraft"]), int(r["count_bad_aircraft"])
-    #         if good + bad >= 3 and bad / (good + bad) >= 0.02: rows.append([r["hex"], good, bad])
-    #     return {"day": day, "cols": ["h3", "good", "bad"], "rows": rows}
-    # return cached("gpsjam", 6 * 3600, make)
-
-
-def live_frontline(q):
-    # 게시용에서는 웹 지도 내부 자료를 수집하지 않습니다.
-    return {"type": "FeatureCollection", "features": [], "ts": None}
-    # """우크라이나 전선 (DeepStateMap이 공개하는 최신 지도). 면만 남기고 좌표를 줄인다."""
-    # def make():
-    #     def trim(c): return [round(c[0], 3), round(c[1], 3)] if isinstance(c[0], (int, float)) else [trim(x) for x in c]
-    #     body = fetch("https://deepstatemap.live/api/history/last", timeout=60).json()
-    #     feats = []
-    #     for f in body["map"]["features"]:
-    #         if f["geometry"]["type"] not in ("Polygon", "MultiPolygon"): continue
-    #         name = (f["properties"].get("name") or "").split("///")
-    #         label = name[1].strip() if len(name) > 1 else name[0].strip()
-    #         feats.append({"type": "Feature", "properties": {"name": label, "kind": "occupied" if "Occupied" in label or "CADR" in label or "Crimea" in label else "liberated" if "Liberated" in label else "other"},
-    #                       "geometry": {"type": f["geometry"]["type"], "coordinates": trim(f["geometry"]["coordinates"])}})
-    #     return {"type": "FeatureCollection", "features": feats, "ts": body.get("id")}
-    # return cached("frontline", 3600, make)
-
-
 LIVE = {"flights": live_flights, "world": live_world, "mil": live_mil, "flight": live_flight, "track": live_track, "ships": live_ships, "sats": live_sats, "launches": live_launches, "quakes": live_quakes, "eonet": live_eonet, "gdacs": live_gdacs,
         "fires": live_fires, "radar": live_radar, "outages": live_outages, "conflict": live_conflict, "ucdp": live_ucdp,
         "advisories": live_advisories, "ship": live_ship, "sanctioned": live_sanctioned, "dark": live_dark, "hot_ports": live_hot_ports, "hot_airports": live_hot_airports, "wb": live_wb, "news": live_news, "trends": live_trends, "social": live_social, "country": live_country, "person": live_person, "cams_kr": live_cams_kr, "cams_windy": live_cams_windy,

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.794 — 2026-12-13
+
+### Changed
+
+- Moved optional map overlays to `monitoring.locations.optional`. Checked public omissions and compatible empty responses without fetching any data.
+
 ## 0.1.793 — 2026-12-13
 
 ### Changed

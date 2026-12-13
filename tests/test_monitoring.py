@@ -1289,3 +1289,18 @@ class MonitoringTopicsOptionalTests(unittest.TestCase):
         with patch.object(o, "conf", return_value=None), patch.object(o, "fetch") as send:
             self.assertEqual(o.live_ucdp({})["rows"], [])
             send.assert_not_called()
+
+
+class MonitoringLocationsOptionalTests(unittest.TestCase):
+    def test_optional(self):
+        from monitoring.locations import optional as o
+        from unittest.mock import patch
+        from atlas import LIVE
+        import main
+        with patch.object(o, "fetch") as send:
+            for name in ("gpsjam", "frontline"):
+                self.assertEqual(name in LIVE, len(main.app.routes) == 86)
+            if len(main.app.routes) == 81:
+                self.assertEqual(o.live_gpsjam({})["rows"], [])
+                self.assertEqual(o.live_frontline({})["features"], [])
+            send.assert_not_called()
