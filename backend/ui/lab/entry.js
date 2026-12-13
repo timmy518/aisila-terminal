@@ -31,6 +31,7 @@ const Lab = (() => {
 /* @include lab/views/data.js */
 /* @include lab/views/scatter.js */
 /* @include lab/views/histogram.js */
+/* @include lab/views/curve.js */
 /* @include lab/views.js */
 /* @include lab/display.js */
 /* @include lab/periods.js */
