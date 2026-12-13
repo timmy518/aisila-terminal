@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1082 — 2026-12-14
+
+### Changed
+
+- Moved Indian numbering conversion to `translation_numbers.indian`. Checked crore, lakh, combined units and local digits.
+
 ## 0.1.1081 — 2026-12-14
 
 ### Changed
