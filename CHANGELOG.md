@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.688 — 2026-12-13
+
+### Changed
+
+- Moved premium and network panel assembly to `regional.crypto.network`. Tested independent availability of network fees.
+
 ## 0.1.687 — 2026-12-13
 
 ### Changed

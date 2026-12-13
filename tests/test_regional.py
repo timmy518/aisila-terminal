@@ -757,3 +757,19 @@ class RegionalCryptoDvolTests(unittest.TestCase):
             self.assertEqual((row["value"], row["chg"]), ("45.5", "+2.5"))
             d.dvol("BTC", "BTC", 1001)
             query.assert_called_once()
+
+
+class RegionalCryptoNetworkTests(unittest.TestCase):
+    def test_network(self):
+        from regional.crypto.network import crypto_premium
+        from regional.memo import MEMO
+        from regional.http import HTTP
+        from unittest.mock import Mock, patch
+        def answer(url, **kw):
+            if "mempool" not in url:
+                raise ValueError()
+            response = Mock()
+            response.json.return_value = {"fastestFee": 4, "hourFee": 1}
+            return response
+        with patch.dict(MEMO, clear=True), patch.object(HTTP, "get", side_effect=answer), patch("builtins.print"):
+            self.assertEqual(crypto_premium({})["rows"][0]["value"], "4 sat/vB")
