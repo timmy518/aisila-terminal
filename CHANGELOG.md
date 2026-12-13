@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.766 — 2026-12-13
+
+### Changed
+
+- Moved country details to `monitoring.locations.country`. Tested invalid codes, partial provider failures and newest-first articles.
+
 ## 0.1.765 — 2026-12-13
 
 ### Changed

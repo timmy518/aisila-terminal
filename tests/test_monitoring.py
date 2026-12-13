@@ -963,3 +963,20 @@ class MonitoringLocationsIndicatorMapTests(unittest.TestCase):
             send.assert_not_called()
             send.return_value.json.return_value = [{}, [{"country": {"id": code}, "value": 1.234, "date": "2024"} for code in ["XX", "ALL"]]]
             self.assertEqual(i.live_wb({"ind": i.WB_IND[0][0]}), {"XX": {"v": 1.23, "y": "2024"}})
+
+
+class MonitoringLocationsCountryTests(unittest.TestCase):
+    def test_country(self):
+        from monitoring.locations import country as c
+        from fastapi import HTTPException
+        from unittest.mock import patch
+        data = {"countries": {"rows": [["XX", "", "이름", "Example", 1, 2, 3, None, "수도"]]}, "people": {"rows": []}}
+        news = {"rows": [[0, 0, str(ts), None, ts, "", place, "test"] for ts, place in [(1, "수도"), (2, "이름"), (3, "다른 곳")]]}
+        with patch.object(c, "read_set", side_effect=data.__getitem__), patch.object(c, "trends", side_effect=ValueError()), \
+             patch.object(c, "wiki_top", return_value=[1]), patch.object(c, "live_advisories", return_value={"XX": 2}), \
+             patch.object(c, "wb_country", return_value=[3]), patch.object(c, "live_news", return_value=news):
+            with self.assertRaises(HTTPException):
+                c.live_country({"iso": "zz"})
+            data = c.live_country({"iso": "-xx"})
+            self.assertEqual([item["ts"] for item in data["news"]], [2, 1])
+            self.assertEqual((data["trends"], data["wiki"], data["advisory"], data["stats"]), ([], [1], 2, [3]))
