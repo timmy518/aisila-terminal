@@ -250,3 +250,15 @@ class StreamingFinnhubTradesTests(unittest.TestCase):
             m.accept_trades({"data":[{"s":"X.Y","p":10,"c":[1,3]},{"s":"B","p":0},{"s":"C","p":7,"c":[3]}]})
             self.assertEqual((m.FH["count"],m.FH["dropped"],m.FH_CODES),(3,2,{"1":1,"3":2}))
             emit.assert_called_once_with([("X-Y",10,None,0,"f")])
+
+
+class StreamingInterestTests(unittest.TestCase):
+    def test_interest(self):
+        from streaming import interest as m
+        from unittest.mock import patch
+        with patch.dict(m.FH,want={},kr_tape=0):
+            m.watch_symbols(" a ,***,000001.ks"+",A"*27+",OUT","kr",31)
+            self.assertEqual(m.FH["want"],{"A":31,"000001.KS":31})
+            self.assertEqual(m.FH["kr_tape"],31)
+            m.watch_symbols("B","",40)
+            self.assertEqual(m.FH["kr_tape"],31)

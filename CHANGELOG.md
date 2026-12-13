@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.459 — 2026-12-13
+
+### Changed
+
+- Moved quote symbol registration to streaming.interest. Checked the 30-entry limit, normalization and the Korean tape timestamp.
+
 ## 0.1.458 — 2026-12-13
 
 ### Changed

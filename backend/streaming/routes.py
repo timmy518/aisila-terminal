@@ -1,13 +1,11 @@
 """체결 대기 API."""
+from streaming.interest import watch_symbols
 import threading
 import time
 
 from fastapi import APIRouter
 
-from markets.instruments import RE_KR_TICKER, RE_US_TICKER
 from streaming.finnhub import _fh_key, _fh_run, _key_tag
-from streaming.google import G_IDS
-from streaming.naver import N_INDEX
 from streaming.polling import POLL, POLLERS, _poll_run
 from streaming.trades import FH, FH_COND
 
@@ -18,10 +16,7 @@ def get_trades(after: int = 0, syms: str = "", tape: str = ""):
     """여러 출처에서 모은 새 값을 이어 받는다. after 뒤의 값이 생기면 곧바로 돌려주고, 없으면 20초까지 기다렸다가 빈 목록을 준다 (화면은 받자마자 다시 요청한다).
     syms: 화면이 차트로 보고 있는 종목들(쉼표). rows: [종목, 가격, 시각(ms), 수량, 출처] — 출처 f: Finnhub 건별 체결, g: 구글, n: 네이버"""
     key, now = _fh_key(), time.time()
-    if tape == "kr": FH["kr_tape"] = now  # 시장 탭이 국내 체결 테이프를 보는 중 (10-28) — _watched 가 국내 40종목을 넣는다
-    for sym in syms.upper().split(",")[:30]:
-        sym = sym.strip()
-        if RE_US_TICKER.match(sym) or RE_KR_TICKER.match(sym) or sym in G_IDS or sym in N_INDEX: FH["want"][sym] = now
+    watch_symbols(syms, tape, now)
     with FH_COND:
         FH["seen"] = now
         if len(FH["want"]) > 300:
