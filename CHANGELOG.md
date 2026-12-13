@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.93 — 2026-12-13
+
+### Changed
+
+- Moved headline normalization to `news.headlines`. Checked double escaping, HTML and Korean headline markers.
+
 ## 0.1.92 — 2026-12-13
 
 ### Changed

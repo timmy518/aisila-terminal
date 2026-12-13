@@ -60,6 +60,7 @@ from events.weekly import CALENDAR
 from events.supplement import _extra_status
 from events.refresh import CAL
 from events.service import calendar_data
+from news.headlines import clean_title
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -2078,13 +2079,6 @@ RE_OTHER_SCRIPT = re.compile(r"[぀-ヿ؀-ۿЀ-ӿ฀-๿]")  # 영어 피드에 
 RE_HAN = re.compile(r"[一-鿿]")
 # 일본어·중국어 등으로 쓰인 제목인가 (국내 매체의 일본어판 기사가 같은 피드에 섞여 온다). 한글이 섞인 제목과 영어 제목은 해당 없음
 foreign_script = lambda title: not RE_HANGUL.search(title) and bool(RE_OTHER_SCRIPT.search(title) or len(RE_HAN.findall(title)) >= 3)
-RE_BARE_ENTITY = re.compile(r"(?<![&A-Za-z0-9])(quot|middot|hellip|lsquo|rsquo|ldquo|rdquo|lt|gt|nbsp|amp|apos);")  # '&'가 빠진 채 오는 문자 참조 (프레시안)
-
-
-def clean_title(text):
-    """피드 제목 정리: 문자 참조를 글자로 되돌리고(두 번 감싸였거나 '&'가 빠진 것도), HTML 태그와 겹친 공백을 없앤다. <속보> 같은 꺾쇠 머리표는 남긴다"""
-    text = html.unescape(RE_BARE_ENTITY.sub(r"&\1;", html.unescape(text or "")))
-    return re.sub(r"\s+", " ", re.sub(r"</?[A-Za-z][^>]*>", "", text)).strip()
 RE_CRYPTO = re.compile(r"비트코인|이더리움|가상자산|암호화폐|코인|스테이블|bitcoin|crypto|ethereum|stablecoin|\bbtc\b", re.I)
 # 종합·정치 피드는 제목 키워드로 다시 나눈다 (위에서부터 먼저 걸리는 분류)
 RE_GENERAL = [
