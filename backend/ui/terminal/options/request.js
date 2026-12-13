@@ -19,9 +19,21 @@
         return data;
     }
 
+    const pendingChain = new Map();
     async function loadOptions(sym) {
         const hit = optCache[sym];
         if (hit && Date.now() - hit.at < 60000) return optionTimeLeft(hit.data, Date.now());
+        if (pendingChain.has(sym)) return pendingChain.get(sym);
+        const request = readOptionChain(sym);
+        pendingChain.set(sym, request);
+        try {
+            return await request;
+        } finally {
+            pendingChain.delete(sym);
+        }
+    }
+
+    async function readOptionChain(sym) {
         const data = await optFetch(sym);
         const now = Date.now();
         data.expiries.forEach((e) => {

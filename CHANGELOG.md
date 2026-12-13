@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.623 — 2026-12-13
+
+### Fixed
+
+- Share pending option requests across the research and derivatives pages. Verified retry after failure and independent symbols.
+
 ## 0.1.622 — 2026-12-13
 
 ### Fixed
