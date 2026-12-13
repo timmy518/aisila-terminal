@@ -311,6 +311,7 @@
     "atlas/satellites.js",
     "atlas/categories.js",
     "atlas/credentials.js",
-    "atlas/pointer.js"
+    "atlas/pointer.js",
+    "atlas/selection.js"
   ]
 }

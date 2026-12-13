@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.565 — 2026-12-13
+
+### Changed
+
+- Moved map item selection to ui/atlas/selection.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.564 — 2026-12-13
 
 ### Changed
