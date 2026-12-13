@@ -85,3 +85,15 @@ class RegionalPerformanceTests(unittest.TestCase):
         rows = sector_panel(px, [("B", "B"), ("A", "A")], "")["rows"]
         self.assertEqual([r["sym"] for r in rows], ["A", "B"])
         self.assertEqual(rows[0]["vals"], [4.17, 25, 400])
+
+
+class RegionalRatesTests(unittest.TestCase):
+    def test_rates(self):
+        from regional.rates import curve_panel, rate_row, spread_row
+        points = list(enumerate(range(25)))
+        self.assertEqual(rate_row("rate", points)["chg"], "+22.00%p")
+        self.assertEqual(spread_row("spread", points, [(5, 1), (8, 3)], "")["spark"], [4, 5])
+        self.assertIsNone(spread_row("spread", points, [(30, 1)], ""))
+        with self.assertRaises(RuntimeError):
+            curve_panel([("a", points)] * 2, "date", "source")
+        self.assertEqual(curve_panel([("a", points)] * 3, "", "")["points"][0]["month"], 2)

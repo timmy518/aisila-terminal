@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.632 — 2026-12-13
+
+### Changed
+
+- Moved regional rate and spread panels to `regional.rates`. Tested matched dates, the 22-session comparison and minimum curve size.
+
 ## 0.1.631 — 2026-12-13
 
 ### Changed
