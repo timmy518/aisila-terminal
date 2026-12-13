@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.419 — 2026-12-13
+
+### Changed
+
+- Moved vault key loading to `vault_store.master`. Checked cached key reads and missing-file errors using a disposable key.
+
 ## 0.1.418 — 2026-12-13
 
 ### Changed

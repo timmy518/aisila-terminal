@@ -92,3 +92,28 @@ class VaultStoreEntriesTests(unittest.TestCase):
         for name,entry in [("different",a),("entry",{}),("entry",dict(a,n="!")),("entry",dict(a,ct=base64.b64encode(data).decode()))]:
             with self.assertRaises(VaultError):
                 e._decrypt_entry(cipher,name,entry)
+
+
+class VaultStoreMasterTests(unittest.TestCase):
+    def test_master(self):
+        import secret_vault as v
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import os
+        with TemporaryDirectory() as tmp:
+            master = Path(tmp)/"scratch.key"
+            store = Path(tmp)/"scratch.json"
+            with patch.dict(os.environ,AISILA_MASTER_KEY_FILE=str(master),AISILA_VAULT_FILE=str(store)):
+                self.assertEqual(Path(v.master_key_path()),master)
+                self.assertEqual(Path(v.vault_path()),store)
+                v.clear_cache()
+                self.addCleanup(v.clear_cache)
+                from vault_store import master as source
+                with self.assertRaises(v.VaultError):
+                    source._load_master_key()
+                kid=v.init_master_key()
+                self.assertEqual(source._load_master_key()[1],kid)
+                with patch("builtins.open") as read:
+                    self.assertEqual(source._load_master_key()[1],kid)
+                    read.assert_not_called()
