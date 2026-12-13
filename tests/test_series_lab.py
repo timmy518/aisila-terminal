@@ -213,3 +213,14 @@ class SeriesLabCatalogApiTests(unittest.TestCase):
         r = get_catalog()
         self.assertTrue(r["groups"])
         self.assertEqual(r["sources"],["yahoo","fred","dbn","wb","fin"])
+
+
+class SeriesLabSearchApiTests(unittest.TestCase):
+    def test_search_api(self):
+        from series_lab import search_api as s
+        from unittest.mock import patch
+        with patch.object(s,"symbol_rows",return_value=[1]) as syms, patch.object(s,"dataset_rows",return_value=[2]) as datasets:
+            self.assertEqual(s.search(" a "), {"rows":[]})
+            self.assertEqual(s.search("  "+"a"*80), {"rows":[1,2]})
+            syms.assert_called_once_with("a"*60)
+            datasets.assert_called_once_with("a"*60)

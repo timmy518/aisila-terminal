@@ -3,10 +3,9 @@
 자료 하나의 이름은 "소스:코드"다. 예) yahoo:^KS11, fred:GS10, dbn:BIS/WS_CBPOL/M.KR, wb:KR/NY.GDP.MKTP.KD.ZG
 새 소스를 추가하려면 src_○○(code) 함수를 만들어 SOURCES에 넣는다. 함수는 series(...)가 만든 dict를 돌려주면 된다.
 자주 쓰는 자료의 목록은 lab_catalog.json에 있고 요청마다 다시 읽으므로, 목록에 항목을 더하는 것은 서버를 다시 켜지 않아도 된다."""
+from series_lab.search_api import router as series_lab_search_api
 from series_lab.catalog_api import router as series_lab_catalog_api
 from series_lab.observations_api import router as series_lab_observations_api
-from series_lab.dataset_search import dataset_rows
-from series_lab.symbol_search import symbol_rows
 from ui.static import asset_response
 import re
 
@@ -20,16 +19,7 @@ router.include_router(series_lab_observations_api)
 
 router.include_router(series_lab_catalog_api)
 
-@router.get("/search")
-def search(q: str = ""):
-    """이름으로 자료 찾기: Yahoo(종목·지수·환율·선물)와 DBnomics(자료집). FRED는 열쇠 없이 검색할 수 없어 코드를 직접 넣는다."""
-    q = q.strip()[:60]
-    if len(q) < 2: return {"rows": []}
-    rows = []
-    rows.extend(symbol_rows(q))
-    rows.extend(dataset_rows(q))
-    return {"rows": rows}
-
+router.include_router(series_lab_search_api)
 
 @router.get("/dataset")
 def dataset(code: str, q: str = ""):

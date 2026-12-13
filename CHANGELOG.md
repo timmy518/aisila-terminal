@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1077 — 2026-12-14
+
+### Changed
+
+- Moved the lab search endpoint to `series_lab.search_api`. Checked search length limits and result ordering.
+
 ## 0.1.1076 — 2026-12-14
 
 ### Changed
