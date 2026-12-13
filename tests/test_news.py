@@ -223,3 +223,15 @@ class NewsPollingTests(unittest.TestCase):
             submit.assert_called_once_with(p._fetch_feed, feeds[0])
             self.assertEqual(p.FEED_STATE["a"]["next"], 160)
             self.assertGreater(p.FEED_STATE["b"]["next"], 100)
+
+
+class NewsServiceTests(unittest.TestCase):
+    def test_service(self):
+        from news import service as s
+        from unittest.mock import patch
+        item = {"id": 1, "ts": 100, "title": "A", "link": "a", "lang": "en", "cat": "general"}
+        with patch.dict(s.FEED_STATE, {"a": {"items": [item]}}, clear=True), patch.object(s, "poll_feeds", return_value=100), \
+             patch.dict(s.NEWS_SCOPE), patch.dict(s.NEWS_ALL):
+            self.assertEqual(s.load_news(), [item])
+            self.assertEqual(s.NEWS_SCOPE["core"], {1})
+            self.assertEqual(s.NEWS_ALL["items"], [item])

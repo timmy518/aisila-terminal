@@ -2,9 +2,6 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
-from news.polling import poll_feeds
-from news.selection import visible_ids
-from news.deduplicate import merge_stories
 from events.routes import router as events_routes
 from macro.routes import router as macro_routes
 from markets.routes import router as markets_routes
@@ -94,6 +91,7 @@ from news.sources.search import (
 from news.sources.exceptions import GN_BLOCK
 from news.catalog import FEEDS, include_local_sources
 from news.feed import FEED_STATE
+from news.service import NEWS, NEWS_ALL, NEWS_SCOPE
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -243,24 +241,12 @@ def translations_for(titles):
 
 
 
-NEWS_SCOPE = {"core": set()}  # 시장 탭에 나가는 기사 id. 뉴스 캐시(NEWS)에는 '뉴스' 탭용까지 전부 들어 있다
-NEWS_ALL = {"items": []}  # 하루치 전부 (최신 3,000건 밖의 것까지). 뉴스 탭의 '하루치 전부 받기'와 낱말 감시(q)가 쓴다 (2026-10-11)
-def load_news():
-    now = poll_feeds()
-    items = merge_stories(FEED_STATE, now)
-    keep, wide = visible_ids(items, now)
-    NEWS_SCOPE["core"] = keep
-    NEWS_ALL["items"] = items
-    return [i for i in items if i["id"] in keep or i["id"] in wide]
-
-
 # ---------------------------------------------------------------- 소셜·오픈소스 정보 계정 (뉴스 탭 '소셜·OSINT')
 # 사이트 키는 목록 주소의 호스트다 — 블루스카이는 'bsky.app'(counts.throttle 에도 그렇게 보임)이지만 실제 요청은 public.api.bsky.app 로 간다(BSKY_API). 줄 세우기·간격·멈춤 모두 같은 키라 서로 맞는다
 
 
 # ---------------------------------------------------------------- 엔드포인트
 
-NEWS = Cache("뉴스", load_news, 30)
 threading.Thread(target=SOCIAL.get, daemon=True).start()  # 첫 화면 요청이 계정을 다 받을 때까지 기다리지 않게 미리
 
 # 한국어 종목명, 뉴스(피드 100개), 달력(날짜별 조회)은 첫 수집이 오래 걸린다. 서버가 뜰 때 한 번 미리 받기 시작한다

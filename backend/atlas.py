@@ -1078,8 +1078,8 @@ def locate(title, lang, geo):
 
 def news_items():
     try:
-        import market  # 뉴스는 시장 탭이 모아 둔 것을 그대로 쓴다
-        return market.NEWS.get() or []
+        from news.service import NEWS
+        return NEWS.get() or []
     except Exception: return []
 
 

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.147 — 2026-12-13
+
+### Changed
+
+- Moved the shared news service to `news.service`. Checked map and market cache sharing and scope updates.
+
 ## 0.1.146 — 2026-12-13
 
 ### Changed
