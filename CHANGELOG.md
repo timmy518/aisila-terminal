@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.771 — 2026-12-13
+
+### Changed
+
+- Moved OpenSky polling intervals to `monitoring.aviation.pacing`. Checked anonymous and authenticated quota ranges.
+
 ## 0.1.770 — 2026-12-13
 
 ### Changed

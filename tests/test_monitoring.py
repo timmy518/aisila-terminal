@@ -1031,3 +1031,14 @@ class MonitoringAviationAuthTests(unittest.TestCase):
             self.assertEqual(a._token(), "sample-result")
             send.side_effect = RuntimeError()
             self.assertIsNone(a._token())
+
+
+class MonitoringAviationPacingTests(unittest.TestCase):
+    def test_pacing(self):
+        from monitoring.aviation import pacing as p
+        from unittest.mock import patch
+        with patch.dict(p.OPENSKY):
+            self.assertEqual(p._pace(30, None), 900)
+            for left, interval in [(None, 30), (2001, 30), (2000, 60), (800, 150), (200, 300)]:
+                p.OPENSKY["left"] = left
+                self.assertEqual(p._pace(30, True), interval)

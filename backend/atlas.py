@@ -75,6 +75,7 @@ from monitoring.locations.country import live_country
 from monitoring.topics.person import live_person
 from monitoring.datasets.listings import heavy, sanctions, ship_listed
 from monitoring.aviation.auth import _token
+from monitoring.aviation.pacing import OPENSKY, _pace
 router = APIRouter(prefix="/atlas")
 register_datasets()
 # ================================================================ 항공
@@ -114,7 +115,6 @@ def is_mil(hexid):
     try: n = int(hexid, 16)
     except (TypeError, ValueError): return False
     return any(lo <= n <= hi for lo, hi in MIL_RANGES)
-OPENSKY = {"left": None}  # 남은 하루 크레딧 (응답 머리말에서 읽는다)
 def _opensky(box=None):
     """OpenSky의 지금 위치들. box(서, 남, 동, 북)를 주면 그 범위만 받아 크레딧을 아낀다."""
     token = _token()
@@ -127,13 +127,6 @@ def _opensky(box=None):
     rows = [[round(s[5], 3), round(s[6], 3), round(s[10] or 0), int((s[7] or 0) * 3.281), round((s[9] or 0) * 1.944), (s[1] or "").strip(), s[0], "", "", 1 if is_mil(s[0]) else 0, s[14] or "", 1 if s[8] else 0, "", max(0, int(at - (s[3] or at)))]
             for s in body.get("states") or [] if s[5] is not None and s[6] is not None]
     return rows, body.get("time") or int(time.time())
-def _pace(fast, token):
-    """OpenSky를 얼마나 자주 부를지: 열쇠가 없으면 15분, 있으면 남은 크레딧에 맞춰 fast초부터 차츰 느리게."""
-    if not token: return 900
-    left = OPENSKY["left"]
-    return fast if left is None or left > 2000 else fast * 2 if left > 800 else fast * 5 if left > 200 else 300
-
-
 def live_world(q):
     """전 세계 항공기 한 장 (OpenSky). 열쇠가 없으면 하루 100번 한도라 15분에 한 번, 있으면 30초부터."""
     token = _token()
