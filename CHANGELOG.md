@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1325 — 2026-12-14
+
+### Changed
+
+- Moved nearby coastal weather summaries to `coastal.signals.weather`. Checked nearest-first labels and exclusion of distant observations.
+
 ## 0.1.1324 — 2026-12-14
 
 ### Changed

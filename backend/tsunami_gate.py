@@ -12,22 +12,12 @@
      표시만 하고 기준은 올리지 않는다 — 폭풍 중에 진짜 쓰나미가 와도 놓치지 않게.
 근거가 없으면 조위계는 '기준 넘음'을 「조위 이상 — 쓰나미 근거 없음(풍랑·부진동 가능)」(state anom)으로 두고 알림을 내지 않는다.
 다른 모듈은 _sources()·_official() 안에서만 불러온다 — 이 파일을 불러올 때는 표준 모듈만 쓰므로 불러오는 차례가 꼬이지 않는다."""
-from coastal.signals.rules import RULE, WINDOW_S, WX_KM
-from coastal.signals.distance import km
+from coastal.signals.rules import RULE, WINDOW_S
 from coastal.signals.official import official
 from coastal.signals.sources import _sources
 from coastal.signals.cache import refresh
 from coastal.signals.basis import basis
-
-def weather(lat, lon):
-    """관측소 80km 안의 풍랑·강풍 특보 — '동해중부안쪽먼바다 풍랑주의보 (35km)' 꼴, 없으면 ''"""
-    c = refresh()
-    near = sorted((km(lat, lon, w["lat"], w["lon"]), w["name"]) for w in c["wx"])
-    near = [(d, n) for d, n in near if d <= WX_KM]
-    if not near: return ""
-    out = " · ".join(n + " (" + format(d, ".0f") + "km)" for d, n in near[:2])
-    return out + ((" 외 " + str(len(near) - 2) + "곳") if len(near) > 2 else "")
-
+from coastal.signals.weather import weather
 
 def status():
     c = refresh()

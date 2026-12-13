@@ -112,3 +112,15 @@ class CoastalSignalsBasisTests(unittest.TestCase):
             self.assertEqual(m.basis(36,127,900+m.WINDOW_S+1),"")
             event["depth"]=m.DEPTH_MAX
             self.assertEqual(m.basis(36,127,1000),"")
+
+
+class CoastalSignalsWeatherTests(unittest.TestCase):
+    def test_weather(self):
+        from coastal.signals import weather as m
+        from unittest.mock import patch
+        items=[{"lat":lat,"lon":127,"name":name} for lat,name in [(36.5,"c"),(36.1,"a"),(36.2,"b"),(45,"d")]]
+        with patch.object(m,"refresh",return_value={"wx":items}):
+            label=m.weather(36,127)
+            self.assertTrue(label.startswith("a ("))
+            self.assertIn("외 1곳",label)
+            self.assertEqual(m.weather(33,127),"")
