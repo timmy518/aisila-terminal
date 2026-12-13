@@ -191,6 +191,7 @@
     "cashflow/calculate.js",
     "cashflow/chart.js",
     "cashflow/tax.js",
-    "cashflow/table.js"
+    "cashflow/table.js",
+    "cashflow/tooltip.js"
   ]
 }

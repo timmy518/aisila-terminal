@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.453 — 2026-12-13
+
+### Changed
+
+- Moved cash flow chart tooltips to ui/cashflow/tooltip.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.452 — 2026-12-13
 
 ### Changed
