@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.564 — 2026-12-13
+
+### Changed
+
+- Moved map pointer events to ui/atlas/pointer.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.563 — 2026-12-13
 
 ### Changed
