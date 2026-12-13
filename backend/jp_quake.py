@@ -7,6 +7,7 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
+# from seismic.monitor.image_route import router as monitor_image_route
 # from seismic.monitor.points_route import router as monitor_points_route
 # from seismic.monitor.current_route import router as monitor_current_route
 # import math
@@ -23,31 +24,18 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.client import get
 # from seismic.monitor.clock import CLOCK, now_t
 # from seismic.monitor.early import eew_at
-# from seismic.monitor.pictures import IMG, picture
 # from seismic.monitor.stations import PTS
 # from seismic.monitor.history import EVENT, SHAKE
 # from seismic.monitor.frames import shake_at
 
 # router = APIRouter(prefix="/jp/quake")
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
-# RE_T = re.compile(r"^\d{14}$")
-
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
 # router.include_router(monitor_current_route)
 
 # router.include_router(monitor_points_route)
 
-# @router.get("/img/{kind}/{t}")
-# def quake_img(kind: str, t: str):
-#     if kind not in IMG or not RE_T.match(t): raise HTTPException(status_code=404)
-#     try: age = time.time() - parse(t).timestamp()
-#     except ValueError: raise HTTPException(status_code=404)
-#     if not -120 < age < 1800: raise HTTPException(status_code=404, detail="지금에서 30분 안의 그림만 줍니다")
-#     try: body = picture(kind, t)
-#     except RuntimeError as e: raise HTTPException(status_code=502, detail=str(e))
-#     if body is None: raise HTTPException(status_code=404, detail="아직 그 그림이 없습니다")
-#     return Response(body, media_type="image/gif", headers={"Cache-Control": "private, max-age=900"})
-
+# router.include_router(monitor_image_route)
 
 # @router.get("/static/{name}")
 # def quake_static(name: str):

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1426 — 2026-12-14
+
+### Changed
+
+- Moved strong motion image endpoint to `seismic.monitor.image_route`. Checked allowed types, date format and both time boundaries.
+
 ## 0.1.1425 — 2026-12-14
 
 ### Changed

@@ -400,3 +400,27 @@ class SeismicMonitorPointsRouteTests(unittest.TestCase):
             with self.assertRaises(HTTPException) as exc:
                 m.quake_points()
             self.assertEqual(exc.exception.status_code,503)
+
+
+class SeismicMonitorImageRouteTests(unittest.TestCase):
+    def test_image_route(self):
+        if not _monitor_code(self, "image_route"):
+            return
+        from seismic.monitor import image_route as m
+        from fastapi import HTTPException
+        from unittest.mock import patch
+        t="20250101000000"
+        with patch.object(m.time,"time",return_value=m.parse(t).timestamp()) as clock,patch.object(m,"picture",return_value=b"GIF-test") as pic:
+            for kind,stamp in [("bad",t),("rt","a"),("rt","20250230000000")]:
+                with self.assertRaises(HTTPException):
+                    m.quake_img(kind,stamp)
+            for offset in (-120,1800):
+                clock.return_value=m.parse(t).timestamp()+offset
+                with self.assertRaises(HTTPException) as exc:
+                    m.quake_img("rt",t)
+                self.assertEqual(exc.exception.status_code,404)
+            pic.assert_not_called()
+            clock.return_value-=1
+            res=m.quake_img("rt",t)
+            self.assertEqual((res.body,res.media_type),(b"GIF-test","image/gif"))
+            self.assertEqual(res.headers["cache-control"],"private, max-age=900")
