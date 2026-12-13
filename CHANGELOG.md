@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1328 — 2026-12-14
+
+### Changed
+
+- Moved Korean tide files to `coastal.paths`. Checked the configured data directory and installed baseline path.
+
 ## 0.1.1327 — 2026-12-14
 
 ### Changed

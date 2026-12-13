@@ -144,3 +144,13 @@ class CoastalTsunamiGateTests(unittest.TestCase):
         self.assertIs(m.weather,weather.weather)
         self.assertIs(m.official,official.official)
         self.assertIs(m.status,report.status)
+
+
+class CoastalPathsTests(unittest.TestCase):
+    def test_paths(self):
+        from coastal import paths as m
+        from secret_vault import data_dir
+        from pathlib import Path
+        from app_paths import BASE
+        self.assertEqual(Path(m.SETTINGS_FILE),Path(data_dir())/"settings.json")
+        self.assertEqual(Path(m.BASE_FILE),Path(BASE)/"atlas_data"/"kr_tide"/"baseline.json")

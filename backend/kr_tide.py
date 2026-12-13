@@ -27,12 +27,10 @@ import requests
 
 import secret_vault
 import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
+from coastal.paths import BASE_FILE, SETTINGS_FILE
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 KST = timezone(timedelta(hours=9))  # 관측 시각·날짜는 한국 시각 (컨테이너 시계가 UTC여도)
 kday = lambda back=0: (datetime.now(KST) - timedelta(days=back)).strftime("%Y%m%d")
-SETTINGS_FILE = os.path.join(os.getenv("TERMINAL_DATA_DIR") or os.path.join(HERE, "data"), "settings.json")
-BASE_FILE = os.path.join(HERE, "atlas_data", "kr_tide", "baseline.json")
 URL = "https://apis.data.go.kr/1192136/dtRecent/GetDTRecentApiService"
 HTTP = requests.Session()
 HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)"})
