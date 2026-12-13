@@ -207,6 +207,7 @@
     "lab/entry.js",
     "lab/workspace.js",
     "lab/data.js",
-    "lab/axes.js"
+    "lab/axes.js",
+    "lab/panes.js"
   ]
 }

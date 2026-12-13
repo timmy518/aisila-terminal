@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.476 — 2026-12-13
+
+### Changed
+
+- Moved lab pane placement to ui/lab/panes.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.475 — 2026-12-13
 
 ### Changed
