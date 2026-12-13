@@ -35,3 +35,12 @@ class TrafficKrErrorsTests(unittest.TestCase):
         import its_quota as q
         self.assertIs(q.QuotaStop,m.QuotaStop)
         self.assertEqual(str(q.QuotaStop(m.REFUSED_TEXT)),q.REFUSED_TEXT)
+
+
+class TrafficKrClockTests(unittest.TestCase):
+    def test_clock(self):
+        from traffic_kr import clock as m
+        self.assertEqual(m.kst("%Y-%m-%d %H",15*3600),"1970-01-02 00")
+        self.assertEqual(m._hour_key(15*3600),"010200")
+        self.assertEqual(m._seed_hour({"at":"2025-01-02 00:58"}),"010200")
+        self.assertEqual(m._seed_hour({}),"")

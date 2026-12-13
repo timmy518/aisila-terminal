@@ -20,9 +20,7 @@ from traffic_kr.files import DATA_DIR, SETTINGS_FILE, USAGE_FILE
 from traffic_kr.limits import API_KO, DEFAULT_LIMIT, REST, STOP_AT, WHAT
 from traffic_kr.state import LIMIT, LOCK, SAVED, SEED, USE
 from traffic_kr.errors import QuotaStop, REFUSED_TEXT
-
-def kst(fmt, t=None): return time.strftime(fmt, time.gmtime((time.time() if t is None else t) + 9 * 3600))
-
+from traffic_kr.clock import _hour_key, _seed_hour, kst
 
 def _settings():
     with open(SETTINGS_FILE, "r", encoding="utf-8") as f: return json.load(f)
@@ -48,15 +46,6 @@ def seed():
             SEED["value"] = v if isinstance(v, dict) and v.get("month") == kst("%Y-%m") else {}
         except Exception: SEED["value"] = {}
     return SEED["value"]
-
-
-def _hour_key(t=None): return kst("%m%d%H", t)
-
-
-def _seed_hour(s):
-    """its_month_seed 의 at('YYYY-MM-DD HH:MM') → 시 단위 열쇠 'MMDDHH'. 없으면 ''(이달 처음부터 더한다)"""
-    at = str(s.get("at") or "")
-    return at[5:7] + at[8:10] + at[11:13] if len(at) >= 13 else ""
 
 
 def used(api):

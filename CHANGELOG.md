@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1290 — 2026-12-14
+
+### Changed
+
+- Moved traffic usage timestamps to `traffic_kr.clock`. Verified Korean date transitions and the hour assigned to imported counts.
+
 ## 0.1.1289 — 2026-12-14
 
 ### Changed
