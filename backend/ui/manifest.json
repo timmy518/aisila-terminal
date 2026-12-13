@@ -39,6 +39,7 @@
     "terminal/layout/footer.html",
     "terminal/base/dom.js",
     "terminal/settings/preferences.js",
-    "terminal/base/request.js"
+    "terminal/base/request.js",
+    "terminal/base/filters.js"
   ]
 }
