@@ -346,3 +346,11 @@ class ResearchFinraTests(unittest.TestCase):
             self.assertLess(rows[0]["date"], rows[1]["date"])
             self.assertEqual((rows[0]["short"], rows[0]["total"]), (3, 9))
             self.assertEqual(f.finra_short_volume("A", 2), [])
+
+
+class ResearchShortInterestTests(unittest.TestCase):
+    def test_short_interest(self):
+        from research import short_interest as s
+        from unittest.mock import patch
+        with patch.object(s, "nasdaq_api", side_effect=RuntimeError), patch.object(s, "finra_short_volume", return_value=[1]), patch("builtins.print"):
+            self.assertEqual(s.load_stock_short("ABC"), {"table": [], "daily": [1]})

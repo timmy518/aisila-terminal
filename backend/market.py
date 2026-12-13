@@ -85,9 +85,7 @@ from translation.dispatch import TR_CLAUDE_NO_SEC
 from translation.service import translations_for
 from translation.continuous import TR_ALWAYS, _translate_always
 from markets.instruments import RE_KR_TICKER, RE_US_TICKER
-from research.values import _num, _us_date
 from research.korean import research_symbol
-from research.nasdaq import nasdaq_api, nasdaq_symbol
 from research.summary import load_stock_summary
 from research.insiders import load_stock_insider
 from research.tipranks import TIPRANKS, tipranks_key
@@ -98,7 +96,7 @@ from research.filings import load_stock_filings
 from research.dart_filings import load_dart_filings
 from research.ownership import dart_ownership_changes
 from research.workers import STOCK_POOL, _safe
-from research.finra import finra_short_volume
+from research.short_interest import load_stock_short
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -214,17 +212,6 @@ def get_status():
 
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 live_ttl = lambda: 60 if map_ttl() == 120 else 900  # 장중에는 1분, 장이 닫혀 있으면 15분
-
-
-def load_stock_short(sym):
-    table = []
-    try:
-        d = nasdaq_api(f"quote/{nasdaq_symbol(sym)}/short-interest?assetClass=stocks") or {}
-        for r in ((d.get("shortInterestTable") or {}).get("rows") or [])[:12]:
-            table.append({"date": _us_date(r.get("settlementDate")), "shares": _num(r.get("interest")), "avgVolume": _num(r.get("avgDailyShareVolume")), "days": _num(r.get("daysToCover"))})
-    except Exception as e:
-        print(f"[market] {sym} 공매도 잔고 추이 실패: {type(e).__name__}")
-    return {"table": list(reversed(table)), "daily": finra_short_volume(sym)}
 
 
 # ---- 국내 종목 공매도 (12-08 사용자 「한국종목 공매도 자료도 … 리서치탭에서 못붙이나?」 → 「그럼 붙여봐 근데 토스 호출한도는 괜찮은지 붙이기전에 확인해봐」)

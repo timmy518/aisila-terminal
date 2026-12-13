@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.179 — 2026-12-13
+
+### Changed
+
+- Moved US short interest and volume to `research.short_interest`. Checked daily volume retention on missing interest data.
+
 ## 0.1.178 — 2026-12-13
 
 ### Changed
