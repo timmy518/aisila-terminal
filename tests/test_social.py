@@ -153,7 +153,7 @@ class SocialRoutesTests(unittest.TestCase):
         item = {"grp": "info", "plat": "bsky", "title": "A", "src": "test", "lang": "en"}
         with patch.object(r.SOCIAL, "get", return_value=[item, dict(item, title="B"), dict(item, plat="rss")]), \
              patch.object(r, "_tr_configured", return_value=["apps-script"]), patch.object(r, "settings", return_value={}), \
-             patch.object(r, "translations_for", return_value={"A": "가"}) as translate, patch.object(r, "_tr_ready", return_value=[]):
+             patch("social.display.translations_for", return_value={"A": "가"}) as translate, patch.object(r, "_tr_ready", return_value=[]):
             result = r.get_social(grp="info", plat="bsky", tr=1)
             self.assertEqual([row.get("ko") for row in result["items"]], ["가", None])
             self.assertEqual(result["counts"]["matched"], 2)
@@ -468,3 +468,17 @@ class SocialThrottleReportTests(unittest.TestCase):
             result=m.throttle_status()
             self.assertEqual(result["a"],{"gap":2.0,"paused_sec":0,"429_in_10min":0})
             self.assertEqual(result["b"],{"gap":0,"paused_sec":5,"429_in_10min":2})
+
+
+class SocialDisplayTests(unittest.TestCase):
+    def test_display(self):
+        from social import display as m
+        from unittest.mock import patch
+        posts=[{"title":"가","lang":"ko"},{"title":"word","lang":"en"},{"title":"more","lang":"en"}]
+        with patch.object(m,"translations_for",return_value={"more":"더"}) as lookup:
+            rows,missing=m.display_posts(posts,2)
+            lookup.assert_called_once_with(["word"])
+            self.assertTrue(missing)
+            self.assertEqual(rows,[posts[0],posts[1],dict(posts[2],ko="더")])
+            self.assertFalse(m.display_posts(posts,-1)[1])
+            lookup.assert_called_with([])

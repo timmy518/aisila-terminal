@@ -1,4 +1,5 @@
 """소셜 검색·노출 API."""
+from social.display import display_posts
 from social.counts import post_counts
 from social.search import select_posts
 
@@ -7,7 +8,6 @@ from fastapi import APIRouter
 from markets.settings import settings
 from social.service import SOCIAL
 from translation.engines import TR, _tr_configured, _tr_ready
-from translation.service import translations_for
 
 router = APIRouter()
 
@@ -22,8 +22,5 @@ def get_social(grp: str = "", plat: str = "", q: str = "", limit: int = 1000, tr
     counts = post_counts(items, matched)
     conf = settings()
     if not _tr_configured(conf): return {"ts": SOCIAL.ts, "items": picked, "counts": counts, "translating": False}
-    shown = picked[:max(0, min(tr, len(picked)))]  # 화면에 띄워진 만큼만 번역 (그 아래는 이미 번역돼 있으면 붙이고, 아니면 원문)
-    done = translations_for([i["title"] for i in shown if i["lang"] != "ko"])
-    missing = any(i["lang"] != "ko" and i["title"] not in done for i in shown)
-    out = [dict(i, ko=done[i["title"]]) if i["lang"] != "ko" and i["title"] in done else i for i in picked]
+    out, missing = display_posts(picked, tr)
     return {"ts": SOCIAL.ts, "items": out, "counts": counts, "translating": (TR["busy"] or bool(_tr_ready(conf))) and missing}

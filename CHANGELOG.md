@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1625 — 2026-12-14
+
+### Changed
+
+- Moved visible social translation requests to social.display. Checked visible requests, Korean exclusion and reuse of existing translations below the fold.
+
 ## 0.1.1624 — 2026-12-14
 
 ### Changed
