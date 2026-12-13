@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1503 — 2026-12-14
+
+### Changed
+
+- Moved Alpaca contract open interest to options.providers.alpaca_interest. Checked observation dates, integer parsing and page tokens.
+
 ## 0.1.1502 — 2026-12-14
 
 ### Changed

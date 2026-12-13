@@ -401,3 +401,17 @@ class OptionsProvidersAlpacaSnapshotsTests(unittest.TestCase):
         self.assertEqual(fetch.call_args.args[1]["page_token"],"next")
         with self.assertRaises(OptSkip):
             fetch_snapshots("X",{},Mock(return_value={}))
+
+
+class OptionsProvidersAlpacaInterestTests(unittest.TestCase):
+    def test_alpaca_interest(self):
+        from options.providers import alpaca_interest as m
+        from unittest.mock import Mock,patch
+        from datetime import datetime
+        fetch=Mock(side_effect=[{"option_contracts":[None,{"symbol":"X","open_interest":"0","open_interest_date":"2025-01-16"}],"next_page_token":"next"},{"option_contracts":[{"symbol":"Y"}]}])
+        with patch.object(m,"_ny_now",return_value=datetime(2025,1,17)):
+            data=m.fetch_contracts("X",{},fetch)
+            self.assertEqual(data,{"X":(0,"2025-01-16"),"Y":(None,"")})
+            params=fetch.call_args.args[1]
+            self.assertEqual(params["expiration_date_gte"],"2025-01-17")
+            self.assertEqual(params["page_token"],"next")

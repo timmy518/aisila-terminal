@@ -1,17 +1,17 @@
 """Alpaca 옵션 스냅샷과 계약 조회."""
+from options.providers.alpaca_interest import fetch_contracts
 from options.providers.alpaca_snapshots import fetch_snapshots
 import time
-from datetime import timedelta
 from urllib.parse import quote
 
 import secret_vault
 from options.catalog import OPT_ROOTS
 from options.contracts import _opt_parse_occ_symbol
-from options.ny_time import _ny_now, _ny_ts
+from options.ny_time import _ny_ts
 from options.quota import OPT_SRC
 from options.sessions import NY_CLOSE, _live_session
 from options.values import OptSkip, _f, _i, _opt_err
-from options.providers.alpaca_client import ALPACA_DATA, ALPACA_TRADE, _alpaca_get
+from options.providers.alpaca_client import ALPACA_DATA, _alpaca_get
 
 def _opt_alpaca(code, roots):
     kid, sec = secret_vault.get_secret("alpaca_key_id"), secret_vault.get_secret("alpaca_secret")
@@ -22,16 +22,7 @@ def _opt_alpaca(code, roots):
     head = {"APCA-API-KEY-ID": kid, "APCA-API-SECRET-KEY": sec}
     session, live, nxt = _live_session()
     snaps = fetch_snapshots(code, head, _alpaca_get)
-    today = _ny_now().date()
-    oi, token = {}, None
-    for _ in range(50):  # 미결제약정은 계약 목록에만 있다 — 날짜를 안 주면 이번 주 만기만 오므로 앞뒤를 준다
-        params = {"underlying_symbols": code, "status": "active", "expiration_date_gte": today.isoformat(), "expiration_date_lte": (today + timedelta(days=1500)).isoformat(), "limit": 10000}
-        if token: params["page_token"] = token
-        body = _alpaca_get(ALPACA_TRADE + "/v2/options/contracts", params, head)
-        for c in body.get("option_contracts") or []:
-            if isinstance(c, dict): oi[str(c.get("symbol") or "")] = (_i(c.get("open_interest")), str(c.get("open_interest_date") or ""))
-        token = body.get("next_page_token")
-        if not token: break
+    oi = fetch_contracts(code, head, _alpaca_get)
     spot = None
     try:
         s = _alpaca_get(ALPACA_DATA + "/v2/stocks/" + quote(code) + "/snapshot", {"feed": "iex"}, head)
