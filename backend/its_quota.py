@@ -17,10 +17,8 @@ import json
 import os
 import threading
 import time
+from traffic_kr.files import DATA_DIR, SETTINGS_FILE, USAGE_FILE
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.getenv("TERMINAL_DATA_DIR") or os.path.join(BASE, "data")
-SETTINGS_FILE, USAGE_FILE = os.path.join(DATA_DIR, "settings.json"), os.path.join(DATA_DIR, "its_usage.json")
 DEFAULT_LIMIT = 60_000
 STOP_AT = {"cctv": 0.90, "map": 0.99, "nav": 0.99}  # 쓰는 곳별로 그 API 이달 한도의 몇 %에서 멈추나
 WHAT = {"cctv": "CCTV 영상 모으기(연구)", "map": "관제 지도의 레이어", "nav": "길 찾기"}

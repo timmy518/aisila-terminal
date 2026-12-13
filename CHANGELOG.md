@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1286 — 2026-12-14
+
+### Changed
+
+- Moved traffic API data paths to `traffic_kr.files`. Verified data directory overrides for configuration and usage files.
+
 ## 0.1.1285 — 2026-12-14
 
 ### Changed
