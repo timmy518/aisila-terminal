@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.999 — 2026-12-13
+
+### Changed
+
+- Moved Korean map data paths to `kmap.files`. Tested distinct sector and membership files under the configured data directory.
+
 ## 0.1.998 — 2026-12-13
 
 ### Changed

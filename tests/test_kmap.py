@@ -21,3 +21,12 @@ class KmapClockTests(unittest.TestCase):
                 mock.now.return_value = datetime(2026, 1, day, hour, tzinfo=c.KST)
                 self.assertEqual(c._kr_open(), expected)
                 self.assertEqual(c._today(), f"2026-01-{day:02d}")
+
+
+class KmapFilesTests(unittest.TestCase):
+    def test_files(self):
+        from kmap.files import SECT_FILE, CONS_FILE
+        from pathlib import Path
+        import secret_vault
+        self.assertNotEqual(SECT_FILE, CONS_FILE)
+        self.assertEqual({Path(p).parent for p in (SECT_FILE, CONS_FILE)}, {Path(secret_vault.data_dir())})

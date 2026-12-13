@@ -29,10 +29,9 @@ from fastapi import APIRouter
 import toss
 from kmap.values import INDEXES, _num
 from kmap.clock import KST, _kr_open, _ms_day, _today
+from kmap.files import CONS_FILE, DATA_DIR, SECT_FILE
 
 router = APIRouter(prefix="/api/mkt")
-DATA_DIR = os.getenv("TERMINAL_DATA_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")  # market.DATA_DIR 와 같은 곳
-SECT_FILE = os.path.join(DATA_DIR, "kr_sectors.json")
 SECT_TTL, SECT_RETRY = 20 * 3600, 600  # 업종 자료를 다시 받는 간격 · 실패하면 10분 뒤 다시
 HTTP = requests.Session()
 HTTP.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"})
@@ -127,7 +126,6 @@ CONS_SRC = {"k200": ("2ETF01", "KODEX 200"), "q150": ("2ETF54", "KODEX 코스닥
 # CONS_URL = "https://www.samsungfund.com/api/v1/kodex/product-pdf/{}.do"
 # 게시용에서 웹 자동 수집 중지
 # CONS_PAGE = "https://www.samsungfund.com/etf/product/view.do?id="  # Referer — 상품 화면이 부를 때와 같게
-CONS_FILE = os.path.join(DATA_DIR, "kr_index_members.json")
 CONS_TTL, CONS_RETRY, CONS_SLACK = 6 * 3600, 3600, 0.1  # 다시 받는 간격 · 실패하면 다시 · 주식 수가 지수 종목 수에서 ±10% 넘게 벗어나면 잘못 받은 것으로 본다(분할 신설 종목 등으로 잠시 몇 개 늘 수 있다)
 RE_CODE = re.compile(r"[0-9][0-9A-Z]{5}")  # 국내 종목코드 6자리 — 영문이 섞인 새 코드(0126Z0 꼴)도
 CONS = {"data": None, "busy": set(), "tried": {}, "error": {}}  # data: {지수: {"ts", "date", "src", "codes": {종목코드: 이름}}}
