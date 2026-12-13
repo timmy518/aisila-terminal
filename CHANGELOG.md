@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.399 — 2026-12-13
+
+### Changed
+
+- Moved research page events to ui/terminal/research/events.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.398 — 2026-12-13
 
 ### Changed
