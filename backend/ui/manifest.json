@@ -96,6 +96,7 @@
     "terminal/charts/grid.js",
     "terminal/calendar/time.js",
     "terminal/calendar/request.js",
-    "terminal/calendar/display.js"
+    "terminal/calendar/display.js",
+    "terminal/news/state.js"
   ]
 }

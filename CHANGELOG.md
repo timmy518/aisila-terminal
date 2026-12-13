@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.338 — 2026-12-13
+
+### Changed
+
+- Moved news state and elapsed time display to ui/terminal/news/state.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.337 — 2026-12-13
 
 ### Changed
