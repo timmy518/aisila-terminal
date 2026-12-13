@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.991 — 2026-12-13
+
+### Changed
+
+- Moved relay subscription allocation to `relay.subscriptions`. Verified deduplication, subscription bounds and closed connection removal.
+
 ## 0.1.990 — 2026-12-13
 
 ### Changed

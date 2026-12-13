@@ -88,3 +88,17 @@ class RelayConnectionTests(unittest.TestCase):
         self.assertFalse(b.pending)
         self.assertTrue(a.daemon)
         self.assertIsNone(a.sock)
+
+
+class RelaySubscriptionsTests(unittest.TestCase):
+    def test_subscriptions(self):
+        from relay import subscriptions as s
+        from unittest.mock import patch
+        with patch.dict(s.WANTED, clear=True), patch.dict(s.STATE, conns=[]), patch.object(s.Conn, "start") as start, \
+             patch.object(s, "PER_CONN", 2), patch.object(s, "MAX_SYMS", 3):
+            s.want(["A", "B", "B", "C", "D"])
+            self.assertEqual([c.syms for c in s.STATE["conns"]], [["A", "B"], ["C"]])
+            s.STATE["conns"][0].alive = False
+            s.want(["A", "C"])
+            self.assertEqual([c.syms for c in s.STATE["conns"]], [["C", "A"]])
+            self.assertEqual(start.call_count, 2)
