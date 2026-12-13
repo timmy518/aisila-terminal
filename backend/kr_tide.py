@@ -30,6 +30,7 @@ import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 
 from coastal.paths import BASE_FILE, SETTINGS_FILE
 from coastal.policy import EVERY_S, FACTOR, RUN_MIN
 from coastal.smoothing import med3
+from coastal.quadratic import quad_pred
 
 KST = timezone(timedelta(hours=9))  # 관측 시각·날짜는 한국 시각 (컨테이너 시계가 UTC여도)
 kday = lambda back=0: (datetime.now(KST) - timedelta(days=back)).strftime("%Y%m%d")
@@ -63,17 +64,6 @@ def fetch(code, day, rows=120, page=1):
     if head.get("resultCode") not in ("00", None): raise RuntimeError(f"{head.get('resultCode')} {head.get('resultMsg')}")
     it = (((d.get("body") or {}).get("items") or {}).get("item")) or []
     return sorted((x["obsrvnDt"], float(x["bscTdlvHgt"])) for x in it if x.get("bscTdlvHgt") is not None)
-
-
-def quad_pred(xs, ys, xq):
-    sx = [sum(x ** k for x in xs) for k in range(5)]; sy = [sum((x ** k) * y for x, y in zip(xs, ys)) for k in range(3)]
-    M = [[sx[i + j] for j in range(3)] + [sy[i]] for i in range(3)]
-    for c in range(3):
-        p = max(range(c, 3), key=lambda r: abs(M[r][c])); M[c], M[p] = M[p], M[c]
-        for r in range(3):
-            if r != c: f = M[r][c] / M[c][c]; M[r] = [a - f * b for a, b in zip(M[r], M[c])]
-    a = [M[i][3] / M[i][i] for i in range(3)]
-    return [a[0] + a[1] * x + a[2] * x * x for x in xq]
 
 
 def residual(y):

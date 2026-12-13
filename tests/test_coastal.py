@@ -174,3 +174,15 @@ class CoastalSmoothingTests(unittest.TestCase):
         example=[1,2,100,3,4]
         self.assertEqual(med3(example),[1,2,3,4,4])
         self.assertEqual(example[2],100)
+
+
+class CoastalQuadraticTests(unittest.TestCase):
+    def test_quadratic(self):
+        from coastal.quadratic import quad_pred
+        xs=list(range(-105,-14))
+        future=list(range(-14,1))
+        for fn in (lambda x:3,lambda x:4*x+2,lambda x:2*x*x+5*x+3):
+            predicted=quad_pred(xs,[fn(x) for x in xs],future)
+            self.assertEqual(len(predicted),len(future))
+            for x,value in zip(future,predicted):
+                self.assertAlmostEqual(value,fn(x),places=6)

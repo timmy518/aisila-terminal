@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1331 — 2026-12-14
+
+### Changed
+
+- Moved quadratic tide prediction to `coastal.quadratic`. Verified extrapolation on constant, linear and quadratic inputs.
+
 ## 0.1.1330 — 2026-12-14
 
 ### Changed
