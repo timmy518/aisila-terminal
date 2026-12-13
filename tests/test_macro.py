@@ -176,3 +176,23 @@ class MacroDiagnosisTests(unittest.TestCase):
             row = _diagnose(None, None, breadth, None, period)
             self.assertEqual(row["label"], label)
             self.assertEqual(len(row["parts"]), 1)
+
+
+class MacroHistoryTests(unittest.TestCase):
+    def test_history(self):
+        from macro import history as h
+        from pathlib import Path
+        from unittest.mock import patch
+        import tempfile
+        score = {"d1": None, "d20": None}
+        gauges = {"asof": "2026-01-01", "ret": {}}
+        breadth = {"adv": 1, "dec": 1, "above20": 50}
+        fomc = {"path": [{"date": "2026-02-03", "before": 3.5, "after": 3.25}]}
+        with tempfile.TemporaryDirectory() as temp, patch.object(h, "SCORE_FILE", str(Path(temp, "scores.csv"))):
+            h.record_score(score, gauges, breadth, fomc, {})
+            self.assertEqual(h.score_history(), [])
+            for value in [2, 4]:
+                for period in score:
+                    score[period] = {"total": value, "label": "중립", "parts": [{"key": str(i), "score": i} for i in range(6)]}
+                h.record_score(score, gauges, breadth, fomc, {})
+            self.assertEqual(h.score_history(), [{"date": gauges["asof"], "d1": 4, "d20": 4}])

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.74 — 2026-12-13
+
+### Changed
+
+- Moved daily score persistence to `macro.history`. Checked same-day replacement and rejection of incomplete records in a temporary file.
+
 ## 0.1.73 — 2026-12-13
 
 ### Changed
