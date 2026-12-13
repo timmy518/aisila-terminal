@@ -77,6 +77,7 @@ from social.hosts import _host_val
 from social.throttle import SOCIAL_429, SOCIAL_GAP_NOW, SOCIAL_PAUSE, SOCIAL_SEND_GAP
 from social.fetcher import SOCIAL_STATE
 from social.service import SOCIAL
+from news.sources.schedule import FAST, NORMAL, SLOW
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -218,8 +219,6 @@ def translations_for(titles):
 
 
 # ---------------------------------------------------------------- 뉴스 (RSS, 제목과 링크만)
-
-FAST, NORMAL, SLOW = 30, 120, 300  # 피드별 수집 주기(초). 통신사·속보성 매체만 FAST, 덩치 큰 피드는 SLOW
 
 GN = "https://news.google.com/rss"
 GN_TAIL = "hl=en-US&gl=US&ceid=US:en"

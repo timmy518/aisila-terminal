@@ -80,3 +80,9 @@ class NewsFlashTests(unittest.TestCase):
         self.assertTrue(is_flash({"lang": "ja", "title": "速報 sample"}))
         self.assertTrue(is_flash({"flash": 1}))
         self.assertFalse(is_flash({"lang": "en", "title": "ordinary update"}))
+
+
+class NewsSourcesScheduleTests(unittest.TestCase):
+    def test_schedule(self):
+        from news.sources.schedule import FAST, NORMAL, SLOW
+        self.assertEqual((FAST, NORMAL, SLOW), (30, 120, 300))

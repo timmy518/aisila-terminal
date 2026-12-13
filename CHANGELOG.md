@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.123 — 2026-12-13
+
+### Changed
+
+- Moved feed refresh intervals to `news.sources.schedule`. Verified the three polling intervals.
+
 ## 0.1.122 — 2026-12-13
 
 ### Changed
