@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.473 — 2026-12-13
+
+### Changed
+
+- Moved the lab workspace state to ui/lab/workspace.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.472 — 2026-12-13
 
 ### Changed

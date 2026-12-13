@@ -202,5 +202,9 @@
     "lab/results.css",
     "lab/sidebar.css",
     "lab/mobile.css"
+  ],
+  "lab.js": [
+    "lab/entry.js",
+    "lab/workspace.js"
   ]
 }
