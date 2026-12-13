@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.3 — 2026-12-13
+
+### Changed
+
+- Checked eager and deferred imports separately, with cyclic and acyclic graph fixtures.
+
 ## 0.1.2 — 2026-12-13
 
 ### Changed
