@@ -36,22 +36,7 @@
             });
             ticks.forEach((t) => { const x = Math.round(xAt(t.pos)) + 0.5; if (x > pr.x && x < pr.x + pr.w) { g.strokeStyle = '#191919'; g.beginPath(); g.moveTo(x, r.y); g.lineTo(x, r.y + r.h); g.stroke(); } });
             g.save(); g.beginPath(); g.rect(pr.x, r.y, pr.w, r.h); g.clip();
-            const bars = pane.series.filter((s) => s.type === 'bar');
-            pane.series.forEach((s) => {
-                if (!ranges[axisOf(s)]) return;
-                const y = ys[axisOf(s)], a = Math.max(0, lowerBound(s._pos, v0) - 1), b = Math.min(s._pos.length, lowerBound(s._pos, v1) + 2);
-                g.strokeStyle = g.fillStyle = s.color; g.lineWidth = s.width || 1.5;
-                const bw = Math.max(1, unit * s._gap * 0.72);
-                if (s.type === 'candle' && s.o && s.h && s.l) {
-                    paintLabCandles(g, s, a, b, xAt, y, bw);
-                } else if (s.type === 'bar') {
-                    paintLabBars(g, s, a, b, xAt, y, bw, ranges, bars);
-                } else if (s.type === 'dots') {
-                    for (let k = a; k < b; k++) { const yy = y(s.y[s._idx[k]]); if (finite(yy)) { g.beginPath(); g.arc(xAt(s._pos[k]), yy, 2.2, 0, 6.2832); g.fill(); } }
-                } else {
-                    paintLabPath(g, s, a, b, xAt, y, r);
-                }
-            });
+            paintLabSeries(g, pane, r, ranges, ys, xAt, unit, v0, v1);
             // 표시선 (기준일, 사건 날짜 등)
             this.spec.marks.forEach((m) => { const p = this.spec.xMode === 'date' ? lowerBound(this.xs, m.x) : m.x, x = Math.round(xAt(p)) + 0.5; g.strokeStyle = m.color || accent; g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(x, r.y); g.lineTo(x, r.y + r.h); g.stroke(); g.setLineDash([]);
                 if (n === 0 && m.label) { g.fillStyle = m.color || accent; g.textAlign = x > pr.x + pr.w - 90 ? 'right' : 'left'; g.fillText(m.label, x + (g.textAlign === 'right' ? -4 : 4), r.y + r.h - 9 - 13 * (m.row || 0)); } });  // 범례(위쪽)와 겹치지 않게 아래쪽에 적는다
