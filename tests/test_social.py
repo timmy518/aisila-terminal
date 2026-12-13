@@ -409,3 +409,12 @@ class SocialDueFeedsTests(unittest.TestCase):
         self.assertEqual(reserve_due(feeds,states,80),[])
         self.assertEqual(states["A"]["next"],680)
         self.assertEqual(reserve_due(feeds,states,81),[feeds[1]])
+
+
+class SocialDispatchOrderTests(unittest.TestCase):
+    def test_dispatch_order(self):
+        from social import dispatch_order as m
+        from unittest.mock import patch
+        rows=[(i,"//"+h+".test/x") for i,h in enumerate("AAABBC")]
+        with patch.object(m,"SOCIAL_SEND_GAP",{"a.test":1,"b.test":2}):
+            self.assertEqual([r[0] for r in m.order_by_delay(rows)],[0,3,5,1,2,4])

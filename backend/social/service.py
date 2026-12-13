@@ -1,15 +1,14 @@
 """소셜 글 갱신·병합."""
+from social.dispatch_order import order_by_delay
 from social.due_feeds import reserve_due
 from social.initial_queue import initialize_feeds
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
-from social.turns import turn_delay
 
 from markets.cache import Cache
 from social.catalog import FEEDS_SOCIAL
 from social.fetcher import SOCIAL_STATE
 from social.pacing import _fetch_social_paced
-from social.throttle import SOCIAL_SEND_GAP
 
 SOCIAL_POOL = ThreadPoolExecutor(max_workers=8)  # 소셜 전용 일꾼 (10-28: 뉴스 피드 1,500개와 FEED_POOL 을 같이 쓰면 재시작 직후 소셜이 뒤로 밀렸다)
 
@@ -19,13 +18,7 @@ def load_social():
     cold = not any(s["items"] for s in SOCIAL_STATE.values())
     initialize_feeds(FEEDS_SOCIAL, SOCIAL_STATE, now)
     due = reserve_due(FEEDS_SOCIAL, SOCIAL_STATE, now)
-    # 줄 세우기: 보낼 시각(사이트마다 k번째 × 간격) 순으로 넣어, 간격을 기다리는 블루스카이 일꾼들 뒤에 트루스소셜·블로그가 오래 묶이지 않게
-    # (30분 쉰 계정 151곳이 한꺼번에 풀리면 블루스카이만 2분 넘게 줄을 선다)
-    turn, keyed = {}, []
-    for feed in due:
-        delay = turn_delay(feed[1], turn, SOCIAL_SEND_GAP)
-        keyed.append((delay, len(keyed), feed))
-    due = [f for _, _, f in sorted(keyed)]
+    due = order_by_delay(due)
     wait([SOCIAL_POOL.submit(_fetch_social_paced, feed) for feed in due], timeout=30 if cold else 10)  # 처음 한 번은 30초까지 기다려 첫 화면부터 채운다
     seen, items = set(), []
     for it in sorted((i for s in list(SOCIAL_STATE.values()) for i in s["items"]), key=lambda i: -i["ts"]):

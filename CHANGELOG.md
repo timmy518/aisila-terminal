@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1620 — 2026-12-14
+
+### Changed
+
+- Moved social refresh ordering to social.dispatch_order. Checked interleaving of providers and stable ordering on ties.
+
 ## 0.1.1619 — 2026-12-14
 
 ### Changed
