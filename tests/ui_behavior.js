@@ -45,3 +45,4 @@ checkAsync(require('./option_pending.js')(parts));
 checkAsync(require('./chart_session.js')(parts));
 checkAsync(require('./plot_display.js')(parts));
 checkAsync(require('./cash_display.js')(parts));
+checkAsync(require('./lab_canvas.js')(parts));

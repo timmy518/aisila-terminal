@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.850 — 2026-12-13
+
+### Added
+
+- Exercise multiple panes and axes, six series types, high-density canvases, zoom and hover without a browser.
+
 ## 0.1.849 — 2026-12-13
 
 ### Fixed
