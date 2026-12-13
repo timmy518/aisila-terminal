@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.800 — 2026-12-13
+
+### Fixed
+
+- Remove a repeated word from the Korean changelog entries for the Japanese, Chinese and Hong Kong, and European symbol lists.
+
 ## 0.1.799 — 2026-12-13
 
 ### Added
