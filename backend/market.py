@@ -68,6 +68,7 @@ from research.tipranks_site import TR_SITE
 from research.sec import SEC
 from streaming.trades import FH, FH_COND, _emit, _watched
 from streaming.finnhub_filter import FH_CODES, _fh_ok
+from streaming.finnhub_symbols import _fh_wanted
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -209,12 +210,6 @@ RE_NAVER_TIME = re.compile(r"(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)")
 
 def _fh_key():  # 호출 시점에 암호화 볼트에서 복호화 (메모리 평문 캐시 없음)
     return secret_vault.get_secret("finnhub_key")
-
-
-def _fh_wanted():
-    now = time.time()
-    extra = sorted((sym for sym, at in FH["want"].items() if now - at < 300 and sym not in TAPE_STOCKS and RE_US_TICKER.match(sym)), key=lambda sym: -FH["want"][sym])
-    return set(list(TAPE_STOCKS) + extra[:50 - len(TAPE_STOCKS)])
 
 
 def _fh_run(key):

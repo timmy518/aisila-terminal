@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.193 — 2026-12-13
+
+### Changed
+
+- Moved Finnhub symbol selection to `streaming.finnhub_symbols`. Checked the subscription cap and recency priority.
+
 ## 0.1.192 — 2026-12-13
 
 ### Changed

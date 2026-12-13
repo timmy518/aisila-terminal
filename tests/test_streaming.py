@@ -31,3 +31,16 @@ class StreamingFinnhubFilterTests(unittest.TestCase):
                 f._fh_ok("A", 110)
             self.assertTrue(f._fh_ok("A", 110))
             self.assertEqual(len(f.FH_RECENT["A"]), 15)
+
+
+class StreamingFinnhubSymbolsTests(unittest.TestCase):
+    def test_finnhub_symbols(self):
+        from streaming import finnhub_symbols as f
+        from unittest.mock import patch
+        wanted = {"ZZ" + chr(65 + i): 900 + i for i in range(25)}
+        with patch.dict(f.FH, want=wanted), patch.object(f.time, "time", return_value=1000):
+            selected = f._fh_wanted()
+            self.assertTrue(set(f.TAPE_STOCKS).issubset(selected))
+            self.assertEqual(len(selected), 50)
+            self.assertIn("ZZY", selected)
+            self.assertNotIn("ZZA", selected)
