@@ -966,3 +966,14 @@ class CoastalBuoysEventsTests(unittest.TestCase):
         self.assertIsNone(dart_eval([]))
         self.assertEqual(dart_eval([(0,2,99),(14400,1,99)]),(14400,"event",99,None,0))
         self.assertEqual(dart_eval([(0,3,99),(14401,1,99)]),(14401,"normal",99,None,None))
+
+
+class CoastalBuoysStationTests(unittest.TestCase):
+    def test_station(self):
+        from coastal.buoys import station as m
+        from unittest.mock import patch
+        with patch.object(m.time,"time",return_value=50000),patch.object(m,"dart_one",side_effect=[[(50000,1,20)],[(0,1,20)],RuntimeError("HTTP 404")]):
+            a,b,c=[m.station("sample",35,140,"test") for _ in range(3)]
+            self.assertEqual([r["mode"] for r in (a,b,c)],["normal","stale","stale"])
+            self.assertIsNone(b["dev"])
+            self.assertEqual(c["error"],"HTTP 404")

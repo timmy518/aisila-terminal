@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1394 — 2026-12-14
+
+### Changed
+
+- Moved individual DART buoy status to coastal.buoys.station. Verified normal, stale and unavailable readings.
+
 ## 0.1.1393 — 2026-12-14
 
 ### Changed

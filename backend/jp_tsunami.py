@@ -13,6 +13,7 @@
 
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
+from coastal.buoys.station import station
 import math
 import time
 
@@ -22,9 +23,7 @@ from coastal.japan.state import LOCK
 from coastal.japan.codes import EAST_SEA
 from coastal.japan.bulletins import tsunami_state
 from coastal.japan.layer import layer_tsunami
-from coastal.buoys.stations import DART, STALE_H
-from coastal.buoys.read import dart_one
-from coastal.buoys.events import dart_eval
+from coastal.buoys.stations import DART
 
 router = APIRouter(prefix="/jp/quake")
 # ---------------------------------------------------------------- NOAA DART 부표
@@ -36,14 +35,7 @@ def dart_state():
         if rows is not None and time.time() - DART_CACHE["at"] < fresh: return rows
     out = []
     for sid, (lat, lon, name) in DART.items():
-        r = {"id": sid, "lat": lat, "lon": lon, "name": name, "mode": "stale", "ts": None, "h": None, "dev": None, "since": None, "error": ""}
-        try:
-            ev = dart_eval(dart_one(sid))
-            if ev:
-                r.update(ts=ev[0], mode=ev[1], h=round(ev[2], 3), dev=ev[3], since=ev[4])
-                if time.time() - ev[0] > STALE_H * 3600: r.update(mode="stale", dev=None)  # 끊긴 부표의 편차는 뜻이 없다
-        except Exception as e:
-            r["error"] = str(e) if isinstance(e, RuntimeError) else type(e).__name__  # 예: HTTP 404 (부표가 떠내려가 파일이 없어짐)
+        r = station(sid, lat, lon, name)
         out.append(r)
         time.sleep(0.3)  # 한 줄로 천천히
     with LOCK: DART_CACHE.update(at=time.time(), rows=out)
