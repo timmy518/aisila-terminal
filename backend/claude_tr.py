@@ -28,10 +28,11 @@ market.py 의 번역 엔진 줄(TR_ENGINES) 맨 앞에서 불린다. Claude API 
   - 임시방편: 다른 창이 피드를 계속 더하는 중이라 언어 배정은 settings.json 으로 재시작 없이 바꾼다 —
     claude_mode ("haiku" 기본 · "haiku_gemini" = 10-28 옛 방식 · "mixed" = ②) · claude_haiku_langs (Haiku 를 쓸 언어 목록, 없으면 HAIKU_LANGS) · claude_sonnet_langs (② 에서 늘 Sonnet, 없으면 SONNET_LANGS) · claude_sonnet_market (② 에서 시장 탭을 Sonnet 으로, 기본 true) · claude_month_usd (이달 상한 달러, 0·없음 = 상한 없음)
   - 요청은 requests 로 직접 (사용자 선택 "하이쿠 리퀘스트 방식", anthropic-version 2026-10-21 — temperature 등은 보내지 않는다). 쓴 토큰과 어림 비용은 data/claude_usage.json (달마다)."""
+from claude_translation.batch import review_batch
 import time
 
 from claude_translation.files import stopped
-from claude_translation.models import HAIKU, HAIKU_BATCH_REDO, HAIKU_LANGS, SONNET, SONNET_LANGS
+from claude_translation.models import HAIKU, HAIKU_LANGS, SONNET, SONNET_LANGS
 from claude_translation.scripts import ok
 from claude_translation.numbers import nums_ok, nums_why, prep
 from claude_translation.state import LOCK, U
@@ -68,11 +69,7 @@ def translate(titles, conf, lang_of, market_titles, base_prompt, fails=None):
         except Exception as e:
             got, error = None, e
         if got:  # 묶음 안에서 순서가 밀렸으면 여러 개가 한꺼번에 걸린다 → 그 묶음을 통째로 Sonnet 으로 (멀쩡해 보이는 것도 다른 제목의 번역일 수 있다)
-            bad = sum(1 for n, i in enumerate(haiku) if not (ok(titles[i], got[n], strict=True) and nums_ok(titles[i], got[n], lang_of.get(titles[i]))))
-            if bad >= 3 and bad >= HAIKU_BATCH_REDO * len(haiku):
-                with LOCK: U["batch_redo"] += 1
-                note("Haiku 묶음 통째로→Sonnet", f"{len(haiku)}개 중 {bad}개 걸림", "", "순서 밀림 의심")
-                got = None
+            got = review_batch(titles, haiku, got, lang_of, "Sonnet", strict=True)
         for n, i in enumerate(haiku):
             t = got[n] if got else None
             if ok(titles[i], t, strict=True) and nums_ok(titles[i], t, lang_of.get(titles[i])): out[i] = t.strip()
@@ -135,11 +132,7 @@ def _translate_haiku(titles, conf, lang_of, base_prompt, key, fails=None, *, onl
             got, error = None, e
         if got:  # 묶음 안에서 순서가 밀렸으면 여러 개가 한꺼번에 걸린다 → 그 묶음을 통째로 제미나이로 (멀쩡해 보이는 것도 다른 제목의 번역일 수 있다)
             # 순서 밀림의 신호만 센다: 한글 없음·원문 그대로·외국 글자·깨진 꼴(느슨한 검사) 또는 숫자 불일치. 영어 낱말이 남은 것(엄격 검사)은 밀림이 아니라 그 제목만의 문제라 세지 않는다 (10-28)
-            bad = sum(1 for n, i in enumerate(idx) if not (ok(titles[i], got[n], strict=False) and nums_ok(titles[i], got[n], lang_of.get(titles[i]))))
-            if bad >= 3 and bad >= HAIKU_BATCH_REDO * len(idx):
-                with LOCK: U["batch_redo"] += 1
-                note(f"Haiku 묶음 통째로→{destination}", f"{len(idx)}개 중 {bad}개 걸림", "", "순서 밀림 의심")
-                got = None
+            got = review_batch(titles, idx, got, lang_of, destination, strict=False)
         for n, i in enumerate(idx):
             t = got[n] if got else None
             if ok(titles[i], t, strict=True) and nums_ok(titles[i], t, lang_of.get(titles[i])):
@@ -178,11 +171,7 @@ def _translate_haiku_sonnet(titles, conf, lang_of, base_prompt, key, fails=None)
             got, herr = None, e  # 호출 자체가 실패 — 검사 실패가 아니고 Sonnet 은 값이 20배라 Haiku 몫은 Sonnet 으로 돌리지 않는다
         if herr is None:
             if got:  # 순서 밀림 판정은 haiku_gemini 와 같다: 느슨한 검사 + 숫자, 3개 이상이고 25% 이상이면 묶음 통째로 Sonnet
-                bad = sum(1 for n, i in enumerate(idx) if not (ok(titles[i], got[n], strict=False) and nums_ok(titles[i], got[n], lang_of.get(titles[i]))))
-                if bad >= 3 and bad >= HAIKU_BATCH_REDO * len(idx):
-                    with LOCK: U["batch_redo"] += 1
-                    note("Haiku 묶음 통째로→Sonnet", f"{len(idx)}개 중 {bad}개 걸림", "", "순서 밀림 의심")
-                    got = None
+                got = review_batch(titles, idx, got, lang_of, "Sonnet", strict=False)
             else: note("Haiku 답 못 씀→Sonnet", f"{len(idx)}개", "", "거절·응답 깨짐·개수 다름")
             for n, i in enumerate(idx):
                 t = got[n] if got else None

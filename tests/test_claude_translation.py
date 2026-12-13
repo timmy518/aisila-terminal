@@ -165,3 +165,18 @@ class ClaudeTranslationStatusTests(unittest.TestCase):
             self.assertTrue(result["stopped"])
             self.assertEqual(result["month_usd"],1.2346)
             self.assertIsNot(result["recent"],s.RECENT)
+
+
+class ClaudeTranslationBatchTests(unittest.TestCase):
+    def test_batch(self):
+        from claude_translation import batch as b
+        from unittest.mock import patch
+        with patch.dict(b.U,batch_redo=0), patch.object(b,"note") as note:
+            def trial(total,bad,strict=True,word="bad"):
+                return b.review_batch(["A"]*total,range(total),[word]*bad+["성공"]*(total-bad),{},"target",strict=strict)
+            self.assertIsNotNone(trial(4,2))
+            self.assertIsNotNone(trial(13,3))
+            self.assertIsNone(trial(12,3))
+            self.assertIsNotNone(trial(4,4,False,"소식 word"))
+            self.assertIsNone(trial(4,4,True,"소식 word"))
+            self.assertEqual((b.U["batch_redo"],note.call_count),(2,2))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1114 — 2026-12-14
+
+### Changed
+
+- Unified batch validation while preserving per-mode strictness. Checked both the three-title and 25 percent thresholds.
+
 ## 0.1.1113 — 2026-12-14
 
 ### Changed
