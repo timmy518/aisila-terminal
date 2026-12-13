@@ -96,6 +96,7 @@
     "terminal/macro/score.js",
     "terminal/macro/indicators.js",
     "terminal/macro/meetings.js",
+    "terminal/macro/curve.js",
     "terminal/macro/yields.js",
     "terminal/sentiment/groups.js",
     "terminal/macro/region_panel.js",
