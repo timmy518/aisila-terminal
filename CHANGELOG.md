@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.326 — 2026-12-13
+
+### Changed
+
+- Moved chart tools and indicator settings to ui/terminal/charts/config.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.325 — 2026-12-13
 
 ### Changed
