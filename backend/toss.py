@@ -30,7 +30,6 @@
   - 미국 종목 이름은 토스가 점을 쓴다(BRK.B — Yahoo는 BRK-B). 없는 종목은 오류 없이 빠진다 (10-27 실측).
   - 이 모듈은 시세·종목·장 운영 시간 같은 조회(GET)만 부른다. 계좌·주문·조건주문은 부르지 않는다(ALLOWED 밖은 막는다).
   - 데이터 이용 정책(faq): 투자자 본인의 매매 목적에 한해 이용, 비상업이어도 제3자 배포 금지 → 사이트 전체 로그인 뒤에서만 보인다(혼자 쓰는 터미널)."""
-from broker.notices import notice_code
 import json
 import os
 import random
@@ -60,39 +59,10 @@ from broker.us_prices import us_rest
 from broker.us_idle import us_idle
 from broker.kr_order import kr_wanted
 from broker.kr_buffer import kr_flush
-from broker.trade import emit_trade
+from broker.events import on_frame
 
 router = APIRouter(prefix="/api/mkt/toss")
 # ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
-def on_frame(kind, text, names):
-    S = STREAMS[kind]
-    S["msgs"] += 1
-    try: msg = json.loads(text)
-    except ValueError: return
-    if not isinstance(msg, dict): return
-    typ = msg.get("type")
-    if typ == "message":
-        d, sym = msg.get("data") or {}, names.get(str(msg.get("topic") or "").rpartition(":")[2])
-        try: price, vol = float(d.get("price")), float(d.get("volume") or 0)
-        except (TypeError, ValueError): return
-        if sym and price > 0 and emit_trade(kind, sym, price, iso_ms(d.get("timestamp")) or int(time.time() * 1000), vol):
-            S["trades"] += 1; S["last_trade"] = time.time(); S["state"] = "받는 중"
-    elif typ == "subscriptions":
-        subs = msg.get("subscribed") or []
-        S["subscribed"] = len(subs)
-        SUBS[kind] = {str(t).rpartition(":")[2] for t in subs}  # 선언은 통째 바꾸기라 ack 도 지금 구독 전체 (11-06)
-        for r in msg.get("rejected") or []:  # 거부된 종목은 고치기 전엔 계속 거부된다(문서) → 다음 선언에서 뺀다
-            if isinstance(r, dict): S["rejected"][str(r.get("target") or "").rpartition(":")[2]] = str(r.get("code") or "")
-        if len(S["rejected"]) > 500: S["rejected"].clear()
-        S["state"] = "받는 중"
-    elif typ == "error":
-        err = msg.get("error") or {}
-        code = notice_code(err.get("code") if isinstance(err, dict) else None)
-        S["error"] = time.strftime("%H:%M:%S") + " " + code
-        if code == "server-shutdown": raise ConnectionError("토스 서버 배포 — 다시 붙는다")
-        S["redeclare"] = True  # 선언 단위 실패는 옛 구독이 그대로 남는다(문서) → stream_loop 이 1초 뒤 다시 선언한다 (11-06, 문서 권장)
-
-
 def stream_loop(stop, kind="kr"):
     S, wanted, idle_note = STREAMS[kind], (kr_wanted if kind == "kr" else us_wanted), ("쉬는 중 (보는 국내 종목이 없거나 장 밖)" if kind == "kr" else "쉬는 중 (데이마켓 밖이고 Yahoo가 받는 중)")
     ws, declared, back, ping_at, decl_at, used_at, names = None, None, 1.0, 0.0, 0.0, 0.0, {}

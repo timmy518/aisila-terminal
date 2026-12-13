@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1052 — 2026-12-14
+
+### Changed
+
+- Moved broker stream messages to `broker.events`. Tested subscriptions, rejections, malformed input, trades and server shutdown.
+
 ## 0.1.1051 — 2026-12-14
 
 ### Changed

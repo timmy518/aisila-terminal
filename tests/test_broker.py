@@ -343,3 +343,24 @@ class BrokerTradeTests(unittest.TestCase):
             t.US["src"] = ""
             self.assertFalse(t.emit_trade("us","A",1,2,3))
             inject.assert_called_once_with([("A",1,4,2)],"toss-day")
+
+
+class BrokerEventsTests(unittest.TestCase):
+    def test_events(self):
+        from broker import events as e
+        from unittest.mock import patch
+        import json
+        with patch.dict(e.STREAMS["us"],trades=0,rejected={}), patch.dict(e.SUBS), patch.object(e,"emit_trade",return_value=True) as send:
+            def receive(msg):
+                e.on_frame("us", json.dumps(msg), {"A":"X"})
+            e.on_frame("us","invalid",{})
+            receive({"type":"subscriptions","subscribed":["us:A"],"rejected":[{"target":"us:B","code":"bad"}]})
+            self.assertEqual(e.SUBS["us"],{"A"})
+            self.assertEqual(e.STREAMS["us"]["rejected"],{"B":"bad"})
+            receive({"type":"message","topic":"us:A","data":{"price":0}})
+            send.assert_not_called()
+            receive({"type":"message","topic":"us:A","data":{"price":"3","timestamp":"1970-01-01T00:00:02Z"}})
+            send.assert_called_once_with("us","X",3,2000,0)
+            self.assertEqual(e.STREAMS["us"]["trades"],1)
+            with self.assertRaises(ConnectionError):
+                receive({"type":"error","error":{"code":"server-shutdown"}})
