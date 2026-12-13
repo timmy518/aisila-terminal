@@ -212,6 +212,7 @@
     "lab/inputs.js",
     "lab/evaluate.js",
     "lab/items.js",
-    "lab/catalog.js"
+    "lab/catalog.js",
+    "lab/paste.js"
   ]
 }
