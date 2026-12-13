@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1015 — 2026-12-13
+
+### Changed
+
+- Moved Korean map worker lifecycle to `kmap.workers`. Checked duplicate suppression and rollback on worker start failure.
+
 ## 0.1.1014 — 2026-12-13
 
 ### Changed

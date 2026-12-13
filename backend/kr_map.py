@@ -18,7 +18,7 @@
 토스 호출은 toss.get 위에서만(허용 주소·묶음 빠르기·토큰 한 개). 하루 약 (대·중분류 섹터 수 + 2 + 몇)번.
 market.py 를 불러오지 않는다(PC 시험 때 market 을 불러오면 바깥 수집이 실제로 돈다 — 10-28 번역 창 사고).
 """
-import sys, threading, time
+import time
 
 from fastapi import APIRouter
 
@@ -32,10 +32,10 @@ from kmap.selection import _basis, pick
 from kmap.naver import naver_quotes
 from kmap.history import yahoo_daily
 from kmap.quote_cache import HIST, QUOTES, _cached, _fresh_if_changed
-from kmap.state import LIVE, LIVE_LOCK, REST_EVERY, THREADS, TICKS, TICK_COND, TICK_GATHER, TICK_MAX, TOSS_LAST
+from kmap.state import LIVE, LIVE_LOCK, REST_EVERY, TICKS, TICK_COND, TICK_GATHER, TICK_MAX, TOSS_LAST
 from kmap.viewers import _receiving, _viewing, live_syms
 from kmap.ticks import push
-from kmap.poll_loop import _rest_loop
+from kmap.workers import _rest_thread_locked, _start_rest
 
 router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 업종 (토스 섹터, 하루 한 번)
@@ -44,22 +44,6 @@ router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 가격 (네이버 실시간) · 일봉 (Yahoo)
 
 # ---------------------------------------------------------------- 실시간 (11-06)
-def _rest_thread_locked():
-    """(LIVE_LOCK 안에서 부른다) 현재가 조회 스레드가 없고 띄울 때면 새 스레드를 만들어 돌려준다 — 시작은 잠금 밖에서 _start_rest 로.
-    market 이 없으면(PC 시험) 띄우지 않는다"""
-    if not (THREADS and LIVE["thread"] is None and _kr_open() and _viewing() and "market" in sys.modules): return None
-    th = LIVE["thread"] = threading.Thread(target=_rest_loop, daemon=True, name="kmap-rest")
-    return th
-
-
-def _start_rest(th):
-    if th is None: return
-    try: th.start()
-    except RuntimeError as e:  # 스레드를 못 띄우면 다음 /kmap 때 다시
-        with LIVE_LOCK: LIVE["thread"] = None
-        LIVE["error"] = "스레드 시작 실패: " + str(e)[:80]
-
-
 def _note_view(idx, stocks, tail):
     """화면이 이 지도를 보고 있다 — 종목 목록(시가총액 순)을 기억하고, 장중이면 현재가 조회를 띄운다 (이미 돌고 있으면 그대로)"""
     with LIVE_LOCK:

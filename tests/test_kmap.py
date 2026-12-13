@@ -249,3 +249,18 @@ class KmapPollLoopTests(unittest.TestCase):
             p._rest_loop()
             nap.assert_called_once()
             self.assertEqual([p.LIVE[k] for k in ("polls","rows","rest_syms","thread")], [3,5,0,None])
+
+
+class KmapWorkersTests(unittest.TestCase):
+    def test_workers(self):
+        from kmap import workers as w
+        from unittest.mock import patch
+        with patch.dict(w.LIVE, thread=None), patch.object(w, "THREADS", True), patch.object(w, "_kr_open", return_value=True), \
+             patch.object(w, "_viewing", return_value=True), patch.dict(w.sys.modules, market=object()), patch.object(w.threading, "Thread") as ctor:
+            t = w._rest_thread_locked()
+            self.assertIs(w.LIVE["thread"], t)
+            self.assertIsNone(w._rest_thread_locked())
+            ctor.assert_called_once()
+            t.start.side_effect = RuntimeError("stub")
+            w._start_rest(t)
+            self.assertIsNone(w.LIVE["thread"])
