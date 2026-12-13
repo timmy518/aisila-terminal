@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.672 — 2026-12-13
+
+### Changed
+
+- Moved CoinGecko global aggregates to regional.crypto.market_cap. Tested daily decline and percentage formatting.
+
 ## 0.1.671 — 2026-12-13
 
 ### Changed

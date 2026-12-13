@@ -572,3 +572,15 @@ class RegionalCryptoSummaryTests(unittest.TestCase):
             self.assertEqual(len(rows), 5)
             self.assertEqual(rows[0]["value"], "1.00조 달러")
             self.assertEqual(rows[-1]["dir"], 1)
+
+
+class RegionalCryptoMarketCapTests(unittest.TestCase):
+    def test_market_cap(self):
+        from regional.crypto import market_cap as c
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(c, "get") as query:
+            query.return_value.json.return_value = {"data": {"total_market_cap": {"usd": 1e12}, "total_volume": {"usd": 1e10},
+                "market_cap_percentage": {"btc": 50, "eth": 21}, "market_cap_change_percentage_24h_usd": -4}}
+            rows = c.market()
+            self.assertEqual((rows[0]["dir"], rows[1]["value"]), (-1, "50.0%"))
