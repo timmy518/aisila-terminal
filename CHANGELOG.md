@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.482 — 2026-12-13
+
+### Changed
+
+- Moved lab item actions to ui/lab/actions.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.481 — 2026-12-13
 
 ### Changed

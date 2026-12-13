@@ -213,6 +213,7 @@
     "lab/evaluate.js",
     "lab/items.js",
     "lab/catalog.js",
-    "lab/paste.js"
+    "lab/paste.js",
+    "lab/actions.js"
   ]
 }
