@@ -38,12 +38,18 @@
             g.save(); g.beginPath(); g.rect(pr.x, r.y, pr.w, r.h); g.clip();
             const bars = pane.series.filter((s) => s.type === 'bar');
             pane.series.forEach((s) => {
+                if (!ranges[axisOf(s)]) return;
                 const y = ys[axisOf(s)], a = Math.max(0, lowerBound(s._pos, v0) - 1), b = Math.min(s._pos.length, lowerBound(s._pos, v1) + 2);
                 g.strokeStyle = g.fillStyle = s.color; g.lineWidth = s.width || 1.5;
                 const bw = Math.max(1, unit * s._gap * 0.72);
                 if (s.type === 'candle' && s.o && s.h && s.l) {
                     const up = css('--text-up', '#22dd66'), down = css('--text-down', '#ff4444');
-                    for (let k = a; k < b; k++) { const i = s._idx[k], x = xAt(s._pos[k]), col = s.y[i] >= s.o[i] ? up : down; g.strokeStyle = g.fillStyle = col; g.lineWidth = 1;
+                    for (let k = a; k < b; k++) {
+                        const i = s._idx[k], x = xAt(s._pos[k]);
+                        if (![s.h[i], s.l[i], s.o[i], s.y[i]].every(v => finite(y(v)))) continue;
+                        const col = s.y[i] >= s.o[i] ? up : down;
+                        g.strokeStyle = g.fillStyle = col;
+                        g.lineWidth = 1;
                         g.beginPath(); g.moveTo(Math.round(x) + 0.5, y(s.h[i])); g.lineTo(Math.round(x) + 0.5, y(s.l[i])); g.stroke();
                         if (bw >= 3) { const top = y(Math.max(s.o[i], s.y[i])), bot = y(Math.min(s.o[i], s.y[i])); g.fillRect(Math.round(x - bw / 2), top, Math.max(1, Math.round(bw)), Math.max(1, bot - top)); } }
                 } else if (s.type === 'bar') {

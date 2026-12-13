@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.851 — 2026-12-13
+
+### Fixed
+
+- Skip series without a visible range and candles with non-finite coordinates. Verified nonpositive bars and mixed log candles.
+
 ## 0.1.850 — 2026-12-13
 
 ### Added

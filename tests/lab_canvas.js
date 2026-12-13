@@ -55,6 +55,13 @@ module.exports = async function labCanvas(parts) {
     assert.equal(span(), initial);
     event.mouseleave();
     assert.equal(chart.hover, null);
+    const missingLog = {x: [1, 2], y: [-1, 0], name: 'bar', color: 'gray', type: 'bar'};
+    const mixedLog = {
+        type: 'candle', name: 'candle', x: [1, 2], y: [1, 3],
+        h: [2, 4], l: [-1, 2], o: [0, 2], color: 'blue',
+    };
+    chart.set({xMode: 'number', panes: [{log: {l: true}, series: [missingLog]}]});
+    chart.set({xMode: 'number', panes: [{log: {l: true}, series: [mixedLog]}]});
     for (const row of ops) {
         for (const n of row) if (typeof n === 'number') assert.ok(Number.isFinite(n), row[0]);
     }
