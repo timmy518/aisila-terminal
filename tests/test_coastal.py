@@ -134,3 +134,13 @@ class CoastalSignalsReportTests(unittest.TestCase):
             row=m.status()
             self.assertEqual((row["quakes"],row["wx"],row["official"]),(2,1,"sample"))
             self.assertEqual(row["rule"],m.RULE)
+
+
+class CoastalTsunamiGateTests(unittest.TestCase):
+    def test_tsunami_gate(self):
+        import tsunami_gate as m
+        from coastal.signals import basis,weather,official,report
+        self.assertIs(m.basis,basis.basis)
+        self.assertIs(m.weather,weather.weather)
+        self.assertIs(m.official,official.official)
+        self.assertIs(m.status,report.status)

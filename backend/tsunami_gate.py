@@ -11,12 +11,25 @@
 날씨: 관측소 80km 안에 풍랑·강풍 특보 구역(monitoring.warnings.live_kma_warn — 특보 구역 이름의 대략 자리)이 있으면 이름을 붙인다.
      표시만 하고 기준은 올리지 않는다 — 폭풍 중에 진짜 쓰나미가 와도 놓치지 않게.
 근거가 없으면 조위계는 '기준 넘음'을 「조위 이상 — 쓰나미 근거 없음(풍랑·부진동 가능)」(state anom)으로 두고 알림을 내지 않는다.
-다른 모듈은 _sources()·_official() 안에서만 불러온다 — 이 파일을 불러올 때는 표준 모듈만 쓰므로 불러오는 차례가 꼬이지 않는다."""
-from coastal.signals.rules import RULE, WINDOW_S
-from coastal.signals.official import official
-from coastal.signals.sources import _sources
-from coastal.signals.cache import refresh
-from coastal.signals.basis import basis
-from coastal.signals.weather import weather
-from coastal.signals.report import status
+다른 모듈은 _sources()·_official() 안에서만 불러온다 — 이 파일을 불러올 때는 표준 모듈만 쓰므로 불러오는 차례가 꼬이지 않는다.
 
+자료 수집과 표시 기준은 coastal.signals 패키지에서 관리한다.
+"""
+from coastal.signals.basis import basis
+from coastal.signals.cache import refresh
+from coastal.signals.official import official
+from coastal.signals.report import status
+from coastal.signals.rules import RULE, WINDOW_S
+from coastal.signals.sources import _sources
+from coastal.signals.weather import weather
+
+__all__ = [
+    "RULE",
+    "WINDOW_S",
+    "_sources",
+    "basis",
+    "official",
+    "refresh",
+    "status",
+    "weather",
+]

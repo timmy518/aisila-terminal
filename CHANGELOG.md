@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1327 — 2026-12-14
+
+### Changed
+
+- Kept compatibility exports for tide signals. Verified shared functions used by stations and notifications.
+
 ## 0.1.1326 — 2026-12-14
 
 ### Changed
