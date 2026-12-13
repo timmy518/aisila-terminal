@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.337 — 2026-12-13
+
+### Changed
+
+- Moved calendar list and month views to ui/terminal/calendar/display.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.336 — 2026-12-13
 
 ### Changed
