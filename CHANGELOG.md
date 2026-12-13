@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.804 — 2026-12-13
+
+### Changed
+
+- Extract per-chart indicator updates. Verified removal of the old indicator when switching from a moving average to volume.
+
 ## 0.1.803 — 2026-12-13
 
 ### Changed

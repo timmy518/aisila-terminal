@@ -11,13 +11,7 @@
             const intraday = tf !== 'D' && tf !== 'W';
             chart = klinecharts.init(body, { styles: 'dark', locale: 'ko-KR', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Seoul' });
             applyLiveStyles(chart);
-            const shown = {};  // 지표 이름 -> 그 지표가 놓인 칸
-            const setInds = (list) => {
-                Object.keys(shown).forEach((name) => { if (!list.includes(name)) { chart.removeIndicator(shown[name], name); delete shown[name]; } });
-                list.forEach((name) => { if (!shown[name]) shown[name] = IND_MAIN.includes(name) ? chart.createIndicator(name === 'MA' ? { name, calcParams: maParams } : name, true, { id: 'candle_pane' }) : chart.createIndicator(name, false, { id: 'pane_' + name, height: name === 'VOL' ? 54 : 72 }); });
-            };
-            setInds(opts && opts.inds ? opts.inds : chartInds);
-            entry = { setInds, fixed: !!(opts && opts.inds) };
+            entry = liveIndicatorControls(chart, maParams, opts);
             liveCharts.add(entry);
             head.querySelector('.rt-draw').onchange = (ev) => { const tool = ev.target.value; ev.target.value = ''; if (tool === 'clear') chart.removeOverlay(); else if (tool) chart.createOverlay({ name: tool }); };
             const sizer = new ResizeObserver(() => chart.resize());
