@@ -373,3 +373,17 @@ class RegionalIntradayOverviewTests(unittest.TestCase):
             self.assertEqual(set(o.region_live("jp", {})["panels"]), {"market", "sectors"})
             self.assertEqual(set(o.region_live("eu", {})["panels"]), {"market"})
             self.assertEqual(sectors.call_count, 1)
+
+
+class RegionalJapanYieldsTests(unittest.TestCase):
+    def test_yields(self):
+        from regional.japan import yields as y
+        from regional.memo import MEMO
+        from unittest.mock import patch, Mock
+        archive = "Date,1Y\n2025/01/01,1\n2025/01/02,2"
+        live = "2025/01/02,3\n2025/01/03,4,5"
+        with patch.dict(MEMO, clear=True), patch.object(y, "get", side_effect=[Mock(text=archive), Mock(text=live)]):
+            rates = y.jgb()
+            self.assertEqual(rates["1년"], [("2025/01/01", 1), ("2025/01/02", 3), ("2025/01/03", 4)])
+            self.assertEqual(rates["2년"], [("2025/01/03", 5)])
+            self.assertEqual(rates["10년"], [])

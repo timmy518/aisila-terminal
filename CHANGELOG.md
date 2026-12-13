@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.657 — 2026-12-13
+
+### Changed
+
+- Moved Japanese treasury CSV data to `regional.japan.yields`. Tested overlap between historical and current files and incomplete rows.
+
 ## 0.1.656 — 2026-12-13
 
 ### Changed
