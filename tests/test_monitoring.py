@@ -1480,3 +1480,13 @@ class MonitoringDatasetsLeadersTests(unittest.TestCase):
             rows=leader_rows(land,query)
             self.assertEqual([(r[0],r[2],r[3],r[-1]) for r in rows],[(10,"A","국가원수","Q1"),(10.35,"가","정부수반","Q1")])
             self.assertEqual(sleep.call_count,2)
+
+
+class MonitoringDatasetsTermsTests(unittest.TestCase):
+    def test_terms(self):
+        from monitoring.datasets.terms import term_starts
+        from unittest.mock import patch,Mock
+        data=[{"iso":"X","start":"2025-01-02"},{"iso":"Y","start":"2023-01-02"},{"iso":"Y","start":"2022-01-02"}]
+        query=Mock(side_effect=[data,[{"iso":"X","start":"2023-08-01"}]])
+        with patch("time.sleep"):
+            self.assertEqual(term_starts(query),{"X":"2023-08-01","Y":"2023-01-02"})

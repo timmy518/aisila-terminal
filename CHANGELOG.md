@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1594 — 2026-12-14
+
+### Changed
+
+- Moved government term reference dates to monitoring.datasets.terms. Checked latest dates within each role and precedence of government terms.
+
 ## 0.1.1593 — 2026-12-14
 
 ### Changed

@@ -1,4 +1,5 @@
 """직위와 국가 연결."""
+from monitoring.datasets.terms import term_starts
 from monitoring.datasets.leaders import leader_rows
 import time
 
@@ -15,13 +16,7 @@ def build_people():
     land = {r[0]: r for r in read_set("countries")["rows"]}
     rows = leader_rows(land, sparql)
     try:
-        since = {}  # 나라 -> 지금 정부수반(없으면 국가원수)의 취임일
-        for prop in ("P35", "P6"):  # 국가원수의 취임일을 먼저 적고, 정부수반이 있으면 그것으로 덮는다
-            latest = {}
-            for b in sparql("SELECT ?iso ?start WHERE { ?c wdt:P31 wd:Q3624078 ; wdt:P297 ?iso ; p:%s ?st . ?st pq:P580 ?start . FILTER NOT EXISTS { ?st pq:P582 ?e } }" % prop):
-                latest[b["iso"]] = max(latest.get(b["iso"], ""), b["start"])
-            since.update(latest)
-            time.sleep(1.5)
+        since = term_starts(sparql)
         for qid, role, shift in MINISTERS:
             best = {}
             for rel, where in (("P279", "P1001"), ("P31", "P1001"), ("P31", "P17")):
