@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.691 — 2026-12-13
+
+### Changed
+
+- Moved network fee estimates to regional.crypto.fees. Verified next-block and hourly fee labels.
+
 ## 0.1.690 — 2026-12-13
 
 ### Changed

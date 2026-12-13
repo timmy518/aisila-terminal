@@ -796,3 +796,12 @@ class RegionalCryptoHashrateTests(unittest.TestCase):
             query.return_value.json.return_value = {"values": [{"y": 1e6}] * 30 + [{"y": 2e6}]}
             row = h.hashrate()[0]
             self.assertEqual((row["value"], row["chg"]), ("2 EH/s", "+100.0%"))
+
+
+class RegionalCryptoFeesTests(unittest.TestCase):
+    def test_fees(self):
+        from regional.crypto import fees
+        from unittest.mock import patch
+        with patch.object(fees, "get") as query:
+            query.return_value.json.return_value = {"fastestFee": 9, "hourFee": 4}
+            self.assertEqual(fees.fees()[0]["chg"], "느리게 4")
