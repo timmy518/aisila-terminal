@@ -311,3 +311,12 @@ class MarketsRouterTests(unittest.TestCase):
         self.assertTrue(all(path.startswith("/api/mkt/") for path in paths))
         for endpoint in ("news", "news/social", "status", "stock/{sym}/options", "trades", "candles", "search"):
             self.assertEqual(paths["/api/mkt/" + endpoint], 1)
+
+
+class MarketsSearchTermsTests(unittest.TestCase):
+    def test_search_terms(self):
+        from markets.search_terms import search_terms
+        self.assertEqual(search_terms("a| Xy | 한국 |ab|| AB ",3),["xy","한국","ab"])
+        self.assertEqual(search_terms(" | a",30),[])
+        for limit in (10,30):
+            self.assertEqual(len(search_terms("말씀|"*40,limit)),limit)

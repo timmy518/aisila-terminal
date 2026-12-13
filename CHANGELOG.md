@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1612 — 2026-12-14
+
+### Changed
+
+- Shared case folding and trimming for news and social searches. Verified minimum lengths and the separate term limits.
+
 ## 0.1.1611 — 2026-12-14
 
 ### Changed

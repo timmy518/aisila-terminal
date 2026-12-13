@@ -1,4 +1,5 @@
 """소셜 검색·노출 API."""
+from markets.search_terms import search_terms
 import time
 
 from fastapi import APIRouter
@@ -24,7 +25,7 @@ def get_social(grp: str = "", plat: str = "", q: str = "", limit: int = 1000, tr
     counts: 계정 수·글 있는 계정·오류 계정·전체 글·조건에 맞는 글·묶음별·출처별 글 수"""
     items = SOCIAL.get() or []
     grps = {g for g in grp.split(",") if g}
-    words = [w.strip().lower() for w in q.split("|") if len(w.strip()) >= 2][:10]
+    words = search_terms(q, 10)
     ko = _tr_cache() if words else {}
 
     def keep(i):

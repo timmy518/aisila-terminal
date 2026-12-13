@@ -1,4 +1,5 @@
 """뉴스 검색·노출 API."""
+from markets.search_terms import search_terms
 import time
 
 from fastapi import APIRouter
@@ -24,7 +25,7 @@ def get_news(scope: str = "market", q: str = "", limit: int = 0):
     items = NEWS.get() or []
     if scope != "all": items = [i for i in items if i["id"] in NEWS_SCOPE["core"]]
     elif q or limit > 3000: items = NEWS_ALL["items"] or items
-    words = [w.strip().lower() for w in q.split("|") if len(w.strip()) >= 2][:30]
+    words = search_terms(q, 30)
     if words:
         ko = _tr_cache()  # 번역된 제목에서도 찾는다 (번역 파일을 읽어 둔 사전)
         hit = lambda i: any(w in f"{i['title']} {ko.get(i['title'], '') if i['lang'] != 'ko' else ''} {i['src']}".lower() for w in words)
