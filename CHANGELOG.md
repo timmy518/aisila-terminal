@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.268 — 2026-12-13
+
+### Changed
+
+- Moved market map markup to ui/terminal/heatmap/page.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.267 — 2026-12-13
 
 ### Changed

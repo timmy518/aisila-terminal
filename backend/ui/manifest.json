@@ -26,6 +26,7 @@
     "terminal/settings/dialog.css",
     "terminal/layout/header.html",
     "terminal/quotes/page.html",
-    "terminal/news/page.html"
+    "terminal/news/page.html",
+    "terminal/heatmap/page.html"
   ]
 }
