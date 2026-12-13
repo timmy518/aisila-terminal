@@ -504,3 +504,12 @@ class MonitoringTrafficUsageTests(unittest.TestCase):
         from unittest.mock import patch
         with patch.object(u.its_feeds, "status", return_value={"feed": 2}), patch.object(u.its_quota, "status", return_value={"left": 4}):
             self.assertEqual(u.get_its_usage(), {"left": 4, "feed": 2})
+
+
+class MonitoringTrafficCategoriesTests(unittest.TestCase):
+    def test_categories(self):
+        from monitoring.traffic.categories import acc_kind
+        self.assertEqual(acc_kind("A04", "사고"), "공사")
+        self.assertEqual(acc_kind("", "추돌 사고"), "교통사고")
+        self.assertEqual(acc_kind("OTHER", ""), "OTHER")
+        self.assertEqual(acc_kind("", ""), "돌발")

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.732 — 2026-12-13
+
+### Changed
+
+- Moved Seoul incident categories to `monitoring.traffic.categories`. Tested code precedence and unknown categories.
+
 ## 0.1.731 — 2026-12-13
 
 ### Changed
