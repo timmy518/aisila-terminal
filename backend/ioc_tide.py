@@ -14,6 +14,7 @@
   2026-10-27 잰 p999: 일본 3.6(이시가키지마)~37.7(하코다테) · 부산 29 · 러시아 3.9(페트로파블롭스크)~24.1 · 사이판 39 cm. 노토·미나미토리시마는 그날 자료가 비어 있었다.
 빈 분: 6분 안쪽 빈칸은 앞뒤를 선으로 이어 채운다. 마지막 106분 안에 더 긴 빈칸이 있으면 그 회는 어긋남을 재지 않는다. 마지막 값이 30분 넘게 묵었으면 '늦음'(세지 않는다).
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다). 5분마다 39곳 = 하루 약 11,000건 + 기준 다시 재기 하루 39건."""
+from coastal.ioc.selection import select_stations
 from coastal.candidates import candidates
 from coastal.duration import trailing_minutes
 from coastal.calibration import calibrate
@@ -32,8 +33,7 @@ from coastal.residuals import residual as observations_residual
 from coastal.smoothing import med3
 import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
 from coastal.ioc.directory import DIR
-from coastal.ioc.rules import BOX, EVERY_S, GAP_FILL, LATE_S, LIST_FRESH_H, MAX_RATE, utcday
-from coastal.ioc.labels import COUNTRY_KO, NAME_KO
+from coastal.ioc.rules import EVERY_S, GAP_FILL, LATE_S, utcday
 from coastal.ioc.state import LOCK, STATE
 from coastal.ioc.provider import get, key
 
@@ -48,18 +48,7 @@ def stations():
     if L and time.time() - L.get("at", 0) < 86400: return L["items"]
     try: raw = get("/stations", {"showall": "all", "limit": 5000})
     except Exception: return (L or {}).get("items", [])
-    now = datetime.now(timezone.utc).replace(tzinfo=None)
-    items = []
-    for x in raw if isinstance(raw, list) else []:
-        lon, lat = x.get("Lon"), x.get("Lat")
-        if lon is None or lat is None or not (BOX[0] <= lon <= BOX[2] and BOX[1] <= lat <= BOX[3]): continue
-        if (x.get("rate") or 99) > MAX_RATE or x.get("sensor") in ("prt", "prte") or x.get("status") != 1: continue
-        try: age = (now - datetime.strptime(str(x.get("lasttime") or "")[:19], "%Y-%m-%d %H:%M:%S")).total_seconds() / 3600
-        except ValueError: continue
-        if age > LIST_FRESH_H: continue
-        code = x["Code"]
-        items.append({"code": code, "name": NAME_KO.get(code, x.get("Location") or code), "en": x.get("Location") or "", "country": COUNTRY_KO.get(x.get("countryname"), x.get("countryname") or ""),
-                      "lon": round(float(lon), 4), "lat": round(float(lat), 4), "sensor": x.get("sensor") or "", "rate": x.get("rate")})
+    items = select_stations(raw)
     if not items: return (L or {}).get("items", [])
     L = {"at": time.time(), "items": items}
     os.makedirs(DIR, exist_ok=True)

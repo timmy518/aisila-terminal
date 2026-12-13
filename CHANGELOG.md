@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1357 — 2026-12-14
+
+### Changed
+
+- Moved IOC station filtering to coastal.ioc.selection. Verified area, reporting rate, sensor category and observation freshness using synthetic stations.
+
 ## 0.1.1356 — 2026-12-14
 
 ### Changed

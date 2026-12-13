@@ -484,3 +484,17 @@ class CoastalIocProviderTests(unittest.TestCase):
             response.status_code=200
             response.json.return_value=[{"status":1}]
             self.assertEqual(m.get("/sample",{}),[{"status":1}])
+
+
+class CoastalIocSelectionTests(unittest.TestCase):
+    def test_selection(self):
+        from coastal.ioc import selection as m
+        from datetime import datetime,timezone
+        now=datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+        sample={"Lon":142.5,"Lat":42,"rate":1,"sensor":"rad","status":1,"lasttime":now,
+                "Code":"example","countryname":"Japan","Location":"Sample"}
+        row,=m.select_stations([sample,dict(sample,Lon=100),dict(sample,rate=5),dict(sample,sensor="prt"),
+                                dict(sample,lasttime="2000-01-01 00:00:00"),dict(sample,lasttime="bad"),dict(sample,status=0)])
+        self.assertEqual(row["name"],"Sample")
+        self.assertEqual(row["country"],"일본")
+        self.assertEqual(m.select_stations({}),[])
