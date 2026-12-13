@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.394 — 2026-12-13
+
+### Changed
+
+- Moved stock profiles and options summaries to ui/terminal/research/profile.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.393 — 2026-12-13
 
 ### Changed

@@ -152,6 +152,7 @@
     "terminal/research/header.js",
     "terminal/research/chart.js",
     "terminal/research/targets.js",
-    "terminal/research/ratings.js"
+    "terminal/research/ratings.js",
+    "terminal/research/profile.js"
   ]
 }
