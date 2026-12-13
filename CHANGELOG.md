@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.282 — 2026-12-13
+
+### Changed
+
+- Moved the market clock to ui/terminal/layout/clock.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.281 — 2026-12-13
 
 ### Changed
