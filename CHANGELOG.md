@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.945 — 2026-12-13
+
+### Changed
+
+- Extract chart index and commodity symbols. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.944 — 2026-12-13
 
 ### Changed
