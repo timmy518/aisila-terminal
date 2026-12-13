@@ -27,3 +27,11 @@ class TrafficKrStateTests(unittest.TestCase):
             self.assertIsNot(m.USE["api"],m.USE["api_h"])
             self.assertIsNot(m.LIMIT,m.SEED)
             self.assertIsNot(m.LIMIT,m.SAVED)
+
+
+class TrafficKrErrorsTests(unittest.TestCase):
+    def test_errors(self):
+        from traffic_kr import errors as m
+        import its_quota as q
+        self.assertIs(q.QuotaStop,m.QuotaStop)
+        self.assertEqual(str(q.QuotaStop(m.REFUSED_TEXT)),q.REFUSED_TEXT)

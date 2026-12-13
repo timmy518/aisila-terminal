@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1289 — 2026-12-14
+
+### Changed
+
+- Moved traffic quota errors to `traffic_kr.errors`. Checked the existing exception type and shared limit message.
+
 ## 0.1.1288 — 2026-12-14
 
 ### Changed

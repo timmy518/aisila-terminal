@@ -19,10 +19,7 @@ import time
 from traffic_kr.files import DATA_DIR, SETTINGS_FILE, USAGE_FILE
 from traffic_kr.limits import API_KO, DEFAULT_LIMIT, REST, STOP_AT, WHAT
 from traffic_kr.state import LIMIT, LOCK, SAVED, SEED, USE
-
-class QuotaStop(RuntimeError):
-    """한도 때문에 부르지 않았다 (보여도 되는 글 — 열쇠·주소가 없다)"""
-
+from traffic_kr.errors import QuotaStop, REFUSED_TEXT
 
 def kst(fmt, t=None): return time.strftime(fmt, time.gmtime((time.time() if t is None else t) + 9 * 3600))
 
@@ -148,9 +145,6 @@ def refused(api=""):
         else: USE["refused_until"] = time.time() + REST
         USE["refused_at"] = kst("%Y-%m-%d %H:%M") + (f" ({API_KO.get(api, api)})" if api else "")
     _save(True)
-
-
-REFUSED_TEXT = "국가교통정보센터가 이달 호출 한도를 넘었다고 답했습니다 (한 시간 뒤 한 번 다시 물어봅니다. 증설이 승인됐거나 다음 달이면 그때 풀립니다)"
 
 
 def status():
