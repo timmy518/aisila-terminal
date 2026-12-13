@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.653 — 2026-12-13
+
+### Changed
+
+- Moved regional live quote aggregation to `regional.intraday.quotes`. Checked FX changes and deduplicated requests.
+
 ## 0.1.652 — 2026-12-13
 
 ### Changed

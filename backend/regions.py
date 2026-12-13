@@ -49,11 +49,11 @@ from regional.korea.market import kr_market
 from regional.korea.performance import kr_perf
 from regional.korea.live import kr_live
 from regional.sessions import in_session, local_time
-from regional.google import g_quotes
 from regional.japan.symbols import JP_IDX, JP_PERF, JP_SECTORS
 from regional.china.symbols import CN_IDX, CN_PERF, CN_SECTORS
 from regional.europe.symbols import EU_IDX, EU_PERF, EU_SECTORS
 from regional.intraday.symbols import G_LIVE
+from regional.intraday.quotes import live_now
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -65,23 +65,6 @@ router = APIRouter(prefix="/region")
 # ---- 일본·중국·유럽의 장중 값. 지수·종목은 구글 파이낸스의 일괄 조회(서버가 미국 지수 실시간에 이미 쓰는 곳, market.py의 _g_quotes), 환율은 서버의 Yahoo 시세(10초 갱신).
 # 구글이 시장마다 얼마나 늦게 주는지는 일정하지 않다. 그래서 값마다 그 값의 시각을 같이 받아, 장중인데 2분 넘게 묵은 값이면 이름 옆에 '지연 n분'을 붙인다
 # (실시간이라고 써 놓고 늦은 값을 보여 주지 않으려고). 이스트머니의 시세 창구(push2)는 몇 번 부르면 502로 막아서 쓰지 않는다 (2026-10-10 확인)
-
-def live_now(region):
-    """그 지역 화면이 쓰는 종목의 장중 값을 한 번에: {이름표: {price, pct, at}}. 구글은 한 번의 요청으로, 환율은 서버의 Yahoo 시세에서 (4초 붙잡음)"""
-    spec = G_LIVE[region]
-    ids = [r[0] for r in spec["rows"]] + list(spec["perf"].values()) + list(spec["sectors"].values())
-    def load():
-        out = g_quotes(list(dict.fromkeys(i for i in ids if isinstance(i, tuple))))
-        try:
-            from markets.quotes import QUOTES
-            quotes, at = QUOTES.get() or {}, QUOTES.ts
-            for sym in {i for i in ids if isinstance(i, str)}:
-                q = quotes.get(sym)
-                if q and q.get("price") and q.get("prev"): out[sym] = {"price": q["price"], "pct": (q["price"] / q["prev"] - 1) * 100, "at": at, "name": sym}
-        except Exception as e: print(f"[regions] {region} 환율 실패: {type(e).__name__}: {str(e)[:80]}")
-        return out
-    return memo("live_now_" + region, 4, load)
-
 
 def live_row(name, q, digits, market, spark=None):
     at, ratio, now = q.get("at") or 0, q.get("pct") or 0.0, time.time()

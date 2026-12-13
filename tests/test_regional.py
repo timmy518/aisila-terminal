@@ -321,3 +321,19 @@ class RegionalIntradaySymbolsTests(unittest.TestCase):
         for spec in G_LIVE.values():
             self.assertTrue(any(r[3] == "fx" for r in spec["rows"]))
             self.assertTrue(all(len(row) == 5 for row in spec["rows"]))
+
+
+class RegionalIntradayQuotesTests(unittest.TestCase):
+    def test_quotes(self):
+        from regional.intraday import quotes as q
+        from markets.quotes import QUOTES
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(q, "g_quotes", return_value={}) as quote, \
+             patch.object(QUOTES, "get", return_value={"JPY=X": {"price": 125, "prev": 100}}):
+            data = q.live_now("jp")
+            self.assertEqual(data["JPY=X"]["pct"], 25)
+            self.assertIs(q.live_now("jp"), data)
+            symbols = quote.call_args.args[0]
+            self.assertEqual(len(symbols), len(set(symbols)))
+            self.assertNotIn("JPY=X", symbols)
