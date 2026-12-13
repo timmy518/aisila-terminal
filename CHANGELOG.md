@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1028 — 2026-12-13
+
+### Changed
+
+- Moved broker token and settings state to `broker.state`. Checked independent locks and state keys.
+
 ## 0.1.1027 — 2026-12-13
 
 ### Changed

@@ -54,6 +54,7 @@ from broker.limits import ALLOWED, DOC_LIMIT, SAFETY
 from broker.quota import GROUPS, group, limit_of, usage
 from broker.pacing import pace
 from broker.feedback import learn
+from broker.state import SET_LOCK, STATE, TOKEN, TOKEN_LOCK
 
 router = APIRouter(prefix="/api/mkt/toss")
 API = "https://openapi.tossinvest.com"
@@ -64,11 +65,6 @@ RE_KEY_VALUE = re.compile(r"^[!-~]{0,512}$")  # 보이는 아스키만 (띄어�
 DDNS_KEY = "nas_ddns"  # 공인 IP 안내용 NAS 주소(DDNS) — 값은 data/settings.json 의 nas_ddns (저장소에 안 올림, 11-06). 비우면 안내에 IP를 안 붙인다
 
 HTTP = requests.Session()
-SET_LOCK, TOKEN_LOCK = threading.Lock(), threading.Lock()
-TOKEN = {"value": "", "until": 0.0, "issued": 0, "at": 0.0, "fail_at": 0.0, "fail": "", "revoked": 0}
-STATE = {"error": "", "settings": (0.0, {})}
-
-
 def conf(name):
     """비밀 키는 암호화 볼트에서 호출 시점에 복호화, 그 밖 일반 설정은 settings.json(10초 보관)"""
     if secret_vault.is_secret_key(name):

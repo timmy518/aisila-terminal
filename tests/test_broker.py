@@ -52,3 +52,11 @@ class BrokerFeedbackTests(unittest.TestCase):
             self.assertEqual(g["pause"],12)
             f.learn("STOCK",SimpleNamespace(status_code=200,headers={"X-RateLimit-Limit":"9","X-RateLimit-Remaining":"1","X-RateLimit-Reset":"4"}))
             self.assertEqual((g["pause"],g["streak"],g["seen"]),(14,0,9))
+
+
+class BrokerStateTests(unittest.TestCase):
+    def test_state(self):
+        from broker import state
+        self.assertIsNot(state.SET_LOCK, state.TOKEN_LOCK)
+        self.assertTrue({"value","issued","at","fail_at","revoked"} <= state.TOKEN.keys())
+        self.assertIn("settings", state.STATE)
