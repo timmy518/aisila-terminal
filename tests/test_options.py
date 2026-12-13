@@ -254,3 +254,25 @@ class OptionsMarketdataErrorsTests(unittest.TestCase):
                 self.assertIn(str(status),str(exc.exception))
                 self.assertNotIn("sample",str(exc.exception))
                 self.assertNotIn("sample",str(m.OPT_SRC["marketdata"]))
+
+
+class OptionsTradyticsErrorsTests(unittest.TestCase):
+    def test_tradytics_errors(self):
+        from options.providers import tradytics as m
+        from unittest.mock import patch,Mock
+        from urllib.parse import quote
+        sample="sample value/with?query"
+        for value in (None,"","oops","2025-02-30","2025-12-01T00:00:00Z extra",sample,quote(sample,safe="")):
+            self.assertEqual(m._reset_label(value),"")
+        for value in ("1735689600","1735689600000","2025-01-01","2025-01-01T00:00:00Z","2025-01-01 09:00:00.123+09:00"):
+            self.assertEqual(m._reset_label(value),value)
+        for status in (401,403):
+            result=Mock(status_code=status,headers={"X-RateLimit-Remaining-Day":"7","X-RateLimit-Reset-Day":sample})
+            result.json.return_value={"error":{"code":sample+" "+quote(sample,safe="")}}
+            with self.subTest(status=status),patch.object(m.TRADY_SESSION,"get",return_value=result),patch.dict(m.TRADY,last=0),patch.dict(m.OPT_SRC["tradytics"],pause=0,error=""):
+                with self.assertRaises(RuntimeError) as exc:
+                    m._trady_get({})
+                self.assertEqual(str(exc.exception),f"열쇠·권한 문제 (HTTP {status})")
+                self.assertEqual(m.OPT_SRC["tradytics"]["day_left"],7)
+                self.assertEqual(m.OPT_SRC["tradytics"]["day_reset"],"")
+                self.assertNotIn("sample",str(m.OPT_SRC["tradytics"]))

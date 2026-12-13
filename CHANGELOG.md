@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.410 — 2026-12-13
+
+### Fixed
+
+- Removed raw provider codes from authorization errors. Allow only date and timestamp formats in daily reset labels and verify these boundaries with simulated responses.
+
 ## 0.1.409 — 2026-12-13
 
 ### Fixed

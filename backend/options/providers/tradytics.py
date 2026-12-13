@@ -1,4 +1,5 @@
 """Tradytics 옵션 페이지와 일일 한도."""
+import re
 import threading
 import time
 from datetime import datetime
@@ -19,6 +20,20 @@ TRADY_SESSION = requests.Session()  # Tradytics 는 열쇠가 주소(apiKey)에 
 TRADY_SESSION.headers.update(HEADERS)
 
 
+def _reset_label(value):
+    """상태 화면에는 날짜나 타임스탬프 형식의 재설정 시각만 허용한다."""
+    value = str(value or "").strip()
+    if re.fullmatch(r"[0-9]{10}(?:[0-9]{3})?", value):
+        return value
+    if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:[T ][0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]{1,9})?)?(?:Z|[+-][0-9]{2}:[0-9]{2})?)?", value):
+        try:
+            datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return ""
+        return value
+    return ""
+
+
 def _trady_get(params):
     """Tradytics 한 번. 무료는 분당 5번이라 부르는 사이 12.5초 — 여러 종목이 겹쳐도 한 줄로 세운다"""
     st = OPT_SRC["tradytics"]
@@ -30,7 +45,7 @@ def _trady_get(params):
         try: res = TRADY_SESSION.get("https://tradytics.com/api/public/v1/options/chain", params=params, timeout=40)
         except requests.RequestException as e: raise RuntimeError(type(e).__name__) from None  # 오류 글에 열쇠가 든 주소가 들어가지 않게
     if res.headers.get("X-RateLimit-Remaining-Day") is not None:
-        st.update(day_left=_i(res.headers.get("X-RateLimit-Remaining-Day")), day_reset=str(res.headers.get("X-RateLimit-Reset-Day") or "")[:40])
+        st.update(day_left=_i(res.headers.get("X-RateLimit-Remaining-Day")), day_reset=_reset_label(res.headers.get("X-RateLimit-Reset-Day")))
     try: body = res.json()
     except ValueError: body = None
     body = body if isinstance(body, dict) else {}
@@ -42,7 +57,7 @@ def _trady_get(params):
         raise RuntimeError("분당 한도 (429)")
     if res.status_code in (401, 403):
         st["pause"] = time.time() + 1800
-        raise RuntimeError(("열쇠·권한 문제 (HTTP " + str(res.status_code) + " " + str(err.get("code") or "") + ")").replace(" )", ")"))
+        raise RuntimeError(f"열쇠·권한 문제 (HTTP {res.status_code})")
     if res.status_code == 404: raise OptSkip("그 종목을 안 다룸 (HTTP 404)")
     if res.status_code != 200: raise RuntimeError("HTTP " + str(res.status_code))
     return body
