@@ -75,3 +75,11 @@ class MonitoringKrQuakesTests(unittest.TestCase):
             self.assertTrue(error)
             self.assertEqual(kr.kma_quakes(), (rows, error))
             conf.assert_called_once()
+
+
+class MonitoringWarningAreasTests(unittest.TestCase):
+    def test_warning_areas(self):
+        from monitoring.warning_areas import WRN_AREAS, wrn_place
+        names, x, y = WRN_AREAS[0]
+        self.assertEqual(wrn_place(names[0]), (x, y))
+        self.assertIsNone(wrn_place(""))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.39 — 2026-12-13
+
+### Changed
+
+- Moved Korean warning area coordinates to `monitoring.warning_areas`. Checked place normalization and unmapped names.
+
 ## 0.1.38 — 2026-12-13
 
 ### Changed
