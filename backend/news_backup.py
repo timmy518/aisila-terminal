@@ -26,7 +26,6 @@ def start(get_items, settings):
 # 이 폴더의 파일은 웹으로 내보내지 않는다 (터미널이 로그인 없이 열려 있다)."""
 # from news_archive import pictures
 # import base64
-# import csv
 # import gzip
 # import io
 # import lzma
@@ -44,26 +43,12 @@ def start(get_items, settings):
 # from news_archive.hosts import server_of
 # from news_archive.download import fetch
 # from news_archive.document import make_page
-# from news_archive.names import INDEX, INDEX_COLS, MARKER, RAW_DIR
+# from news_archive.names import MARKER, RAW_DIR
+# from news_archive.index import index_add, index_rows
 
 # # ---------------------------------------------------------------- 본문 추리기
 
 # # ---------------------------------------------------------------- 저장
-
-# def index_rows(folder):
-#     try:
-#         with open(os.path.join(folder, INDEX), "r", encoding="utf-8-sig", newline="") as f: return list(csv.DictReader(f))
-#     except (OSError, csv.Error): return []
-
-
-# def index_add(folder, row):
-#     path = os.path.join(folder, INDEX)
-#     fresh = not os.path.exists(path)
-#     with open(path, "a", encoding="utf-8-sig", newline="") as f:  # 엑셀에서 바로 열리게 BOM을 붙인다
-#         writer = csv.writer(f)
-#         if fresh: writer.writerow(INDEX_COLS)
-#         writer.writerow(row)
-
 
 # def real_link(link):
 #     """구글 뉴스의 중계 주소 가운데 원래 주소가 그대로 들어 있는 것은 풀어 준다. 못 풀면 None"""

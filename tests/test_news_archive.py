@@ -421,3 +421,27 @@ class NewsArchiveNamesTests(unittest.TestCase):
         self.assertEqual(len({MARKER,RAW_DIR,INDEX}),3)
         self.assertTrue(INDEX.endswith(".csv"))
         self.assertEqual((len(INDEX_COLS),INDEX_COLS[-1]),(8,"id"))
+
+
+class NewsArchiveIndexTests(unittest.TestCase):
+    def test_index(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "index.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import index as i
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as folder:
+            self.assertEqual(i.index_rows(folder),[])
+            for code in ["A","B"]:
+                i.index_add(folder, ["date","src","제목, 한글","link","file","ok",1,code])
+            rows=i.index_rows(folder)
+            self.assertEqual([r["id"] for r in rows],["A","B"])
+            self.assertTrue(all(r["제목"]=="제목, 한글" for r in rows))

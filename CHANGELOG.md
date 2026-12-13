@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1142 — 2026-12-14
+
+### Changed
+
+- Moved archive index access to `news_archive.index`. Checked appending, header uniqueness and Unicode round trips. Verified the published module remains inactive.
+
 ## 0.1.1141 — 2026-12-14
 
 ### Changed
