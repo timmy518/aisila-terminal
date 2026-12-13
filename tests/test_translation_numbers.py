@@ -164,3 +164,11 @@ class TranslationNumbersMissingTests(unittest.TestCase):
         self.assertIsNone(check("25 miles","40km"))
         self.assertIsNone(check("2026","올해"))
         self.assertFalse(check("25","다른 값 20")[0])
+
+
+class TranslationNumbersExtraTests(unittest.TestCase):
+    def test_extra(self):
+        from translation_numbers.extra import extra_number
+        self.assertFalse(extra_number("test","en",[],[(100,False)])[0])
+        self.assertTrue(extra_number("test","en",[],[(99,False)])[0])
+        self.assertTrue(extra_number("۱۴۰۵","fa",[],[(2026,False)])[0])

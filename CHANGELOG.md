@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1099 — 2026-12-14
+
+### Changed
+
+- Moved added translated numbers to translation_numbers.extra. Checked extra amounts, small numbers and Persian calendar conversion.
+
 ## 0.1.1098 — 2026-12-14
 
 ### Changed
