@@ -39,6 +39,7 @@ import kr_tide  # 한국 해안 조위계(국립해양조사원 1분 조위) —
 import ioc_tide  # 동아시아 해안 조위계(IOC 해수면 감시 1분 자료, 일본·러시아·부산·사이판 39곳) — 쓰나미 의심 감지 (ioc_tide.py, 2026-10-27)
 import secret_vault
 from transport.websocket import WebSocket
+from monitoring.cache import ERRORS, MEM, cached
 router = APIRouter(prefix="/atlas")
 BASE = os.path.dirname(os.path.abspath(__file__))
 ASSET_DIR = os.path.join(BASE, "atlas_assets")
@@ -52,9 +53,6 @@ KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 �
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
         "kma_key": "한국 기상특보 (기상청 API허브)", "seoul_key": "서울 돌발 정보 (서울 열린데이터광장 TOPIS)", "vworld_key": "대한민국 지도 (브이월드)",
         "ioc_slsmf_key": "쓰나미 감시 — 동아시아 해안 조위계 (IOC 해수면 감시 · 2026-10-27 연결, ioc_tide.py)"}
-MEM, LOCKS, GUARD, ERRORS, FAILED = {}, {}, threading.Lock(), {}, {}  # 캐시: 이름 -> (받은 시각, 값) · 방금 실패한 것: 이름 -> (시각, 사유)
-
-
 def conf(name):
     if secret_vault.is_secret_key(name):
         return secret_vault.get_secret(name)
@@ -69,29 +67,6 @@ def fetch(url, timeout=30, headers=None, **kw):
     res = requests.get(url, headers=headers or BROWSER, timeout=timeout, **kw)
     res.raise_for_status()
     return res
-
-
-def cached(key, ttl, make):
-    """ttl초 안에는 받아 둔 값을 준다. 새로 받다가 실패하면 전에 받아 둔 값을 잠시 더 쓴다."""
-    with GUARD: lock = LOCKS.setdefault(key, threading.Lock())
-    with lock:
-        hit, now = MEM.get(key), time.time()
-        if hit and now - hit[0] < ttl: return hit[1]
-        bad = FAILED.get(key)
-        if bad and now - bad[0] < 30 and not hit: raise RuntimeError(bad[1])
-        try: value = make()
-        except Exception as e:
-            ERRORS[key.split(":")[0]] = f"{time.strftime('%H:%M')} {type(e).__name__}: {str(e)[:100]}"
-            FAILED[key] = (now, f"{type(e).__name__}: {str(e)[:80]}")
-            if len(FAILED) > 300: FAILED.clear()
-            if not hit: raise
-            MEM[key] = (now - ttl + min(60, ttl), hit[1])
-            return hit[1]
-        MEM[key] = (now, value)
-        ERRORS.pop(key.split(":")[0], None)
-        if len(MEM) > 500:
-            for old in sorted(MEM, key=lambda k: MEM[k][0])[:120]: del MEM[old]
-        return value
 
 
 def table(cols, rows, **extra): return {"cols": cols, "rows": rows, **extra}

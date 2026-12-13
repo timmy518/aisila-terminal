@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.32 — 2026-12-13
+
+### Changed
+
+- Moved the map data cache to `monitoring.cache`. Verified request reuse and stale fallback.
+
 ## 0.1.31 — 2026-12-13
 
 ### Changed
