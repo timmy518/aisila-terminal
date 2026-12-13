@@ -178,33 +178,7 @@
 /* @include terminal/base/scheduler.js */
 /* @include terminal/startup/market.js */
 /* @include terminal/startup/controls.js */
-    $('news-filters').innerHTML = '<span id="news-cat"></span><span class="sep"><span class="sub" id="news-ko-note"></span><button type="button" class="chip" id="news-tr">번역</button><button type="button" class="chip" id="news-orig" title="영어 제목을 번역하지 않고 원문 그대로 봅니다 (번역된 제목에 마우스를 올려도 원문이 나옵니다)">원문</button><span id="news-lang"></span></span>';
-    $('news-orig').onclick = $('nw-orig').onclick = $('nw-soc-orig').onclick = () => { newsOrig = !newsOrig; store.set('newsOrig', newsOrig ? '1' : '0'); renderNews(); renderAllNews(); renderSocial(); };  // 시장 탭과 뉴스 탭이 같이 쓴다
-    $('news-tr').onclick = requestTranslation;
-    chips('brk-side', [['all', '전체'], ['ko', '국내'], ['en', '해외']], brkSide, (v) => { brkSide = v; store.set('brkSide', v); brkTop = ''; renderNews(); });
-    $('breaking').addEventListener('mouseenter', () => { brkHover = true; });
-    $('breaking').addEventListener('mouseleave', () => { brkHover = false; });
-    // 속보가 칸에 다 안 들어가면 4초마다 한 줄씩 넘기고, 끝에 닿으면 처음으로 돌아간다. 마우스를 올리면 멈춘다
-    setInterval(() => {
-        const box = $('breaking'), row = box.querySelector('.brk-row');
-        if (brkHover || document.hidden || !onPage('market') || !row || box.scrollHeight <= box.clientHeight + 2) return;
-        if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) box.scrollTo({ top: 0, behavior: 'smooth' });
-        else box.scrollBy({ top: row.offsetHeight, behavior: 'smooth' });
-    }, 4000);
-    multiChips('news-cat', [['all', '전체'], ['market', '증시·경제'], ['crypto', '크립토'], ['war', '전쟁·외교'], ['politics', '정치'], ['general', '일반']], newsCat, (v) => { newsCat = v; renderNews(); });
-    chips('news-lang', [['all', '전체'], ['ko', '국내'], ['en', '해외']], newsLang, (v) => { newsLang = v; store.set('newsLang', v); renderNews(); });
-    // 뉴스 탭
-    const nwSide = [['all', '전체'], ['ko', '국내'], ['en', '해외']];
-    multiChips('nw-cat', NW_CATS, nwCat, (v) => { nwCat = v; store.set('nwCat', v); nwShow = 600; renderAllNews(); $('nw-list').scrollTop = 0; });
-    chips('nw-lang', nwSide, nwLang, (v) => { nwLang = v; store.set('nwLang', v); nwShow = 600; renderAllNews(); $('nw-list').scrollTop = 0; });
-    $('nw-list').addEventListener('click', (ev) => {
-        if (ev.target.id === 'nw-more') { nwShow += 600; renderAllNews(); }
-        else if (ev.target.id === 'nw-full') { nwFull = true; nwFullAt = 0; ev.target.textContent = '받는 중...'; loadAllNews().catch((err) => console.warn(err)); }
-    });
-    multiChips('nw-brk-cat', NW_CATS, nwBrkCat, (v) => { nwBrkCat = v; store.set('nwBrkCat', v); renderAllNews(); $('nw-brk').scrollTop = 0; });
-    chips('nw-brk-lang', nwSide, nwBrkLang, (v) => { nwBrkLang = v; store.set('nwBrkLang', v); renderAllNews(); $('nw-brk').scrollTop = 0; });
-    chips('nw-hours', [['3', '3시간'], ['12', '12시간'], ['24', '24시간']], nwHours, (v) => { nwHours = v; store.set('nwHours', v); renderAllNews(); });
-    $('nw-q').addEventListener('input', () => { nwQuery = $('nw-q').value; nwShow = 600; renderAllNews(); $('nw-list').scrollTop = 0; });
+/* @include terminal/startup/news.js */
 
     // ---- 뉴스 탭 '소셜·OSINT' (10-27 사용자: "소셜 오픈소스 정보계정위주로해서 별도 하위탭 신설한뒤에 그부분에 대해서만 볼수있게해" · "텔레그램도 넣어" · "금융쪽도 … 트럼프의 트루스소셜이나 …" · "더 추가할수있는만큼")
     // 서버(market.py FEEDS_SOCIAL)가 Bluesky·트루스소셜·블로그 글을 모아 /api/mkt/news/social로 준다. 확인되지 않은 글·진영 선전이 섞이므로 뉴스 목록·시장 탭·속보·낱말 감시와 섞지 않고 여기서만 보인다.

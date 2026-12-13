@@ -163,6 +163,7 @@
     "terminal/research/navigation.js",
     "terminal/base/scheduler.js",
     "terminal/startup/market.js",
-    "terminal/startup/controls.js"
+    "terminal/startup/controls.js",
+    "terminal/startup/news.js"
   ]
 }
