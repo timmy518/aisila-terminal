@@ -587,3 +587,19 @@ class SeismicMonitorAlertsTests(unittest.TestCase):
             now.return_value=dict(base,alertflg="警報",calcintensity="4")
             m.append_early(out,100)
             self.assertIn("경보",out[1]["title"])
+
+
+class SeismicMonitorAlertCacheTests(unittest.TestCase):
+    def test_alert_cache(self):
+        if not _monitor_code(self, "alert_cache"):
+            return
+        from seismic.monitor import alert_cache as m
+        from unittest.mock import patch
+        with patch.dict(m.C,eew=(100,"cached")),patch.object(m.time,"time",return_value=102.9) as now,patch.object(m.jp_quake,"now_t",return_value="t"),patch.object(m.jp_quake,"eew_at",side_effect=ValueError()) as get:
+            self.assertEqual(m.eew_now(),"cached")
+            get.assert_not_called()
+            now.return_value=103.0
+            self.assertIsNone(m.eew_now())
+            self.assertEqual(m.C["eew"],(103,None))
+            self.assertIsNone(m.eew_now())
+            get.assert_called_once_with("t")

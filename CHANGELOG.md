@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1439 — 2026-12-14
+
+### Changed
+
+- Moved early alert caching to `seismic.monitor.alert_cache`. Checked the three-second limit and fallback on request failure.
+
 ## 0.1.1438 — 2026-12-14
 
 ### Changed
