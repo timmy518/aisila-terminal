@@ -4,7 +4,20 @@
         detailedData.forEach((asset, index) => {
             const color = palette[index % palette.length];
             const div = document.createElement('div');
-            div.innerHTML = `<span style="display:inline-block; width:12px; height:12px; background-color:${color}; margin-right:8px; border-radius:2px; vertical-align:middle;"></span><strong style="color:#ddd; margin-right:10px;">${asset.name}</strong> <span style="color:var(--text-blue);">${asset.tax_info}</span>`;
+            const swatch = document.createElement('span');
+            Object.assign(swatch.style, {
+                display: 'inline-block', width: '12px', height: '12px',
+                backgroundColor: color, marginRight: '8px', borderRadius: '2px',
+                verticalAlign: 'middle',
+            });
+            const name = document.createElement('strong');
+            name.style.color = '#ddd';
+            name.style.marginRight = '10px';
+            name.textContent = asset.name;
+            const detail = document.createElement('span');
+            detail.style.color = 'var(--text-blue)';
+            detail.textContent = asset.tax_info;
+            div.append(swatch, name, ' ', detail);
             container.appendChild(div);
         });
     }

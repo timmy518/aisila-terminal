@@ -74,6 +74,15 @@ module.exports = async function cashDisplay(parts) {
     assert.equal(assetLabel.textContent, 'Sample');
     assert.equal(valueLabel.textContent, '$4.00 · 40.0%');
     assert.equal(fields['tax-info-container'].children.length, 1);
+    const cashLegendName = 'A <3 & B';
+    input.detailed_monthly[0].name = cashLegendName;
+    input.detailed_monthly[0].tax_info = 'Note <1>';
+    input.asset_summary.foreign_breakdown[0].name = cashLegendName;
+    await ctx.runSimulation();
+    const legend = fields['tax-info-container'].children[0];
+    assert.equal(legend.children[1].textContent, cashLegendName);
+    assert.equal(legend.children[3].textContent, 'Note <1>');
+    assert.equal(fields['breakdown-foreign'].children[0].children[0].textContent, cashLegendName);
     input.asset_summary.foreign_breakdown = [];
     input.asset_summary.total_krw = 0;
     await ctx.runSimulation();

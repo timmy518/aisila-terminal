@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.848 — 2026-12-13
+
+### Fixed
+
+- Keep asset labels and notes as plain text. Verified asset names containing angle brackets and ampersands.
+
 ## 0.1.847 — 2026-12-13
 
 ### Changed
