@@ -318,6 +318,7 @@
     "lab_formula/transforms.js",
     "lab_formula/moving_average.js",
     "lab_formula/rolling_window.js",
+    "lab_formula/rolling_regression.js",
     "lab_formula/rolling.js",
     "lab_formula/correlation.js",
     "lab_formula/linear.js",

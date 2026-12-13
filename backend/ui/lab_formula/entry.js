@@ -32,6 +32,7 @@
 /* @include lab_formula/transforms.js */
 /* @include lab_formula/moving_average.js */
 /* @include lab_formula/rolling_window.js */
+/* @include lab_formula/rolling_regression.js */
 /* @include lab_formula/rolling.js */
 /* @include lab_formula/correlation.js */
 /* @include lab_formula/linear.js */
