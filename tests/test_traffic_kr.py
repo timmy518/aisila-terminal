@@ -142,3 +142,19 @@ class TrafficKrCooldownTests(unittest.TestCase):
             m.refused()
             self.assertEqual(state["refused_until"],100+m.REST)
             self.assertEqual(save.call_count,2)
+
+
+class TrafficKrSummaryTests(unittest.TestCase):
+    def test_summary(self):
+        from traffic_kr import summary as m
+        from unittest.mock import patch
+        state={"month":"2025-01","refused_until":0,"refused_api":{"trafficInfo":220},"calls":1,"stopped":{},"by":{"map":1},
+               "api":{"trafficInfo":1},"days":{},"refused_at":""}
+        with patch.object(m,"USE",state),patch.object(m,"_roll"),patch.object(m,"limit",return_value=1000), \
+             patch.object(m,"used",side_effect=lambda api:100 if api=="trafficInfo" else 200), \
+             patch.object(m,"seed",return_value={"eventInfo":200}),patch.object(m.time,"time",return_value=100):
+            report=m.status()
+            self.assertEqual(report["share"],0.2)
+            self.assertEqual(report["api"]["trafficInfo"]["resting_min"],2)
+            self.assertEqual(report["api"]["eventInfo"]["counted"],0)
+            self.assertEqual(report["today"],0)

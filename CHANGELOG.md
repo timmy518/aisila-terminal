@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1297 — 2026-12-14
+
+### Changed
+
+- Moved traffic API usage reporting to `traffic_kr.summary`. Verified per-API shares, remaining cooldowns and APIs introduced by imported counts.
+
 ## 0.1.1296 — 2026-12-14
 
 ### Changed
