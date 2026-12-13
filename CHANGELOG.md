@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.197 — 2026-12-13
+
+### Changed
+
+- Moved quote polling controls to `streaming.polling`. Checked polling disablement, minimum intervals and idle shutdown.
+
 ## 0.1.196 — 2026-12-13
 
 ### Changed

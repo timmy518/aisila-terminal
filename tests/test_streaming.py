@@ -92,3 +92,17 @@ class StreamingNaverTests(unittest.TestCase):
             self.assertEqual(n._naver_once(state)[0][3], 5)
             item["accumulatedTradingVolumeRaw"] = 1
             self.assertEqual(n._naver_once(state)[0][3], 0)
+
+
+class StreamingPollingTests(unittest.TestCase):
+    def test_polling(self):
+        from streaming import polling as p
+        from unittest.mock import patch
+        import main
+        self.assertEqual("google" in p.POLLERS, len(main.app.routes) == 86)
+        for val, expected in [(0, 0), (0.4, 1), ("invalid", 2), (4, 4)]:
+            with patch.object(p, "settings", return_value={"gap": val}):
+                self.assertEqual(p._poll_gap("gap"), expected)
+        with patch.dict(p.FH, seen=0), patch.dict(p.POLL["naver"], thread="old", state="받는 중"):
+            p._poll_run("naver", *p.POLLERS["naver"])
+            self.assertIsNone(p.POLL["naver"]["thread"])
