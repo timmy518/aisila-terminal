@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1075 — 2026-12-14
+
+### Changed
+
+- Moved the lab series endpoint to `series_lab.observations_api`. Verified key trimming and catalog overrides without losing source units.
+
 ## 0.1.1074 — 2026-12-14
 
 ### Changed

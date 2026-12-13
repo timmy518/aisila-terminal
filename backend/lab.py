@@ -3,6 +3,7 @@
 자료 하나의 이름은 "소스:코드"다. 예) yahoo:^KS11, fred:GS10, dbn:BIS/WS_CBPOL/M.KR, wb:KR/NY.GDP.MKTP.KD.ZG
 새 소스를 추가하려면 src_○○(code) 함수를 만들어 SOURCES에 넣는다. 함수는 series(...)가 만든 dict를 돌려주면 된다.
 자주 쓰는 자료의 목록은 lab_catalog.json에 있고 요청마다 다시 읽으므로, 목록에 항목을 더하는 것은 서버를 다시 켜지 않아도 된다."""
+from series_lab.observations_api import router as series_lab_observations_api
 from series_lab.dataset_search import dataset_rows
 from series_lab.symbol_search import symbol_rows
 from ui.static import asset_response
@@ -13,17 +14,10 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from series_lab.providers import SOURCES
 from series_lab.catalog import catalog
-from series_lab.cache import load_series
 
 router = APIRouter(prefix="/lab")
 
-@router.get("/series")
-def get_series(key: str):
-    data = load_series(key.strip())
-    names = {i["key"]: i for g in catalog().get("groups", []) for i in g.get("items", [])}
-    hit = names.get(data["key"])
-    return {**data, "name": hit["name"], "unit": hit.get("unit") or data["unit"]} if hit else data  # 목록에 있는 자료는 목록의 한글 이름으로
-
+router.include_router(series_lab_observations_api)
 
 @router.get("/catalog")
 def get_catalog():

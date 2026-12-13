@@ -193,3 +193,15 @@ class SeriesLabDatasetSearchTests(unittest.TestCase):
             self.assertIn("23",row["note"])
             get.side_effect=OSError()
             self.assertEqual(s.dataset_rows("abc"),[])
+
+
+class SeriesLabObservationsApiTests(unittest.TestCase):
+    def test_observations_api(self):
+        from series_lab import observations_api as a
+        from unittest.mock import patch
+        source = {"key":"x","name":"n","unit":"USD"}
+        cat = {"groups":[{"items":[{"key":"x","name":"X"}]}]}
+        with patch.object(a,"catalog",return_value=cat),patch.object(a,"load_series",return_value=source) as load:
+            self.assertEqual(a.get_series(" x "),dict(source,name="X"))
+            load.assert_called_once_with("x")
+            self.assertEqual(source["name"],"n")
