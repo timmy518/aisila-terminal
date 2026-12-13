@@ -211,3 +211,13 @@ class SeismicMonitorThresholdsTests(unittest.TestCase):
         from seismic.monitor import thresholds as m
         self.assertEqual((m.NEAR_KM,m.RISE,m.FLOOR,m.MIN_PTS),(60,1,-0.5,3))
         self.assertEqual((m.EVENT_HOLD,m.APART_KM,m.SHOW_FROM),(60,300,0.5))
+
+
+class SeismicMonitorNeighborsTests(unittest.TestCase):
+    def test_neighbors(self):
+        if not _monitor_code(self, "neighbors"):
+            return
+        from seismic.monitor.neighbors import neighbors
+        lst=[[0]*4+[lat,lon] for lat,lon in ((35.39,139.19),(35.41,139.21),(36.8,140.6))]
+        self.assertEqual(neighbors(lst),[[1],[0],[]])
+        self.assertEqual(neighbors([]),[])

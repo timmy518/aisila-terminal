@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1413 — 2026-12-14
+
+### Changed
+
+- Moved station neighborhoods to seismic.monitor.neighbors. Checked nearby stations across grid boundaries and exclusion of distant points.
+
 ## 0.1.1412 — 2026-12-14
 
 ### Changed

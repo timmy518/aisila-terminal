@@ -7,6 +7,7 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
+# from seismic.monitor.neighbors import neighbors
 # import colorsys
 # import io
 # import json
@@ -28,7 +29,7 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.pictures import IMG, picture
 # from seismic.monitor.distance import km
-# from seismic.monitor.thresholds import APART_KM, EVENT_HOLD, FLOOR, MIN_PTS, NEAR_KM, RISE, SHOW_FROM
+# from seismic.monitor.thresholds import APART_KM, EVENT_HOLD, FLOOR, MIN_PTS, RISE, SHOW_FROM
 
 # router = APIRouter(prefix="/jp/quake")
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
@@ -49,13 +50,7 @@ LAYERS = {"jp_jma": layer_jma}
 #         try:
 #             d = json.load(open(POINTS_FILE, encoding="utf-8"))
 #             lst = d["points"]  # [코드, 이름, 현 번호, 지역, 위도, 경도, x, y]
-#             cell = {}
-#             for i, p in enumerate(lst): cell.setdefault((int(p[4] / 0.6), int(p[5] / 0.6)), []).append(i)
-#             near = []
-#             for i, p in enumerate(lst):
-#                 gy, gx = int(p[4] / 0.6), int(p[5] / 0.6)
-#                 near.append([j for dy in (-1, 0, 1) for dx in (-1, 0, 1) for j in cell.get((gy + dy, gx + dx), ())
-#                              if j != i and km((p[4], p[5]), (lst[j][4], lst[j][5])) <= NEAR_KM])
+#             near = neighbors(lst)
 #             PTS.update(list=lst, near=near, about=d.get("source", ""))
 #         except Exception as e:
 #             PTS["error"] = f"관측점 목록을 읽지 못했습니다 ({type(e).__name__})"
