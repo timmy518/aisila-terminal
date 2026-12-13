@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.531 — 2026-12-13
+
+### Changed
+
+- Moved technical indicator formulas to ui/lab_formula2/technical.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.530 — 2026-12-13
 
 ### Changed
