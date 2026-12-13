@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1418 — 2026-12-14
+
+### Changed
+
+- Moved station intensity comparisons to seismic.monitor.rising. Checked short history, missing data and threshold inclusivity.
+
 ## 0.1.1417 — 2026-12-14
 
 ### Changed

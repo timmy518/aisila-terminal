@@ -278,3 +278,15 @@ class SeismicMonitorHistoryTests(unittest.TestCase):
         self.assertEqual(m.HIST.maxlen,12)
         self.assertIn("cur",m.EVENT)
         self.assertIsNot(m.SHAKE,m.EVENT)
+
+
+class SeismicMonitorRisingTests(unittest.TestCase):
+    def test_rising(self):
+        if not _monitor_code(self, "rising"):
+            return
+        from seismic.monitor.rising import rising_stations
+        hist=[(n,[-1.5,0,None,0,-1.6,0]) for n in range(3)]+[(n,[5]*6) for n in range(3,6)]
+        vals=[-0.5,1,5,None,-0.6,0.99]
+        self.assertEqual(rising_stations(hist[:5],vals),[])
+        self.assertEqual(rising_stations(hist,vals),[0,1])
+        self.assertEqual(rising_stations([(0,[0]*6)]*3+hist,vals),[0,1,2])

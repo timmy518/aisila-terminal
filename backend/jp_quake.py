@@ -7,6 +7,7 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
+# from seismic.monitor.rising import rising_stations
 # import math
 # import re
 # import time
@@ -23,7 +24,7 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.pictures import IMG, picture
 # from seismic.monitor.distance import km
-# from seismic.monitor.thresholds import APART_KM, EVENT_HOLD, FLOOR, MIN_PTS, RISE, SHOW_FROM
+# from seismic.monitor.thresholds import APART_KM, EVENT_HOLD, MIN_PTS, SHOW_FROM
 # from seismic.monitor.stations import PTS, points
 # from seismic.monitor.pixels import read_image
 # from seismic.monitor.history import EVENT, HIST, SHAKE
@@ -36,14 +37,7 @@ LAYERS = {"jp_jma": layer_jma}
 # def detect(t, vals):
 #     """흔들리는 관측점과 흔들림 감지 (머리말의 규칙). → (흔들림 | None, 흔들리는 관측점 번호들)"""
 #     lst, near = PTS["list"], PTS["near"]
-#     frames = [f[1] for f in HIST]
-#     active = []
-#     if len(frames) >= 6:
-#         base = frames[:-3][-7:]  # 4~10초 전
-#         for i, v in enumerate(vals):
-#             if v is None or v < FLOOR: continue
-#             old = [f[i] for f in base if f[i] is not None]
-#             if len(old) >= 3 and v - min(old) >= RISE: active.append(i)
+#     active = rising_stations(HIST, vals)
 #     on, seen, best = set(active), set(), None
 #     for i in active:  # 이어진 무리 (NEAR_KM 안에서 이어짐)
 #         if i in seen: continue
