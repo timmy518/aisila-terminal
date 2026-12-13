@@ -139,3 +139,23 @@ class OptionsProvidersAlpacaTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 ap._alpaca_get("unused", {}, {})
             self.assertEqual(ap.OPT_SRC["alpaca"]["pause"], 180)
+
+
+class OptionsProvidersTradyticsTests(unittest.TestCase):
+    def test_tradytics(self):
+        from unittest.mock import patch
+        from options.providers import tradytics as tr
+
+        rows = [{"type": "put", "strike": 100, "expiry": "2027-12-17", "iv": 35}]
+        with patch.object(tr.secret_vault, "get_secret", return_value="mock"), \
+             patch.object(tr, "_trady_get", side_effect=[{"data": rows, "next_cursor": "next"},
+                                                        RuntimeError("limit")]) as fetch:
+            result = tr._opt_tradytics("X", ("X",))
+            self.assertEqual(fetch.call_count, 2)
+            self.assertEqual(fetch.call_args.args[0]["cursor"], "next")
+            self.assertAlmostEqual(next(iter(result["chain"].values()))[6], .35)
+            self.assertIn("limit", result["note"])
+            with patch.dict(tr.OPT_SRC["tradytics"], {"day_left": 1}):
+                with self.assertRaises(tr.OptSkip):
+                    tr._opt_tradytics("X", ("X",))
+                self.assertEqual(fetch.call_count, 2)

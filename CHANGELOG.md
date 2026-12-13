@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.23 — 2026-12-13
+
+### Changed
+
+- Moved the Tradytics option provider to `options.providers.tradytics`. Checked partial results on quota exhaustion and IV percentage conversion.
+
 ## 0.1.22 — 2026-12-13
 
 ### Changed
