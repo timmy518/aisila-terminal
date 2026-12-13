@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.748 — 2026-12-13
+
+### Changed
+
+- Moved NASA natural events to `monitoring.weather.events`. Checked point selection, category names and missing locations.
+
 ## 0.1.747 — 2026-12-13
 
 ### Changed

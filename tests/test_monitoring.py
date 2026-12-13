@@ -748,3 +748,15 @@ class MonitoringAccessStaticTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as error:
             get_file("lab.js")
         self.assertEqual(error.exception.status_code, 404)
+
+
+class MonitoringWeatherEventsTests(unittest.TestCase):
+    def test_events(self):
+        from monitoring.weather import events as e
+        from unittest.mock import patch
+        with patch.object(e, "fetch") as send, patch.object(e, "cached", side_effect=lambda k, t, make: make()):
+            points = [{"type": "Point", "coordinates": [i, i + 1]} for i in (1, 3)]
+            send.return_value.json.return_value = {"events": [{}, {"title": "A", "geometry": points + [{"type": "LineString"}],
+                                                                "categories": [{"id": "test"}]}]}
+            row, = e.live_eonet({})["rows"]
+            self.assertEqual(row[:4], [3, 4, "A", "test"])
