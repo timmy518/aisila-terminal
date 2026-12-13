@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1563 — 2026-12-14
+
+### Fixed
+
+- Processed initial frames already buffered after the upgrade. Tested delivery exactly once when the next read signals closure.
+
 ## 0.1.1562 — 2026-12-14
 
 ### Changed

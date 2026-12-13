@@ -44,7 +44,8 @@ class Conn(threading.Thread):
         sock.sendall(frame(1, json.dumps({"subscribe": first}).encode()))
         self.state = "열림"; STATE["open_at"] = time.time()
         sock.settimeout(2)
-        parts = []
+        # 첫 메시지가 연결 응답과 함께 왔다면 다음 수신 전에 처리한다.
+        buf, parts = consume(sock, buf, [], self.take)
         while self.alive:
             if time.time() - self.used > IDLE: self.alive = False; break  # 이 연결의 종목을 1분 동안 아무도 안 불렀다
             with LOCK: more, self.pending = self.pending, []

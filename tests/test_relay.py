@@ -212,3 +212,18 @@ class RelayPricingTests(unittest.TestCase):
                 m.take_price(text)
             self.assertEqual((m.STATE["seq"],m.STATE["msgs"]),(41,1))
             self.assertEqual(m.LAST,{"A":[41,3.123457,None,9]})
+
+
+class RelayPrefetchedTests(unittest.TestCase):
+    def test_prefetched(self):
+        from relay import connection as m
+        from relay.frames import frame
+        from unittest.mock import patch
+        conn=m.Conn()
+        with patch.object(m.socket,"create_connection"),patch.object(m.ssl,"create_default_context") as tls, \
+             patch.dict(m.STATE),patch.object(conn,"take") as received:
+            sock=tls.return_value.wrap_socket.return_value
+            sock.recv.side_effect=[b"HTTP/1.1 101 Switching\r\n\r\n"+frame(1,b"first"),b""]
+            with self.assertRaises(ConnectionError):
+                conn.session()
+            received.assert_called_once_with(b"first")
