@@ -82,24 +82,7 @@
 /* @include terminal/heatmap/streams.js */
 /* @include terminal/heatmap/paint.js */
 /* @include terminal/heatmap/session.js */
-    async function loadMap() {
-        let rows = [];
-        let at = 0;
-        try { const data = await getJSON('/api/mkt/map'); rows = data.rows; at = (data.ts || 0) * 1000; } catch (err) { console.warn(err); }
-        rows.forEach((r) => {  // 서버 자료보다 새로 받은 가격이 있으면 그것으로 (시간외는 '시간외 포함'일 때만, 정규장 것보다 나중이면)
-            const t = mapTick.get(r.sym), e = mapExt ? mapTickExt.get(r.sym) : null;
-            if (t && t.at > at) mapApply(r, t.price, false);
-            if (e && e.at > at && (!t || e.at > t.at)) mapApply(r, e.price, true);
-        });
-        if (rows.length) {
-            mapRows = rows;
-            mapBySym.clear();
-            rows.forEach((r) => mapBySym.set(r.sym, r));
-        } else if (!mapRows.length) {
-            sectors = (await getJSON('/api/mkt/sectors')).rows;  // 종목 지도를 못 받으면 섹터 ETF 11칸으로 대신한다
-        }
-        renderHeat();
-    }
+/* @include terminal/heatmap/request.js */
 
     // ---------------------------------------------------------------- 지도 페이지: 한국 (10-28 사용자 "한국쪽 주식도 동일한 형식으로 볼수있게" → "코스피200 코스닥150에 대해서 일단 각각 만들어봐")
     // 서버 kr_map.py: 지수 명단은 운용사 ETF 구성 종목(KODEX 200·KODEX 코스닥150)으로 받은 실제 구성 종목 — 못 받으면 시가총액 상위 200·150 근사(응답 basis) · 업종은 토스 섹터(대분류 > 중분류) · 칸 크기는 토스 시가총액
