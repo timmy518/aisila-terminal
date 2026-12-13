@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1300 — 2026-12-14
+
+### Changed
+
+- Moved traffic feed transport to `traffic_kr.connection`. Verified the existing traffic service address and HTTP session.
+
 ## 0.1.1299 — 2026-12-14
 
 ### Changed

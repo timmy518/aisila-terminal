@@ -177,3 +177,12 @@ class TrafficKrFeedErrorsTests(unittest.TestCase):
         import its_feeds
         self.assertIs(its_feeds.FeedError,FeedError)
         self.assertTrue(issubclass(FeedError,RuntimeError))
+
+
+class TrafficKrConnectionTests(unittest.TestCase):
+    def test_connection(self):
+        from traffic_kr.connection import URL,HTTP
+        from urllib.parse import urlparse
+        from requests import Session
+        self.assertEqual(urlparse(URL).hostname,"openapi.its.go.kr")
+        self.assertIsInstance(HTTP,Session)
