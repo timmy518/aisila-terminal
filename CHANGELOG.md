@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.369 — 2026-12-13
+
+### Changed
+
+- Moved the shared plotting component to ui/terminal/charts/plot.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.368 — 2026-12-13
 
 ### Changed
