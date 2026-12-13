@@ -158,6 +158,7 @@
     "terminal/research/korean_short.js",
     "terminal/research/insiders.js",
     "terminal/research/filings.js",
-    "terminal/research/events.js"
+    "terminal/research/events.js",
+    "terminal/research/feed.js"
   ]
 }

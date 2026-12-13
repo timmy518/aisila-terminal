@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.400 — 2026-12-13
+
+### Changed
+
+- Moved company news and filings to ui/terminal/research/feed.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.399 — 2026-12-13
 
 ### Changed
