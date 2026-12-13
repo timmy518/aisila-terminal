@@ -19,21 +19,18 @@
 market.py 를 불러오지 않는다(PC 시험 때 market 을 불러오면 바깥 수집이 실제로 돈다 — 10-28 번역 창 사고).
 """
 import os, sys, threading, time
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
-from urllib.parse import quote
 
 from fastapi import APIRouter
 
 import toss
 from kmap.values import INDEXES, _num
-from kmap.clock import KST, _kr_open, _ms_day, _today
-from kmap.transport import HTTP
+from kmap.clock import _kr_open, _ms_day, _today
 from kmap.sector_source import SECT
 from kmap.sector_cache import ensure_sectors
 from kmap.membership_cache import cons_of, ensure_cons
 from kmap.selection import _basis, pick
 from kmap.naver import naver_quotes
+from kmap.history import yahoo_daily
 
 router = APIRouter(prefix="/api/mkt")
 QUOTES, HIST = {}, {}  # idx -> (받은 시각, {종목: …}) — 가격은 짧게, 일봉은 3시간
@@ -44,22 +41,6 @@ Q_LOCK = threading.Lock()
 
 # ---------------------------------------------------------------- 구성 종목 (운용사 ETF 구성 종목, 6시간마다)
 # ---------------------------------------------------------------- 가격 (네이버 실시간) · 일봉 (Yahoo)
-
-def yahoo_daily(symbols):
-    """{Yahoo 종목: [(날짜 'YYYY-MM-DD' 서울, 종가), …]} — 3개월 일봉, 한 번에 20종목 (market.yahoo_spark 와 같은 주소)"""
-    def fetch(chunk):
-        res = HTTP.get("https://query1.finance.yahoo.com/v8/finance/spark?symbols=" + quote(",".join(chunk), safe=",") + "&range=3mo&interval=1d", timeout=10)
-        res.raise_for_status()
-        return res.json()
-    out = {}
-    chunks = [symbols[i:i + 20] for i in range(0, len(symbols), 20)]
-    with ThreadPoolExecutor(max_workers=min(len(chunks), 4) or 1) as pool:
-        for part in pool.map(fetch, chunks):
-            for sym, v in (part or {}).items():
-                v = v or {}
-                out[sym] = [(datetime.fromtimestamp(t, KST).strftime("%Y-%m-%d"), c) for t, c in zip(v.get("timestamp") or [], v.get("close") or []) if c is not None and t]
-    return out
-
 
 def _cached(store, key, ttl, loader):
     """store[key] = (시각, 값). 오래됐으면 loader() — 실패하면 옛 값을 그대로 쓴다."""

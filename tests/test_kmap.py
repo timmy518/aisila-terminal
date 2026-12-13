@@ -149,3 +149,15 @@ class KmapNaverTests(unittest.TestCase):
             wait.assert_called_once_with(0.3)
             self.assertEqual(data, {"A": (103, 3, at[:10], 100, int(datetime.fromisoformat(at).timestamp()*1000))})
             self.assertEqual(n._naver_ms("bad"), 0)
+
+
+class KmapHistoryTests(unittest.TestCase):
+    def test_history(self):
+        from kmap import history as h
+        from unittest.mock import patch
+        with patch.object(h.HTTP, "get") as send:
+            self.assertEqual(h.yahoo_daily([]), {})
+            send.assert_not_called()
+            send.return_value.json.return_value = {"A": {"timestamp": [None, 57000, 67000], "close": [1, 2, None]}}
+            self.assertEqual(h.yahoo_daily(["A"]*21), {"A": [("1970-01-02", 2)]})
+            self.assertEqual(send.call_count, 2)

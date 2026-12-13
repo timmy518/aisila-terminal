@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1007 — 2026-12-13
+
+### Changed
+
+- Moved daily data for the Korean map to `kmap.history`. Checked Seoul dates, missing closes and request batch sizes.
+
 ## 0.1.1006 — 2026-12-13
 
 ### Changed
