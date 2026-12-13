@@ -180,3 +180,16 @@ class ClaudeTranslationBatchTests(unittest.TestCase):
             self.assertIsNotNone(trial(4,4,False,"소식 word"))
             self.assertIsNone(trial(4,4,True,"소식 word"))
             self.assertEqual((b.U["batch_redo"],note.call_count),(2,2))
+
+
+class ClaudeTranslationRetryNoteTests(unittest.TestCase):
+    def test_retry_note(self):
+        from claude_translation import retry_note as r
+        from unittest.mock import patch
+        with patch.dict(r.U,retries=0,num_haiku=0),patch.object(r,"note") as record:
+            r.record_retry("A","bad","en","next")
+            r.record_retry("1000","소식 2000","en","other")
+            self.assertEqual((r.U["retries"],r.U["num_haiku"]),(2,1))
+            self.assertEqual(record.call_args_list[0].args[3],"글자 검사")
+            self.assertIn("other",record.call_args.args[0])
+            self.assertTrue(record.call_args.args[3])

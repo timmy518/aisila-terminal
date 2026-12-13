@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1115 — 2026-12-14
+
+### Changed
+
+- Shared retry diagnostics and checked character failures, number failures and per-mode destinations.
+
 ## 0.1.1114 — 2026-12-14
 
 ### Changed

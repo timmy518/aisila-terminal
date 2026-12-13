@@ -28,6 +28,7 @@ market.py 의 번역 엔진 줄(TR_ENGINES) 맨 앞에서 불린다. Claude API 
   - 임시방편: 다른 창이 피드를 계속 더하는 중이라 언어 배정은 settings.json 으로 재시작 없이 바꾼다 —
     claude_mode ("haiku" 기본 · "haiku_gemini" = 10-28 옛 방식 · "mixed" = ②) · claude_haiku_langs (Haiku 를 쓸 언어 목록, 없으면 HAIKU_LANGS) · claude_sonnet_langs (② 에서 늘 Sonnet, 없으면 SONNET_LANGS) · claude_sonnet_market (② 에서 시장 탭을 Sonnet 으로, 기본 true) · claude_month_usd (이달 상한 달러, 0·없음 = 상한 없음)
   - 요청은 requests 로 직접 (사용자 선택 "하이쿠 리퀘스트 방식", anthropic-version 2026-10-21 — temperature 등은 보내지 않는다). 쓴 토큰과 어림 비용은 data/claude_usage.json (달마다)."""
+from claude_translation.retry_note import record_retry
 from claude_translation.batch import review_batch
 import time
 
@@ -76,11 +77,7 @@ def translate(titles, conf, lang_of, market_titles, base_prompt, fails=None):
             else:
                 sonnet.append(i)
                 if got:
-                    form_ok = ok(titles[i], t, strict=True)
-                    with LOCK:
-                        U["retries"] += 1
-                        if form_ok: U["num_haiku"] += 1  # 글자는 괜찮은데 숫자가 안 맞아 Sonnet 으로
-                    note("Haiku→Sonnet", titles[i], t, nums_why(titles[i], t, lang_of.get(titles[i])) if form_ok else "글자 검사")
+                    record_retry(titles[i], t, lang_of.get(titles[i]), "Sonnet")
     if sonnet:
         try:
             got = _ask(SONNET, base_prompt, [titles[i] for i in sonnet], key)
@@ -140,11 +137,7 @@ def _translate_haiku(titles, conf, lang_of, base_prompt, key, fails=None, *, onl
             else:
                 if error is None and fails is not None: fails.add(i)  # Claude 가 답은 했는데 못 씀 (검사·묶음 통째 버림·거절) — 호출 오류면 아래에서 올린다
                 if got:
-                    form_ok = ok(titles[i], t, strict=True)
-                    with LOCK:
-                        U["retries"] += 1
-                        if form_ok: U["num_haiku"] += 1  # 글자는 괜찮은데 숫자가 안 맞음
-                    note(f"Haiku→{destination}", titles[i], t, nums_why(titles[i], t, lang_of.get(titles[i])) if form_ok else "글자 검사")
+                    record_retry(titles[i], t, lang_of.get(titles[i]), destination)
     if error is not None:
         with LOCK: U["last_error"] = f"{time.strftime('%H:%M:%S')} {error}"
         raise error  # Claude 가 통째로 안 되면 엔진 실패로 (market.py 가 잠시 쉬고 제미나이로)
@@ -179,11 +172,7 @@ def _translate_haiku_sonnet(titles, conf, lang_of, base_prompt, key, fails=None)
                 else:
                     sonnet.append(i)
                     if got:
-                        form_ok = ok(titles[i], t, strict=True)
-                        with LOCK:
-                            U["retries"] += 1
-                            if form_ok: U["num_haiku"] += 1  # 글자는 괜찮은데 숫자가 안 맞아 Sonnet 으로
-                        note("Haiku→Sonnet", titles[i], t, nums_why(titles[i], t, lang_of.get(titles[i])) if form_ok else "글자 검사")
+                        record_retry(titles[i], t, lang_of.get(titles[i]), "Sonnet")
     if sonnet:
         try:
             _check_cap(conf)  # 같은 묶음의 Haiku 호출로 이달 상한에 닿았을 수 있다 — Sonnet 을 부르기 전에 한 번 더
