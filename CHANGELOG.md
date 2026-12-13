@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.6 — 2026-12-13
+
+### Changed
+
+- Moved US trading days and holidays to `options.trading_days`. Checked Good Friday, weekends and the year boundary.
+
 ## 0.1.5 — 2026-12-13
 
 ### Changed
