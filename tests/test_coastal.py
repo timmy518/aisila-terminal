@@ -349,3 +349,23 @@ class CoastalKoreaBaselineTests(unittest.TestCase):
             m.STATE["base"]=None
             self.assertEqual(m.baseline()["p999"]["sample"],1.5)
             source.assert_called_once()
+
+
+class CoastalKoreaStationTests(unittest.TestCase):
+    def test_station(self):
+        from coastal.korea import station as m
+        from unittest.mock import patch
+        from secrets import token_hex
+        marker=token_hex(16)
+        with patch.object(m,"series",return_value=[("2025-01-01 12:00",25)]) as source,patch.object(m,"residual",return_value=[0,4,-4,4]), \
+             patch.object(m.tsunami_gate,"basis",side_effect=["","sample"]) as evidence,patch.object(m.tsunami_gate,"weather",return_value="weather"):
+            lookup=lambda code:m.station(code,"example",128,36,{code:2})
+            self.assertEqual(lookup("sample")["state"],"anom")
+            active=lookup("sample")
+            self.assertEqual((active["state"],active["run"],active["wx"]),("over",3,"weather"))
+            self.assertEqual(lookup(next(iter(m.SHOW_ONLY)))["state"],"show")
+            self.assertEqual(evidence.call_count,2)
+            source.side_effect=ValueError(marker)
+            row=lookup("sample")
+            self.assertFalse(marker in str(row))
+            self.assertEqual(row["state"],"nodata")

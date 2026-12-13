@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1346 — 2026-12-14
+
+### Changed
+
+- Moved Korean tide station evaluation to coastal.korea.station. Verified readings, evidence selection, display-only stations and filtered errors with synthetic observations.
+
 ## 0.1.1345 — 2026-12-14
 
 ### Changed
