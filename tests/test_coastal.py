@@ -82,3 +82,17 @@ class CoastalSignalsSourcesTests(unittest.TestCase):
             self.assertEqual((events,weather,official),([],[],"sample"))
             self.assertEqual(len(errors),1)
             self.assertNotIn("private",errors[0])
+
+
+class CoastalSignalsCacheTests(unittest.TestCase):
+    def test_cache(self):
+        from coastal.signals import cache as m
+        from unittest.mock import patch
+        with patch.object(m,"CACHE",{"at":0}),patch.object(m.time,"time",return_value=1000), \
+             patch.object(m,"_sources",return_value=([],[],"sample",[])) as fetch:
+            first=m.refresh()
+            first["official"]="changed"
+            self.assertEqual(m.refresh()["official"],"sample")
+            fetch.assert_called_once()
+            m.refresh(force=True)
+            self.assertEqual(fetch.call_count,2)

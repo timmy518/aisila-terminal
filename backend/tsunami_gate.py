@@ -12,25 +12,12 @@
      표시만 하고 기준은 올리지 않는다 — 폭풍 중에 진짜 쓰나미가 와도 놓치지 않게.
 근거가 없으면 조위계는 '기준 넘음'을 「조위 이상 — 쓰나미 근거 없음(풍랑·부진동 가능)」(state anom)으로 두고 알림을 내지 않는다.
 다른 모듈은 _sources()·_official() 안에서만 불러온다 — 이 파일을 불러올 때는 표준 모듈만 쓰므로 불러오는 차례가 꼬이지 않는다."""
-import threading
 import time
-from coastal.signals.rules import DEPTH_MAX, EVERY_S, RULE, WINDOW_S, WX_KM, reach
+from coastal.signals.rules import DEPTH_MAX, RULE, WINDOW_S, WX_KM, reach
 from coastal.signals.distance import km
 from coastal.signals.official import official
 from coastal.signals.sources import _sources
-
-LOCK = threading.Lock()
-CACHE = {"at": 0.0, "quakes": [], "wx": [], "official": "", "errors": []}
-
-
-def refresh(force=False):
-    with LOCK:
-        if not force and time.time() - CACHE["at"] < EVERY_S: return dict(CACHE)
-    quakes, wx, official, errs = _sources()
-    with LOCK:
-        CACHE.update(at=time.time(), quakes=quakes, wx=wx, official=official, errors=errs)
-        return dict(CACHE)
-
+from coastal.signals.cache import refresh
 
 def basis(lat, lon, now=None):
     """이 자리(관측소)에 쓰나미 근거가 있으면 한 줄 설명, 없으면 ''"""

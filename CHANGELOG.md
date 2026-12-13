@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1323 — 2026-12-14
+
+### Changed
+
+- Moved tide signal caching to `coastal.signals.cache`. Verified reuse, forced refresh and separate top-level snapshots.
+
 ## 0.1.1322 — 2026-12-14
 
 ### Changed
