@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1091 — 2026-12-14
+
+### Changed
+
+- Moved Chinese and Japanese numbers to translation_numbers.cjk. Checked compound units, short years and mixed English scales.
+
 ## 0.1.1090 — 2026-12-14
 
 ### Changed

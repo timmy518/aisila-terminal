@@ -3,15 +3,14 @@
   ① 원문의 값(10 이상)이 번역에 있어야 한다 (큰 단위가 붙은 값은 3% 안, 그 밖은 같은 값)
   ② 번역에만 있는 큰 값(100 이상)은 원문에 있어야 한다 (원문에 낱말로만 쓴 수를 번역이 지어낸 경우)
   check(src, ko, lang) → (맞음 여부, 사유)"""
+from translation_numbers.cjk import cjk_values
 import re
 from translation_numbers.digits import digits
 from translation_numbers.indian import intl_units
-from translation_numbers.decimal import alts, num
-from translation_numbers.combine import merge
+from translation_numbers.decimal import alts
 from translation_numbers.korean import ko_values
 from translation_numbers.scales import COMMA_DECIMAL, PHRASES, SCALE_ALL, SCALE_LANG, UNIT_EXTRA
 from translation_numbers.patterns import CONJ, LINKS, NUM, RANGE, SYM, WORD
-from translation_numbers.east_asian import CJK_BIG, CJK_SMALL, LATIN_SCALE
 from translation_numbers.words import bare_scales
 from translation_numbers.currency import OTHER_CUR, WON_AMOUNT, WON_SRC
 
@@ -24,16 +23,7 @@ def src_values(src, lang):
     cd = lang in COMMA_DECIMAL
     table = {**SCALE_ALL, **SCALE_LANG.get(lang, {}), **UNIT_EXTRA}
     if lang in ("zh", "ja"):  # 3兆2000億円 · 1.2万亿 · 23万人 · 3.7億円 · 2万5000人 · $35 billion
-        items, out = [], []
-        for m in re.finditer(r"(\d+(?:[.,]\d+)?)\s*([千百十]?)([兆亿億万萬]*)(?:\s*((?i:thousand|million|billion|trillion|bn|mn|tn))\b)?", s):
-            v = num(m.group(1), False) * CJK_SMALL.get(m.group(2), 1)
-            for c in m.group(3): v *= CJK_BIG[c]
-            if m.group(4): v *= LATIN_SCALE[m.group(4).lower()]
-            if not (m.group(2) or m.group(3) or m.group(4)) and re.fullmatch(r"\d{2}", m.group(1)) and s[m.end():m.end() + 1] == "年":
-                out.append(([v, 2000 + v, 1900 + v], False, ""))  # '19年以降' = 2019년 이후
-                continue
-            items.append((v, bool(m.group(2) or m.group(3) or m.group(4)), m.start(), m.end()))
-        return out + [([v], sc, "") for v, sc in merge(items, plain_tail=0)]
+        return cjk_values(s)
     low = s.lower()
     if lang == "ha":  # 하우사어는 단위가 숫자 앞: 'Naira dubu 100' = 10만 나이라 · 'miliyan 5' = 500만
         low = re.sub(r"\b(dubu|miliyan|biliyan)\s+(\d+(?:[.,]\d+)?)\b", lambda mm: mm.group(2) + " " + mm.group(1), low)

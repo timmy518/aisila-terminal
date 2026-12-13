@@ -88,3 +88,11 @@ class TranslationNumbersCurrencyTests(unittest.TestCase):
         self.assertTrue(WON_SRC.search("KRW 300"))
         self.assertTrue(OTHER_CUR.search("$300"))
         self.assertFalse(WON_AMOUNT.search("30 원인"))
+
+
+class TranslationNumbersCjkTests(unittest.TestCase):
+    def test_cjk(self):
+        from translation_numbers.cjk import cjk_values
+        self.assertEqual(cjk_values("15億3000万"),[([1530000000],True,"")])
+        self.assertEqual(cjk_values("24年"),[([24,2024,1924],False,"")])
+        self.assertEqual(cjk_values("2 million"),[([2000000],True,"")])
