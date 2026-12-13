@@ -224,6 +224,7 @@
     "cashflow/simulation/savings.js",
     "cashflow/simulation/other.js",
     "cashflow/simulation/request.js",
+    "cashflow/simulation/summary.js",
     "cashflow/calculate.js",
     "cashflow/chart.js",
     "cashflow/tax.js",
