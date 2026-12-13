@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.353 — 2026-12-13
+
+### Changed
+
+- Moved tape source fallback to ui/terminal/tape/fallback.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.352 — 2026-12-13
 
 ### Changed
