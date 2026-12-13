@@ -196,3 +196,16 @@ class NewsDeduplicateTests(unittest.TestCase):
         self.assertEqual(merge_stories({"x": {"items": [relay, stale, direct]}}, 1000), [direct])
         with self.assertRaises(RuntimeError):
             merge_stories({}, 1000)
+
+
+class NewsSelectionTests(unittest.TestCase):
+    def test_selection(self):
+        from news.selection import visible_ids
+        items = [{"id": i, "ts": 10000 - i, "title": "sample", "lang": "en", "cat": "market"} for i in range(3003)]
+        items[0]["wide"] = 1
+        items[3002]["flash"] = 1
+        core, wide = visible_ids(items, 10000)
+        self.assertNotIn(0, core)
+        self.assertIn(0, wide)
+        self.assertNotIn(3001, wide)
+        self.assertTrue(3002 in core and 3002 in wide)

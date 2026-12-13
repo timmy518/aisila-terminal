@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.145 — 2026-12-13
+
+### Changed
+
+- Moved market and news feed selection to news.selection. Checked excluded categories and breaking stories beyond the regular limit.
+
 ## 0.1.144 — 2026-12-13
 
 ### Changed
