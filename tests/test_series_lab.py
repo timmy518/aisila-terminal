@@ -105,3 +105,12 @@ class SeriesLabFinancialsTests(unittest.TestCase):
             r = f.src_fin("A/quarterlyTotalRevenue")
             self.assertEqual((r["unit"],r["v"]),("USD",[15]))
             self.assertIn("분기",r["name"])
+
+
+class SeriesLabProvidersTests(unittest.TestCase):
+    def test_providers(self):
+        from series_lab.providers import SOURCES
+        self.assertEqual(list(SOURCES),["yahoo","fred","dbn","wb","fin"])
+        self.assertEqual([t for _,t in SOURCES.values()],[1800,21600,43200,86400,21600])
+        for name,(loader,_) in SOURCES.items():
+            self.assertEqual(loader.__name__,"src_"+name)

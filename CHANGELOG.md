@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1069 — 2026-12-14
+
+### Changed
+
+- Moved the lab provider registry to `series_lab.providers`. Checked all five loaders, their order and reuse windows.
+
 ## 0.1.1068 — 2026-12-14
 
 ### Changed
