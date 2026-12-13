@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.656 — 2026-12-13
+
+### Changed
+
+- Moved live regional dashboard assembly to `regional.intraday.overview`. Checked Japan-only sectors and partial availability.
+
 ## 0.1.655 — 2026-12-13
 
 ### Changed

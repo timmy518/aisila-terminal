@@ -362,3 +362,14 @@ class RegionalIntradayPerformanceTests(unittest.TestCase):
             self.assertEqual(p.live_perf("jp", ctx)["rows"][0]["vals"][:2], [2, 0])
             rows = p.live_sectors("jp", ctx, [("1617.T", "a"), ("1618.T", "b")], "sub")["rows"]
             self.assertEqual([v["sym"] for v in rows], ["1618.T", "1617.T"])
+
+
+class RegionalIntradayOverviewTests(unittest.TestCase):
+    def test_overview(self):
+        from regional.intraday import overview as o
+        from unittest.mock import patch
+        with patch.object(o, "live_market", return_value={"live": True}), patch.object(o, "live_perf", side_effect=RuntimeError), \
+             patch.object(o, "live_sectors", return_value={}) as sectors, patch("builtins.print"):
+            self.assertEqual(set(o.region_live("jp", {})["panels"]), {"market", "sectors"})
+            self.assertEqual(set(o.region_live("eu", {})["panels"]), {"market"})
+            self.assertEqual(sectors.call_count, 1)

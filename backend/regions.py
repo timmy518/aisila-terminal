@@ -52,6 +52,7 @@ from regional.china.symbols import CN_IDX, CN_PERF, CN_SECTORS
 from regional.europe.symbols import EU_IDX, EU_PERF, EU_SECTORS
 from regional.intraday.market import live_market
 from regional.intraday.performance import live_perf, live_sectors
+from regional.intraday.overview import region_live
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -63,17 +64,6 @@ router = APIRouter(prefix="/region")
 # ---- 일본·중국·유럽의 장중 값. 지수·종목은 구글 파이낸스의 일괄 조회(서버가 미국 지수 실시간에 이미 쓰는 곳, market.py의 _g_quotes), 환율은 서버의 Yahoo 시세(10초 갱신).
 # 구글이 시장마다 얼마나 늦게 주는지는 일정하지 않다. 그래서 값마다 그 값의 시각을 같이 받아, 장중인데 2분 넘게 묵은 값이면 이름 옆에 '지연 n분'을 붙인다
 # (실시간이라고 써 놓고 늦은 값을 보여 주지 않으려고). 이스트머니의 시세 창구(push2)는 몇 번 부르면 502로 막아서 쓰지 않는다 (2026-10-10 확인)
-
-def region_live(region, ctx):
-    """일본·중국·유럽 화면에서 장중에 바뀌는 칸만 다시 만든다"""
-    builders = [("market", lambda c: live_market(region, c)), ("perf", lambda c: live_perf(region, c))]
-    if region == "jp": builders.append(("sectors", lambda c: live_sectors("jp", c, JP_SECTORS, "TOPIX-17 업종 ETF · 막대는 1일")))
-    panels = {}
-    for pid, fn in builders:
-        try: panels[pid] = fn(ctx)
-        except Exception as e: print(f"[regions] {region} 장중 {pid} 실패: {type(e).__name__}: {str(e)[:80]}")
-    return {"open": bool((panels.get("market") or {}).get("live")), "ts": time.time(), "panels": panels}
-
 
 # ---------------------------------------------------------------- 일본: 재무성(국채 금리) + 이스트머니(물가·실업률) + FRED(일본은행 자산) + Yahoo
 
