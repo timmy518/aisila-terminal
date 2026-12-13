@@ -30,28 +30,7 @@ from vault_store.atomic import _atomic_write_json
 from vault_store.initialize import init_master_key
 from vault_store.read import get_secret, has_secret
 from vault_store.write import delete_secret, set_many, set_secret
-
-def list_names():
-    """저장된 키 이름 목록만 반환한다(값은 절대 반환하지 않는다)."""
-    with _LOCK:
-        doc = _load_vault_doc()
-        if not doc:
-            return []
-        return sorted(doc["keys"].keys())
-
-
-def all_secret_values():
-    """커밋 전 개인정보 검사기(tools/privacy_check.py) 전용: 메모리 안에서만 전 항목 복호화 사전을 반환한다."""
-    with _LOCK:
-        master, kid = _load_master_key()
-        doc = _load_vault_doc()
-        if doc is None:
-            return {}
-        if doc.get("key_id") and doc.get("key_id") != kid:
-            raise VaultError("마스터키 지문(key_id)이 암호화 파일과 일치하지 않습니다")
-        aesgcm = AESGCM(master)
-        return {name: _decrypt_entry(aesgcm, name, entry) for name, entry in doc["keys"].items()}
-
+from vault_store.inspect_values import all_secret_values, list_names
 
 def rotate_master_key():
     """새 마스터키를 만들고 모든 항목을 새 Nonce로 재암호화해 원자적으로 교체한다."""

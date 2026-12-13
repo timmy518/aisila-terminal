@@ -248,3 +248,28 @@ class VaultStoreWriteTests(unittest.TestCase):
                 self.assertFalse(v.has_secret("b"))
                 with self.assertRaises(ValueError):
                     w.set_many([])
+
+
+class VaultStoreInspectValuesTests(unittest.TestCase):
+    def test_inspect_values(self):
+        import secret_vault as v
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import os
+        with TemporaryDirectory() as tmp:
+            master = Path(tmp)/"scratch.key"
+            store = Path(tmp)/"scratch.json"
+            with patch.dict(os.environ,AISILA_MASTER_KEY_FILE=str(master),AISILA_VAULT_FILE=str(store)):
+                self.assertEqual(Path(v.master_key_path()),master)
+                self.assertEqual(Path(v.vault_path()),store)
+                v.clear_cache()
+                self.addCleanup(v.clear_cache)
+                from vault_store import inspect_values as scan
+                v.init_master_key()
+                self.assertEqual(scan.list_names(),[])
+                self.assertEqual(scan.all_secret_values(),{})
+                fixture={"z":"last","a":"first"}
+                v.set_many(fixture)
+                self.assertEqual(scan.list_names(),["a","z"])
+                self.assertEqual(scan.all_secret_values(),fixture)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.425 — 2026-12-13
+
+### Changed
+
+- Moved vault inventory access to `vault_store.inspect_values`. Checked name ordering and scanner access using synthetic values.
+
 ## 0.1.424 — 2026-12-13
 
 ### Changed
