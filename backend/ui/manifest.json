@@ -215,6 +215,7 @@
     "lab/catalog.js",
     "lab/paste.js",
     "lab/actions.js",
-    "lab/toolbar.js"
+    "lab/toolbar.js",
+    "lab/candles.js"
   ]
 }

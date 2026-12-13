@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.484 — 2026-12-13
+
+### Changed
+
+- Moved lab candlestick aggregation to ui/lab/candles.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.483 — 2026-12-13
 
 ### Changed
