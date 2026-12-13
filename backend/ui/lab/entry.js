@@ -39,6 +39,7 @@ const Lab = (() => {
 /* @include lab/periods.js */
 /* @include lab/similarity.js */
 /* @include lab/comparison.js */
+/* @include lab/comparison_form.js */
 /* @include lab/compare_panel.js */
 /* @include lab/start.js */
     return { start, state: () => ({ ws, data, values, errors, chart, cmp }), addData, addFormula, refresh, openWorkspace };
