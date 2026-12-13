@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.514 — 2026-12-13
+
+### Changed
+
+- Moved rolling series helpers to ui/lab_formula/windows.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.513 — 2026-12-13
 
 ### Changed
