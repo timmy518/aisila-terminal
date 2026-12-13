@@ -30,7 +30,6 @@
   - 미국 종목 이름은 토스가 점을 쓴다(BRK.B — Yahoo는 BRK-B). 없는 종목은 오류 없이 빠진다 (10-27 실측).
   - 이 모듈은 시세·종목·장 운영 시간 같은 조회(GET)만 부른다. 계좌·주문·조건주문은 부르지 않는다(ALLOWED 밖은 막는다).
   - 데이터 이용 정책(faq): 투자자 본인의 매매 목적에 한해 이용, 비상업이어도 제3자 배포 금지 → 사이트 전체 로그인 뒤에서만 보인다(혼자 쓰는 터미널)."""
-from broker.kr_trade import accumulate
 from broker.notices import notice_code
 import json
 import os
@@ -55,24 +54,16 @@ from broker.socket import WS
 from broker.subscriptions import kr_live_codes, us_wanted
 from broker.us_state import RE_US, SESS, SESSION_KO, US, US_REST_EVERY
 from broker.calendar import sessions
-from broker.hours import hours_of, session_of
+from broker.hours import session_of
 from broker.us_order import us_priority
 from broker.us_prices import us_rest
 from broker.us_idle import us_idle
 from broker.kr_order import kr_wanted
 from broker.kr_buffer import kr_flush
+from broker.trade import emit_trade
 
 router = APIRouter(prefix="/api/mkt/toss")
 # ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
-def emit_trade(kind, sym, price, ms, vol):
-    if kind == "kr":
-        return accumulate(sym, price, ms, vol)
-    yr, hours = sys.modules.get("yahoo_relay"), hours_of(ms / 1000)
-    if yr is None or hours is None or not US["src"]: return False  # 아는 장 구분 밖의 체결은 버린다
-    yr.inject([(sym, price, hours, ms)], US["src"])
-    return True
-
-
 def on_frame(kind, text, names):
     S = STREAMS[kind]
     S["msgs"] += 1

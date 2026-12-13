@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1051 — 2026-12-14
+
+### Changed
+
+- Moved per-market trade dispatch to `broker.trade`. Verified that supplemental US ticks require a session and a source.
+
 ## 0.1.1050 — 2026-12-14
 
 ### Changed

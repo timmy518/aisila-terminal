@@ -330,3 +330,16 @@ class BrokerKrTradeTests(unittest.TestCase):
             self.assertTrue(k.accumulate("A",20,2,4))
             send.assert_called_once_with([("A",20,2,9,"t")])
             self.assertFalse(k.KR_PEND)
+
+
+class BrokerTradeTests(unittest.TestCase):
+    def test_trade(self):
+        import yahoo_relay
+        from broker import trade as t
+        from unittest.mock import patch
+        with patch.dict(t.US,src="toss-day"), patch.object(t,"hours_of",side_effect=[None,4,4]), patch.object(yahoo_relay,"inject") as inject:
+            self.assertFalse(t.emit_trade("us","A",1,2,3))
+            self.assertTrue(t.emit_trade("us","A",1,2,3))
+            t.US["src"] = ""
+            self.assertFalse(t.emit_trade("us","A",1,2,3))
+            inject.assert_called_once_with([("A",1,4,2)],"toss-day")
