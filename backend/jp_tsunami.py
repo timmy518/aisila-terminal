@@ -15,23 +15,13 @@
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
 import math
 
-from fastapi import APIRouter
 from coastal.japan.areas import areas
 from coastal.japan.codes import EAST_SEA
 from coastal.japan.bulletins import tsunami_state
 from coastal.japan.layer import layer_tsunami
-from coastal.buoys.snapshot import dart_state
 from coastal.buoys.layer import layer_dart
+from coastal.japan.routes import router
 
-router = APIRouter(prefix="/jp/quake")
 # ---------------------------------------------------------------- NOAA DART 부표
-@router.get("/tsunami")
-def tsunami():
-    """지진 창의 쓰나미 칸: 기상청 발령 상태 + 이벤트 모드인 DART 부표"""
-    try: dart = [r for r in dart_state() if r["mode"] == "event"]
-    except Exception: dart = []
-    return {"jma": tsunami_state(), "dart": dart}
-
-
 LAYERS = {"jp_tsunami": layer_tsunami, "jp_dart": layer_dart}
 

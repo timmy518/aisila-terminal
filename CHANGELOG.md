@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1397 — 2026-12-14
+
+### Changed
+
+- Moved the JMA and DART summary endpoint to `coastal.japan.routes`. Verified event-only buoy data and availability of JMA bulletins after a buoy failure.
+
 ## 0.1.1396 — 2026-12-14
 
 ### Changed

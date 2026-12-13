@@ -1007,3 +1007,13 @@ class CoastalBuoysLayerTests(unittest.TestCase):
             self.assertEqual(len(row),len(data["cols"]))
             self.assertEqual(row[2],"감지")
             self.assertEqual(row[-3:],[1,500,300])
+
+
+class CoastalJapanRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from coastal.japan import routes as m
+        from unittest.mock import patch
+        with patch.object(m,"tsunami_state",return_value={"level":0}), \
+             patch.object(m,"dart_state",side_effect=[[{"mode":"event"},{"mode":"normal"}],ValueError()]):
+            self.assertEqual(m.tsunami(),{"jma":{"level":0},"dart":[{"mode":"event"}]})
+            self.assertEqual(m.tsunami(),{"jma":{"level":0},"dart":[]})
