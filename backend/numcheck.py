@@ -3,6 +3,7 @@
   ① 원문의 값(10 이상)이 번역에 있어야 한다 (큰 단위가 붙은 값은 3% 안, 그 밖은 같은 값)
   ② 번역에만 있는 큰 값(100 이상)은 원문에 있어야 한다 (원문에 낱말로만 쓴 수를 번역이 지어낸 경우)
   check(src, ko, lang) → (맞음 여부, 사유)"""
+from translation_numbers.normalize import normalize_text
 from translation_numbers.cjk import cjk_values
 import re
 from translation_numbers.digits import digits
@@ -24,16 +25,7 @@ def src_values(src, lang):
     table = {**SCALE_ALL, **SCALE_LANG.get(lang, {}), **UNIT_EXTRA}
     if lang in ("zh", "ja"):  # 3兆2000億円 · 1.2万亿 · 23万人 · 3.7億円 · 2万5000人 · $35 billion
         return cjk_values(s)
-    low = s.lower()
-    if lang == "ha":  # 하우사어는 단위가 숫자 앞: 'Naira dubu 100' = 10만 나이라 · 'miliyan 5' = 500만
-        low = re.sub(r"\b(dubu|miliyan|biliyan)\s+(\d+(?:[.,]\d+)?)\b", lambda mm: mm.group(2) + " " + mm.group(1), low)
-    if lang in ("es", "pt"):  # '6 mil 400 mdp' = 6,400 (백만 페소) · mdp = millones de pesos · mdd = millones de dólares (멕시코)
-        low = re.sub(r"\b(\d{1,3})\s+mil\s+(\d{1,3})\b(?!\s*mil\b)", lambda mm: str(int(mm.group(1)) * 1000 + int(mm.group(2))), low)
-    if lang == "ro":  # '40 de miliarde de lei' — 수와 단위 사이의 de
-        low = re.sub(r"(\d)\s+de\s+(?=(?:mii|mil|milioane|miliarde|milion|miliard|bilioane)\b)", r"\1 ", low)
-    if lang == "fa":  # 이란력 날짜의 날(۲۵ آبان)은 번역이 양력으로 바꿔 쓴다(11월 16일) → 보지 않는다
-        low = re.sub(r"\b\d{1,2}(?=\s*(?:فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|دی|بهمن|اسفند)\b)", " ", low)
-    low = re.sub(r"(\d)\s?l\s?(?=cr\b|crore)", r"\1 lakh ", low)  # '₹1L cr' = 1 lakh crore (1조)
+    low = normalize_text(s, lang)
     ents = []  # [값들, 큰 단위가 붙었나, 원래 글자, 수 시작, 수 끝, 단위 값, 단위 낱말]
     for m in re.finditer(r"([" + re.escape(SYM) + r"]?)\s*(" + NUM + r")(?:\s*-?\s*(" + WORD + r"\.?(?:\s" + WORD + r")?))?", low):
         raw = m.group(2).strip()

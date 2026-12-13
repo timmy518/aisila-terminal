@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1092 — 2026-12-14
+
+### Changed
+
+- Moved number phrase normalization to translation_numbers.normalize. Checked word order in Hausa, Romanian connectors and Iberian thousands.
+
 ## 0.1.1091 — 2026-12-14
 
 ### Changed
