@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1316 — 2026-12-14
+
+### Changed
+
+- Moved tide signal thresholds to `coastal.signals.rules`. Checked the existing distance cutoffs and time window at their boundaries.
+
 ## 0.1.1315 — 2026-12-14
 
 ### Fixed
