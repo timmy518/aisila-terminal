@@ -40,10 +40,10 @@ from research.cache import STOCK_CACHE, stock_cached
 from options.values import OptSkip, _f, _i, _opt_err
 from options.catalog import OPT_FIELDS, OPT_KEYS, OPT_NAMES, OPT_ROOTS, RE_OPT_KEY
 from options.quota import OPT_SRC, _md_budget
+from markets.hours import KST, _kr_hours, _us_hours, _us_regular
 
 router = APIRouter(prefix="/api/mkt")
 
-KST = timezone(timedelta(hours=9))
 # ---------------------------------------------------------------- 시세 (Yahoo)
 
 # kind: fx4 = 소수 4자리 환율, yield = 금리(등락을 bp로 표시)
@@ -5749,22 +5749,6 @@ def _poll_gap(name):
     try: gap = float(settings().get(name, 2))
     except (TypeError, ValueError): gap = 2.0
     return 0 if gap <= 0 else max(1.0, gap)
-
-
-def _us_regular():  # 뉴욕 정규장(09:30~16:00)을 서머타임과 무관하게 덮는 범위
-    utc = datetime.now(timezone.utc)
-    return utc.weekday() < 5 and 13 * 60 + 30 <= utc.hour * 60 + utc.minute <= 21 * 60
-
-
-def _us_hours():  # 뉴욕 04~20시(프리마켓~애프터마켓)를 서머타임과 무관하게 덮는 범위
-    utc = datetime.now(timezone.utc)
-    m = utc.hour * 60 + utc.minute
-    return (utc.weekday() < 5 and m >= 8 * 60) or (0 < utc.weekday() < 6 and m <= 60)
-
-
-def _kr_hours():  # 서울 08~20시 (대체거래소의 장전·장후 시간 포함)
-    kst = datetime.now(timezone.utc) + timedelta(hours=9)
-    return kst.weekday() < 5 and 8 <= kst.hour < 20
 
 
 def _g_quotes(pairs):

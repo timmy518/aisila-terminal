@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.20 — 2026-12-13
+
+### Changed
+
+- Moved market polling hours to `markets.hours`. Checked Korean extended hours and US regular trading boundaries.
+
 ## 0.1.19 — 2026-12-13
 
 ### Changed

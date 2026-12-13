@@ -35,3 +35,17 @@ class MarketsCacheTests(unittest.TestCase):
         self.assertEqual(cache.get(), 42)
         self.assertEqual(load.call_count, 2)
         self.assertIsNotNone(cache.stale())
+
+
+class MarketsHoursTests(unittest.TestCase):
+    def test_hours(self):
+        from datetime import datetime, timezone
+        from unittest.mock import patch
+        from markets import hours
+        with patch.object(hours, "datetime") as clock:
+            clock.now.return_value = datetime(2026, 12, 6, 23, tzinfo=timezone.utc)
+            self.assertTrue(hours._kr_hours())
+            self.assertFalse(hours._us_hours())
+            clock.now.return_value = datetime(2026, 12, 7, 13, 30, tzinfo=timezone.utc)
+            self.assertTrue(hours._us_regular())
+            self.assertFalse(hours._kr_hours())
