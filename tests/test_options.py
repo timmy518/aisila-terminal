@@ -227,3 +227,13 @@ class OptionsCacheTests(unittest.TestCase):
             self.assertEqual(_opt_ttl("X"), 300)
             item.data["next"] = 199
             self.assertEqual(_opt_ttl("X"), 60)
+
+
+class OptionsRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from fastapi import HTTPException
+        from options.routes import options_status, options_put_key, router
+        self.assertEqual(len(router.routes), 3)
+        with self.assertRaises(HTTPException):
+            options_put_key({"name": "not-a-provider"})
+        self.assertTrue(all(type(value) is bool for value in options_status()["keys"].values()))

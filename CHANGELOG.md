@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.29 — 2026-12-13
+
+### Changed
+
+- Moved the options API router to `options.routes`. Checked route registration, unknown key rejection and secret-free status output.
+
 ## 0.1.28 — 2026-12-13
 
 ### Changed
