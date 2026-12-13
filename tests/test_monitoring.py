@@ -572,3 +572,18 @@ class MonitoringTrafficSeoulCacheTests(unittest.TestCase):
             self.assertIs(c.seoul_acc_box(), read.return_value)
             self.assertEqual(cache.call_args.args[:2], ("seoul_acc_raw", 120))
             read.assert_called_once_with("demo", "AccInfo", 1, 1000, "xml")
+
+
+class MonitoringTrafficSeoulLayerTests(unittest.TestCase):
+    def test_seoul_layer(self):
+        from monitoring.traffic import seoul_layer as l
+        from unittest.mock import patch
+        sample = {"GRS80TM_X": 127, "GRS80TM_Y": 37.5, "ACC_TYPE": "A04", "acc_info": "  작업  중 "}
+        rows = [sample, {}, dict(sample, exp_clr_date="20200101", exp_clr_time="0930")]
+        with patch.object(l, "seoul_acc_key", return_value="demo"), patch.object(l, "seoul_acc_box", return_value={"row": rows}), \
+             patch.object(l, "cached", side_effect=lambda key, ttl, call: call()), patch.object(l, "seoul_raw", return_value="x" * 5000), \
+             patch.object(l.time, "time", return_value=1700000000):
+            data = l.live_seoul_acc({})
+            row, = data["rows"]
+            self.assertEqual((data["lost"], row[2]), (1, "공사 · 작업 중"))
+            self.assertEqual(len(l.live_seoul_acc({"raw": "1"})["raw"]), 4000)

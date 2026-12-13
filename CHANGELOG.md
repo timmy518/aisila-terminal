@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.737 — 2026-12-13
+
+### Changed
+
+- Moved the Seoul incident layer to `monitoring.traffic.seoul_layer`. Tested mixed-case keys, expired and missing coordinates, and the diagnostic response limit.
+
 ## 0.1.736 — 2026-12-13
 
 ### Changed
