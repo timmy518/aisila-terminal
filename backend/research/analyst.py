@@ -1,24 +1,14 @@
 """애널리스트 의견 집계."""
+from research.recommendations import recommendations
 from markets.instruments import RE_KR_TICKER
 from research.nasdaq import nasdaq_api, nasdaq_symbol
 from research.tipranks_site import TR_SITE, load_tipranks_site
-from research.values import _raw
 from research.yahoo import yahoo_summary
 
 def load_stock_analyst(sym):
     try: d = yahoo_summary(sym, "financialData,recommendationTrend,upgradeDowngradeHistory")
     except RuntimeError: d = {}  # ETF·지수처럼 애널리스트 자료가 없는 종목
-    fin = d.get("financialData") or {}
-    trend = ((d.get("recommendationTrend") or {}).get("trend") or [{}])[0]
-    history = ((d.get("upgradeDowngradeHistory") or {}).get("history") or [])[:80]  # 화면은 증권사마다 최근 것 하나씩만 쓴다
-    out = {
-        "count": _raw(fin, "numberOfAnalystOpinions") or 0, "mean": _raw(fin, "targetMeanPrice"), "median": _raw(fin, "targetMedianPrice"),
-        "low": _raw(fin, "targetLowPrice"), "high": _raw(fin, "targetHighPrice"), "rating": fin.get("recommendationKey"), "score": _raw(fin, "recommendationMean"),
-        "buy": (trend.get("strongBuy") or 0) + (trend.get("buy") or 0), "hold": trend.get("hold") or 0, "sell": (trend.get("sell") or 0) + (trend.get("strongSell") or 0),
-        "recent": [{"ts": h.get("epochGradeDate"), "firm": h.get("firm"), "action": h.get("action"), "to": h.get("toGrade"), "from": h.get("fromGrade"),
-                    "pt": h.get("currentPriceTarget") or None, "ptPrior": h.get("priorPriceTarget") or None} for h in history],
-        "basis": "all", "source": "yahoo",  # 위 합의치는 Yahoo의 것: 오래된 의견까지 포함한 전체 애널리스트 기준
-    }
+    out = recommendations(d)
     if RE_KR_TICKER.fullmatch(sym): return out
     whole = {"count": out["count"], "mean": out["mean"]} if out["count"] and out["mean"] else None
     # 게시용에서 웹 자동 수집 중지

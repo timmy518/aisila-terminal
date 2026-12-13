@@ -633,3 +633,14 @@ class ResearchShortFieldsTests(unittest.TestCase):
         value=short_interest({"shortPercentOfFloat":{"raw":0.08},"sharesShort":9,"sharesShortPriorMonth":4,"shortRatio":3,"dateShortInterest":100})
         self.assertEqual(value,{"pctFloat":0.08,"shares":9,"prior":4,"days":3,"date":100})
         self.assertTrue(all(v is None for v in short_interest({}).values()))
+
+
+class ResearchRecommendationsTests(unittest.TestCase):
+    def test_recommendations(self):
+        from research.recommendations import recommendations
+        data={"financialData":{"numberOfAnalystOpinions":8,"targetMeanPrice":{"raw":104}},"recommendationTrend":{"trend":[{"strongBuy":3,"buy":2,"hold":1,"sell":1,"strongSell":1}]},"upgradeDowngradeHistory":{"history":[{"firm":str(i)} for i in range(91)]}}
+        value=recommendations(data)
+        self.assertEqual((value["count"],value["mean"],value["buy"],value["sell"]),(8,104,5,2))
+        self.assertEqual(len(value["recent"]),80)
+        self.assertEqual(value["recent"][-1]["firm"],"79")
+        self.assertEqual(recommendations({})["count"],0)

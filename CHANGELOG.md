@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1534 — 2026-12-14
+
+### Changed
+
+- Moved Yahoo analyst recommendations to research.recommendations. Checked strong recommendation counts, the history cap and absent opinions.
+
 ## 0.1.1533 — 2026-12-14
 
 ### Changed
