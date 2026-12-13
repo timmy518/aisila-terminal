@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1023 — 2026-12-13
+
+### Changed
+
+- Reduced the map entry point to its four routes and the streaming interface. Checked endpoint order and function identity.
+
 ## 0.1.1022 — 2026-12-13
 
 ### Changed

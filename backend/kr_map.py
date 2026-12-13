@@ -1,6 +1,6 @@
 """한국 시장 지도 — 코스피 200 · 코스닥 150 (2026-10-28 사용자 "지도창에 대해서 한국쪽 주식도 동일한 형식으로 볼수있게 탭만들어서" → "코스피200 코스닥150에 대해서 일단 각각 만들어봐").
 
-미국 지도(market.load_map: S&P 500 · 섹터 > 업종 > 종목 · 칸 크기 = 지수 안 비중 · 색 = 1D·5D·20D)와 같은 꼴로 그릴 자료를 만든다. GET /api/mkt/kmap?idx=k200|q150
+미국 지도(S&P 500 · 섹터 > 업종 > 종목 · 칸 크기 = 지수 안 비중 · 색 = 1D·5D·20D)와 같은 꼴로 그릴 자료를 만든다. GET /api/mkt/kmap?idx=k200|q150
 
 - 종목 범위: 지수 실제 구성 종목 — 운용사(삼성자산운용)가 날마다 공시하는 ETF 구성 종목(PDF)의 주식 (KODEX 200 → 코스피 200 · KODEX 코스닥150 → 코스닥 150,
   둘 다 지수 종목을 모두 담는다). 아래 '구성 종목' 칸. 거래소(KRX 정보데이터시스템)는 구성 종목을 로그인 뒤에만 준다.
@@ -16,30 +16,20 @@
 - 쓰지 않은 곳(까닭): 네이버 증권 화면·m.stock.naver.com·finance.naver.com 지수 편입 종목(robots.txt 가 모두 막음) · 와이즈인덱스 WICS(같음)
   · KRX 정보데이터시스템(로그인 필요 — 구성 종목 조회가 'LOGOUT') · KRX Open API(인증키 필요, 지수 구성 종목 서비스를 찾지 못함).
 토스 호출은 toss.get 위에서만(허용 주소·묶음 빠르기·토큰 한 개). 하루 약 (대·중분류 섹터 수 + 2 + 몇)번.
-market.py 를 불러오지 않는다(PC 시험 때 market 을 불러오면 바깥 수집이 실제로 돈다 — 10-28 번역 창 사고).
 """
-from kmap.sectors import router as kmap_sectors
-from kmap.diagnostics import router as kmap_diagnostics
-from kmap.updates import router as kmap_updates
-from kmap.snapshot import router as kmap_snapshot
-
 from fastapi import APIRouter
 
-from kmap.viewers import live_syms
+from kmap.diagnostics import router as diagnostics
+from kmap.sectors import router as sectors
+from kmap.snapshot import router as snapshot
 from kmap.ticks import push
+from kmap.updates import router as updates
+from kmap.viewers import live_syms
+
+__all__ = ["live_syms", "push", "router"]
 
 router = APIRouter(prefix="/api/mkt")
-# ---------------------------------------------------------------- 업종 (토스 섹터, 하루 한 번)
-
-# ---------------------------------------------------------------- 구성 종목 (운용사 ETF 구성 종목, 6시간마다)
-# ---------------------------------------------------------------- 가격 (네이버 실시간) · 일봉 (Yahoo)
-
-# ---------------------------------------------------------------- 실시간 (11-06)
-router.include_router(kmap_snapshot)
-
-router.include_router(kmap_updates)
-
-router.include_router(kmap_diagnostics)
-
-router.include_router(kmap_sectors)
-
+router.include_router(snapshot)
+router.include_router(updates)
+router.include_router(diagnostics)
+router.include_router(sectors)

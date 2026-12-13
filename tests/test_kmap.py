@@ -350,3 +350,12 @@ class KmapSectorsTests(unittest.TestCase):
             self.assertEqual(out["d1_per_stock"], {"2":1})
             self.assertEqual(out["top_depth0"][0], ["b",2,1])
             self.assertEqual(out["sectors"], {"depth0":2,"depth1":0,"depth2":0})
+
+
+class KmapMountTests(unittest.TestCase):
+    def test_mount(self):
+        import kr_map as m
+        from kmap import ticks, viewers
+        self.assertIs(m.push, ticks.push)
+        self.assertIs(m.live_syms, viewers.live_syms)
+        self.assertEqual([r.path for r in m.router.routes], ["/api/mkt/kmap"+s for s in ["","/ticks","/live","/sectors"]])
