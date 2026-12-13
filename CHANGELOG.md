@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1565 — 2026-12-14
+
+### Changed
+
+- Moved supplemental quote selection to relay.supplemental_rows. Checked regular and extended prices, skipped rows, input counts and sequence numbers.
+
 ## 0.1.1564 — 2026-12-14
 
 ### Changed

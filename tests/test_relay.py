@@ -242,3 +242,15 @@ class RelayExchangeLookupTests(unittest.TestCase):
             self.assertEqual(m.find_exchanges(["C"],exch,query),[])
             query.assert_called_once_with([["X.Y","NASDAQ"],["X.Y","NYSE"],["C","NASDAQ"],["C","NYSE"]])
             pause.assert_called_once_with(1)
+
+
+class RelaySupplementalRowsTests(unittest.TestCase):
+    def test_supplemental_rows(self):
+        from relay import supplemental_rows as m
+        from unittest.mock import patch
+        with patch.dict(m.STATE,seq=3),patch.dict(m.GOOGLE,rows=0),patch.dict(m.LAST,clear=True):
+            m.publish_rows([("A","NYSE",5,6),("X","NYSE",0,3)],True,19)
+            self.assertEqual(m.LAST,{"A":[4,5,1,19]})
+            m.publish_rows([("A","NYSE",5,6),("B","NASDAQ",4,None)],False,20)
+            self.assertEqual(m.LAST,{"A":[5,6,2,20],"B":[6,4,1,20]})
+            self.assertEqual(m.GOOGLE["rows"],4)

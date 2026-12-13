@@ -1,4 +1,5 @@
 """중계용 보조 조회 수명 관리."""
+from relay.supplemental_rows import publish_rows
 from relay.exchange_lookup import find_exchanges
 import json
 import os
@@ -9,7 +10,7 @@ from relay.availability import yahoo_down
 from relay.batch import google_ask
 from relay.limits import GOOGLE_EVERY, GOOGLE_PAIRS, IDLE
 from relay.sessions import ny_regular
-from relay.state import GOOGLE, LAST, LOCK, NEWS, STATE, WANTED
+from relay.state import GOOGLE, LOCK, WANTED
 from relay.supplement import toss_covering
 from secret_vault import data_dir
 
@@ -40,14 +41,7 @@ def google_loop():
     #         regular, stamp = ny_regular(), int(time.time() * 1000)
     #         for i in range(0, len(known), GOOGLE_PAIRS):
     #             rows = google_ask([[s.replace("-", "."), exch[s]] for s in known[i:i + GOOGLE_PAIRS]])
-    #             with LOCK:
-    #                 for sym, _, price, ext in rows:
-    #                     use_ext = not regular and ext
-    #                     if not (price > 0): continue
-    #                     STATE["seq"] += 1
-    #                     LAST[sym] = [STATE["seq"], round(ext if use_ext else price, 6), 2 if use_ext else 1, stamp]
-    #                 GOOGLE["rows"] += len(rows)
-    #             with NEWS: NEWS.notify_all()
+    #             publish_rows(rows, regular, stamp)
     #         GOOGLE["polls"] += 1; GOOGLE["error"] = ""
     #     except Exception as e: GOOGLE["error"] = f"{time.strftime('%H:%M:%S')} {type(e).__name__}: {str(e)[:100]}"
     #     time.sleep(GOOGLE_EVERY)
