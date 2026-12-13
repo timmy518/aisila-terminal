@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.675 — 2026-12-13
+
+### Changed
+
+- Moved digital asset sector performance to `regional.crypto.sectors`. Tested sorting and omitted missing categories.
+
 ## 0.1.674 — 2026-12-13
 
 ### Changed

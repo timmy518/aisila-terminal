@@ -607,3 +607,14 @@ class RegionalCryptoPerformanceTests(unittest.TestCase):
             row = p.crypto_perf({})["rows"][0]
             self.assertEqual(row["sym"], "BTC")
             self.assertEqual(row["vals"], [None, 2.36, None, None])
+
+
+class RegionalCryptoSectorsTests(unittest.TestCase):
+    def test_sectors(self):
+        from regional.crypto import sectors as s
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(s, "get") as query:
+            query.return_value.json.return_value = [{"id": name, "market_cap_change_24h": v}
+                for (name, _), v in zip(s.SECTORS, (-2, 1, None))]
+            self.assertEqual([r["vals"] for r in s.crypto_sectors({})["rows"]], [[1], [-2]])

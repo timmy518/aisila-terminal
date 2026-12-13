@@ -53,9 +53,9 @@ from regional.china.indicators import cn_cards
 from regional.china.rates import cn_curve, cn_rate_rows
 from regional.europe.rates import eu_curve, eu_rate_rows
 from regional.europe.indicators import eu_cards
-from regional.crypto.symbols import GECKO, SECTORS
 from regional.crypto.summary import crypto_cards
 from regional.crypto.performance import crypto_perf
+from regional.crypto.sectors import crypto_sectors
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -173,13 +173,6 @@ def crypto_gauge(ctx):
                 + f" (평균 {round(sum(p['score'] for p in parts) / len(parts))}). 소셜 반응과 검색량은 무료 자료가 없어 빠졌고, 계산 방식이 달라 공식 지수와 값이 어긋날 수 있습니다.")
     return {"kind": "gauge", "sub": "0에 가까울수록 공포 · 100에 가까울수록 탐욕", "groups": [{"name": "크립토", "source": "alternative.me (종합 점수)", **fg, "parts": parts, "foot": foot,
             "why": "세부 항목은 공개되지 않습니다 (변동성·거래량·소셜 반응·비트코인 점유율·검색량을 합쳐 만든 지수)"}]}
-
-
-def crypto_sectors(ctx):
-    by = memo("gecko_cats", 900, lambda: {c["id"]: c for c in get(GECKO + "coins/categories", timeout=20).json()})
-    rows = [{"name": name, "vals": [round(by[c]["market_cap_change_24h"], 2)], "tip": f"시가총액 {usd(by[c].get('market_cap') or 0)}"} for c, name in SECTORS if c in by and by[c].get("market_cap_change_24h") is not None]
-    if not rows: raise RuntimeError("부문 자료를 받지 못함")
-    return {"kind": "bars", "sub": "코인게코 · 부문 시가총액의 24시간 변화", "unit": "%", "cols": ["24시간"], "rows": sorted(rows, key=lambda r: -r["vals"][0])}
 
 
 def crypto_deriv(ctx):
