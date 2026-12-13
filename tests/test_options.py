@@ -50,7 +50,8 @@ class ContractTests(unittest.TestCase):
 
 class EnrichmentTests(unittest.TestCase):
     def test_preserve_observed_values(self):
-        from options.enrichment import _opt_fill, _opt_iv30
+        from options.enrichment import _opt_fill
+        from options.iv30 import _opt_iv30
 
         key = ("X", "2026-12-18", "C", 100)
         row = [100, 1, 2, 1, 2, 0, .25, .4, 0, 0, 0]
@@ -634,3 +635,16 @@ class OptionsVarianceTests(unittest.TestCase):
         self.assertEqual(interpolate_iv30([(30/365,0.225)]),22.5)
         self.assertEqual(interpolate_iv30([(20/365,0.20),(40/365,0.40)]),34.64)
         self.assertEqual(interpolate_iv30([(50/365,0.40),(45/365,0.2)]),20)
+
+
+class OptionsIv30Tests(unittest.TestCase):
+    def test_iv30(self):
+        from options.iv30 import _opt_iv30
+        from datetime import datetime,timezone
+        when=datetime(2025,1,1,21,tzinfo=timezone.utc).timestamp()
+        def row(k,v):
+            return [k,0,0,0,0,0,v]
+        a={"date":"2025-01-31","calls":[row(99,0.1),row(102,0.35)],"puts":[row(98,0.15),row(102,0.25)]}
+        self.assertEqual(_opt_iv30([a],99,when),30)
+        self.assertIsNone(_opt_iv30([dict(a,date="2025-01-02")],99,when))
+        self.assertIsNone(_opt_iv30([dict(a,puts=[])],99,when))

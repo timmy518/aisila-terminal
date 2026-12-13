@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1521 — 2026-12-14
+
+### Changed
+
+- Moved at-the-money volatility sampling to `options.iv30`. Checked the common at-the-money strike and exclusion of contracts with less than two days remaining.
+
 ## 0.1.1520 — 2026-12-14
 
 ### Changed

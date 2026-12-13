@@ -3,7 +3,8 @@ import time
 from datetime import datetime, timezone
 
 from options.catalog import OPT_FIELDS, OPT_NAMES
-from options.enrichment import _opt_fill, _opt_iv30
+from options.enrichment import _opt_fill
+from options.iv30 import _opt_iv30
 from options.expirations import active_expirations
 from options.interest import fetch_interest
 from options.interest_only import with_interest_fallback
