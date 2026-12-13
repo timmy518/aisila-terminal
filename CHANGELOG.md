@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.841 — 2026-12-13
+
+### Changed
+
+- Extract other income form inputs. Checked income amounts, tax and health flags in a mixed request.
+
 ## 0.1.840 — 2026-12-13
 
 ### Changed
