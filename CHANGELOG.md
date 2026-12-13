@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1571 — 2026-12-14
+
+### Changed
+
+- Moved Korean map period changes to kmap.periods. Verified distinct reference dates, insufficient history and zero closing prices.
+
 ## 0.1.1570 — 2026-12-14
 
 ### Changed

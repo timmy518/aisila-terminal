@@ -405,3 +405,13 @@ class KmapQuoteChoiceTests(unittest.TestCase):
             self.assertEqual((out[:2],round(out[2]),out[3:]),((120,100),20,("now",40)))
             self.assertEqual(q.choose_quote("X",(90,-10,"now",100,90),"now",False,True,{"X"},True),(90,100,-10,"now",90))
             self.assertEqual(q.choose_quote("X",(),"now",True,True,{"X"},True),(None,None,None,"",0))
+
+
+class KmapPeriodsTests(unittest.TestCase):
+    def test_periods(self):
+        from kmap.periods import period_returns
+        series=[(i,i) for i in range(1,26)]
+        self.assertEqual(period_returns(series,21,21,20),(25,1900,16,1))
+        self.assertEqual(period_returns(series,21,20,30),(100,None,16,1))
+        self.assertEqual(period_returns([(1,0)]*6,3,3,50),(None,None,None,None))
+        self.assertEqual(period_returns([],20,None,None),(None,None,None,None))
