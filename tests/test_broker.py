@@ -364,3 +364,21 @@ class BrokerEventsTests(unittest.TestCase):
             self.assertEqual(e.STREAMS["us"]["trades"],1)
             with self.assertRaises(ConnectionError):
                 receive({"type":"error","error":{"code":"server-shutdown"}})
+
+
+class BrokerStreamTests(unittest.TestCase):
+    def test_stream(self):
+        from unittest.mock import patch, Mock
+        from broker import stream as s
+        for code,expected in (("401",1),("403",300)):
+            stop = Mock()
+            stop.is_set.side_effect = [False,True]
+            with patch.object(s,"conf",return_value=True), patch.object(s,"kr_wanted",return_value={"A":"A"}), \
+                 patch.dict(s.TOKEN,value="stub"), patch.object(s,"token",return_value="stub"), patch.dict(s.SUBS), \
+                 patch.dict(s.DECL), patch.dict(s.STREAMS["kr"]), patch.object(s.random,"uniform",return_value=0), \
+                 patch.object(s,"WS", side_effect=s.TossError("stream",code,"offline")):
+                s.stream_loop(stop)
+                stop.wait.assert_called_once_with(expected)
+                self.assertEqual(s.TOKEN["value"],"" if code=="401" else "stub")
+                self.assertFalse(s.SUBS["kr"])
+                self.assertFalse(s.DECL["kr"])

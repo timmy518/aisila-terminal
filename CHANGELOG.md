@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1053 — 2026-12-14
+
+### Changed
+
+- Moved broker stream lifecycle to `broker.stream`. Checked token invalidation, reconnect delays, denial cooldown and cleanup.
+
 ## 0.1.1052 — 2026-12-14
 
 ### Changed

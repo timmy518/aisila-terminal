@@ -97,11 +97,12 @@ class WorkersTossTests(unittest.TestCase):
         def receive():
             stop.set()
             return None
-        with patch.object(toss, "conf", return_value="test"), patch.object(toss, "token", return_value="test"), \
-             patch.object(toss, "us_wanted", return_value={"A": "A"}), patch.object(toss, "WS") as socket, \
-             patch.dict(toss.SUBS), patch.dict(toss.DECL), patch.dict(toss.STREAMS["us"]):
+        from broker import stream
+        with patch.object(stream, "conf", return_value="test"), patch.object(stream, "token", return_value="test"), \
+             patch.object(stream, "us_wanted", return_value={"A": "A"}), patch.object(stream, "WS") as socket, \
+             patch.dict(stream.SUBS), patch.dict(stream.DECL), patch.dict(stream.STREAMS["us"]):
             socket.return_value.recv.side_effect = receive
-            toss.stream_loop(stop, "us")
+            stream.stream_loop(stop, "us")
             socket.return_value.close.assert_called_once_with()
-            self.assertFalse(toss.DECL["us"])
-            self.assertEqual(toss.STREAMS["us"]["codes"], 0)
+            self.assertFalse(stream.DECL["us"])
+            self.assertEqual(stream.STREAMS["us"]["codes"], 0)
