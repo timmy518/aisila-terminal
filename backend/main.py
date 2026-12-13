@@ -15,6 +15,7 @@ from worker_lifecycle import WorkerGroup
 from cashflow.models import PortfolioRequest
 from cashflow.http import get_robust_session
 from cashflow.yahoo import yahoo_price_and_dividend
+from cashflow.naver_dividends import naver_dividend
 
 workers = WorkerGroup()
 app = FastAPI(title="Portfolio Cashflow Terminal API", version=__version__, lifespan=workers.lifespan)
@@ -29,15 +30,6 @@ app.add_middleware(
 
 def _polygon_key() -> str:
     return secret_vault.get_secret("POLYGON_API_KEY")
-
-def naver_dividend(ticker_digits: str) -> tuple:
-    """네이버 증권 종목 요약에서 (최근 결산 주당배당금, ETF의 최근 1년 분배율 %)을 받는다. 주식은 앞의 값만, ETF는 뒤의 값만 있다"""
-    try:
-        res = get_robust_session().get(f"https://m.stock.naver.com/api/stock/{ticker_digits}/integration", timeout=5).json()
-        number = lambda text: float(re.sub(r'[^0-9.]', '', str(text or '')) or 0.0)
-        div = next((number(info.get("value")) for info in res.get("totalInfos") or [] if info.get("code") == "dividend"), 0.0)
-        return div, number((res.get("etfKeyIndicator") or {}).get("dividendYieldTtm"))
-    except: return 0.0, 0.0
 
 def get_usd_krw_rate() -> float:
     # finance.naver.com 화면은 새 주소(Npay 증권)로 넘어가 값을 읽을 수 없게 됐다. 같은 하나은행 고시 환율을 네이버 증권 API에서 받는다

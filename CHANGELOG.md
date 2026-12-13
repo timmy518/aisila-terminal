@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.230 — 2026-12-13
+
+### Changed
+
+- Moved Naver equity and ETF dividends to `cashflow.naver_dividends`. Checked formatted dividend amounts, ETF yield and missing values.
+
 ## 0.1.229 — 2026-12-13
 
 ### Changed

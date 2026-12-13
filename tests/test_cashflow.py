@@ -139,3 +139,14 @@ class CashflowYahooTests(unittest.TestCase):
             self.assertEqual(y.yahoo_price_and_dividend("TEST"), (32, 1))
             clock.return_value += 1
             self.assertEqual(y.yahoo_price_and_dividend("TEST"), (0, 0))
+
+
+class CashflowNaverDividendsTests(unittest.TestCase):
+    def test_naver_dividends(self):
+        from cashflow import naver_dividends as n
+        from unittest.mock import patch
+        with patch.object(n, "get_robust_session") as factory:
+            factory.return_value.get.return_value.json.side_effect = [
+                {"totalInfos": [{"code": "dividend", "value": "1,250원"}], "etfKeyIndicator": {"dividendYieldTtm": "2.1%"}}, {}]
+            self.assertEqual(n.naver_dividend("000001"), (1250, 2.1))
+            self.assertEqual(n.naver_dividend("000002"), (0, 0))
