@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1403 — 2026-12-14
+
+### Changed
+
+- Moved JMA earthquake bulletin merging to seismic.combine. Checked per-event aggregation of location and intensity and exclusion of cancelled records.
+
 ## 0.1.1402 — 2026-12-14
 
 ### Changed

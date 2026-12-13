@@ -1,11 +1,11 @@
 """일본 기상청 지진 발표와 관제 레이어."""
+from seismic.combine import merge_bulletins
 import re
 import time
 from datetime import datetime
 
 import requests
 from seismic.labels import PREF_KO, SHINDO_KO
-from seismic.hypocenter import where
 
 JMA_LIST = "https://www.jma.go.jp/bosai/quake/data/list.json"
 JMA = {"at": 0.0, "rows": None, "error": ""}
@@ -15,15 +15,7 @@ def layer_jma(q):
     if JMA["rows"] is None or time.time() - JMA["at"] > 60:
         try:
             lst = requests.get(JMA_LIST, timeout=10, headers={"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)"}).json()
-            by = {}
-            for x in sorted(lst if isinstance(lst, list) else [], key=lambda x: str(x.get("rdt") or "")):
-                if not x.get("eid") or x.get("ift") == "取消": continue
-                qd = by.setdefault(x["eid"], {})
-                at = where(x.get("cod"))
-                if at: qd.update(lat=at[0], lon=at[1], depth=at[2], anm=x.get("anm") or "", en=x.get("en_anm") or "", mag=x.get("mag") or "")
-                if x.get("maxi"): qd["maxi"] = x["maxi"]
-                if isinstance(x.get("int"), list) and x["int"]: qd["int"] = x["int"]
-                qd.setdefault("at", x.get("at")); qd["ttl"] = x.get("ttl") or ""
+            by = merge_bulletins(lst)
             rows, cut = [], time.time() - 7 * 86400
             rank = ["1", "2", "3", "4", "5-", "5+", "6-", "6+", "7"]
             for eid, qd in by.items():

@@ -42,3 +42,17 @@ class SeismicHypocenterTests(unittest.TestCase):
         self.assertEqual(where("+32.4+130.6-10000/"),(32.4,130.6,10))
         self.assertEqual(where("-33.5-174.25/"),(-33.5,-174.25,None))
         self.assertIsNone(where(None))
+
+
+class SeismicCombineTests(unittest.TestCase):
+    def test_combine(self):
+        from seismic.combine import merge_bulletins
+        sample={"eid":"1","rdt":"a","at":"time","cod":"+34+131-5000/","anm":"sample"}
+        later={"eid":"1","rdt":"b","maxi":"5-","ttl":"test"}
+        skipped={"eid":"2","rdt":"c","ift":"取消"}
+        data=merge_bulletins([later,sample,skipped])
+        self.assertEqual(set(data),{"1"})
+        self.assertEqual(data["1"]["lat"],34)
+        self.assertEqual(data["1"]["depth"],5)
+        self.assertEqual(data["1"]["maxi"],"5-")
+        self.assertEqual(data["1"]["ttl"],"test")
