@@ -572,3 +572,14 @@ class OptionsProvidersTradyticsChainTests(unittest.TestCase):
         row,=chain.values()
         self.assertEqual((row[6],spot,last),(0.25,99,"2025-01-11"))
         self.assertEqual(assemble_chain("X",("X",),[],False),({},None,""))
+
+
+class OptionsProvidersTradyticsSessionTests(unittest.TestCase):
+    def test_tradytics_session(self):
+        from options.providers import tradytics_session as m
+        from unittest.mock import patch
+        from datetime import date,datetime
+        with patch.object(m,"_ny_now",return_value=datetime(2025,1,13)):
+            self.assertEqual(m.session_date("2025-01-09","2025-01-10"),date(2025,1,9))
+            self.assertEqual(m.session_date("","2025-01-10"),date(2025,1,10))
+            self.assertEqual(m.session_date("",""),date(2025,1,10))

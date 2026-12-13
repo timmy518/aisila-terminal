@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1516 — 2026-12-14
+
+### Changed
+
+- Moved Tradytics observation dates to options.providers.tradytics_session. Checked precedence of the reported date and fallback to the previous trading day.
+
 ## 0.1.1515 — 2026-12-14
 
 ### Changed
