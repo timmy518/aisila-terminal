@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1035 — 2026-12-13
+
+### Changed
+
+- Moved broker token renewal to `broker.tokens`. Tested renewal margins, reuse and failure cooldown with a fake response.
+
 ## 0.1.1034 — 2026-12-13
 
 ### Fixed

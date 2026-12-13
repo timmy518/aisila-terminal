@@ -123,3 +123,23 @@ class BrokerPrecisionTests(unittest.TestCase):
         self.assertEqual(iso_ms("1969-12-31T23:59:59.998100Z"),-1)
         self.assertEqual(iso_ms("2026-01-01T09:00:00.123456+09:00"),1767225600123)
         self.assertEqual(iso_ms("2026-01-01T00:00:00.123Z"),1767225600123)
+
+
+class BrokerTokensTests(unittest.TestCase):
+    def test_tokens(self):
+        from broker import tokens as t
+        from unittest.mock import patch, Mock
+        res = Mock(status_code=200)
+        res.json.return_value = {"access_token":"fixture", "expires_in":600}
+        with patch.dict(t.TOKEN, value="cached",until=1121,at=0,fail_at=0), patch.object(t,"conf",return_value="sample"), \
+             patch.object(t.time,"time",return_value=1000), patch.object(t,"learn"), patch.object(t,"pace"), patch.object(t.HTTP,"post",return_value=res) as post:
+            self.assertEqual(t.token(),"cached")
+            post.assert_not_called()
+            t.TOKEN["until"] -= 1
+            self.assertEqual(t.token(),"fixture")
+            self.assertEqual(t.TOKEN["until"],1600)
+            t.TOKEN.update(value="",fail_at=990)
+            with self.assertRaises(t.TossError) as err:
+                t.token()
+            self.assertEqual(err.exception.code,"wait")
+            post.assert_called_once()
