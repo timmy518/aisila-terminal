@@ -164,6 +164,7 @@
     "terminal/tape/header.js",
     "terminal/tape/ticker_stream.js",
     "terminal/tape/crypto.js",
+    "terminal/perpetual/venues.js",
     "terminal/perpetual/instruments.js",
     "terminal/perpetual/format.js",
     "terminal/perpetual/connections.js",

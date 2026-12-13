@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.954 — 2026-12-13
+
+### Changed
+
+- Extract perpetual venues and default instruments. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.953 — 2026-12-13
 
 ### Changed
