@@ -124,6 +124,7 @@
     "terminal/perpetual/trades.js",
     "terminal/perpetual/history.js",
     "terminal/perpetual/session.js",
-    "terminal/perpetual/liquidations.js"
+    "terminal/perpetual/liquidations.js",
+    "terminal/perpetual/list.js"
   ]
 }

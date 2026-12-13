@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.366 — 2026-12-13
+
+### Changed
+
+- Moved perpetual instrument list rendering to ui/terminal/perpetual/list.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.365 — 2026-12-13
 
 ### Changed
