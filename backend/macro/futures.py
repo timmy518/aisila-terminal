@@ -1,4 +1,5 @@
 """연방기금 선물 금리 경로."""
+from macro.implied_rates import monthly_rates
 import calendar
 import math
 from datetime import datetime, timezone
@@ -7,9 +8,7 @@ from macro.indicators import INDICATOR
 from macro.meetings import FOMC_DATES, FOMC_FALLBACK
 from macro.rate_odds import _odds, _range_odds
 from markets.cache import Cache
-from markets.series import _closes
-from markets.spark import yahoo_spark
-from macro.contract_months import MONTH_CODE, _next_month
+from macro.contract_months import _next_month
 
 def load_fomc():
     """연방기금 선물 가격에서 회의별 예상 금리를 계산한다 (CME FedWatch와 같은 원리의 근사치)."""
@@ -17,18 +16,7 @@ def load_fomc():
     meetings = [d for d in (FOMC_DATES.get() or FOMC_FALLBACK) if d >= today][:8]
     if not meetings: return None  # 게시본에 미래 회의일이 없으면 금리 전망과 해당 진단 항목을 생략
 
-    months, ym = [], (int(today[:4]), int(today[5:7]))
-    end = _next_month(int(meetings[-1][:4]), int(meetings[-1][5:7]))
-    while ym <= end:
-        months.append(ym)
-        ym = _next_month(*ym)
-    symbol = lambda y, m: f"ZQ{MONTH_CODE[m - 1]}{y % 100:02d}.CBT"
-    raw = yahoo_spark([symbol(y, m) for y, m in months], "5d", "1d")
-    implied = {}  # (연, 월) -> 그 달 평균 금리 예상치 = 100 - 선물 가격
-    for y, m in months:
-        closes = _closes(raw.get(symbol(y, m), {}))
-        if closes: implied[(y, m)] = 100 - closes[-1]
-
+    implied = monthly_rates(today, meetings)
     meeting_months = {(int(d[:4]), int(d[5:7])) for d in meetings}
     path, rate = [], None  # rate: 직전 회의 뒤 금리
     for d in meetings:

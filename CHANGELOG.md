@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1573 — 2026-12-14
+
+### Changed
+
+- Moved monthly implied rates to macro.implied_rates. Checked contract selection across a year boundary, the extra month and missing closes.
+
 ## 0.1.1572 — 2026-12-14
 
 ### Changed

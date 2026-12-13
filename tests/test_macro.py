@@ -79,12 +79,12 @@ class MacroRateOddsTests(unittest.TestCase):
 
 class MacroFuturesTests(unittest.TestCase):
     def test_futures(self):
-        from macro import futures as f
+        from macro import futures as f, contract_months, implied_rates
         from unittest.mock import patch
         from datetime import datetime, timezone
-        self.assertEqual(f._next_month(2026, 12), (2027, 1))
+        self.assertEqual(contract_months._next_month(2026, 12), (2027, 1))
         with patch.object(f, "datetime") as clock, patch.object(f.FOMC_DATES, "get", return_value=["2026-12-10"]), \
-             patch.object(f, "yahoo_spark", side_effect=lambda syms, *_: {s: {"close": [96]} for s in syms}):
+             patch.object(implied_rates, "yahoo_spark", side_effect=lambda syms, *_: {s: {"close": [96]} for s in syms}):
             clock.now.return_value = datetime(2026, 12, 2, tzinfo=timezone.utc)
             data = f.load_fomc()
             self.assertEqual(data["base"], [4.0, 4.25])
@@ -245,3 +245,12 @@ class MacroContractMonthsTests(unittest.TestCase):
         self.assertEqual(len(set(MONTH_CODE)),12)
         self.assertEqual(_next_month(2026,11),(2026,12))
         self.assertEqual(_next_month(2026,12),(2027,1))
+
+
+class MacroImpliedRatesTests(unittest.TestCase):
+    def test_implied_rates(self):
+        from macro import implied_rates as m
+        from unittest.mock import patch
+        with patch.object(m,"yahoo_spark",return_value={"ZQZ26.CBT":{"close":[96,None]},"ZQG27.CBT":{"close":[95,97]}}) as request:
+            self.assertEqual(m.monthly_rates("2026-12-01",["2027-01-12"]),{(2026,12):4,(2027,2):3})
+            request.assert_called_once_with(["ZQZ26.CBT","ZQF27.CBT","ZQG27.CBT"],"5d","1d")
