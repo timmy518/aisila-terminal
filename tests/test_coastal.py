@@ -678,3 +678,19 @@ class CoastalJapanGeometryTests(unittest.TestCase):
         self.assertTrue(_valid_area(data))
         for bad in (dict(data,bbox=[0,0,1,1]),dict(data,label=[136,32]),dict(data,lines=[[[132,30],[132,30]]]),dict(data,lines=[])):
             self.assertFalse(_valid_area(bad))
+
+
+class CoastalJapanAreaFileTests(unittest.TestCase):
+    def test_area_file(self):
+        from coastal.japan.area_file import _read_areas
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import json
+        data={"name":"sample","bbox":[130,30,135,35],"label":[132,31],"lines":[[[131,32],[132,33]]]}
+        with TemporaryDirectory() as tmp:
+            f=Path(tmp)/"sample.json"
+            self.assertEqual(_read_areas(f),{})
+            f.write_text("{",encoding="utf-8")
+            self.assertEqual(_read_areas(f),{})
+            f.write_text(json.dumps({"areas":{"111":data,"112":{},"1133":data}}),encoding="utf-8")
+            self.assertEqual(_read_areas(f),{"111":data})

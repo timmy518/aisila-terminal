@@ -13,7 +13,6 @@
 
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
-import json
 import math
 import os
 import re
@@ -23,7 +22,7 @@ from datetime import datetime, timezone
 
 import requests
 from fastapi import APIRouter
-from coastal.japan.geometry import _valid_area
+from coastal.japan.area_file import _read_areas
 
 router = APIRouter(prefix="/jp/quake")
 HTTP = requests.Session()
@@ -78,19 +77,6 @@ def height_text(h):
 
 
 AREAS = {"data": None}
-
-
-def _read_areas(path):
-    try:
-        with open(path, encoding="utf-8") as f:
-            body = json.load(f)
-    except (OSError, ValueError, RecursionError):
-        return {}
-    rows = body.get("areas") if isinstance(body, dict) else None
-    if not isinstance(rows, dict):
-        return {}
-    return {code: area for code, area in rows.items()
-            if re.fullmatch(r"[0-9]{3}", code) and isinstance(area, dict) and _valid_area(area)}
 
 
 def areas():

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1372 — 2026-12-14
+
+### Changed
+
+- Moved JMA forecast area file loading to `coastal.japan.area_file`. Checked missing and malformed files and retention of valid zones.
+
 ## 0.1.1371 — 2026-12-14
 
 ### Changed
