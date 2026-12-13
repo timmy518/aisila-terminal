@@ -900,3 +900,21 @@ class MonitoringTopicsTrendsTests(unittest.TestCase):
             read.return_value.text = "<item><title><![CDATA[A &amp;amp; B]]></title><ht:approx_traffic>5</ht:approx_traffic></item>" * 21
             rows = t.trends("XX")
             self.assertEqual((len(rows), rows[0]["term"], rows[0]["traffic"]), (20, "A & B", "5"))
+
+
+class MonitoringTopicsTrendMapTests(unittest.TestCase):
+    def test_trend_map(self):
+        from monitoring.topics import trend_map as t
+        from unittest.mock import patch
+        geo = {"rows": [["XX", "", "Test", "", 1, 2]]}
+        with patch.object(t, "TREND_GEOS", ["XX"]), patch.object(t, "TRENDS", {"thread": None}), \
+             patch.object(t, "MEM", {"trends:XX": (1000, [{"term": "A"}, {"term": "B"}])}), \
+             patch.object(t, "read_set", return_value=geo), patch.object(t.time, "time", return_value=2000) as now, \
+             patch.object(t.threading, "Thread") as thread:
+            row, = t.live_trends({})["rows"]
+            self.assertEqual(row[:6], [1, 2, "A", "Test", "XX", "B"])
+            thread.assert_not_called()
+            now.return_value = 3000
+            for _ in range(2):
+                self.assertTrue(t.live_trends({})["loading"])
+            thread.return_value.start.assert_called_once()

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.761 — 2026-12-13
+
+### Changed
+
+- Moved the regional topic map to `monitoring.topics.trend_map`. Tested recent data reuse and single refresh dispatch on expiry.
+
 ## 0.1.760 — 2026-12-13
 
 ### Changed
