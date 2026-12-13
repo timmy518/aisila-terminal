@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.980 — 2026-12-13
+
+### Fixed
+
+- Replace the stale lab loading indicator with a retry action. Tested malformed responses, duplicate clicks and recovery.
+
 ## 0.1.979 — 2026-12-13
 
 ### Changed

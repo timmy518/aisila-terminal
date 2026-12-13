@@ -15,6 +15,7 @@
         if (key) { addData(key.dataset.key, key.dataset.name); renderItems(); }  // 고르기 칸은 그대로 열어 둔다 (찾은 결과도 남겨 이어서 고를 수 있게)
         else if (set) { found = { title: `${set.dataset.set} 불러오는 중...`, rows: [] }; renderCatalog(); try { const res = await getJSON('/api/mkt/lab/dataset?code=' + encodeURIComponent(set.dataset.set)); found = { title: `${set.dataset.set}의 계열 (앞 40개)`, rows: res.rows }; } catch (e) { found = { title: '계열 목록을 받지 못했습니다', rows: [] }; } renderCatalog(); }
         else if (country) { catCountry = country.dataset.country; found = null; renderCatalog(); }
+        else if (act && act.dataset.a === 'retry') return loadCatalog();
         else if (act && act.dataset.a === 'back') { found = null; renderCatalog(); }
         else if (act && act.dataset.a === 'key') { const k = el('lab-key').value; if (k.trim()) { addData(k); if (!msg) { el('lab-key').value = ''; renderItems(); } } }
         else if (act && act.dataset.a === 'fin') { const sym = el('lab-fin-sym').value.trim().toUpperCase(), item = el('lab-fin-item').value, per = el('lab-fin-per').value; if (!sym) { msg = '종목을 적어 주세요'; return renderCatalog(); } addData(`fin:${sym}/${per}${item}`, `${sym} ${FIN_ITEMS.find((f) => f[0] === item)[1]} (${per === 'annual' ? '연' : '분기'})`); renderItems(); }

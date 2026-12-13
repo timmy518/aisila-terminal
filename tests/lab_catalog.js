@@ -40,4 +40,28 @@ module.exports = async function labCatalog(parts) {
     requests.shift().resolve(data);
     await first;
     assert.ok(ui['lab-cat'].innerHTML.includes('example'));
+
+    const click = dataset => ctx.onCatalogClick({target: {closest(selector) {
+        const name = selector.slice(6, -1);
+        return name in dataset ? {dataset} : null;
+    }}});
+    ctx.catalog = null;
+    const failed = run('loadCatalog()');
+    assert.match(ui['lab-cat'].innerHTML, /불러오는 중/);
+    requests.shift().reject(new Error('offline'));
+    await failed;
+    assert.match(ui['lab-cat'].innerHTML, /다시 시도/);
+    assert.doesNotMatch(ui['lab-cat'].innerHTML, /불러오는 중|offline/);
+    const retry = click({a: 'retry'});
+    const duplicate = click({a: 'retry'});
+    assert.equal(requests.length, 1);
+    assert.doesNotMatch(ui['lab-cat'].innerHTML, /다시 시도/);
+    requests.shift().resolve({groups: [{}]});
+    await Promise.all([retry, duplicate]);
+    assert.match(ui['lab-cat'].innerHTML, /다시 시도/);
+    const success = click({a: 'retry'});
+    requests.shift().resolve(data);
+    await success;
+    assert.match(ui['lab-cat'].innerHTML, /example/);
+    assert.doesNotMatch(ui['lab-cat'].innerHTML, /다시 시도|불러오는 중/);
 };

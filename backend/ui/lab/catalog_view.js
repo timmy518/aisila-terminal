@@ -5,6 +5,7 @@
             : `<button type="button" class="lab-pick" data-set="${esc(r.dataset)}"><span class="t">${esc(r.name)}</span><small>${esc(r.note || '')} ▸</small></button>`).join('');
         let body;
         if (found) body = `<h4>${esc(found.title)} <button type="button" class="chip" data-a="back">닫기</button></h4>` + (rows(found.rows) || '<div class="empty">찾은 것이 없습니다</div>');
+        else if (catalogFailed) body = '<div class="empty" role="status">자료 목록을 받지 못했습니다. <button type="button" class="chip" data-a="retry">다시 시도</button></div>';
         else if (!catalog) body = '<div class="empty">자료 목록을 불러오는 중...</div>';
         else body = catalog.groups.filter((g) => !catCountry || g.country === catCountry).map((g) => `<h4>${esc(g.country)} · ${esc(g.kind)}</h4>` + rows(g.items)).join('');
         el('lab-catbox').innerHTML = `<div class="lab-bar"><input type="text" id="lab-find" placeholder="이름으로 찾기 (예: samsung, 금리)" style="flex:1" value="${esc(el('lab-find') ? el('lab-find').value : '')}"></div>`

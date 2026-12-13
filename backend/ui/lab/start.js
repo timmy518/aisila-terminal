@@ -10,7 +10,7 @@
         chart.onHover = onHover;
         chips('lab-period', [['1', '1년'], ['3', '3년'], ['5', '5년'], ['10', '10년'], ['0', '전체']], '0', (v) => setPeriod(Number(v)));
         renderSideTabs();
-        renderCatalog(); loadCatalog();  // 자료 고르기는 처음부터 열어 둔다 (10-28)
+        loadCatalog();  // 자료 고르기는 처음부터 열어 둔다 (10-28)
         el('lab-items').addEventListener('click', onItems); el('lab-items').addEventListener('change', onItems);
         el('lab-catbox').addEventListener('click', onCatalogClick); el('lab-catbox').addEventListener('input', onCatalogInput);
         el('lab-catbox').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.id === 'lab-key' && ev.target.value.trim()) { addData(ev.target.value); if (!msg) { ev.target.value = ''; renderItems(); } } });
