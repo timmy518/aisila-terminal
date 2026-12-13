@@ -51,6 +51,7 @@ from regional.korea.live import kr_live
 from regional.sessions import in_session, local_time
 from regional.google import g_quotes
 from regional.japan.symbols import JP_IDX, JP_PERF, JP_SECTORS
+from regional.china.symbols import CN_IDX, CN_PERF, CN_SECTORS
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -613,12 +614,6 @@ def crypto_etf(ctx):
 
 # ---------------------------------------------------------------- 지역별 구성: (칸 이름표, 제목, 너비(6칸 중), 만드는 함수)
 
-# CSI 300과 항셍테크 지수는 Yahoo에 지난 값이 없어, 그 지수를 따르는 ETF로 본다
-# 위안/달러는 역외(CNH)로 통일: 시장 칸의 장중 값이 서버의 Yahoo 시세(CNH)라, 자산 성적도 같은 것을 써야 1일 등락이 어긋나지 않는다 (2026-10-11)
-CN_IDX = [("000001.SS", "상하이종합", 2), ("510300.SS", "CSI 300 (ETF)", 3), ("399001.SZ", "선전성분", 2), ("^HSI", "항셍", 2), ("3033.HK", "항셍테크 (ETF)", 3), ("CNH=X", "위안/달러 (역외 CNH)", 4), ("^VXFXI", "변동성 지수 (VXFXI)", 2)]
-CN_PERF = [("000001.SS", "상하이종합"), ("510300.SS", "CSI 300 (ETF)"), ("^HSI", "항셍"), ("3033.HK", "항셍테크 (ETF)"), ("CNH=X", "위안/달러 (역외 CNH)"), ("0700.HK", "텐센트"), ("9988.HK", "알리바바"), ("600519.SS", "구이저우마오타이"), ("300750.SZ", "CATL")]
-CN_SECTORS = [("512880.SS", "증권"), ("512800.SS", "은행"), ("512480.SS", "반도체"), ("515030.SS", "전기차"), ("512010.SS", "제약"), ("512170.SS", "의료"), ("512690.SS", "주류"), ("512660.SS", "방산"), ("515790.SS", "태양광"),
-              ("516160.SS", "신에너지"), ("512200.SS", "부동산"), ("515220.SS", "석탄"), ("512400.SS", "비철금속"), ("512980.SS", "미디어"), ("515050.SS", "5G 통신"), ("512720.SS", "컴퓨터")]
 EU_IDX = [("^STOXX", "STOXX 유럽 600", 2), ("^STOXX50E", "유로스톡스 50", 2), ("^GDAXI", "독일 DAX", 2), ("^FCHI", "프랑스 CAC 40", 2), ("^FTSE", "영국 FTSE 100", 2), ("EURUSD=X", "달러/유로", 4)]
 EU_PERF = [("^STOXX", "STOXX 유럽 600"), ("^STOXX50E", "유로스톡스 50"), ("^GDAXI", "독일 DAX"), ("^FCHI", "프랑스 CAC 40"), ("^FTSE", "영국 FTSE 100"), ("EURUSD=X", "달러/유로"), ("ASML.AS", "ASML"), ("SAP.DE", "SAP"), ("MC.PA", "LVMH"), ("NOVO-B.CO", "노보 노디스크")]
 EU_SECTORS = [("EXV1.DE", "은행"), ("EXH5.DE", "보험"), ("EXH2.DE", "금융 서비스"), ("EXV3.DE", "기술"), ("EXV2.DE", "통신"), ("EXH6.DE", "미디어"), ("EXV4.DE", "헬스케어"), ("EXH4.DE", "산업재"), ("EXV8.DE", "건설·자재"),

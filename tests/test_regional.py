@@ -293,3 +293,12 @@ class RegionalJapanSymbolsTests(unittest.TestCase):
         self.assertIn("JPY=X", dict(JP_PERF))
         self.assertGreater(len(JP_SECTORS), 0)
         self.assertEqual(len(dict(JP_SECTORS)), len(JP_SECTORS))
+
+
+class RegionalChinaSymbolsTests(unittest.TestCase):
+    def test_symbols(self):
+        from regional.china.symbols import CN_IDX, CN_PERF, CN_SECTORS
+        self.assertEqual(CN_IDX[0][0], "000001.SS")
+        self.assertIn("CNH=X", dict(CN_PERF))
+        self.assertGreater(len(CN_SECTORS), 0)
+        self.assertEqual(len(dict(CN_SECTORS)), len(CN_SECTORS))
