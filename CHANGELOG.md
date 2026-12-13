@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.821 — 2026-12-13
+
+### Fixed
+
+- Preserve newer live ticks and volumes when a delayed refresh completes. Tested reversed response order and trades during a pending request.
+
 ## 0.1.820 — 2026-12-13
 
 ### Changed

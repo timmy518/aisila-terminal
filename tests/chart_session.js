@@ -171,6 +171,25 @@ module.exports = async function chartSession(parts) {
     reconnect.stop();
     assert.equal(reconnect.tasks.size, 0);
 
+    const waiting = [];
+    let reads = 0;
+    const pollRace = mount(parts, yahoo, 'm', {}, () => ++reads === 1
+        ? {rows} : new Promise(resolve => waiting.push(resolve)));
+    await settle();
+    const refresh = [...pollRace.tasks.values()][0].fn;
+    const first = refresh(), second = refresh();
+    waiting[1]({rows: [bar(t, 105)]});
+    await second;
+    waiting[0]({rows});
+    await first;
+    assert.equal(pollRace.latest().close, 105);
+    const third = refresh();
+    pollRace.events.tick({price: 110, time: t * 1000});
+    waiting[2]({rows: [bar(t, 102)]});
+    await third;
+    assert.equal(pollRace.latest().close, 110);
+    pollRace.stop();
+
     let failures = 0;
     const failed = mount(parts, {kind: 'none', sym: 'NONE'}, 'D', {onFail: () => failures++});
     await settle();
