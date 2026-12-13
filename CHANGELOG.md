@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.221 — 2026-12-13
+
+### Changed
+
+- Moved manual annual income to cashflow.income. Checked simple returns and the original monthly compound order.
+
 ## 0.1.220 — 2026-12-13
 
 ### Fixed

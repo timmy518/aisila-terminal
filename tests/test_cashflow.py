@@ -30,3 +30,13 @@ class CashflowValidationTests(unittest.TestCase):
             result = client.post("/api/simulate", json={"manual_assets": [], "stocks": entries})
             self.assertEqual(result.status_code, 422)
             self.assertEqual(result.json()["detail"][0]["loc"][-1], "market")
+
+
+class CashflowIncomeTests(unittest.TestCase):
+    def test_income(self):
+        from cashflow.income import annual_income
+        from types import SimpleNamespace
+        asset = SimpleNamespace(asset_type="deposit", principal=100, annual_rate=0.12, interest_type="compound")
+        self.assertAlmostEqual(annual_income(asset), 100 * 1.01**12 - 100)
+        asset.asset_type = "bond"
+        self.assertEqual(annual_income(asset), 12)

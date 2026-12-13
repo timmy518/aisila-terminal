@@ -1,4 +1,5 @@
 """Build the 14-slot cashflow report with caller-supplied prices and exchange rate."""
+from cashflow.income import annual_income
 from cashflow.models import PortfolioRequest
 
 
@@ -41,20 +42,7 @@ def simulate(portfolio: PortfolioRequest, usd_to_krw, get_stock_data_us, get_sto
             asset_summary["total_krw"] += asset.principal
             asset_summary["domestic_breakdown"].append({"name": asset.name, "value_krw": asset.principal})
 
-        pre_tax_annual = 0.0
-
-        # 예금 자산의 단리/월복리 세전 총액 계산
-        if asset.asset_type == 'deposit':
-            if asset.interest_type == 'compound':
-                current_balance = asset.principal
-                monthly_rate = asset.annual_rate / 12
-                for m in range(12): current_balance += (current_balance * monthly_rate)
-                pre_tax_annual = current_balance - asset.principal
-            else:
-                pre_tax_annual = asset.principal * asset.annual_rate
-        else:
-            pre_tax_annual = asset.principal * asset.annual_rate
-
+        pre_tax_annual = annual_income(asset)
         if is_financial: tax_tracking["financial_income_pre_tax"] += pre_tax_annual
 
         if asset.apply_health:
