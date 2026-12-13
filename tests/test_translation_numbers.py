@@ -23,3 +23,12 @@ class TranslationNumbersDecimalTests(unittest.TestCase):
         self.assertEqual(num("1\u202f234\u00a0567",False),1234567)
         self.assertEqual(alts("23,000",False),[23000,23])
         self.assertEqual(alts("23,000",True),[23,23000])
+
+
+class TranslationNumbersCombineTests(unittest.TestCase):
+    def test_combine(self):
+        from translation_numbers.combine import merge
+        seq = [(20000,True,0,2),(5000,False,3,7)]
+        self.assertEqual(merge(seq,plain_tail=1),[(25000,True)])
+        self.assertEqual(merge(seq,plain_tail=0),[(20000,True),(5000,False)])
+        self.assertEqual(merge([]),[])

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1084 — 2026-12-14
+
+### Changed
+
+- Moved compound number merging to `translation_numbers.combine`. Checked descending scales and separation of standalone years.
+
 ## 0.1.1083 — 2026-12-14
 
 ### Changed
