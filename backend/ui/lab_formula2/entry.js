@@ -17,6 +17,7 @@
 /* @include lab_formula2/macd.js */
 /* @include lab_formula2/bands.js */
 /* @include lab_formula2/oscillators.js */
+/* @include lab_formula2/momentum.js */
 /* @include lab_formula2/technical.js */
 /* @include lab_formula2/bonds.js */
     const api = { gammainc, chi2sf, fsf, normsf, hp, rets };

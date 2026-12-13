@@ -339,6 +339,7 @@
     "lab_formula2/macd.js",
     "lab_formula2/bands.js",
     "lab_formula2/oscillators.js",
+    "lab_formula2/momentum.js",
     "lab_formula2/technical.js",
     "lab_formula2/bonds.js"
   ],
