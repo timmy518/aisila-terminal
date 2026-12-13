@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1304 — 2026-12-14
+
+### Fixed
+
+- Stopped forwarding traffic provider error text to status and error responses. Verified with synthetic plain and URL-encoded credentials.
+
 ## 0.1.1303 — 2026-12-14
 
 ### Changed

@@ -223,3 +223,24 @@ class TrafficKrProviderTests(unittest.TestCase):
                 m.fetch("sample","map",{})
             self.assertEqual(take.call_count,2)
             refused.assert_called_once_with("sample")
+
+
+class TrafficKrProviderPrivacyTests(unittest.TestCase):
+    def test_provider_privacy(self):
+        from traffic_kr import provider as m
+        from unittest.mock import patch
+        from secrets import token_hex
+        from urllib.parse import quote
+        value=token_hex(4)+"/"+token_hex(4)
+        with patch.object(m,"HTTP") as client,patch.object(m,"ERRORS",{}),patch.object(m.its_quota,"take"), \
+             patch.object(m.secret_vault,"get_secret",return_value=value):
+            response=client.get.return_value
+            response.status_code=200
+            for code,message in [("17",value),("17",quote(value,safe="")),(value,"sample")]:
+                response.json.return_value={"header":{"resultCode":code,"resultMsg":message}}
+                with self.assertRaises(m.FeedError) as err:
+                    m.fetch("sample","map",{})
+                for text in (str(err.exception),m.ERRORS["sample"]):
+                    self.assertFalse(value in text or quote(value,safe="") in text)
+                    if code=="17":
+                        self.assertIn("17",text)
