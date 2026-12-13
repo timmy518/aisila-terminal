@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1427 — 2026-12-14
+
+### Changed
+
+- Moved strong motion base image endpoint to `seismic.monitor.static_route`. Checked invalid names, bad formats, caching and private response headers.
+
 ## 0.1.1426 — 2026-12-14
 
 ### Changed

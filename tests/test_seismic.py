@@ -424,3 +424,25 @@ class SeismicMonitorImageRouteTests(unittest.TestCase):
             res=m.quake_img("rt",t)
             self.assertEqual((res.body,res.media_type),(b"GIF-test","image/gif"))
             self.assertEqual(res.headers["cache-control"],"private, max-age=900")
+
+
+class SeismicMonitorStaticRouteTests(unittest.TestCase):
+    def test_static_route(self):
+        if not _monitor_code(self, "static_route"):
+            return
+        from seismic.monitor import static_route as m
+        from fastapi import HTTPException
+        from unittest.mock import patch
+        with patch.dict(m.KEEP,{},clear=True),patch.object(m,"get") as get:
+            with self.assertRaises(HTTPException):
+                m.quake_static("wrong")
+            get.assert_not_called()
+            get.return_value.status_code=200
+            get.return_value.content=b"incorrect"
+            with self.assertRaises(HTTPException) as exc:
+                m.quake_static("base")
+            self.assertEqual(exc.exception.status_code,502)
+            get.return_value.content=b"GIF-test"
+            self.assertEqual(m.quake_static("base").body,b"GIF-test")
+            self.assertEqual(m.quake_static("base").headers["cache-control"],"private, max-age=86400")
+            self.assertEqual(get.call_count,2)

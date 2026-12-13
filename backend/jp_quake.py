@@ -7,6 +7,7 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
+# from seismic.monitor.static_route import router as monitor_static_route
 # from seismic.monitor.image_route import router as monitor_image_route
 # from seismic.monitor.points_route import router as monitor_points_route
 # from seismic.monitor.current_route import router as monitor_current_route
@@ -15,13 +16,11 @@ LAYERS = {"jp_jma": layer_jma}
 # import time
 # from datetime import timedelta
 
-# from fastapi import APIRouter, HTTPException
-# from fastapi.responses import Response
+# from fastapi import APIRouter
 # from seismic.labels import PREF_KO, SHINDO_KO
 # from seismic.reports import layer_jma
 # from seismic.monitor.times import parse, stamp
-# from seismic.monitor.state import KEEP, PICS
-# from seismic.monitor.client import get
+# from seismic.monitor.state import PICS
 # from seismic.monitor.clock import CLOCK, now_t
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.stations import PTS
@@ -29,24 +28,12 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.frames import shake_at
 
 # router = APIRouter(prefix="/jp/quake")
-# STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
 # router.include_router(monitor_current_route)
 
 # router.include_router(monitor_points_route)
 
 # router.include_router(monitor_image_route)
-
-# @router.get("/static/{name}")
-# def quake_static(name: str):
-#     if name not in STATIC: raise HTTPException(status_code=404)
-#     if name not in KEEP:
-#         try: res = get(STATIC[name], timeout=15)
-#         except RuntimeError as e: raise HTTPException(status_code=502, detail=str(e))
-#         if res.status_code != 200 or not res.content.startswith(b"GIF"): raise HTTPException(status_code=502, detail="강진 모니터의 바탕 그림을 받지 못했습니다")
-#         KEEP[name] = res.content
-#     return Response(KEEP[name], media_type="image/gif", headers={"Cache-Control": "private, max-age=86400"})
-
 
 # def status():
 #     ev = EVENT["cur"]
@@ -55,6 +42,8 @@ LAYERS = {"jp_jma": layer_jma}
 #             "points": len(PTS["list"] or []), "points_error": PTS["error"], "shake_last": max(SHAKE) if SHAKE else None,
 #             "event": {k: ev[k] for k in ("id", "last", "level", "n") if k in ev} if ev else None}
 
+
+# router.include_router(monitor_static_route)
 
 # @router.get("/status")
 # def get_status(): return status()
