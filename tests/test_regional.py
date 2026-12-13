@@ -555,3 +555,20 @@ class RegionalCryptoSymbolsTests(unittest.TestCase):
         self.assertEqual(len(dict(SECTORS)), len(SECTORS))
         self.assertEqual(dict(COINS)["bitcoin"], "비트코인")
         self.assertIn("layer-1", dict(SECTORS))
+
+
+class RegionalCryptoSummaryTests(unittest.TestCase):
+    def test_summary(self):
+        from regional.crypto.summary import crypto_cards
+        from regional.memo import MEMO
+        import time
+        from unittest.mock import patch
+        data = {"total_market_cap": {"usd": 1e12}, "market_cap_percentage": {"btc": 50, "eth": 20},
+                "total_volume": {"usd": 1e10}}
+        points = [(n, n * 1e9) for n in range(1, 41)]
+        with patch.dict(MEMO, {"gecko_global": (time.time(), data), "llama_stables": (time.time(), points),
+                               "llama_tvl": (time.time(), points)}, clear=True):
+            rows = crypto_cards({})["items"]
+            self.assertEqual(len(rows), 5)
+            self.assertEqual(rows[0]["value"], "1.00조 달러")
+            self.assertEqual(rows[-1]["dir"], 1)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.671 — 2026-12-13
+
+### Changed
+
+- Moved digital asset overview cards to `regional.crypto.summary`. Tested total market size and flow panels using cached inputs.
+
 ## 0.1.670 — 2026-12-13
 
 ### Changed
