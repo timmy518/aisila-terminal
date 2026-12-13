@@ -86,3 +86,14 @@ class NewsSourcesScheduleTests(unittest.TestCase):
     def test_schedule(self):
         from news.sources.schedule import FAST, NORMAL, SLOW
         self.assertEqual((FAST, NORMAL, SLOW), (30, 120, 300))
+
+
+class NewsSourcesSearchTests(unittest.TestCase):
+    def test_search(self):
+        from news.sources.search import GN, GN_KO, gn_search
+        from urllib.parse import parse_qs, urlparse
+        url = gn_search("환율 시장", GN_KO)
+        self.assertTrue(url.startswith(GN))
+        params = parse_qs(urlparse(url).query)
+        self.assertEqual(params["q"], ["환율 시장"])
+        self.assertEqual(params["gl"], ["KR"])

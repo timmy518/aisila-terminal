@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.124 — 2026-12-13
+
+### Changed
+
+- Moved Google News feed editions to `news.sources.search`. Checked encoding of Korean queries and edition flags.
+
 ## 0.1.123 — 2026-12-13
 
 ### Changed
