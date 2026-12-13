@@ -167,3 +167,16 @@ class StreamingCandlesTests(unittest.TestCase):
             for sym, tf in [("bad/sym", "D"), ("ABC", "invalid")]:
                 with self.assertRaises(HTTPException):
                     c.get_candles(sym, tf)
+
+
+class StreamingStatusTests(unittest.TestCase):
+    def test_status(self):
+        from streaming import status as s
+        from unittest.mock import patch
+        with patch.dict(s.FH, seen=920, seq=13, count=14), patch.dict(s.FH_CODES, {str(i): i for i in range(20)}, clear=True), \
+             patch.object(s, "_fh_wanted", return_value=["A"]), patch.object(s.secret_vault, "has_secret", return_value=False):
+            data = s.stream_status(1000)["실시간시세"]
+            self.assertEqual(data["last_request_sec"], 80)
+            self.assertEqual(data["queued"], 13)
+            self.assertEqual(list(data["finnhub"]["codes"]), [str(i) for i in range(19, 7, -1)])
+            self.assertEqual(set(data["naver"]), {"state", "count", "polls", "fails"})

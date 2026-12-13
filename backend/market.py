@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from streaming.status import stream_status
 from translation.status import translation_status
 from events.status import calendar_status
 from streaming.candles import router as streaming_candles
@@ -55,10 +56,6 @@ from translation.continuous import _translate_always
 from research.tipranks import TIPRANKS, tipranks_key
 from research.tipranks_site import TR_SITE
 from research.sec import SEC
-from streaming.trades import FH
-from streaming.finnhub_filter import FH_CODES
-from streaming.finnhub_symbols import _fh_wanted
-from streaming.polling import POLL
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -129,10 +126,7 @@ def get_status():
     status["점수기록"] = {"file": SCORE_FILE, "rows": len(score_history())}
     from market_jobs import backup
     status["뉴스백업"] = {k: (round(v, 1) if isinstance(v, float) else v) for k, v in backup.STATE.items()} if backup else "게시본에서 원문 수집 중지"  # 국내 뉴스 백업 (news_backup.py). today 뒤의 수는 오늘 치
-    status["실시간시세"] = {"last_request_sec": round(now - FH["seen"]) if FH["seen"] else None, "queued": FH["seq"],  # 여러 출처의 새 값을 모아 화면에 넘기는 줄 (/trades)
-                       "finnhub": {"key_set": secret_vault.has_secret("finnhub_key"), "state": FH["state"], "received": FH["count"], "dropped": FH.get("dropped", 0), "connected": bool(FH["thread"]), "symbols": len(_fh_wanted()),
-                                   "codes": dict(sorted(FH_CODES.items(), key=lambda kv: -kv[1])[:12])},  # codes: 체결 조건 번호별로 받은 수
-                       "google": {k: POLL["google"][k] for k in ("state", "count", "polls", "fails")}, "naver": {k: POLL["naver"][k] for k in ("state", "count", "polls", "fails")}}
+    status.update(stream_status(now))
     status["TipRanks"] = {"site_last_ok_sec": round(now - TR_SITE["ok"]) if TR_SITE["ok"] else None, "site_resting": TR_SITE["skip"] > now, "site_error": TR_SITE["error"],
                           "key_set": bool(tipranks_key()), "cached_symbols": len(TIPRANKS["cache"]), "usage": TIPRANKS["usage"], "error": TIPRANKS["error"]}
     status["SEC"] = {"contact_set": secret_vault.has_secret("sec_contact"), "last_ok_sec": round(now - SEC["ok"]) if SEC["ok"] else None,

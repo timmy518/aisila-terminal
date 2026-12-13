@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.211 — 2026-12-13
+
+### Changed
+
+- Moved stream diagnostics to streaming.status. Checked elapsed time, source counters and the top twelve condition codes.
+
 ## 0.1.210 — 2026-12-13
 
 ### Changed
