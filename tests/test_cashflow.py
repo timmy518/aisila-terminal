@@ -223,3 +223,18 @@ class CashflowUsTests(unittest.TestCase):
             ticker.return_value.fast_info = {"lastPrice": 25}
             self.assertEqual(us.get_stock_data_us("ABC"), (20 if len(main.app.routes) == 86 else 25, 2))
             self.assertEqual(factory.return_value.get.call_count, int(len(main.app.routes) == 86))
+
+
+class CashflowKrTests(unittest.TestCase):
+    def test_kr(self):
+        from cashflow import kr
+        from unittest.mock import patch, call
+        import main
+        with patch.object(kr, "naver_price", return_value=0), patch.object(kr, "naver_dividend", return_value=(0, 2.5)), \
+             patch.object(kr, "get_robust_session") as factory, patch.object(kr, "yahoo_price_and_dividend", side_effect=[(0, 0), (200, 0)]) as chart:
+            self.assertEqual(kr.get_stock_data_kr("abc"), (0, 0))
+            factory.assert_not_called()
+            factory.return_value.get.return_value.text = '<div class="today"><span class="blind">400</span></div>'
+            self.assertEqual(kr.get_stock_data_kr("000001.KQ"), (400, 10) if len(main.app.routes) == 86 else (200, 5))
+            self.assertEqual(chart.call_args_list, [call("000001.KS"), call("000001.KQ")])
+            self.assertEqual(factory.return_value.get.call_count, int(len(main.app.routes) == 86))

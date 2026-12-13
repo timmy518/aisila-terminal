@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.236 — 2026-12-13
+
+### Changed
+
+- Moved Korean stock quote fallback to `cashflow.kr`. Checked exchange suffix order, ETF yield fallback and the public collection policy.
+
 ## 0.1.235 — 2026-12-13
 
 ### Changed
