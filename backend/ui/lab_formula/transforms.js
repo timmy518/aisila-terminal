@@ -1,7 +1,3 @@
-    def('log', '로그', C2, '자연로그', ['s:자료'], 'series', (s) => map(s, (v) => (v > 0 ? Math.log(v) : NaN)));
-    def('exp', '지수', C2, 'e의 거듭제곱', ['s:자료'], 'series', (s) => map(s, Math.exp));
-    def('sqrt', '제곱근', C2, '제곱근', ['s:자료'], 'series', (s) => map(s, (v) => (v >= 0 ? Math.sqrt(v) : NaN)));
-    def('abs', '절댓값', C2, '절댓값', ['s:자료'], 'series', (s) => map(s, Math.abs));
     def('lag', '시차', C2, 'n칸 늦춘다 (n칸 전의 값을 오늘 자리에). 음수면 앞당긴다', ['s:자료', 'n:칸=1'], 'series', (s, n) => { n = Math.round(n); return mk(s.t, s.v.map((_, i) => (i - n >= 0 && i - n < s.v.length ? s.v[i - n] : NaN)), s); });
     def('shift', '날짜이동', C2, '날짜를 통째로 며칠 옮긴다 (양수면 뒤로)', ['s:자료', 'n:일수'], 'series', (s, n) => mk(s.t.map((d) => d + Math.round(n)), s.v.slice(), s));
     def('slice', '구간', C2, '시작일부터 끝일까지만 남긴다', ['s:자료', 't:시작?', 't:끝?'], 'series', (s, a, b) => { const lo = a ? toDay(a) : -Infinity, hi = b ? toDay(b) : Infinity, keep = s.t.map((d, i) => i).filter((i) => s.t[i] >= lo && s.t[i] <= hi); const o = mk(keep.map((i) => s.t[i]), keep.map((i) => s.v[i]), s); ['o', 'h', 'l'].forEach((k) => { if (s[k]) o[k] = keep.map((i) => s[k][i]); }); return o; });
