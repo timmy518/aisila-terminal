@@ -439,3 +439,12 @@ class WeatherKrObservationsUpperTests(unittest.TestCase):
         self.assertEqual(row[3:9],[-5,None,None,-37,None,None])
         self.assertEqual(row[11:16],[18,None,270,90,150])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsWindProfileTests(unittest.TestCase):
+    def test_wind_profile(self):
+        from weather_kr.observations import wind_profile as m
+        result=m.parse_wpf("202501011200 1 680 70 2\n202501011200 1 475 40 7\n202501011200 1 1510 180 8",{"1":[127,35,"sample"]})
+        row,=result["rows"]
+        self.assertEqual(row[3:12],[7,40,8,180,None,None,None,None,0])
+        self.assertEqual(len(row),len(result["cols"]))

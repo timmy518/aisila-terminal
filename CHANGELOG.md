@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1237 — 2026-12-14
+
+### Changed
+
+- Moved KMA wind profiler parsing to `weather_kr.observations.wind_profile`. Verified nearest-height selection and missing levels.
+
 ## 0.1.1236 — 2026-12-14
 
 ### Changed

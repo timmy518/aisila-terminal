@@ -31,8 +31,8 @@ from weather_kr.clock import KST, epoch, kst_now, utc_now, ymd
 from weather_kr.usage import usage
 from weather_kr.transport import CGI, T01
 from weather_kr.text import by_space, data_lines, text_of
-from weather_kr.values import f, turn
-from weather_kr.tables import odd, table
+from weather_kr.values import f
+from weather_kr.tables import table
 from weather_kr.hub import hub, hub_text
 from weather_kr.stations import stations
 from weather_kr.layers import guarded, layer
@@ -51,6 +51,7 @@ from weather_kr.observations.gts_buoys import GBUOY_COLS, parse_gts_buoy
 from weather_kr.observations.airports import AMOS_COLS, parse_amos
 from weather_kr.observations.aircraft import AMDAR_COLS, parse_amdar
 from weather_kr.observations.upper import UPPER_COLS, parse_upper
+from weather_kr.observations.wind_profile import WPF_COLS, parse_wpf
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -125,29 +126,6 @@ def parse_typ_names(text):
     for t in by_space(text):
         if len(t) >= 7 and t[0].isdigit() and t[1].isdigit(): out[f"{t[0]}-{t[1]}"] = f"제{t[1]}호 태풍 {t[6]}"
     return out
-
-
-HEIGHTS = (500, 1500, 3000, 5000)
-WPF_COLS = ["lon", "lat", "name", "ws05", "wd05", "ws15", "wd15", "ws30", "wd30", "ws50", "wd50", "to", "ts", "stn"]
-def parse_wpf(text, wpf):
-    """연직바람관측(윈드프로파일러): TM STN HT WD WS U V W QC → 지점마다 0.5·1.5·3·5km에 가장 가까운 높이의 바람"""
-    by = {}
-    for t in by_space(text):
-        if len(t) < 5: continue
-        ht, wd, ws = f(t[2]), f(t[3]), f(t[4])
-        if ht is None or ws is None or wd is None: continue
-        s = by.setdefault(t[1], {"tm": t[0], "best": {}})
-        for h in HEIGHTS:
-            gap = abs(ht - h)
-            if gap <= 300 and (h not in s["best"] or gap < s["best"][h][0]): s["best"][h] = (gap, round(ws, 1), round(wd))
-    rows = []
-    for stn, s in by.items():
-        at = wpf.get(stn)
-        if not at: continue
-        vals = []
-        for h in HEIGHTS: vals += list((s["best"].get(h) or (0, None, None))[1:])
-        rows.append([at[0], at[1], at[2]] + vals + [turn(vals[3]), epoch(s["tm"], timezone.utc), stn])
-    return table(WPF_COLS, rows, note=odd(text, rows))
 
 
 # ---------------------------------------------------------------- 레이어: 받기 (붙잡는 시간은 자료가 새로 나오는 주기에 맞춘다. 화면이 그 레이어를 볼 때만 불린다)
