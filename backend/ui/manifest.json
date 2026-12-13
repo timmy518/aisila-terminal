@@ -314,6 +314,7 @@
     "atlas/pointer.js",
     "atlas/selection.js",
     "atlas/zones.js",
-    "atlas/search.js"
+    "atlas/search.js",
+    "atlas/sidebar.js"
   ]
 }
