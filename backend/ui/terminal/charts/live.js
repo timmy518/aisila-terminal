@@ -8,12 +8,9 @@
         (async () => {
             await loadKlc();
             if (dead) return;
-            const up = getComputedStyle(document.documentElement).getPropertyValue('--text-up').trim() || '#22dd66', down = getComputedStyle(document.documentElement).getPropertyValue('--text-down').trim() || '#ff4444';
             const intraday = tf !== 'D' && tf !== 'W';
             chart = klinecharts.init(body, { styles: 'dark', locale: 'ko-KR', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Seoul' });
-            chart.setStyles({ grid: { horizontal: { color: '#141414' }, vertical: { color: '#141414' } },
-                candle: { bar: { upColor: up, downColor: down, noChangeColor: '#888888', upBorderColor: up, downBorderColor: down, upWickColor: up, downWickColor: down }, tooltip: { text: { size: 11 } } },
-                indicator: { tooltip: { text: { size: 11 } } }, xAxis: { tickText: { size: 10 } }, yAxis: { tickText: { size: 10 } } });
+            applyLiveStyles(chart);
             const shown = {};  // 지표 이름 -> 그 지표가 놓인 칸
             const setInds = (list) => {
                 Object.keys(shown).forEach((name) => { if (!list.includes(name)) { chart.removeIndicator(shown[name], name); delete shown[name]; } });

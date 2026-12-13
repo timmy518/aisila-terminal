@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.803 — 2026-12-13
+
+### Changed
+
+- Extract live chart styling. Verified both candle and area charts with a mock renderer.
+
 ## 0.1.802 — 2026-12-13
 
 ### Changed
