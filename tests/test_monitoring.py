@@ -283,3 +283,19 @@ class MonitoringDatasetsSanctionsTests(unittest.TestCase):
         with patch.object(s, "fetch") as read, patch.object(s.requests, "get", side_effect=OSError()), patch("builtins.print"):
             read.return_value.content = b"type,risk,caption\nOTHER,,Sample"
             self.assertEqual(s.build_sanctions(), {"imo": {}, "reg": {}, "mmsi": {}})
+
+
+class MonitoringCamerasCatalogTests(unittest.TestCase):
+    def test_catalog(self):
+        from monitoring.cameras.catalog import build_cams
+        from unittest.mock import Mock, patch
+        def serve(url, **options):
+            if "JamCam" not in url:
+                raise RuntimeError()
+            result = Mock()
+            result.json.return_value = [{"additionalProperties": [{"key": "imageUrl", "value": "test"}], "lon": 1, "lat": 2}]
+            return result
+        with patch("requests.get", side_effect=serve), patch("builtins.print"):
+            data = build_cams()
+            self.assertEqual(len(data["errors"]), 7)
+            self.assertEqual([row[-1] for row in data["rows"]], ["GB"])

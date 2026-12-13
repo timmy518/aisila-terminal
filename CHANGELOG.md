@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.715 — 2026-12-13
+
+### Changed
+
+- Moved traffic camera catalog assembly to `monitoring.cameras.catalog`. Checked partial availability and errors by provider.
+
 ## 0.1.714 — 2026-12-13
 
 ### Changed
