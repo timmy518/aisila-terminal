@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1081 — 2026-12-14
+
+### Changed
+
+- Moved Unicode number normalization to `translation_numbers.digits`. Checked decimal scripts, combining characters and invisible separators.
+
 ## 0.1.1080 — 2026-12-14
 
 ### Changed

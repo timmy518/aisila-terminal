@@ -4,7 +4,7 @@
   ② 번역에만 있는 큰 값(100 이상)은 원문에 있어야 한다 (원문에 낱말로만 쓴 수를 번역이 지어낸 경우)
   check(src, ko, lang) → (맞음 여부, 사유)"""
 import re
-import unicodedata
+from translation_numbers.digits import digits
 
 # 큰 수 단위 (소문자, 끝의 마침표 뺌). 언어마다 다른 값은 언어별 표가 먼저
 SCALE_ALL = {
@@ -80,12 +80,6 @@ WORD = r"[^\s\d.,;:!?()\[\]{}\"'«»“”‘’/\|+=<>%" + SYM + r"\-–—]+" 
 LATIN_SCALE = {"thousand": 1e3, "million": 1e6, "mn": 1e6, "billion": 1e9, "bn": 1e9, "trillion": 1e12, "tn": 1e12}  # 중·일 기사에 섞인 영어 단위
 CONJ = {"و", "and", "y", "e", "и", "ve", "und", "et", "és", "i", "và", "a"}  # '271 هزار و 500' · '2 milyon 500 bin' 처럼 이어 쓴 수
 RANGE = r"\s*(?:[-–~]|to|and|or|y|e|o|ou|und|oder|et|bis|à|a|al|hasta|até|до|и|или)\s*[" + re.escape(SYM) + r"]?\s*"  # '$4-6B' · '4 to 6 billion'
-
-
-def digits(s):
-    """아랍·페르시아·데바나가리·타이·크메르 숫자 글자를 0-9 로. 크메르·타이 글의 보이지 않는 낱말 구분(U+200B)은 빈칸으로"""
-    s = unicodedata.normalize("NFC", s.replace("​", " "))  # 'milhões' 가 o + 물결 부호로 따로 온 글도 표의 낱말과 같게
-    return "".join(str(unicodedata.decimal(c)) if c.isdigit() and not c.isascii() and unicodedata.decimal(c, None) is not None else c for c in s)
 
 
 INDIAN = {"lakh crore": 1e12, "lakh cr": 1e12, "l cr": 1e12, "लाख करोड़": 1e12, "लाख करोड": 1e12, "crores": 1e7, "crore": 1e7, "cr": 1e7, "lakhs": 1e5, "lakh": 1e5, "lacs": 1e5, "lac": 1e5,
