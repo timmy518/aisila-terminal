@@ -184,3 +184,20 @@ class RelayUpgradeTests(unittest.TestCase):
             sock.recv.side_effect=[piece]
             with self.assertRaises(ConnectionError):
                 upgrade(sock,"example.invalid","/")
+
+
+class RelayMessagesTests(unittest.TestCase):
+    def test_messages(self):
+        from relay.messages import consume
+        from relay.frames import frame,parse
+        from unittest.mock import Mock
+        sock,take=Mock(),Mock()
+        tail=frame(1,b"next")
+        buf,parts=consume(sock,bytes([1,1,65])+frame(9,b"hello")+bytes([128,1,66])+tail[:3],[],take)
+        self.assertEqual((buf,parts),(tail[:3],[]))
+        take.assert_called_once_with(b"AB")
+        self.assertEqual(parse(sock.sendall.call_args.args[0])[1:3],(10,b"hello"))
+        self.assertEqual(consume(sock,buf+tail[3:],parts,take),(b"",[]))
+        take.assert_called_with(b"next")
+        with self.assertRaises(ConnectionError):
+            consume(sock,frame(8,b""),[],take)

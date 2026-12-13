@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1561 — 2026-12-14
+
+### Changed
+
+- Moved relay message reassembly to relay.messages. Checked fragmented messages, interleaved pings, incomplete input and close requests.
+
 ## 0.1.1560 — 2026-12-14
 
 ### Changed

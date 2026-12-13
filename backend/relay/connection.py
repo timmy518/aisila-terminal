@@ -1,4 +1,5 @@
 """Yahoo 중계 연결."""
+from relay.messages import consume
 from relay.upgrade import upgrade
 import json
 import socket
@@ -7,7 +8,7 @@ import struct
 import threading
 import time
 
-from relay.frames import frame, parse
+from relay.frames import frame
 from relay.limits import IDLE
 from relay.protobuf import decode
 from relay.state import LAST, LOCK, NEWS, STATE
@@ -54,17 +55,7 @@ class Conn(threading.Thread):
             except socket.timeout: continue
             if not chunk: raise ConnectionError("Yahoo가 연결을 닫음")
             buf += chunk
-            while True:
-                got = parse(buf)
-                if not got: break
-                fin, op, data, used = got
-                buf = buf[used:]
-                if op == 9: sock.sendall(frame(10, data)); continue  # 핑 → 퐁
-                if op == 8: raise ConnectionError("Yahoo가 닫음 틀을 보냄")
-                if op in (0, 1, 2): parts.append(data)
-                if fin and parts:
-                    text, parts = b"".join(parts), []
-                    self.take(text)
+            buf, parts = consume(sock, buf, parts, self.take)
         try: sock.sendall(frame(8, b""))
         except OSError: pass
 
