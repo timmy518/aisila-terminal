@@ -274,3 +274,20 @@ class TranslationResultsTests(unittest.TestCase):
         from translation.results import translated_titles
         self.assertEqual(translated_titles(["a","b","c","d"],[" 결과  ",None,0," "]),{"a":"결과","c":"0"})
         self.assertEqual(translated_titles([],[]),{})
+
+
+class TranslationQualityTests(unittest.TestCase):
+    def test_quality(self):
+        from translation import quality as m
+        from unittest.mock import patch
+        with patch.dict(m.TR,gemini_num_off=0),patch.object(m,"claude_tr") as guard:
+            good={"a":"bad","b":"번역2","c":"번역3"}
+            guard.ok.side_effect=[False,True,True]
+            guard.nums_ok.side_effect=[False,True]
+            m.check_translation("apps-script",good,{})
+            guard.ok.assert_not_called()
+            m.check_translation("gemini",good,{"b":"ja"})
+            self.assertEqual(good,{"b":"번역2","c":"번역3"})
+            self.assertEqual(m.TR["gemini_num_off"],1)
+            self.assertEqual(guard.note.call_count,2)
+            guard.nums_why.assert_called_once_with("b","번역2","ja")

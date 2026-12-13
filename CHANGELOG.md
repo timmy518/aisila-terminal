@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1475 — 2026-12-14
+
+### Changed
+
+- Moved Gemini response checks to translation.quality. Checked rejection of invalid text and retention and counting of numeric mismatches.
+
 ## 0.1.1474 — 2026-12-14
 
 ### Changed
