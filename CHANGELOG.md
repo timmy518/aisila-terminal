@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1417 — 2026-12-14
+
+### Changed
+
+- Moved strong motion history to `seismic.monitor.history`. Checked the frame limit and independence of event and image results.
+
 ## 0.1.1416 — 2026-12-14
 
 ### Changed

@@ -10,7 +10,6 @@ LAYERS = {"jp_jma": layer_jma}
 # import math
 # import re
 # import time
-# from collections import deque
 # from datetime import timedelta
 
 # from fastapi import APIRouter, HTTPException
@@ -27,15 +26,11 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.thresholds import APART_KM, EVENT_HOLD, FLOOR, MIN_PTS, RISE, SHOW_FROM
 # from seismic.monitor.stations import PTS, points
 # from seismic.monitor.pixels import read_image
+# from seismic.monitor.history import EVENT, HIST, SHAKE
 
 # router = APIRouter(prefix="/jp/quake")
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
 # RE_T = re.compile(r"^\d{14}$")
-
-# HIST = deque(maxlen=12)  # (t, [관측점마다 실시간 진도 | None]) — 이어지는 초만
-# SHAKE = {}  # t -> 결과
-# EVENT = {"cur": None}
-
 
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
 # def detect(t, vals):

@@ -268,3 +268,13 @@ class SeismicMonitorPixelsTests(unittest.TestCase):
             pic.save(buf,"PNG")
             lst=[[0]*6+[x,0] for x in (0,1,2,-1)]
             self.assertEqual(read_image(buf.getvalue(),lst),[5.9,None,None,None])
+
+
+class SeismicMonitorHistoryTests(unittest.TestCase):
+    def test_history(self):
+        if not _monitor_code(self, "history"):
+            return
+        from seismic.monitor import history as m
+        self.assertEqual(m.HIST.maxlen,12)
+        self.assertIn("cur",m.EVENT)
+        self.assertIsNot(m.SHAKE,m.EVENT)
