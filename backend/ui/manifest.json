@@ -197,6 +197,7 @@
   "lab.css": [
     "lab/entry.css",
     "lab/controls.css",
-    "lab/items.css"
+    "lab/items.css",
+    "lab/catalog.css"
   ]
 }
