@@ -1186,3 +1186,16 @@ class MonitoringMaritimeFinlandTests(unittest.TestCase):
             send.return_value.json.return_value = {"features": [dict(item, properties={"timestampExternal": ts}) for ts in (5000000, 0)]}
             row, = f._finland_ships()
             self.assertEqual(row[4:10], ["Sample", 30, 1, "Town", 5000, "어선"])
+
+
+class MonitoringMaritimeSupplementTests(unittest.TestCase):
+    def test_supplement(self):
+        from monitoring.maritime import supplement as s
+        from unittest.mock import patch
+        import main
+        with patch.dict(s.MEM, clear=True), patch.object(s, "cached", return_value=[1]) as memo, \
+             patch.dict(s.VF_GATE, at=10), patch.object(s.time, "time", return_value=11) as clock:
+            self.assertEqual(s.web_ships([1, 2, 3, 4], 8), [])
+            memo.assert_not_called()
+            clock.return_value = 15
+            self.assertEqual(s.web_ships([1, 2, 3, 4], 8), [1] if len(main.app.routes) == 86 else [])

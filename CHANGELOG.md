@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.785 — 2026-12-13
+
+### Changed
+
+- Moved the optional vessel supplement to `monitoring.maritime.supplement`. Verified request spacing and the public edition stub.
+
 ## 0.1.784 — 2026-12-13
 
 ### Changed
