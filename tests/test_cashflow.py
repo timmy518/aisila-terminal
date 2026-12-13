@@ -89,3 +89,17 @@ class CashflowManualTests(unittest.TestCase):
         self.assertEqual(values["total_krw"], 100)
         self.assertEqual(details[0]["data"][-1], 10)
         self.assertEqual(sum(totals.values()), 10)
+
+
+class CashflowStocksTests(unittest.TestCase):
+    def test_stocks(self):
+        from cashflow.stocks import add_stocks
+        from cashflow.models import StockAsset
+        items = [StockAsset(ticker="test", shares=2, market=code) for code in ("US", "KR")]
+        totals, details = dict.fromkeys(range(1, 15), 0), []
+        values = dict(domestic_krw=0, foreign_usd=0, total_krw=0, domestic_breakdown=[], foreign_breakdown=[])
+        tracking = dict(financial_income_pre_tax=0, health_qual_income=0, health_prem_income=0)
+        add_stocks(items, 1000, lambda t: (4, 1), lambda t: (10000, 500), totals, details, values, tracking)
+        self.assertEqual(values["total_krw"], 28000)
+        self.assertEqual([totals[k] for k in (3, 4, 12, 14)], [500, 500, 1000, 0])
+        self.assertEqual(details[1]["name"], "TEST (세전)")

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.226 — 2026-12-13
+
+### Changed
+
+- Moved stock and ETF reporting to cashflow.stocks. Checked currency conversion, market totals and distinct payout calendars.
+
 ## 0.1.225 — 2026-12-13
 
 ### Changed
