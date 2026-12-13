@@ -29,6 +29,7 @@
 /* @include lab_formula/transforms.js */
 /* @include lab_formula/rolling.js */
 /* @include lab_formula/correlation.js */
+/* @include lab_formula/linear.js */
 /* @include lab_formula/trend.js */
 /* @include lab_formula/operators.js */
 /* @include lab_formula/evaluator.js */
