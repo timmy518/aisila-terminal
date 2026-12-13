@@ -268,3 +268,21 @@ class CashflowKrChartTests(unittest.TestCase):
         self.assertEqual(fill_chart_data("002",0,0,3,query),(120,7,True))
         self.assertEqual(fill_chart_data("003",12,5,3,query),(12,5,False))
         self.assertEqual(query.call_count,3)
+
+
+class CashflowKrHistoryTests(unittest.TestCase):
+    def test_kr_history(self):
+        from cashflow.kr_history import history_fallback
+        from unittest.mock import MagicMock,patch,call
+        with patch("yfinance.Ticker") as query:
+            self.assertEqual(history_fallback("1",0,True),0)
+            self.assertEqual(history_fallback("2",4,False),4)
+            query.assert_not_called()
+            stock=MagicMock()
+            table=stock.history.return_value
+            table.empty,table.columns=False,["Dividends"]
+            table["Dividends"].sum.return_value=9
+            query.side_effect=[OSError("offline"),stock]
+            self.assertEqual(history_fallback("3",0,False),9)
+            self.assertEqual(query.call_args_list,[call("3.KS"),call("3.KQ")])
+            stock.history.assert_called_once_with(period="1y")

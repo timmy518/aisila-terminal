@@ -1,8 +1,8 @@
 """국내 주식 조회 순서."""
+from cashflow.kr_history import history_fallback
 from cashflow.kr_chart import fill_chart_data
 import re
 
-import yfinance as yf
 # from bs4 import BeautifulSoup
 
 from cashflow.http import get_robust_session
@@ -29,15 +29,5 @@ def get_stock_data_kr(ticker: str) -> tuple:
     div, etf_yield = naver_dividend(ticker_digits)
 
     price, div, chart_answered = fill_chart_data(ticker_digits, price, div, etf_yield, yahoo_price_and_dividend)
-    if div == 0.0 and not chart_answered:
-        for suffix in ['.KS', '.KQ']:
-            try:
-                hist = yf.Ticker(f"{ticker_digits}{suffix}").history(period="1y")
-                if not hist.empty and 'Dividends' in hist.columns:
-                    total_div = float(hist['Dividends'].sum())
-                    if total_div > 0: 
-                        div = total_div
-                        break
-            except: continue
-
+    div = history_fallback(ticker_digits, div, chart_answered)
     return price, div

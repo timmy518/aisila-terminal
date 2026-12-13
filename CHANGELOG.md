@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1585 — 2026-12-14
+
+### Changed
+
+- Moved Korean dividend history fallback to cashflow.kr_history. Checked short-circuits and fallback to the second exchange after a failed lookup.
+
 ## 0.1.1584 — 2026-12-14
 
 ### Changed
