@@ -101,3 +101,19 @@ class TerminalAppBrokerTests(unittest.TestCase):
             register_broker(app, workers)
             app.include_router.assert_not_called()
             notice.assert_called_once()
+
+
+class TerminalAppKoreaTests(unittest.TestCase):
+    def test_korea(self):
+        from terminal_app.korea import register_korea
+        from unittest.mock import Mock, patch
+        import sys
+        import kr_map
+        app = Mock()
+        register_korea(app)
+        app.include_router.assert_called_once_with(kr_map.router)
+        app.reset_mock()
+        with patch.dict(sys.modules, {"kr_map": None}), patch("builtins.print") as notice:
+            register_korea(app)
+            app.include_router.assert_not_called()
+            notice.assert_called_once()

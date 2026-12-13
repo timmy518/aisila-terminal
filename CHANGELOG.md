@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1463 — 2026-12-14
+
+### Changed
+
+- Isolated Korean market map registration in terminal_app.korea. Checked both normal setup and a missing optional module.
+
 ## 0.1.1462 — 2026-12-14
 
 ### Changed
