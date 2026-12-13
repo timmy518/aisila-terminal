@@ -34,6 +34,7 @@ from weather_kr.text import by_comma, by_space, data_lines, text_of
 from weather_kr.values import f, temp, turn
 from weather_kr.tables import odd, table
 from weather_kr.hub import hub, hub_text
+from weather_kr.stations_text import parse_stations, place
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -41,23 +42,11 @@ router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 2. 받기
 # ---------------------------------------------------------------- 글 읽기 도구
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
-RE_KO = re.compile(r"[가-힣]")
 STN_SRC = {"SFC": ("/api/typ01/url/stn_inf.php", {"inf": "SFC", "stn": "", "help": "0"}), "AWS": ("/api/typ01/url/stn_inf.php", {"inf": "AWS", "stn": "", "help": "0"}),
            "UPP": ("/api/typ01/url/stn_inf.php", {"inf": "UPP", "stn": "", "help": "0"}), "NKO": ("/api/typ01/url/stn_inf.php", {"inf": "NKO", "stn": "", "help": "0"}),
            "UV": ("/api/typ01/url/stn_inf.php", {"inf": "UV", "stn": "", "help": "0"}), "WPF": ("/api/typ01/url/stn_wpf.php", {"stn": "0", "raw": "0", "help": "0"}),
            "AIR": ("/api/typ02/openApi/SfcYearlyInfoService/getrAirStnLstTbl", {"pageNo": "1", "numOfRows": "200", "dataType": "JSON", "year": "2016"})}
 STN, STN_BAD, STN_LOCK = {}, {}, threading.Lock()
-
-
-def parse_stations(text):
-    """지점 정보 글: 'STN LON LAT … 한글 이름 …' → {지점번호: [경도, 위도, 이름]}"""
-    out = {}
-    for t in by_space(text):
-        if len(t) < 4: continue
-        lon, lat = f(t[1], -181), f(t[2], -91)
-        if lon is None or lat is None or not (-180 <= lon <= 180 and -90 <= lat <= 90): continue
-        out[t[0]] = [round(lon, 4), round(lat, 4), next((x for x in t[3:] if RE_KO.search(x)), t[0])]
-    return out
 
 
 def parse_air_stations(text):
@@ -101,13 +90,6 @@ def stations(kind):
             os.replace(tmp, STN_FILE)
         except Exception: pass
         return rows
-
-
-def place(stn, *tables):
-    for t in tables:
-        hit = t.get(stn)
-        if hit: return hit
-    return None
 
 
 # ---------------------------------------------------------------- 4. 레이어: 응답 글 → 표 (읽는 함수는 받기와 떼어 두어 본보기 응답으로 시험할 수 있다)

@@ -227,3 +227,13 @@ class WeatherKrHubTests(unittest.TestCase):
                 m.hub("/sample")
             self.assertFalse(value in str(err.exception) or value in m.USE["last_error"])
             self.assertFalse(m.HUB_LINE.locked())
+
+
+class WeatherKrStationsTextTests(unittest.TestCase):
+    def test_stations_text(self):
+        from weather_kr.stations_text import parse_stations,place
+        table=parse_stations("1 127.12345 35.3 ABC 관측소\n2 181 25 bad\n3 170 91 bad\n4 144 31 ABC")
+        self.assertEqual(set(table),{"1","4"})
+        self.assertEqual(place("1",{},table)[2],"관측소")
+        self.assertEqual(place("4",table)[2],"4")
+        self.assertIsNone(place("3",table))

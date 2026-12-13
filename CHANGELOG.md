@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1217 — 2026-12-14
+
+### Changed
+
+- Moved KMA station coordinates to `weather_kr.stations_text`. Verified coordinate bounds, Korean names and fallback lookup.
+
 ## 0.1.1216 — 2026-12-14
 
 ### Changed
