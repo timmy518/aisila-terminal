@@ -409,3 +409,14 @@ class WeatherKrObservationsGtsBuoysTests(unittest.TestCase):
         self.assertIsNone(row[9])
         self.assertEqual(m.parse_gts_buoy(line,box=(0,0,1,1))["rows"],[])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsAirportsTests(unittest.TestCase):
+    def test_airports(self):
+        from weather_kr.observations import airports as m
+        line="1 202501011200 650 900 500 400 100 -12 -90 48 10110 10000 0 0 0 0 0 0 0 0 0 180 0 0 32 70 0"
+        result=m.parse_amos(line,{"1":[127,35,"sample"]})
+        row,=result["rows"]
+        self.assertEqual(row[3:8],[650,400,100,-1.2,-9])
+        self.assertEqual(row[10:14],[3.2,180,0,7])
+        self.assertEqual(len(row),len(result["cols"]))

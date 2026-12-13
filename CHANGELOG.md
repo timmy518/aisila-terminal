@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1234 — 2026-12-14
+
+### Changed
+
+- Moved KMA airport observation parsing to `weather_kr.observations.airports`. Checked runway visibility selection, negative temperatures and scaled wind speed.
+
 ## 0.1.1233 — 2026-12-14
 
 ### Changed
