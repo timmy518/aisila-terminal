@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1438 — 2026-12-14
+
+### Changed
+
+- Moved personal viewer early report alerts to `seismic.monitor.alerts`. Checked training, cancellation and alert labeling. Only official observations are used by the public earthquake feed.
+
 ## 0.1.1437 — 2026-12-14
 
 ### Changed

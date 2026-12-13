@@ -565,3 +565,25 @@ class SeismicAlertsCriteriaTests(unittest.TestCase):
         self.assertFalse(m.RE_SEA.search("산악 지역"))
         self.assertTrue(m.RE_SEA.search("인근 해역"))
         self.assertEqual(m.JP_SHINDO,("5-","5+","6-","6+","7"))
+
+
+class SeismicMonitorAlertsTests(unittest.TestCase):
+    def test_alerts(self):
+        if not _monitor_code(self, "alerts"):
+            return
+        from seismic.monitor import alerts as m
+        from unittest.mock import patch
+        out=[]
+        base=dict(origin_time="20250401000000",latitude="35",longitude="138",report_id="sample",calcintensity="5弱")
+        with patch.object(m,"eew_now") as now:
+            for value in (None,dict(base,is_cancel="true"),dict(base,is_training="true"),dict(base,calcintensity="4")):
+                now.return_value=value
+                m.append_early(out,100)
+            self.assertEqual(out,[])
+            now.return_value=base
+            m.append_early(out,100)
+            self.assertEqual(out[0]["id"],"jpeew:sample")
+            self.assertIn("5약",out[0]["title"])
+            now.return_value=dict(base,alertflg="警報",calcintensity="4")
+            m.append_early(out,100)
+            self.assertIn("경보",out[1]["title"])

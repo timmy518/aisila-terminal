@@ -24,9 +24,9 @@ import kma
 import ioc_tide
 import kr_tide
 import tsunami_gate  # 조위계 쓰나미 근거 — 지진·공식 정보 (2026-11-02)
-from monitoring.quake_cache import C
 from monitoring.kr_quakes import kma_quakes
 from seismic.alerts.criteria import JP_SHINDO, KR_LAND, KR_SEA, RECENT_S, RE_SEA
+# from seismic.monitor.alerts import append_early
 
 router = APIRouter(prefix="/quake")
 RULES = [f"한국(기상청 재난문자 기준): 육지 규모 {KR_LAND} 이상 · 바다 규모 {KR_SEA} 이상 · 국외 지진은 국내 진도가 있을 때",
@@ -35,22 +35,9 @@ RULES = [f"한국(기상청 재난문자 기준): 육지 규모 {KR_LAND} 이상
          f"한국 해안 조위(국립해양조사원 18곳): 관측소마다 평소 흔들림(상위 0.1%)의 {kr_tide.FACTOR}배를 {kr_tide.RUN_MIN}분 넘게 넘는 곳이 2곳 이상 — 공식 쓰나미 정보가 있으면 1곳",
          f"동아시아 해안 조위(IOC 해수면 감시 — 일본·러시아·부산·사이판): 같은 규칙 ({ioc_tide.FACTOR}배 · {ioc_tide.RUN_MIN}분 · 2곳, 공식 정보가 있으면 1곳)",
          "조위 두 규칙 공통 (2026-11-02): " + tsunami_gate.RULE]
-# SHINDO_KO = {"1": "1", "2": "2", "3": "3", "4": "4", "5-": "5약", "5+": "5강", "6-": "6약", "6+": "6강", "7": "7"}
-
-
 def km(a, b):  # (위도, 경도)
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
     return 6371 * 2 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
-
-
-# def eew_now():
-#     """강진 모니터의 긴급지진속보 (3초 보관)"""
-#     at, e = C["eew"]
-#     if time.time() - at < 3: return e
-#     try: e = jp_quake.eew_at(jp_quake.now_t())
-#     except Exception: e = None
-#     C["eew"] = (time.time(), e)
-#     return e
 
 
 def kr_tsunami_items(now):
@@ -87,17 +74,7 @@ def kr_items(now):
 
 def jp_items(now):
     out = []
-#     e = eew_now()
-#     if e and e.get("is_cancel") != "true" and e.get("is_training") != "true" and e.get("origin_time"):
-#         ci = (e.get("calcintensity") or "").replace("弱", "-").replace("強", "+")
-#         if e.get("alertflg") == "警報" or ci in JP_SHINDO:
-#             try: lat, lon = float(e["latitude"]), float(e["longitude"])
-#             except (TypeError, ValueError, KeyError): lat = lon = None
-#             try: ts = int(jp_quake.parse(e["origin_time"]).timestamp())
-#             except Exception: ts = int(now)
-#             out.append({"id": f"jpeew:{e.get('report_id')}", "kind": "jp_eew", "level": 3, "region": "jp", "lat": lat, "lon": lon, "ts": ts,
-#                         "title": f"일본 긴급지진속보 ({'경보' if e.get('alertflg') == '警報' else '예보'}) · 예상 최대 진도 {SHINDO_KO.get(ci, ci or '?')}",
-#                         "body": f"{e.get('region_name') or ''} · M{e.get('magunitude') or '?'} · 깊이 {e.get('depth') or '?'} · 강진 모니터가 받은 기상청 속보"})
+    # append_early(out, now)
     try: jma = jp_quake.layer_jma({}).get("rows") or []
     except Exception: jma = []
     for lon, lat, mag, name, ts, depth, maxi, shindo, prefs, title, en in jma:
