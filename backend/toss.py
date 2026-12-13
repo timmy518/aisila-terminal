@@ -58,10 +58,9 @@ from broker.config import KEYS, RE_KEY_VALUE, conf
 from broker.errors import TossError, stamp
 from broker.diagnosis import hint, public_ip
 from broker.response import iso_ms, safe_json
+from broker.transport import API, HTTP
 
 router = APIRouter(prefix="/api/mkt/toss")
-API = "https://openapi.tossinvest.com"
-HTTP = requests.Session()
 def token(force=False):
     """토큰 (이 서버만 받는다 — 클라이언트당 1개라 새로 받으면 앞의 것이 죽는다). 끝나기 2분 전에 다시 받는다"""
     with TOKEN_LOCK:

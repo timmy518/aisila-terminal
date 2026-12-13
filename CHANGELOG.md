@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1033 — 2026-12-13
+
+### Changed
+
+- Moved the broker request session to `broker.transport`. Verified the HTTPS base URL and absence of default authorization headers.
+
 ## 0.1.1032 — 2026-12-13
 
 ### Changed

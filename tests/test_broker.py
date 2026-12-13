@@ -106,3 +106,11 @@ class BrokerResponseTests(unittest.TestCase):
         self.assertEqual([safe_json(r) for i in range(3)],[{},{},{"x":1}])
         self.assertEqual(iso_ms("1970-01-01T09:00:01.125+09:00"),1125)
         self.assertEqual(iso_ms("bad"),0)
+
+
+class BrokerTransportTests(unittest.TestCase):
+    def test_transport(self):
+        from broker.transport import HTTP, API
+        self.assertTrue(API.startswith("https://"))
+        self.assertNotIn("Authorization", HTTP.headers)
+        self.assertIsNone(HTTP.auth)
