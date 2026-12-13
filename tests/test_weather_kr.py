@@ -710,3 +710,18 @@ class WeatherKrQueryTests(unittest.TestCase):
         from weather_kr.query import query
         request=SimpleNamespace(query_params={"tm":"2025","long":"a"*81,"unknown":"x","_as":"img"})
         self.assertEqual(query({"sample":{"tm":"","long":""}},request),("img",{"tm":"2025"},["long","unknown"]))
+
+
+class WeatherKrPreviewTests(unittest.TestCase):
+    def test_preview(self):
+        from weather_kr import preview as m
+        from unittest.mock import patch
+        from secrets import token_hex
+        import json
+        value=token_hex(16)
+        with patch.object(m,"usage",return_value={}),patch.object(m,"conf",return_value=value):
+            data=m.preview(json.dumps([value]).encode(),"application/json",False,[],False)
+            self.assertEqual(data["data"],["…"])
+            self.assertEqual(m.preview(b'a b\n1 2',"text/plain",False,[],False)["kind"],"text")
+            self.assertEqual(m.preview(b'a\0b',"",False,[],False)["kind"],"file")
+            self.assertEqual(m.preview(b'xyz',"image/png",False,[],True)["kind"],"image")

@@ -12,6 +12,7 @@
                  · 한국 탭 쓰나미 알림 띠(/kma/tsunami) · 지진 알림(quake_alerts) · 조위계 쓰나미 근거(tsunami_gate — 공식 발표가 먼저). 자료·주기의 까닭은 그 칸 머리말.
 
 atlas.py가 끝에서 attach()로 설정 읽기·붙잡기 함수를 넘겨주고 LIVE와 router를 가져간다. 응답 꼴은 2026-10-12에 실제 응답을 받아 확인했다."""
+from weather_kr.preview import preview
 from weather_kr.query import query
 from weather_kr.item_route import router as weather_kr_item_route
 from weather_kr.catalog_route import router as weather_kr_catalog_route
@@ -32,7 +33,6 @@ from weather_kr.hooks import attach, conf
 from weather_kr.clock import KST, kst_now, ymd
 from weather_kr.usage import usage
 from weather_kr.transport import T01
-from weather_kr.text import text_of
 from weather_kr.values import f
 from weather_kr.tables import table
 from weather_kr.hub import hub, hub_text
@@ -68,7 +68,6 @@ from weather_kr.sources.upper import make_upper, make_wpf
 from weather_kr.typhoon_layers import live_typ, live_typ_track
 from weather_kr.catalog_policy import CAPS
 from weather_kr.catalog import catalog
-from weather_kr.table_preview import guess_table
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -126,14 +125,7 @@ def get_call(item_id: str, request: Request):
         if cut: raise HTTPException(status_code=502, detail="파일이 40MB보다 큽니다. 인자를 좁혀 주세요")
         name = re.sub(r"[^\w.-]", "_", item["path"].rsplit("/", 1)[-1])[:40] or "kma"
         return Response(body, media_type=base or "application/octet-stream", headers={"Content-Disposition": f'attachment; filename="{item_id}_{name}"', "Cache-Control": "no-store"})
-    out = {"bytes": len(body), "cut": cut, "type": base, "skipped": skipped, "usage": usage()}
-    if is_image: return {**out, "kind": "image"}
-    if b"\0" in body[:2000] or base in ("application/octet-stream", "application/x-gzip", "application/zip"): return {**out, "kind": "file", "note": "글이 아닌 자료(이진 파일)입니다. '파일 받기'로 받으세요."}
-    text = text_of(body).replace(conf("kma_key") or "\0", "…")
-    if text.lstrip()[:1] in "{[" and len(text) < 2_500_000:
-        try: return {**out, "kind": "json", "data": json.loads(text)}
-        except ValueError: pass
-    return {**out, "kind": "text", "text": text[:400_000], "table": None if text.lstrip()[:1] == "<" else guess_table(text)}
+    return preview(body, base, cut, skipped, is_image)
 
 
 # ---------------------------------------------------------------- 6. 지진해일 특보·정보 (기상청 공식 발표)

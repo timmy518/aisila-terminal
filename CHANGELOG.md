@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1260 — 2026-12-14
+
+### Changed
+
+- Moved KMA catalog response previews to weather_kr.preview. Checked JSON, text and binary previews and masking of a synthetic key.
+
 ## 0.1.1259 — 2026-12-14
 
 ### Changed
