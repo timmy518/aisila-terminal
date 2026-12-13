@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.801 — 2026-12-13
+
+### Added
+
+- Exercise chart subscriptions, delayed volume, timeframes, indicator changes and cancellation with offline fixtures.
+
 ## 0.1.800 — 2026-12-13
 
 ### Fixed
