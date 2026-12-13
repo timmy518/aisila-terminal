@@ -27,3 +27,16 @@ class SocialTextTests(unittest.TestCase):
         from social.text import _social_text
         self.assertEqual(_social_text("<a>A</a><br /> B &amp; C"), "A B & C")
         self.assertEqual(_social_text(None), "")
+
+
+class SocialBlueskyTests(unittest.TestCase):
+    def test_bluesky(self):
+        from social.bluesky import _bsky_text, _bsky_handle
+        from social.platforms import BSKY
+        self.assertEqual(_bsky_handle(BSKY + "user/post/1"), "user")
+        example = "가 abc..."
+        uri = "sample.org/full"
+        idx = {"byteStart": len("가 ".encode()), "byteEnd": len(example.encode())}
+        data = {"text": example, "facets": [{"features": [{"$type": "facet#link", "uri": uri}], "index": idx}],
+                "embed": {"$type": "app.bsky.embed.external", "external": {"uri": uri}}}
+        self.assertEqual(_bsky_text(data), "가 " + uri)

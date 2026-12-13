@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.115 — 2026-12-13
+
+### Changed
+
+- Moved Bluesky text and link facets to `social.bluesky`. Checked UTF-8 facet offsets and duplicate link cards.
+
 ## 0.1.114 — 2026-12-13
 
 ### Changed
