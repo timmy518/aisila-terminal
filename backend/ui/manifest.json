@@ -331,6 +331,7 @@
     "atlas_kma/entry.js",
     "atlas_kma/catalog.js",
     "atlas_kma/dialog.js",
-    "atlas_kma/list.js"
+    "atlas_kma/list.js",
+    "atlas_kma/parameters.js"
   ]
 }

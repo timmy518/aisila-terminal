@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.582 — 2026-12-13
+
+### Changed
+
+- Moved KMA request fields to ui/atlas_kma/parameters.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.581 — 2026-12-13
 
 ### Changed
