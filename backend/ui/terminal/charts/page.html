@@ -1,0 +1,15 @@
+    <section class="page" id="page-charts">
+        <div class="charts-bar">
+            <span>차트</span><span class="sub" id="ch-sub"></span>
+            <span id="ch-inds"></span>
+            <span id="ch-engine" title="실시간: 모든 칸을 우리 실시간 엔진으로 그린다. 칸마다 왼쪽 위에서 종목을 찾아 바꾼다 (주식·펀드·지수·선물·외환·암호화폐·금리·경제 지표). 무료 출처가 값을 늦게 주는 종목은 이름 옆에 (지연)이라고 적힌다. TradingView: 모든 칸을 TradingView 위젯으로 (위젯 안에서 종목 변경)"></span><span id="ch-interval"></span><span id="ch-layout"></span>
+            <button type="button" class="chip" id="ch-edit">종목 편집</button>
+        </div>
+        <div class="charts-edit" id="ch-editor" hidden>
+            <input type="text" id="ch-symbols" aria-label="차트 종목 (쉼표로 구분)" placeholder="예: NASDAQ:NVDA, BINANCE:BTCUSDT, FX_IDC:USDKRW, OANDA:SPX500USD (거래소 없이 NVDA, ^GSPC, KRW=X처럼 Yahoo 종목으로 적어도 된다)">
+            <button type="button" class="chip on" id="ch-apply">적용</button>
+            <button type="button" class="chip" id="ch-reset">기본값</button>
+        </div>
+        <div class="charts-grid" id="charts"></div>
+    </section>
+

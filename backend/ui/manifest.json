@@ -29,6 +29,7 @@
     "terminal/news/page.html",
     "terminal/heatmap/page.html",
     "terminal/research/page.html",
-    "terminal/macro/page.html"
+    "terminal/macro/page.html",
+    "terminal/charts/page.html"
   ]
 }

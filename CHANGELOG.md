@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.271 — 2026-12-13
+
+### Changed
+
+- Moved chart controls markup to ui/terminal/charts/page.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.270 — 2026-12-13
 
 ### Changed
