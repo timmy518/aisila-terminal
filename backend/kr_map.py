@@ -18,14 +18,13 @@
 토스 호출은 toss.get 위에서만(허용 주소·묶음 빠르기·토큰 한 개). 하루 약 (대·중분류 섹터 수 + 2 + 몇)번.
 market.py 를 불러오지 않는다(PC 시험 때 market 을 불러오면 바깥 수집이 실제로 돈다 — 10-28 번역 창 사고).
 """
+from kmap.sectors import router as kmap_sectors
 from kmap.diagnostics import router as kmap_diagnostics
 from kmap.updates import router as kmap_updates
 from kmap.snapshot import router as kmap_snapshot
 
 from fastapi import APIRouter
 
-from kmap.sector_source import SECT
-from kmap.sector_cache import ensure_sectors
 from kmap.viewers import live_syms
 from kmap.ticks import push
 
@@ -42,16 +41,5 @@ router.include_router(kmap_updates)
 
 router.include_router(kmap_diagnostics)
 
-@router.get("/kmap/sectors")
-def get_kmap_sectors():
-    """업종 자료 점검용: 섹터 수·종목 수·여러 섹터에 든 종목 수 (대표 업종 고르는 규칙을 손볼 때 본다)"""
-    ensure_sectors()
-    data = SECT["data"]
-    if not data: return {"building": SECT["busy"], "progress": SECT["progress"], "error": SECT["error"]}
-    secs, members = data["sectors"], data["members"]
-    multi = [len(m["d1"]) for m in members.values()]
-    return {"ts": data.get("ts"), "sectors": {"depth0": sum(1 for s in secs.values() if s["depth"] == 0), "depth1": sum(1 for s in secs.values() if s["depth"] == 1),
-            "depth2": sum(1 for s in secs.values() if s["depth"] == 2)}, "members": len(members), "universe": {k: len(v) for k, v in data["universe"].items()},
-            "extra_caps": len(data.get("extra_caps") or {}), "d1_per_stock": {str(k): multi.count(k) for k in sorted(set(multi))},
-            "top_depth0": sorted(([s["name"], s["n"], round(s["cap"])] for s in secs.values() if s["depth"] == 0), key=lambda x: -x[2])[:30],
-            "building": SECT["busy"], "error": SECT["error"]}
+router.include_router(kmap_sectors)
+

@@ -338,3 +338,15 @@ class KmapDiagnosticsTests(unittest.TestCase):
             out = d.get_kmap_live()
             self.assertEqual((out["map_syms"],out["ticks"]["toss_today"]), (1,1))
             report.assert_called_once_with([{"sym":"000001"}])
+
+
+class KmapSectorsTests(unittest.TestCase):
+    def test_sectors(self):
+        from kmap import sectors as s
+        from unittest.mock import patch
+        data = dict(members={"A":{"d1":[1,2]}}, universe={"K":["A"]}, sectors={k:dict(name=k,depth=0,n=2,cap=i) for i,k in enumerate("ab")})
+        with patch.object(s, "ensure_sectors"), patch.dict(s.SECT, data=data):
+            out = s.get_kmap_sectors()
+            self.assertEqual(out["d1_per_stock"], {"2":1})
+            self.assertEqual(out["top_depth0"][0], ["b",2,1])
+            self.assertEqual(out["sectors"], {"depth0":2,"depth1":0,"depth2":0})

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1022 — 2026-12-13
+
+### Changed
+
+- Moved the Korean sector report to `kmap.sectors`. Checked sector hierarchy, multiple memberships and capitalization order.
+
 ## 0.1.1021 — 2026-12-13
 
 ### Changed
