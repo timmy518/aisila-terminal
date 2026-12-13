@@ -29,3 +29,15 @@ class EventsNasdaqTests(unittest.TestCase):
             self.assertEqual(nasdaq._nasdaq("earnings"), {})
             self.assertTrue(get.call_args.args[0].endswith("/calendar/earnings"))
             self.assertEqual(get.call_args.kwargs["timeout"], 15)
+
+
+class EventsEconomyTests(unittest.TestCase):
+    def test_economy(self):
+        from events import economy as e
+        from datetime import date
+        from unittest.mock import patch
+        rows = [dict(country="United States", eventName="Fed Chair Q&A", gmt="15:00", actual=v) for v in ["1", "1", "&nbsp;2 "]]
+        with patch.object(e, "_nasdaq", return_value={"rows": rows}) as req:
+            row, = e._econ_day(date(2026, 1, 31))
+            req.assert_called_once_with("economicevents?date=2026-02-01")
+            self.assertEqual((row["actual"], row["level"], row["date"]), ("1 / 2", 3, "2026-01-31"))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.80 — 2026-12-13
+
+### Changed
+
+- Moved economic releases by country to `events.economy`. Checked month rollover and merging of duplicate releases.
+
 ## 0.1.79 — 2026-12-13
 
 ### Changed
