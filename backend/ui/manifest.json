@@ -281,6 +281,7 @@
     "lab_chart/ranges.js",
     "lab_chart/drawing/candles.js",
     "lab_chart/drawing/bars.js",
+    "lab_chart/drawing/lines.js",
     "lab_chart/draw.js",
     "lab_chart/labels.js",
     "lab_chart/hover.js"
