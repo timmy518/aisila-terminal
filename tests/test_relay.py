@@ -159,3 +159,14 @@ class RelayDiagnosticsTests(unittest.TestCase):
             report = d.yrelay_status()
             self.assertEqual(report["conns"], [{"syms": 1, "state": "test", "idle_s": 5}])
             self.assertEqual(report["extra"], {"other": {"last_sec": 4, "rows": 2}})
+
+
+class RelayMountTests(unittest.TestCase):
+    def test_mount(self):
+        import yahoo_relay as y
+        from relay import availability, state, supplement
+        self.assertIs(y.LOCK, state.LOCK)
+        self.assertIs(y.WANTED, state.WANTED)
+        self.assertIs(y.yahoo_down, availability.yahoo_down)
+        self.assertIs(y.inject, supplement.inject)
+        self.assertEqual([r.path for r in y.router.routes], ["/api/mkt/yrelay", "/api/mkt/yrelay/status"])

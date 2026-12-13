@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.996 — 2026-12-13
+
+### Changed
+
+- Kept only route assembly and the shared broker interface in the relay entry point. Tested ownership of state and endpoint order.
+
 ## 0.1.995 — 2026-12-13
 
 ### Changed
