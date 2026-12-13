@@ -106,3 +106,18 @@ class AccessControlUserTests(unittest.TestCase):
             self.assertTrue(old!=record["user"]["ver"])
             self.assertEqual(save.call_count,2)
             self.assertFalse(sample in str(record))
+
+
+class AccessControlSessionTests(unittest.TestCase):
+    def test_session(self):
+        from access_control import session as s
+        from unittest.mock import patch
+        import secrets
+        account={"user":{"id":"sample","ver":"first"}}
+        payload=dict(account["user"],exp=200)
+        with patch.object(s,"_session_secret",return_value=secrets.token_hex(32)),patch.object(s.time,"time",return_value=100) as now:
+            signed=s.sign(account,payload)
+            self.assertEqual(s.session_of(account,signed),payload)
+            self.assertIsNone(s.session_of({"user":dict(account["user"],ver="second")},signed))
+            now.return_value=200
+            self.assertIsNone(s.session_of(account,signed))

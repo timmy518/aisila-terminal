@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1165 — 2026-12-14
+
+### Changed
+
+- Moved session signatures to `access_control.session`. Checked round trips, expiration and invalidation on account version changes.
+
 ## 0.1.1164 — 2026-12-14
 
 ### Changed

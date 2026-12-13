@@ -10,10 +10,7 @@ main.py가 `auth.install(app)` 한 줄로 붙인다. 그 뒤로는 로그인하�
 메일: 계정 관리 화면에서 넣는다 → data/auth.json 의 mail (user 보내는 주소 · pass 그 계정의 앱 비밀번호 · to 받을 주소, 비우면 보내는 주소 · host · port, 비우면 주소에 맞춰 고른다).
       화면에서 넣은 것이 없으면 data/settings.json 의 mail_user · mail_pass · mail_to · mail_smtp_host · mail_smtp_port (손으로 적은 것)를 쓴다.
 오류 글에는 비밀번호·코드·열쇠를 싣지 않는다."""
-import base64
 import hashlib
-import hmac
-import json
 import os
 import re
 import secrets
@@ -29,27 +26,11 @@ from access_control.paths import CODE_FILE
 from access_control.policy import COOKIE, DAYS, RE_HOST, RE_MAIL, SMTP_OF
 from access_control.state import FAILS, LOCK, MAILS, RESET, TESTS
 from access_control.account_file import load, save
-from access_control.secrets import _api_token, _session_secret, setting
+from access_control.secrets import _api_token, setting
 from access_control.bootstrap import state
 from access_control.passwords import check_new, digest, same
 from access_control.user import set_user
-
-def sign(s, payload):
-    raw = base64.urlsafe_b64encode(json.dumps(payload, separators=(",", ":")).encode()).decode().rstrip("=")
-    return raw + "." + hmac.new(bytes.fromhex(_session_secret()), raw.encode(), hashlib.sha256).hexdigest()
-
-
-def session_of(s, token):
-    """쿠키가 맞으면 그 내용을. 서명이 다르거나, 기한이 지났거나, 계정이 바뀐 뒤의 옛 쿠키면 None"""
-    try:
-        raw, mac = str(token or "").split(".", 1)
-        sec = _session_secret()
-        if not sec or not hmac.compare_digest(mac, hmac.new(bytes.fromhex(sec), raw.encode(), hashlib.sha256).hexdigest()): return None
-        p = json.loads(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)))
-        user = s.get("user") or {}
-        return p if p.get("exp", 0) > time.time() and p.get("ver") == user.get("ver") and p.get("id") == user.get("id") else None
-    except Exception: return None
-
+from access_control.session import session_of, sign
 
 def logged(request):
     s = state()
