@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.490 — 2026-12-13
+
+### Changed
+
+- Moved lab visualization data to ui/lab/views.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.489 — 2026-12-13
 
 ### Changed
