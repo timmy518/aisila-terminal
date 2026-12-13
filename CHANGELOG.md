@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1451 — 2026-12-14
+
+### Changed
+
+- Moved regional epicenter matching to `seismic.alerts.matches`. Verified the nearest match within the existing time and distance limits.
+
 ## 0.1.1450 — 2026-12-14
 
 ### Changed

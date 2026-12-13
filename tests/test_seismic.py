@@ -761,3 +761,13 @@ class SeismicAlertsDistanceTests(unittest.TestCase):
         self.assertEqual(km((37,129),(37,129)),0)
         self.assertAlmostEqual(km((0,0),(0,1)),111.194927,places=5)
         self.assertAlmostEqual(km((0,179.5),(0,-179.5)),111.194927,places=5)
+
+
+class SeismicAlertsMatchesTests(unittest.TestCase):
+    def test_matches(self):
+        from seismic.alerts.matches import pair
+        j=[130,35,4,"sample",200]
+        k=[130,35,"k",4,"","국내","",380]
+        f=[131]+k[1:]
+        self.assertEqual(pair(j,[f,k]),(0.0,k))
+        self.assertIsNone(pair(j,[k[:7]+[None],k[:7]+[381],[135]+k[1:]]))

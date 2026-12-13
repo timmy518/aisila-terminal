@@ -21,6 +21,7 @@ from fastapi import APIRouter
 import jp_quake
 from monitoring.kr_quakes import kma_quakes
 from seismic.alerts.distance import km
+from seismic.alerts.matches import pair
 
 router = APIRouter(prefix="/quake")
 router.include_router(alerts_feed)
@@ -28,16 +29,6 @@ router.include_router(alerts_feed)
 # ---------------------------------------------------------------- 한반도 주변: 일본 기상청 진원 ↔ 한국 기상청 진원
 KR_BOX = (123.0, 32.0, 132.5, 40.5)  # 서·남·동·북 — 이 안의 일본 기상청 지진만
 KR_WEST = 130.2  # 한국 기상청 짝이 없으면 이 경도보다 서쪽(대한해협·한반도 쪽)만 — 규슈·야마구치 내륙의 작은 지진은 한국 탭에 띄우지 않는다 (2026-10-27)
-
-
-def pair(jrow, krows):
-    lon, lat, ts = jrow[0], jrow[1], jrow[4]
-    best = None
-    for k in krows:
-        if k[7] is None or abs(k[7] - ts) > 180: continue
-        d = km((lat, lon), (k[1], k[0]))
-        if d <= 150 and (best is None or d < best[0]): best = (d, k)
-    return best
 
 
 def layer_kr_jma(q):
