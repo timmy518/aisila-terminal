@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1011 — 2026-12-13
+
+### Changed
+
+- Moved the Korean map tick queue to `kmap.ticks`. Tested late tick protection and bounded queue trimming.
+
 ## 0.1.1010 — 2026-12-13
 
 ### Changed

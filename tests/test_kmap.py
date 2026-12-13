@@ -198,3 +198,16 @@ class KmapViewersTests(unittest.TestCase):
             self.assertEqual(v.live_syms(), ["A"])
             clock.return_value = 126
             self.assertFalse(v.live_syms())
+
+
+class KmapTicksTests(unittest.TestCase):
+    def test_ticks(self):
+        from kmap import ticks as t
+        from unittest.mock import patch
+        with patch.dict(t.TICKS, seq=0, rows=[]), patch.dict(t.TOSS_LAST, clear=True), patch.object(t, "TICK_MAX", 4), \
+             patch.object(t, "_today", return_value="day"), patch.object(t, "_ms_day", side_effect=lambda n: "day" if n > 1 else "prev"):
+            t.push([("000001.KS", 3, 3, 1), ("000001.KS", 4, 2, 1), ("000002.KQ", 1, 1, 1)])
+            self.assertEqual(t.TOSS_LAST, {"000001": (3, 3)})
+            t.push([("000001.KS", 5, 4, 1)] * 2)
+            self.assertEqual([r[0] for r in t.TICKS["rows"]], [3, 4, 5])
+            self.assertEqual(t.TOSS_LAST["000001"], (5, 4))
