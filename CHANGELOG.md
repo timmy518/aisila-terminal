@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.530 — 2026-12-13
+
+### Changed
+
+- Moved performance and risk formulas to ui/lab_formula2/performance.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.529 — 2026-12-13
 
 ### Changed
