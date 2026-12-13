@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1569 — 2026-12-14
+
+### Changed
+
+- Moved uncategorized stock capitalization to kmap.unclassified. Verified 200-symbol batches and omission of known members and missing share or price data.
+
 ## 0.1.1568 — 2026-12-14
 
 ### Changed

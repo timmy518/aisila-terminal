@@ -381,3 +381,14 @@ class KmapUniverseTests(unittest.TestCase):
         with patch.object(m.toss,"get",side_effect=[[{"symbol":"A"},{}],[{"symbol":"C","name":"CC"}]]) as request:
             self.assertEqual(m.common_stocks({}),{"KOSPI":{"A":"A"},"KOSDAQ":{"C":"CC"}})
             self.assertEqual([c.args[1] for c in request.call_args_list],[{"market":v,"securityType":"STOCK","commonShare":"true"} for v in ("KOSPI","KOSDAQ")])
+
+
+class KmapUnclassifiedTests(unittest.TestCase):
+    def test_unclassified(self):
+        from kmap import unclassified as m
+        from unittest.mock import patch
+        universe={"KOSPI":dict.fromkeys(str(i) for i in range(202))}
+        with patch.object(m.toss,"get",side_effect=[[{"symbol":"1","sharesOutstanding":"4"},{"symbol":"2","sharesOutstanding":3}],[{"symbol":"1","lastPrice":10},{"symbol":"3","lastPrice":15}],[],[]]) as request:
+            self.assertEqual(m.outside_caps(universe,{"0":{}},{}),{"1":40})
+            self.assertEqual([len(c.args[1]["symbols"].split(",")) for c in request.call_args_list],[200,200,1,1])
+            self.assertEqual(request.call_args.args[1]["symbols"],"201")
