@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.238 — 2026-12-13
+
+### Added
+
+- Added a manifest-driven reader for UI fragments. Tested fixed entry names, path restrictions, duplicate rejection, live edits and newline handling.
+
 ## 0.1.237 — 2026-12-13
 
 ### Changed
