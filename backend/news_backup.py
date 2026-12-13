@@ -48,6 +48,7 @@ def start(get_items, settings):
 # from news_archive.hosts import server_of
 # from news_archive.download import fetch
 # from news_archive.cleanup import _clean
+# from news_archive.tail import RE_PROSE, _trim_tail
 
 # # 사진을 줄여 담는 데 Pillow를 쓴다. 컨테이너 이미지에 없으면 이 폴더의 vendor에 받아 둔 것을 쓰고, 그것도 없으면 서버가 한 번 받아 둔다
 # # (PyPI의 Pillow 10.4.0, 약 5MB. 이미지를 다시 빌드하지 않아도 재시작만으로 켜지게 하려는 것). 끝내 못 구하면 사진을 받은 그대로 담는다
@@ -83,7 +84,6 @@ def start(get_items, settings):
 # INDEX_COLS = ["게시 시각", "언론사", "제목", "원문 주소", "파일", "결과", "크기(KB)", "id"]
 # # ---------------------------------------------------------------- 본문 추리기
 
-# RE_PROSE = re.compile(r"[다요음임함됨]\.(?=\s|$|[\"'”’)])")
 # # 언론사들이 본문에 흔히 쓰는 틀. 새 언론사의 본문이 잘못 잡히면 여기에 그 틀의 이름을 더한다
 # BODY_HINTS = ["[itemprop=articleBody]", "#articleBody", "#article-view-content-div", ".article_view", "#news_body_area", ".article-body", "#articeBody", ".news_cnt_detail_wrap", "#dic_area", ".story-news", "#textBody",
 #               ".view_con", ".article_txt", "#article_body", ".art_txt", "#contents-article", ".article_body", "#newsContent", ".news_view", "#articleText", ".article-text", ".view_text", "#article_content", ".text_area",
@@ -93,19 +93,6 @@ def start(get_items, settings):
 #               "#cont_newstext", "#article-end-body", "#newsView", ".article_detail_area .news_content", ".body_wrap .content", ".art-main .body", "#article-content .wsw",
 #               ".articleBody",  # 서울신문 연예(en.seoul.co.kr)
 #               ".news-article"]  # 2026-10-11: TV리포트 (BBC 코리아는 틀 이름이 바뀌는 사이트라 '문장이 많은 덩어리'로 받는다)
-# # 본문 틀이 기사 아래의 기자 소개·공유 단추·추천 기사·댓글 칸까지 감싸고 있는 사이트가 많다. 본문 문장이 세 줄 넘게 나온 뒤에 이런 줄을 만나면 거기서 끊는다
-# TAIL_CUT = re.compile(r"^(.{0,14}다른\s?기사(\s?더?\s?보기)?(\s?\+)?|기자의 전체기사|SNS 기사보내기|이 기사를 공유합니다|내 댓글 모음|오늘의 추천기사|현재 분류 최신 기사|댓글 운영규정|로그인 후 댓글작성이 가능합니다\."
-#                       r"|좋아요|추천해요|응원수|정기후원|후원하기|주요뉴스|함께 보면 좋은 기사|기사는 어떠셨나요\?|많이 본 기사|기사 추천|기사 관련 정보)$")
-# def _trim_tail(lines):
-#     """기사 아래에 붙은 것(기자 소개, 공유 단추, 추천 기사, 댓글 칸)을 끊는다. 끊으면 본문 문장의 절반 넘게 사라지는 자리에서는 끊지 않는다 (기사 중간에 낀 상자일 수 있다)"""
-#     prose = [bool(RE_PROSE.search(line)) for line in lines]
-#     seen = 0
-#     for i, line in enumerate(lines):
-#         if seen >= 3 and TAIL_CUT.match(line) and sum(prose[i:]) * 2 <= sum(prose): return lines[:i]
-#         seen += prose[i]
-#     return lines
-
-
 # def _described(soup):
 #     """기사 설명 자료(JSON-LD)에 든 본문. 없으면 빈 글"""
 #     for script in soup.find_all("script", type="application/ld+json"):

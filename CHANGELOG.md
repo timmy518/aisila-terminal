@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1128 — 2026-12-14
+
+### Changed
+
+- Moved archive paragraph boundaries to `news_archive.tail`. Checked length and prose requirements for trimming. Verified the published module remains inactive.
+
 ## 0.1.1127 — 2026-12-14
 
 ### Changed

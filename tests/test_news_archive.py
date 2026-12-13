@@ -126,3 +126,22 @@ class NewsArchiveCleanupTests(unittest.TestCase):
         self.assertIsNotNone(market_jobs.backup)
         from news_archive.cleanup import _clean
         self.assertEqual(_clean([" ","글자크기","안내  문장","안내 문장","다음 문장"]),["안내 문장","다음 문장"])
+
+
+class NewsArchiveTailTests(unittest.TestCase):
+    def test_tail(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "tail.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.tail import _trim_tail
+        rows = ["첫 문장입니다.","두 번째입니다.","세 번째입니다.","다른 기사 보기","안내"]
+        self.assertEqual(_trim_tail(rows),rows[:3])
+        self.assertEqual(_trim_tail(rows[2:]),rows[2:])
