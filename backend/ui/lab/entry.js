@@ -20,17 +20,7 @@ const Lab = (() => {
 /* @include lab/catalog.js */
 /* @include lab/paste.js */
 /* @include lab/actions.js */
-
-    // ---------------------------------------------------------------- 가운데: 차트
-    function panesInUse() { return [...new Set(ws.items.filter((it) => it.show && F.isSeries(valueOf(it))).map((it) => it.pane))].sort(); }
-    function renderBar() {
-        const c = ws.compare, v = ws.view && ws.view.on, vk = v && VIEWS.find((x) => x[0] === ws.view.kind);
-        el('lab-sub').textContent = v ? `보기 · ${vk ? vk[1] : ''}${ws.view.kind === 'corr' ? ' (표는 아래에)' : ''}` : c.on ? '구간 대조 · 가로축은 기준일부터 지난 기간' : '휠로 확대·축소, 끌어서 이동, 두 번 누르면 전체';
-        el('lab-period').style.display = el('lab-logs').style.display = c.on || (v && ws.view.kind !== 'corr') ? 'none' : '';
-        const axes = (n) => axesIn(n), nameOf = axisLabel;
-        el('lab-logs').innerHTML = (panesInUse().length ? '<label>로그 축</label>' : '') + panesInUse().map((n) => axes(n).map((s) => `<button type="button" class="chip${ws.logs[n + s] ? ' on' : ''}" data-log="${n + s}" `
-            + `title="${n}칸의 ${nameOf(s)} 축을 로그 눈금으로 (0 이하의 값은 그려지지 않는다)">${n}칸${axes(n).length > 1 ? ' ' + nameOf(s) : ''}</button>`).join('')).join('');
-    }
+/* @include lab/toolbar.js */
     // 봉: 어떤 자료든 봉으로 그릴 수 있다. 시가·고가·저가가 있는 자료(Yahoo)는 그 값을 쓰고, 값 하나만 있는 자료(FRED 등과 공식 결과)는
     // 앞 값을 시가로 삼아 '앞 값 → 이번 값'의 봉을 만든다. 봉 기간을 주·월·분기·연으로 고르면 그 기간의 첫 시가·최고·최저·마지막 값으로 묶는다
     const hasOhlc = (s) => !!(s.o && s.h && s.l), coarser = (s, period) => !!period && FREQ_ORDER[period] > FREQ_ORDER[F.freqOf(s)];
