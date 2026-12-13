@@ -405,3 +405,17 @@ class CoastalKoreaSelectionTests(unittest.TestCase):
         with patch.object(m,"state",return_value={"rows":[{"state":"anom"}]}):
             self.assertEqual(m.suspect(),[])
             self.assertEqual(m.suspect(True),[{"state":"anom"}])
+
+
+class CoastalKoreaLayerTests(unittest.TestCase):
+    def test_layer(self):
+        from coastal.korea import layer as m
+        from unittest.mock import patch
+        sample=dict(name="sample",code="a",lon=127,lat=37,tide=20,state="normal",res=2.2,lim=5,run=0,ts=100)
+        with patch.object(m,"state",side_effect=[{"rows":[],"error":""},{"rows":[sample],"error":""}]):
+            self.assertIn("note",m.layer({}))
+            data=m.LAYERS["kr_tide"]({})
+            row,=data["rows"]
+            self.assertEqual(len(row),len(data["cols"]))
+            self.assertEqual(row[2],"+2")
+            self.assertEqual(row[-1],"평소")

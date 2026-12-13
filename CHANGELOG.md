@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1350 — 2026-12-14
+
+### Changed
+
+- Moved the Korean tide layer to `coastal.korea.layer`. Checked empty data, displayed readings and column order.
+
 ## 0.1.1349 — 2026-12-14
 
 ### Changed
