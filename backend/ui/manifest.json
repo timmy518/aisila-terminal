@@ -133,6 +133,7 @@
     "terminal/base/values.js",
     "terminal/options/request.js",
     "terminal/options/metrics.js",
-    "terminal/options/pricing.js"
+    "terminal/options/pricing.js",
+    "terminal/options/exposure.js"
   ]
 }
