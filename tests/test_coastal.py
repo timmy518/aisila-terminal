@@ -556,3 +556,20 @@ class CoastalIocResidualsTests(unittest.TestCase):
         values=residual([None]+[1]*106)
         self.assertEqual(len(values),15)
         self.assertTrue(all(abs(x)<1e-8 for x in values))
+
+
+class CoastalIocBaselineTests(unittest.TestCase):
+    def test_baseline(self):
+        from coastal.ioc import baseline as m
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp,patch.object(m,"DIR",tmp),patch.object(m,"STATE",{"base":None}),patch.object(m.time,"sleep"), \
+             patch.object(m,"utcday",return_value="2025-01-01"),patch.object(m,"series",return_value=([1],1000)) as fetch, \
+             patch.object(m,"calibrate",side_effect=[2.1,3.2]):
+            items=[{"code":"a"}]
+            self.assertEqual(m.baseline(items)["p999"],{"a":2.1})
+            items.append({"code":"b"})
+            self.assertEqual(m.baseline(items)["p999"],{"a":2.1,"b":3.2})
+            m.STATE["base"]=None
+            self.assertEqual(m.baseline(items)["tried"],["a","b"])
+            self.assertEqual(fetch.call_count,2)

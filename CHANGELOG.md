@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1363 — 2026-12-14
+
+### Changed
+
+- Moved IOC baseline persistence to `coastal.ioc.baseline`. Checked same-day station additions and recovery of the stored values in a temporary directory.
+
 ## 0.1.1362 — 2026-12-14
 
 ### Changed
