@@ -46,6 +46,7 @@ def start(get_items, settings):
 # from news_archive.filenames import file_name
 # from news_archive.state import HOST_BLOCKS, HOST_FAILS, HOST_NEXT, HOST_REST, STATE
 # from news_archive.hosts import server_of
+# from news_archive.download import fetch
 
 # # 사진을 줄여 담는 데 Pillow를 쓴다. 컨테이너 이미지에 없으면 이 폴더의 vendor에 받아 둔 것을 쓰고, 그것도 없으면 서버가 한 번 받아 둔다
 # # (PyPI의 Pillow 10.4.0, 약 5MB. 이미지를 다시 빌드하지 않아도 재시작만으로 켜지게 하려는 것). 끝내 못 구하면 사진을 받은 그대로 담는다
@@ -79,21 +80,6 @@ def start(get_items, settings):
 # MARKER = "_백업 안내.txt"
 # RAW_DIR, INDEX = "_원문 묶음", "_목록.csv"
 # INDEX_COLS = ["게시 시각", "언론사", "제목", "원문 주소", "파일", "결과", "크기(KB)", "id"]
-# UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36", "Accept-Language": "ko-KR,ko;q=0.9"}
-# SESSION = requests.Session()
-# SESSION.headers.update(UA)
-# def fetch(url, referer=None, limit=3_000_000):
-#     """한 번 받는다. 돌려주는 것: (내용, 종류, 마지막 주소). 받은 양은 STATE에 더한다"""
-#     res = SESSION.get(url, headers={"Referer": referer} if referer else {}, timeout=15, stream=True)
-#     try:
-#         body = res.raw.read(limit + 1, decode_content=True)
-#         STATE["in_mb"] += int(res.headers.get("Content-Length") or len(body)) / 1e6
-#         if res.status_code != 200: raise IOError(str(res.status_code))
-#         if len(body) > limit: raise IOError("너무 큼")
-#         return body, (res.headers.get("Content-Type") or "").split(";")[0].strip().lower(), res.url
-#     finally: res.close()
-
-
 # # ---------------------------------------------------------------- 본문 추리기
 
 # RE_PROSE = re.compile(r"[다요음임함됨]\.(?=\s|$|[\"'”’)])")

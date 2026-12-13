@@ -81,3 +81,31 @@ class NewsArchiveHostsTests(unittest.TestCase):
             lookup.assert_called_once()
             clock.return_value += 3600
             self.assertEqual(h.server_of("example.invalid"),"example.invalid")
+
+
+class NewsArchiveDownloadTests(unittest.TestCase):
+    def test_download(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "download.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import download as d
+        from unittest.mock import patch
+        with patch.dict(d.STATE, in_mb=0),patch.object(d.SESSION,"get") as call:
+            r=call.return_value
+            r.headers={"Content-Type":"Text/Html; charset=utf-8"}
+            r.status_code=200
+            r.url="final"
+            r.raw.read.return_value=b"ok"
+            self.assertEqual(d.fetch("stub",limit=2),(b"ok","text/html","final"))
+            self.assertAlmostEqual(d.STATE["in_mb"],0.000002)
+            with self.assertRaises(IOError):
+                d.fetch("stub",limit=1)
+            self.assertEqual(r.close.call_count,2)

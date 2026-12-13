@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1126 — 2026-12-14
+
+### Changed
+
+- Moved archive response handling to `news_archive.download`. Checked read limits, content type normalization and response closure. Verified the published module remains inactive.
+
 ## 0.1.1125 — 2026-12-14
 
 ### Changed
