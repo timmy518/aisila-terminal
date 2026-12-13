@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.218 — 2026-12-13
+
+### Changed
+
+- Moved cashflow request models to `cashflow.models`. Verified portfolio defaults, required fields and the existing API schema.
+
 ## 0.1.217 — 2026-12-13
 
 ### Changed

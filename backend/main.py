@@ -2,8 +2,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse
-from pydantic import BaseModel
-from typing import List, Dict, Optional
+from typing import Dict, Optional
 import yfinance as yf
 import pandas as pd
 import requests
@@ -16,6 +15,7 @@ from urllib3.util.retry import Retry
 import secret_vault
 from version import __version__
 from worker_lifecycle import WorkerGroup
+from cashflow.models import PortfolioRequest
 
 workers = WorkerGroup()
 app = FastAPI(title="Portfolio Cashflow Terminal API", version=__version__, lifespan=workers.lifespan)
@@ -27,27 +27,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-class ManualAsset(BaseModel):
-    asset_type: str
-    name: str
-    principal: float
-    annual_rate: float
-    payment_frequency: int
-    interest_type: str = "simple"
-    apply_tax: bool = False
-    apply_health: bool = True
-
-class StockAsset(BaseModel):
-    ticker: str
-    shares: float
-    market: str
-    apply_tax: bool = False
-    apply_health: bool = True
-
-class PortfolioRequest(BaseModel):
-    manual_assets: List[ManualAsset]
-    stocks: List[StockAsset]
 
 def _polygon_key() -> str:
     return secret_vault.get_secret("POLYGON_API_KEY")
