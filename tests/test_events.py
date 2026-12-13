@@ -189,3 +189,13 @@ class EventsServiceTests(unittest.TestCase):
             self.assertEqual(data["events"], ["a", "b"])
             self.assertTrue(data["loading"])
             th.assert_not_called()
+
+
+class EventsRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from events import routes as r
+        from unittest.mock import patch
+        rows = [{"date": "2999-01-02", "cap": cap} for cap in [1, 2e11, 1e11]]
+        with patch.object(r, "calendar_data", return_value={"earnings": rows, "loading": True}):
+            self.assertEqual(r.get_earnings(), {"rows": rows[1:], "loading": True})
+            self.assertEqual(r.get_calmonth()["earnings"], rows)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.92 — 2026-12-13
+
+### Changed
+
+- Moved earnings and calendar endpoints to `events.routes`. Checked the large-cap threshold and loading flag propagation.
+
 ## 0.1.91 — 2026-12-13
 
 ### Changed

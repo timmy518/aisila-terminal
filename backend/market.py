@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from events.routes import router as events_routes
 from macro.routes import router as macro_routes
 from markets.routes import router as markets_routes
 import calendar
@@ -56,7 +57,6 @@ from macro.recession import RECESSION
 from macro.history import SCORE_FILE, score_history
 from macro.routes import get_macro
 from events.weekly import CALENDAR
-from events.earnings import EARNINGS_MIN_CAP
 from events.supplement import _extra_status
 from events.refresh import CAL
 from events.service import calendar_data
@@ -3219,12 +3219,7 @@ threading.Thread(target=lambda: (NAMES.get(), calendar_data(), NEWS.get()), daem
 
 router.include_router(markets_routes)
 
-@router.get("/earnings")
-def get_earnings():
-    data, today = calendar_data(), datetime.now(timezone.utc).date().isoformat()
-    rows = [e for e in data["earnings"] if e["cap"] >= EARNINGS_MIN_CAP and e["date"] >= today]
-    return {"rows": sorted(rows, key=lambda r: (r["date"], -r["cap"])), "loading": data["loading"]}
-
+router.include_router(events_routes)
 
 router.include_router(macro_routes)
 
@@ -3286,16 +3281,6 @@ def _translate_always():
 
 
 threading.Thread(target=_translate_always, daemon=True).start()
-
-
-@router.get("/calendar")
-def get_calendar():
-    return {"events": CALENDAR.get() or []}
-
-
-@router.get("/calmonth")
-def get_calmonth():
-    return calendar_data()
 
 
 @router.get("/news")
