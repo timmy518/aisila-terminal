@@ -335,3 +335,15 @@ class MonitoringCamerasFinlandTests(unittest.TestCase):
             provider.finland(rows)
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0][:2], rows[0][3], rows[0][-1]), ([1, 2], "img", "FI"))
+
+
+class MonitoringCamerasHongkongTests(unittest.TestCase):
+    def test_hongkong(self):
+        from monitoring.cameras import hongkong as provider
+        from unittest.mock import patch
+        rows = []
+        with patch.object(provider, "fetch") as query:
+            query.return_value.content = b'<image><latitude>2</latitude><longitude>1</longitude><url>sample</url></image>'
+            provider.hongkong(rows)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0][:2], rows[0][3], rows[0][-1]), ([1, 2], "img", "HK"))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.719 — 2026-12-13
+
+### Changed
+
+- Moved Hong Kong traffic camera records to monitoring.cameras.hongkong. Verified region, coordinate order and media type using a synthetic response.
+
 ## 0.1.718 — 2026-12-13
 
 ### Changed

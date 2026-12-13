@@ -1,4 +1,5 @@
 """교통 카메라 자료 조립."""
+from monitoring.cameras.hongkong import hongkong
 from monitoring.cameras.finland import finland
 from monitoring.cameras.london import london
 from monitoring.cameras.usa import usa
@@ -13,10 +14,6 @@ def build_cams():
     def source(name, fn):
         try: before = len(rows); fn(); print(f"[atlas] 카메라 {name}: {len(rows) - before}대")
         except Exception as e: errors.append(f"{name} {type(e).__name__}")
-    def hongkong():
-        for m in re.finditer(r"<image>(.*?)</image>", fetch("https://static.data.gov.hk/td/traffic-snapshot-images/code/Traffic_Camera_Locations_En.xml", timeout=60).content.decode("utf-8", "replace"), re.S):
-            get = lambda tag: (re.search(f"<{tag}>(.*?)</{tag}>", m.group(1), re.S) or [None, ""])[1].strip()
-            if get("latitude") and get("url"): rows.append([round(float(get("longitude")), 4), round(float(get("latitude")), 4), get("description"), "img", get("url"), "홍콩 운수서", "HK"])
     def newzealand():
         for c in fetch("https://trafficnz.info/service/traffic/rest/4/cameras/all", timeout=60, headers={**BROWSER, "Accept": "application/json"}).json()["response"]["camera"]:
             if c.get("latitude") and c.get("imageUrl") and str(c.get("offline")).lower() != "true":
@@ -36,6 +33,6 @@ def build_cams():
             get = lambda tag: (re.search(rf"<(?:\w+:)?{tag}>([^<]+)<", m.group(0)) or [None, ""])[1].strip()
             if get("latitude") and get("deviceUrl"):
                 rows.append([round(float(get("longitude")), 4), round(float(get("latitude")), 4), " ".join(x for x in (get("roadName"), get("roadDestination")) if x) or "DGT", "img", get("deviceUrl"), "스페인 교통총국", "ES"])
-    for name, fn in (("미국", lambda: usa(rows)), ("런던", lambda: london(rows)), ("핀란드", lambda: finland(rows)), ("홍콩", hongkong), ("뉴질랜드", newzealand), ("아이슬란드", iceland), ("캐나다 BC", canada_bc), ("스페인", spain)): source(name, fn)
+    for name, fn in (("미국", lambda: usa(rows)), ("런던", lambda: london(rows)), ("핀란드", lambda: finland(rows)), ("홍콩", lambda: hongkong(rows)), ("뉴질랜드", newzealand), ("아이슬란드", iceland), ("캐나다 BC", canada_bc), ("스페인", spain)): source(name, fn)
     if not rows: raise RuntimeError("카메라 목록을 하나도 받지 못함: " + ", ".join(errors))
     return table(["lon", "lat", "name", "kind", "url", "src", "iso"], rows, errors=errors)
