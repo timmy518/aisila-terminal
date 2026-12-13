@@ -131,3 +131,15 @@ class MacroCurveTests(unittest.TestCase):
             data["DGS10"].pop()
             with self.assertRaises(RuntimeError):
                 c.load_curve()
+
+
+class MacroLiquidityTests(unittest.TestCase):
+    def test_liquidity(self):
+        from macro import liquidity as m
+        from unittest.mock import patch
+        data = {key: [(f"2026-01-{day:02d}", value) for day in range(1, 15)] for key, value in [("WALCL", 5000000), ("WTREGEN", 1000000), ("WRESBAL", 2000000)]}
+        data["RRPONTSYD"] = [("2025-12-30", 500), ("2026-01-15", 1000)]
+        with patch.object(m, "fred_series", return_value=data):
+            out = m.load_liquidity()
+            self.assertEqual((out["net"], out["chg13"]), (3.5, 0))
+            self.assertEqual(len(out["spark"]), 14)

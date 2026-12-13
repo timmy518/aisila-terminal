@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.69 — 2026-12-13
+
+### Changed
+
+- Moved weekly net liquidity to `macro.liquidity`. Checked mixed-frequency units and exclusion of future observations.
+
 ## 0.1.68 — 2026-12-13
 
 ### Changed
