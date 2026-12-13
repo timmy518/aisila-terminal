@@ -351,6 +351,7 @@
     "atlas_quake/state.js",
     "atlas_quake/style.js",
     "atlas_quake/watch.js",
-    "atlas_quake/korea.js"
+    "atlas_quake/korea.js",
+    "atlas_quake/korean_panel.js"
   ]
 }

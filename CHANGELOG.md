@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.596 — 2026-12-13
+
+### Changed
+
+- Moved Korean tsunami rendering to ui/atlas_quake/korean_panel.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.595 — 2026-12-13
 
 ### Changed
