@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1252 — 2026-12-14
+
+### Changed
+
+- Moved KMA typhoon layers to `weather_kr.typhoon_layers`. Checked shared data caching and fallback messages for points and tracks.
+
 ## 0.1.1251 — 2026-12-14
 
 ### Changed

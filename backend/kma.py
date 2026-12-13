@@ -34,7 +34,7 @@ from weather_kr.text import text_of
 from weather_kr.values import f
 from weather_kr.tables import table
 from weather_kr.hub import hub, hub_text
-from weather_kr.layers import guarded, layer
+from weather_kr.layers import layer
 from weather_kr.observations.aws import AWS_COLS
 from weather_kr.observations.asos import ASOS_COLS
 from weather_kr.observations.visibility import VIS_COLS
@@ -53,7 +53,6 @@ from weather_kr.observations.upper import UPPER_COLS
 from weather_kr.observations.wind_profile import WPF_COLS
 from weather_kr.observations.lightning import LGT_COLS
 from weather_kr.observations.quakes import EQK_COLS, parse_eqk
-from weather_kr.observations.typhoons import TYP_COLS
 from weather_kr.sources.surface import make_asos, make_aws
 from weather_kr.sources.visibility import make_cloud, make_vis
 from weather_kr.sources.roads import make_road
@@ -64,7 +63,7 @@ from weather_kr.sources.gts import make_gts_buoy, make_gts_ship
 from weather_kr.sources.events import make_eqk, make_lgt
 from weather_kr.sources.aviation import make_amdar, make_amos
 from weather_kr.sources.upper import make_upper, make_wpf
-from weather_kr.sources.typhoons import make_typ
+from weather_kr.typhoon_layers import live_typ, live_typ_track
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -74,14 +73,6 @@ router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
 # ---------------------------------------------------------------- 4. 레이어: 응답 글 → 표 (읽는 함수는 받기와 떼어 두어 본보기 응답으로 시험할 수 있다)
 # ---------------------------------------------------------------- 레이어: 받기 (붙잡는 시간은 자료가 새로 나오는 주기에 맞춘다. 화면이 그 레이어를 볼 때만 불린다)
-def live_typ(q):
-    if not conf("kma_key"): return table(TYP_COLS, [], need="kma_key")
-    return guarded("typ", 1800, make_typ)["points"]
-def live_typ_track(q):
-    if not conf("kma_key"): return {"type": "FeatureCollection", "features": [], "need": "kma_key"}
-    return guarded("typ", 1800, make_typ)["track"]
-
-
 LIVE = {"kma_aws": layer("aws", 180, make_aws, AWS_COLS), "kma_asos": layer("asos", 1800, make_asos, ASOS_COLS), "kma_sea": layer("sea", 900, make_sea, SEA_COLS), "kma_kship": layer("kship", 600, make_kship, KSHIP_COLS),
         "kma_gts_ship": layer("gts_ship", 3600, make_gts_ship, GSHIP_COLS), "kma_gts_buoy": layer("gts_buoy", 3600, make_gts_buoy, GBUOY_COLS), "kma_vis": layer("vis", 300, make_vis, VIS_COLS),
         "kma_cloud": layer("cloud", 600, make_cloud, CLOUD_COLS), "kma_road": layer("road", 600, make_road, ROAD_COLS), "kma_lgt": layer("lgt", 180, make_lgt, LGT_COLS), "kma_eqk": layer("eqk", 300, make_eqk, EQK_COLS),

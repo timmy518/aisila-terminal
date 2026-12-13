@@ -626,3 +626,16 @@ class WeatherKrSourcesTyphoonsTests(unittest.TestCase):
             self.assertEqual(result["track"]["features"],[])
             self.assertEqual(cache.call_args.args[:2],("kma:typ_names",21600))
             self.assertEqual(source.call_count,2)
+
+
+class WeatherKrTyphoonLayersTests(unittest.TestCase):
+    def test_typhoon_layers(self):
+        from weather_kr import typhoon_layers as m
+        from unittest.mock import patch
+        with patch.object(m,"conf",side_effect=["","",True,True]),patch.object(m,"guarded",return_value={"points":1,"track":2}) as load:
+            self.assertEqual(m.live_typ({})["rows"],[])
+            self.assertEqual(m.live_typ_track({})["features"],[])
+            load.assert_not_called()
+            self.assertEqual((m.live_typ({}),m.live_typ_track({})),(1,2))
+            a,b=load.call_args_list
+            self.assertEqual(a,b)
