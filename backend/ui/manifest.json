@@ -233,6 +233,7 @@
   "lab_chart.js": [
     "lab_chart/entry.js",
     "lab_chart/format.js",
-    "lab_chart/ticks.js"
+    "lab_chart/ticks.js",
+    "lab_chart/canvas.js"
   ]
 }

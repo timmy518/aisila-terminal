@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.499 — 2026-12-13
+
+### Changed
+
+- Moved lab canvas initialization to ui/lab_chart/canvas.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.498 — 2026-12-13
 
 ### Changed
