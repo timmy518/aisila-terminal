@@ -304,6 +304,7 @@
     "atlas/symbols.js",
     "atlas/render.js",
     "atlas/data.js",
-    "atlas/movement.js"
+    "atlas/movement.js",
+    "atlas/updates.js"
   ]
 }

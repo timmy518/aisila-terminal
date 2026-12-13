@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.558 — 2026-12-13
+
+### Changed
+
+- Moved the atlas refresh loop to ui/atlas/updates.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.557 — 2026-12-13
 
 ### Changed
