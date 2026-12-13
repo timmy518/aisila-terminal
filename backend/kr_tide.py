@@ -16,6 +16,7 @@
   공식 쓰나미 정보)가 있을 때만 '쓰나미 의심 후보'(over). 근거가 없으면 '조위 이상'(anom) — 풍랑·부진동으로도 이만큼 커진다. 알림도 over 만 센다.
   관측소 80km 안 풍랑·강풍 특보는 표시만(기준은 그대로). 규칙과 값은 tsunami_gate.py.
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다)."""
+from coastal.duration import trailing_minutes
 from coastal.calibration import calibrate
 from coastal.failures import TideError, problem
 import json
@@ -124,11 +125,7 @@ def refresh():
                         p = base.get(code)
                         if p:
                             lim = round(p * FACTOR, 1); r["lim"] = lim
-                            run = 0
-                            for v in reversed(res):
-                                if abs(v) > lim: run += 1
-                                else: break
-                            r["run"] = run
+                            run = r["run"] = trailing_minutes(res, lim)
                             r["state"] = "show" if code in SHOW_ONLY else "over" if run >= RUN_MIN else "high" if abs(res[-1]) > p else "normal"
                             if r["state"] == "over":  # 2026-11-02: 근거(지진·공식 쓰나미 정보)가 없으면 '조위 이상'으로만 — 풍랑·부진동으로도 이만큼 커진다
                                 r["basis"] = tsunami_gate.basis(lat, lon)

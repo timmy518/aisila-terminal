@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1337 — 2026-12-14
+
+### Changed
+
+- Shared trailing tide exceedance duration across both tide sources. Checked equality at the limit, signed readings and the last uninterrupted interval.
+
 ## 0.1.1336 — 2026-12-14
 
 ### Changed

@@ -14,6 +14,7 @@
   2026-10-27 잰 p999: 일본 3.6(이시가키지마)~37.7(하코다테) · 부산 29 · 러시아 3.9(페트로파블롭스크)~24.1 · 사이판 39 cm. 노토·미나미토리시마는 그날 자료가 비어 있었다.
 빈 분: 6분 안쪽 빈칸은 앞뒤를 선으로 이어 채운다. 마지막 106분 안에 더 긴 빈칸이 있으면 그 회는 어긋남을 재지 않는다. 마지막 값이 30분 넘게 묵었으면 '늦음'(세지 않는다).
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다). 5분마다 39곳 = 하루 약 11,000건 + 기준 다시 재기 하루 39건."""
+from coastal.duration import trailing_minutes
 from coastal.calibration import calibrate
 from coastal.failures import TideError, problem
 import json
@@ -172,11 +173,7 @@ def refresh():
                         p = base.get(st["code"])
                         if p:
                             lim = round(p * FACTOR, 1); r["lim"] = lim
-                            run = 0
-                            for v in reversed(res):
-                                if abs(v) > lim: run += 1
-                                else: break
-                            r["run"] = run
+                            run = r["run"] = trailing_minutes(res, lim)
                             r["state"] = "over" if run >= RUN_MIN else "high" if abs(res[-1]) > p else "normal"
                             if r["state"] == "over":  # 2026-11-02: 근거(지진·공식 쓰나미 정보)가 없으면 '조위 이상'으로만
                                 r["basis"] = tsunami_gate.basis(r["lat"], r["lon"])

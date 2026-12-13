@@ -244,3 +244,12 @@ class CoastalCalibrationTests(unittest.TestCase):
         self.assertEqual(calibrate([1]*506,sample),504)
         self.assertEqual(calibrate([1]*506,lambda _: [0]),0)
         self.assertIsNone(calibrate([1]*506,lambda _: None))
+
+
+class CoastalDurationTests(unittest.TestCase):
+    def test_duration(self):
+        from coastal.duration import trailing_minutes
+        self.assertEqual(trailing_minutes([],3),0)
+        self.assertEqual(trailing_minutes([5,5,3],3),0)
+        self.assertEqual(trailing_minutes([4,2,4,-5,6],3),3)
+        self.assertEqual(trailing_minutes([4,float("nan"),5],3),1)
