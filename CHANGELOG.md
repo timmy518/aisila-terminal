@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.942 — 2026-12-13
+
+### Changed
+
+- Extract current macro score display. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.941 — 2026-12-13
 
 ### Changed
