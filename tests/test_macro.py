@@ -204,3 +204,18 @@ class BreadthTests(unittest.TestCase):
         self.assertIsNone(market_breadth([]))
         rows = [{"d1": 1, "d20": None}, {"d1": 0, "d20": 2}, {"d1": None, "d20": -2}]
         self.assertEqual(market_breadth(rows), {"adv": 1, "dec": 0, "total": 2, "above20": 50.0})
+
+
+class MacroRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from macro import routes as r
+        from contextlib import ExitStack
+        from unittest.mock import patch
+        with ExitStack() as stack:
+            for cache in (r.INDICATOR, r.FOMC, r.GAUGES, r.MAP, r.CURVE, r.LIQUIDITY, r.RECESSION, r.FEARGREED, r.ASSETS, r.SECTOR):
+                stack.enter_context(patch.object(cache, "get", return_value=None))
+            stack.enter_context(patch.object(r.CURVE, "stale", return_value={"error": "example"}))
+            data = r.get_macro()
+            self.assertIsNone(data["score"]["d1"])
+            self.assertEqual(data["stale"]["curve"]["error"], "example")
+            self.assertEqual(r.get_feargreed(), {"stock": None, "crypto": None})

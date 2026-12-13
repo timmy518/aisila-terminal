@@ -2,7 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
-from macro.breadth import market_breadth
+from macro.routes import router as macro_routes
 from markets.routes import router as markets_routes
 import calendar
 import hashlib
@@ -53,8 +53,8 @@ from macro.curve import CURVE
 from macro.liquidity import LIQUIDITY
 from macro.sentiment import FEARGREED
 from macro.recession import RECESSION
-from macro.diagnosis import _diagnose
-from macro.history import SCORE_FILE, record_score, score_history
+from macro.history import SCORE_FILE, score_history
+from macro.routes import get_macro
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -3479,21 +3479,7 @@ def get_earnings():
     return {"rows": sorted(rows, key=lambda r: (r["date"], -r["cap"])), "loading": data["loading"]}
 
 
-@router.get("/macro")
-def get_macro():
-    # 소스가 여럿이라 차례로 받으면 첫 로딩이 30초 가까이 걸린다. 한꺼번에 받는다
-    parts = [INDICATOR, FOMC, GAUGES, MAP, CURVE, LIQUIDITY, RECESSION, FEARGREED, ASSETS, SECTOR]
-    with ThreadPoolExecutor(max_workers=len(parts)) as pool:
-        indicators, fomc, gauges, stocks, curve, liquidity, recession, feargreed, assets, sectors = pool.map(lambda cache: cache.get(), parts)
-    breadth = market_breadth(stocks)
-    score = {period: _diagnose(fomc, gauges, breadth, indicators, period) for period in ("d1", "d20")}
-    record_score(score, gauges, breadth, fomc, indicators)
-    return {"indicators": indicators, "fomc": fomc, "gauges": gauges, "breadth": breadth, "score": score,
-            "curve": curve, "liquidity": liquidity, "recession": recession, "feargreed": feargreed,
-            "assets": (assets or {}).get("assets"), "vol": (assets or {}).get("vol"), "sectors": sectors, "history": score_history(),
-            # 새로 받지 못하는 칸: {칸: {error, saved}} — 화면이 '○○ 중 · ○월 ○일 ○시에 받아 둔 값'(값이 있으면) 또는 까닭(값이 없으면)을 띄운다
-            "stale": {k: s for k, c in (("indicators", INDICATOR), ("curve", CURVE), ("liquidity", LIQUIDITY), ("recession", RECESSION)) for s in [c.stale()] if s}}
-
+router.include_router(macro_routes)
 
 def _record_daily():
     """화면을 보는 사람이 없는 날에도 진단 점수가 남게 한다. 미국 장이 끝난 뒤(UTC 21~22시대, 평일)에만 30분 간격으로 계산한다."""
@@ -3553,11 +3539,6 @@ def _translate_always():
 
 
 threading.Thread(target=_translate_always, daemon=True).start()
-
-
-@router.get("/feargreed")
-def get_feargreed():
-    return FEARGREED.get() or {"stock": None, "crypto": None}
 
 
 @router.get("/calendar")

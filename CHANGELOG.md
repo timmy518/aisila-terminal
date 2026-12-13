@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.76 — 2026-12-13
+
+### Changed
+
+- Moved macro dashboard routes to `macro.routes`. Checked response shape with unavailable market data and stale indicators.
+
 ## 0.1.75 — 2026-12-13
 
 ### Changed
