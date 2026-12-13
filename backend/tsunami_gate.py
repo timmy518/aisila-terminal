@@ -12,33 +12,12 @@
      표시만 하고 기준은 올리지 않는다 — 폭풍 중에 진짜 쓰나미가 와도 놓치지 않게.
 근거가 없으면 조위계는 '기준 넘음'을 「조위 이상 — 쓰나미 근거 없음(풍랑·부진동 가능)」(state anom)으로 두고 알림을 내지 않는다.
 다른 모듈은 _sources()·_official() 안에서만 불러온다 — 이 파일을 불러올 때는 표준 모듈만 쓰므로 불러오는 차례가 꼬이지 않는다."""
-import time
-from coastal.signals.rules import DEPTH_MAX, RULE, WINDOW_S, WX_KM, reach
+from coastal.signals.rules import RULE, WINDOW_S, WX_KM
 from coastal.signals.distance import km
 from coastal.signals.official import official
 from coastal.signals.sources import _sources
 from coastal.signals.cache import refresh
-
-def basis(lat, lon, now=None):
-    """이 자리(관측소)에 쓰나미 근거가 있으면 한 줄 설명, 없으면 ''"""
-    c = refresh()
-    now = now or time.time()
-    if c["official"]: return c["official"]
-    best = None
-    for q in c["quakes"]:
-        if q["ts"] <= 0 or now - q["ts"] > WINDOW_S or q["ts"] - now > 600: continue
-        if q["depth"] is not None and q["depth"] >= DEPTH_MAX: continue
-        d = reach(q["mag"])
-        if d is not None and d < 0: continue
-        dist = km(lat, lon, q["lat"], q["lon"])
-        if d is not None and dist > d: continue
-        if best is None or q["mag"] > best[0]["mag"]: best = (q, dist)
-    if not best: return ""
-    q, dist = best
-    mins = max(0, int((now - q["ts"]) / 60))
-    ago = (str(mins) + "분 전") if mins < 60 else (format(mins / 60.0, ".1f") + "시간 전")
-    return q["src"] + " 규모 " + format(q["mag"], ".1f") + " " + q["name"] + " · " + format(dist, ",.0f") + "km · " + ago
-
+from coastal.signals.basis import basis
 
 def weather(lat, lon):
     """관측소 80km 안의 풍랑·강풍 특보 — '동해중부안쪽먼바다 풍랑주의보 (35km)' 꼴, 없으면 ''"""

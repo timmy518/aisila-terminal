@@ -96,3 +96,19 @@ class CoastalSignalsCacheTests(unittest.TestCase):
             fetch.assert_called_once()
             m.refresh(force=True)
             self.assertEqual(fetch.call_count,2)
+
+
+class CoastalSignalsBasisTests(unittest.TestCase):
+    def test_basis(self):
+        from coastal.signals import basis as m
+        from unittest.mock import patch
+        event=dict(ts=900,lon=127,lat=36,mag=7,src="sample",depth=10,name="example")
+        record={"quakes":[event],"official":"official"}
+        with patch.object(m,"refresh",return_value=record):
+            self.assertEqual(m.basis(36,127,1000),"official")
+            record["official"]=""
+            self.assertIn("example",m.basis(36,127,1000))
+            self.assertEqual(m.basis(40,127,1000),"")
+            self.assertEqual(m.basis(36,127,900+m.WINDOW_S+1),"")
+            event["depth"]=m.DEPTH_MAX
+            self.assertEqual(m.basis(36,127,1000),"")

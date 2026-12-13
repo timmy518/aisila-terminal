@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1324 — 2026-12-14
+
+### Changed
+
+- Moved tide evidence selection to `coastal.signals.basis`. Checked source precedence and existing time, distance and depth filters.
+
 ## 0.1.1323 — 2026-12-14
 
 ### Changed
