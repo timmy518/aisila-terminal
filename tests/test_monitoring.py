@@ -1352,3 +1352,18 @@ class MonitoringAccessStatusTests(unittest.TestCase):
             self.assertEqual(result["sets"], {"example": "없음"})
             self.assertEqual(result["kma"], {"day": "sample"})
             self.assertNotIn("placeholder-value", json.dumps(result))
+
+
+class MonitoringMountTests(unittest.TestCase):
+    def test_mount(self):
+        from atlas import router, LIVE
+        from collections import Counter
+        from monitoring.access.live import LIVE as bound
+        from monitoring.datasets.storage import SETS
+        import quake_alerts
+        self.assertIs(LIVE, bound)
+        self.assertIs(LIVE["jp_jma"], quake_alerts.LAYERS["jp_jma"])
+        self.assertIn("countries", SETS)
+        entries = Counter(r.path for r in router.routes)
+        for name in ["live/{name}", "status", "layers", "its/usage", "set/{name}", "cam", "file/{name}", "keys"]:
+            self.assertEqual(entries["/atlas/" + name], 1)

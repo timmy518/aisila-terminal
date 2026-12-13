@@ -1,76 +1,46 @@
-"""관제 탭(실시간 모니터링 지도)의 서버 쪽. market.py가 이 라우터를 끼워 넣어 /api/mkt/atlas/... 이 된다.
-
-레이어 목록과 그리는 방법은 atlas_layers.json에 있다(요청마다 읽으므로 고치면 바로 반영). 여기는 자료를 받아 오는 쪽이다.
-- LIVE: 자주 바뀌는 자료. 이름 -> 받는 함수(요청의 물음표 뒤 값들을 dict로 받는다). /atlas/live/이름?...
-- SETS: 거의 안 바뀌는 자료. 이름 -> (만드는 함수, 다시 만들기까지의 일수). atlas_data/이름.json에 저장해 두고 그 파일을 내보낸다. /atlas/set/이름
-  atlas_data/에 json 파일을 그냥 넣어 두어도 /atlas/set/파일이름 으로 나간다 (서버를 다시 켜지 않고 레이어를 더할 때).
-새 출처를 더하려면 함수를 하나 만들어 LIVE나 SETS에 한 줄 넣고, atlas_layers.json에 레이어를 한 줄 적는다.
-열쇠가 필요한 출처는 data/settings.json에서 읽는다(KEYS). 열쇠가 비어 있으면 그 출처만 건너뛴다.
-점 자료는 {"cols": [...], "rows": [[...]]} 모양으로 내보낸다. 앞의 두 칸은 언제나 경도, 위도."""
-from monitoring.access.status import router as access_status
-from monitoring.access.live import router as access_live
-from monitoring.access.static import router as access_static
-from monitoring.access.tiles import router as access_tiles
-from monitoring.cameras.routes import router as cameras_routes
-from monitoring.access.layers import router as access_layers
-from monitoring.datasets.routes import router as datasets_routes
-from monitoring.access.settings import router as access_settings
-from monitoring.traffic.usage import router as traffic_usage
-from monitoring.datasets.registry import register_datasets
-import threading
-
+"""Mount map endpoints and bind the optional layer providers in priority order."""
 from fastapi import APIRouter
 
-import kma as kma_hub  # 기상청 API허브: 호출 예산, 대한민국 탭의 기상청 레이어, 자료실 (kma.py)
-
-import jp_quake  # 일본 기상청 지진 발표 (jp_quake.py, 2026-10-22)
-import jp_tsunami  # 일본 쓰나미: 기상청 경보·주의보·예보 구역 선 · NOAA DART 부표 (jp_tsunami.py, 2026-10-27)
-import quake_alerts  # 한국·일본 지진 알림(다른 창에서도) · 한국 탭 일본 기상청 진원 비교 · 일본 지진의 한국 영향 (quake_alerts.py, 2026-10-27)
-import kr_tide  # 한국 해안 조위계(국립해양조사원 1분 조위) — 쓰나미 의심 감지 (kr_tide.py, 2026-10-27)
-import ioc_tide  # 동아시아 해안 조위계(IOC 해수면 감시 1분 자료, 일본·러시아·부산·사이판 39곳) — 쓰나미 의심 감지 (ioc_tide.py, 2026-10-27)
+import ioc_tide
+import jp_quake
+import jp_tsunami
+import kma as kma_hub
+import kr_tide
+import quake_alerts
+from monitoring.access.layers import router as access_layers
+from monitoring.access.live import LIVE, router as access_live
+from monitoring.access.settings import router as access_settings
+from monitoring.access.static import router as access_static
+from monitoring.access.status import router as access_status
+from monitoring.access.tiles import router as access_tiles
 from monitoring.cache import cached
+from monitoring.cameras.routes import router as cameras_routes
 from monitoring.config import conf
-from monitoring.registry import LIVE
-from monitoring.access.live import LIVE
+from monitoring.datasets.registry import register_datasets
+from monitoring.datasets.routes import router as datasets_routes
+from monitoring.traffic.usage import router as traffic_usage
+
+
 router = APIRouter(prefix="/atlas")
 register_datasets()
-# 기상청 API허브 (kma.py): 설정 읽기·붙잡기를 같이 쓰고, 레이어 자료(live/kma_…)와 자료실 주소(/atlas/kma/…)를 여기에 붙인다
+
 kma_hub.attach(conf=conf, cached=cached)
 LIVE.update(kma_hub.LIVE)
 router.include_router(kma_hub.router)
-router.include_router(jp_quake.router)  # /jp/quake — 일본 지진 실시간 창 (jp_quake.py, 2026-10-22)
-LIVE.update(jp_quake.LAYERS)  # live/jp_jma — 일본 탭 '지진' 레이어 (지진 창과 같은 값, 2026-10-26)
-router.include_router(jp_tsunami.router)  # /jp/quake/tsunami — 지진 창의 쓰나미 칸 (2026-10-27)
-LIVE.update(jp_tsunami.LAYERS)  # live/jp_tsunami · jp_dart — 일본 탭 '지진·쓰나미' 레이어 (2026-10-27)
-router.include_router(quake_alerts.router)  # /quake/alerts · /quake/kr_impact (2026-10-27)
-LIVE.update(quake_alerts.LAYERS)  # live/kr_quake_jma · jp_jma(한국 영향 칸을 붙인 판으로 덮어씀) — jp_quake.LAYERS 뒤에 둘 것 (2026-10-27)
-LIVE.update(kr_tide.LAYERS)  # live/kr_tide — 대한민국 탭 '한국 해안 조위' (2026-10-27)
-LIVE.update(ioc_tide.LAYERS)  # live/ioc_tide — 일본·대한민국 탭 '동아시아 해안 조위 (IOC)' (2026-10-27)
-
-
-# ================================================================ 내보내기
+router.include_router(jp_quake.router)
+LIVE.update(jp_quake.LAYERS)
+router.include_router(jp_tsunami.router)
+LIVE.update(jp_tsunami.LAYERS)
+router.include_router(quake_alerts.router)
+LIVE.update(quake_alerts.LAYERS)
+LIVE.update(kr_tide.LAYERS)
+LIVE.update(ioc_tide.LAYERS)
 router.include_router(traffic_usage)
-
 router.include_router(access_live)
-
 router.include_router(access_settings)
-
 router.include_router(datasets_routes)
-
 router.include_router(access_layers)
-
 router.include_router(access_status)
-
 router.include_router(cameras_routes)
-
-# ---------------------------------------------------------------- OpenFreeMap 지도 조각 중계 · 디스크 보관 (2026-10-18)
-# 사용자: "맵렌더링 속도좀 개선시켜봐" → 원인은 해외(OpenFreeMap, Cloudflare)에서 조각을 받는 시간: 서울 z14 한 조각 최대 744KB · 처음 0.7~1.5초 · 캐시에 있어도 0.15~0.23초.
-# 네비 화면(atlas.js transformRequest)이 조각·글꼴을 이 주소로 받는다 → NAS가 한 번 받은 것은 atlas_data/ofm_cache/에 두고 곧바로 준다 (판 번호가 주소에 있어 바뀌지 않는 파일).
-# 지우지 않는다 — 크기는 /atlas/ofm_status로 본다. 처음 가는 곳은 화면이 길 앞쪽을 미리 받아 둔다 (atlas.js nvPrefetch)
-OFM_LOCK, OFM_WAIT, OFM_USE = threading.Lock(), {}, {"hit": 0, "miss": 0, "fail": 0, "bytes_in": 0}
-
-
 router.include_router(access_tiles)
-
 router.include_router(access_static)
-

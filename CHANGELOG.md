@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.798 — 2026-12-13
+
+### Changed
+
+- Reduced the map entry point to layer registration and route mounting. Verified provider precedence and unique route paths.
+
 ## 0.1.797 — 2026-12-13
 
 ### Changed
