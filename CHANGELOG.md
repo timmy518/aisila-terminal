@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1626 — 2026-12-14
+
+### Changed
+
+- Move 13 atlas dataset registration test classes into a dedicated suite. Verified the original test bodies and discovery count.
+
 ## 0.1.1625 — 2026-12-14
 
 ### Changed
