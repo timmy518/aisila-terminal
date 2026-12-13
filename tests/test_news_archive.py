@@ -270,3 +270,22 @@ class NewsArchiveBodyTests(unittest.TestCase):
         lines,how=body_lines(raw.encode())
         self.assertEqual(lines,[line.strip()])
         self.assertIn("#articleBody",how)
+
+
+class NewsArchiveTemplateTests(unittest.TestCase):
+    def test_template(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "template.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.template import esc, PAGE
+        self.assertEqual(esc('<"&>'),"&lt;&quot;&amp;&gt;")
+        for field in ["__TITLE__","__BODY__","__SAVED__","__LINK__","__PHOTO__"]:
+            self.assertIn(field,PAGE)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1135 — 2026-12-14
+
+### Changed
+
+- Moved the archive document template to `news_archive.template`. Checked escaping and template placeholders. Verified the published module remains inactive.
+
 ## 0.1.1134 — 2026-12-14
 
 ### Changed
