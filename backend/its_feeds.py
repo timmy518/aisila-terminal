@@ -19,12 +19,9 @@ import its_quota
 import secret_vault
 from traffic_kr.feed_errors import FeedError
 from traffic_kr.connection import HTTP, URL
+from traffic_kr.feed_state import ERRORS, GUARD, LOCKS, MEM
 
 KST = timezone(timedelta(hours=9))
-MEM, LOCKS, GUARD = {}, {}, threading.Lock()
-ERRORS = {}  # API별 마지막 오류 (상태 화면용 — 열쇠·주소가 없는 글)
-
-
 def _items(body):
     for path in (("body", "items"), ("response", "body", "items"), ("body", "data"), ("data",), ("items",)):
         cur = body

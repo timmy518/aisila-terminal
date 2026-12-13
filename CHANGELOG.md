@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1301 — 2026-12-14
+
+### Changed
+
+- Moved traffic feed cache state to `traffic_kr.feed_state`. Checked separate lock, response and error dictionaries.
+
 ## 0.1.1300 — 2026-12-14
 
 ### Changed

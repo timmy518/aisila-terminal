@@ -186,3 +186,10 @@ class TrafficKrConnectionTests(unittest.TestCase):
         from requests import Session
         self.assertEqual(urlparse(URL).hostname,"openapi.its.go.kr")
         self.assertIsInstance(HTTP,Session)
+
+
+class TrafficKrFeedStateTests(unittest.TestCase):
+    def test_feed_state(self):
+        from traffic_kr import feed_state as m
+        with m.GUARD:
+            self.assertEqual(len({id(m.LOCKS),id(m.MEM),id(m.ERRORS)}),3)
