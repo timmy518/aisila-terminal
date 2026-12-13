@@ -22,6 +22,7 @@ const Atlas = (() => {
 /* @include atlas/weather_library.js */
 /* @include atlas/traffic.js */
 /* @include atlas/region_switch.js */
+/* @include atlas/badges.js */
 /* @include atlas/icons.js */
 /* @include atlas/base.js */
 /* @include atlas/weather.js */

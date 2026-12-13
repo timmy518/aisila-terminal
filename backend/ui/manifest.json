@@ -447,6 +447,7 @@
     "atlas/weather_library.js",
     "atlas/traffic.js",
     "atlas/region_switch.js",
+    "atlas/badges.js",
     "atlas/icons.js",
     "atlas/base.js",
     "atlas/weather.js",
