@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1256 — 2026-12-14
+
+### Changed
+
+- Moved the KMA usage endpoint to `weather_kr.usage_route`. Verified that usage data passes through unchanged.
+
 ## 0.1.1255 — 2026-12-14
 
 ### Changed

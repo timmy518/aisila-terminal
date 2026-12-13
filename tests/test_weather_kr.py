@@ -670,3 +670,12 @@ class WeatherKrTablePreviewTests(unittest.TestCase):
         self.assertEqual(guess_table("# a,b,c\n1,2,3,=\n4,5,6,=",1),
                          {"head":["a","b","c"],"rows":[["1","2","3"]],"more":True,"lines":2})
         self.assertEqual(guess_table("# a b\n1 2")["rows"],[["1","2"]])
+
+
+class WeatherKrUsageRouteTests(unittest.TestCase):
+    def test_usage_route(self):
+        from weather_kr import usage_route as m
+        from unittest.mock import patch
+        with patch.object(m,"usage",return_value={"calls":4}) as used:
+            self.assertEqual(m.get_usage(),{"calls":4})
+            used.assert_called_once()
