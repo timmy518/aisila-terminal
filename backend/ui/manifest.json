@@ -220,6 +220,7 @@
     "lab/chart.js",
     "lab/results.js",
     "lab/sidebar.js",
-    "lab/selections.js"
+    "lab/selections.js",
+    "lab/saved.js"
   ]
 }

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.489 — 2026-12-13
+
+### Changed
+
+- Moved saved lab workspaces to ui/lab/saved.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.488 — 2026-12-13
 
 ### Changed
