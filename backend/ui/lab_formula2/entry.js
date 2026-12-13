@@ -9,6 +9,7 @@
 /* @include lab_formula2/filters.js */
 /* @include lab_formula2/forecast.js */
 /* @include lab_formula2/annual.js */
+/* @include lab_formula2/ratios.js */
 /* @include lab_formula2/performance.js */
 /* @include lab_formula2/technical.js */
 /* @include lab_formula2/bonds.js */

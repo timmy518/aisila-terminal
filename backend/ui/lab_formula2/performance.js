@@ -1,8 +1,3 @@
-    def('sharpe', '샤프비율', C8, '(연평균수익률 − 무위험이자율) ÷ 연변동성', ['s:가격', 'n:무위험이자율%=0'], 'num', (s, rf) => { const r = rets(s).v; return (mean(r) * ppy(s) - rf / 100) / (sd(r) * Math.sqrt(ppy(s))); });
-    def('sortino', '소르티노비율', C8, '(연평균수익률 − 무위험이자율) ÷ 하락 변동성', ['s:가격', 'n:무위험이자율%=0'], 'num', (s, rf) => { const r = rets(s).v, dn = Math.sqrt(mean(r.map((v) => Math.min(0, v) ** 2))) * Math.sqrt(ppy(s)); return (mean(r) * ppy(s) - rf / 100) / dn; });
-    def('maxdd', '최대낙폭', C8, '최고점 대비 가장 크게 떨어진 폭 (%)', ['s:가격'], 'num', (s) => { let m = -Infinity, dd = 0; vals(s).forEach((v) => { m = Math.max(m, v); dd = Math.min(dd, v / m - 1); }); return dd * 100; });
-    def('calmar', '칼마비율', C8, '연복리수익률 ÷ |최대낙폭|', ['s:가격'], 'num', (s) => { let m = -Infinity, dd = 0; vals(s).forEach((v) => { m = Math.max(m, v); dd = Math.min(dd, v / m - 1); }); return cagr(s) / Math.abs(dd); });
-    def('winrate', '승률', C8, '오른 칸의 비율 (%)', ['s:가격'], 'num', (s) => { const r = rets(s).v; return r.filter((v) => v > 0).length / r.length * 100; });
     def('var', 'VaR', C8, '지난 수익률 분포에서 (1−q)% 확률로 넘지 않는 손실 (%, 양수가 손실). q=0.05면 95% VaR', ['s:가격', 'n:q=0.05'], 'num', (s, q) => -quantile(rets(s).v, q) * 100);
     def('cvar', 'CVaR', C8, 'VaR를 넘는 손실의 평균 (%, 기대손실)', ['s:가격', 'n:q=0.05'], 'num', (s, q) => { const r = rets(s).v, cut = quantile(r, q); return -mean(r.filter((v) => v <= cut)) * 100; });
     def('beta', '베타', C8, '기준 자료(시장) 수익률에 대한 민감도', ['s:가격', 's:기준가격'], 'num', (s, m) => { const [a, b] = retPairs(s, m); return covar(a, b) / variance(b); });
