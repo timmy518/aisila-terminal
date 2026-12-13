@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1529 — 2026-12-14
+
+### Changed
+
+- Moved quote session labels to research.session_label. Checked premarket, regular, postmarket, closed and missing state handling.
+
 ## 0.1.1528 — 2026-12-14
 
 ### Changed

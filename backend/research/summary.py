@@ -1,4 +1,5 @@
 """종목별 재무·시세 요약."""
+from research.session_label import session_label
 from research.earnings_history import earnings_history
 import requests
 
@@ -22,8 +23,7 @@ def load_stock_summary(sym):
         d = {}  # 재무 자료가 없어도 국내 현재가는 표시한다
     price, detail, stats, fin, prof = (d.get(k) or {} for k in ("price", "summaryDetail", "defaultKeyStatistics", "financialData", "assetProfile"))
     quarters, years, dates = earnings_history(d)
-    state = price.get("marketState") or ""
-    ext = "pre" if state.startswith("PRE") else "post" if state.startswith("POST") or state == "CLOSED" else ""
+    state, ext = session_label(price)
     if kr:
         price = dict(price)
         px, diff = _num(basic.get("closePrice")), _num(basic.get("compareToPreviousClosePrice"))

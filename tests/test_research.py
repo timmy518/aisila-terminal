@@ -585,3 +585,11 @@ class ResearchEarningsHistoryTests(unittest.TestCase):
         sample={"earnings":{"financialsChart":{"quarterly":[dict(date="1Q",revenue={"raw":4},earnings=2)]}},"calendarEvents":{"earnings":{"earningsDate":[{"raw":100}]}}}
         self.assertEqual(earnings_history(sample),([{"q":"1Q","revenue":4,"earnings":2}],[],[{"raw":100}]))
         self.assertEqual(earnings_history({}),([],[],[]))
+
+
+class ResearchSessionLabelTests(unittest.TestCase):
+    def test_session_label(self):
+        from research.session_label import session_label
+        for state,expected in (("PREPRE","pre"),("PRE","pre"),("REGULAR",""),("POSTPOST","post"),("CLOSED","post"),("","")):
+            self.assertEqual(session_label({"marketState":state}),(state,expected))
+        self.assertEqual(session_label({}),("",""))
