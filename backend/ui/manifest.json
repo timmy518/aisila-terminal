@@ -69,6 +69,7 @@
     "terminal/heatmap/paint.js",
     "terminal/heatmap/session.js",
     "terminal/heatmap/request.js",
-    "terminal/heatmap/venues.js"
+    "terminal/heatmap/venues.js",
+    "terminal/heatmap/korean_ticks.js"
   ]
 }
