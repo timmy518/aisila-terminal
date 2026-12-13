@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.649 — 2026-12-13
+
+### Changed
+
+- Moved Japanese regional symbols to `regional.japan.symbols`. Checked index and currency mapping and unique sector IDs.
+
 ## 0.1.648 — 2026-12-13
 
 ### Changed

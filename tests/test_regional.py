@@ -284,3 +284,12 @@ class RegionalGoogleTests(unittest.TestCase):
                 self.assertEqual(quotes, {})
             else:
                 self.assertEqual(quotes[("X", "EX")], {"price": 50, "pct": -1.5, "name": "name", "at": 60})
+
+
+class RegionalJapanSymbolsTests(unittest.TestCase):
+    def test_symbols(self):
+        from regional.japan.symbols import JP_IDX, JP_PERF, JP_SECTORS
+        self.assertEqual(JP_IDX[0][0], "^N225")
+        self.assertIn("JPY=X", dict(JP_PERF))
+        self.assertGreater(len(JP_SECTORS), 0)
+        self.assertEqual(len(dict(JP_SECTORS)), len(JP_SECTORS))
