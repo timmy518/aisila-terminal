@@ -294,3 +294,22 @@ class NewsAttributionTests(unittest.TestCase):
             self.assertEqual(m.attribution(row,None,url,"en"),("한글 뉴스","https"+"://sample.org/article?a=1&b=2","sample","ko"))
             self.assertIsNone(m.attribution(dict(row,source="skip"),None,url,"en"))
             self.assertEqual(m.attribution(dict(row,title="Press: Example"),"Press",url,"en")[0],"Example")
+
+
+class NewsPublicationTests(unittest.TestCase):
+    def test_publication(self):
+        from news import publication as m
+        from unittest.mock import patch
+        link="https"+"://sample.org/article"
+        seen={}
+        with patch.object(m,"NO_DATE_FEEDS",{"sample"}),patch.object(m,"FEED_CLOCK_FIX",{}):
+            def check(row,known):
+                return m.published_at(row,"sample","en","Title",link,1735690000,known,seen)
+            self.assertIsNone(check({},None))
+            self.assertEqual(seen[link],0)
+            self.assertEqual(check({},{}),1735690000)
+            self.assertEqual(check({},{link:1735689800}),1735689800)
+            self.assertEqual(check({"date":"2025-01-01"},{}),1735690000)
+            self.assertEqual(check({"date":"2025-01-01T00:16:40Z"},{}),1735690600)
+            self.assertIsNone(check({"date":"2025-01-01T00:16:41Z"},{}))
+            self.assertIsNone(check({"date":"bad"},{}))

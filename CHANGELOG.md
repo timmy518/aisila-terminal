@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1541 — 2026-12-14
+
+### Changed
+
+- Moved article timestamp correction and retention to news.publication. Checked undated entries, first-seen state, date-only posts and the future time limit.
+
 ## 0.1.1540 — 2026-12-14
 
 ### Changed
