@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.747 — 2026-12-13
+
+### Changed
+
+- Moved the atlas static file endpoint to `monitoring.access.static`. Compared the assembled script with its response and checked the asset allowlist.
+
 ## 0.1.746 — 2026-12-13
 
 ### Changed

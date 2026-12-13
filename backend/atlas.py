@@ -7,6 +7,7 @@
 새 출처를 더하려면 함수를 하나 만들어 LIVE나 SETS에 한 줄 넣고, atlas_layers.json에 레이어를 한 줄 적는다.
 열쇠가 필요한 출처는 data/settings.json에서 읽는다(KEYS). 열쇠가 비어 있으면 그 출처만 건너뛴다.
 점 자료는 {"cols": [...], "rows": [[...]]} 모양으로 내보낸다. 앞의 두 칸은 언제나 경도, 위도."""
+from monitoring.access.static import router as access_static
 from monitoring.access.tiles import router as access_tiles
 from monitoring.cameras.routes import router as cameras_routes
 from monitoring.access.layers import router as access_layers
@@ -15,7 +16,6 @@ from monitoring.access.settings import router as access_settings
 from monitoring.traffic.usage import router as traffic_usage
 from monitoring.datasets.registry import register_datasets
 from credential_tags import _key_tag
-from ui.static import asset_response
 import csv
 import html
 import io
@@ -1001,7 +1001,5 @@ OFM_LOCK, OFM_WAIT, OFM_USE = threading.Lock(), {}, {"hit": 0, "miss": 0, "fail"
 
 router.include_router(access_tiles)
 
-@router.get("/file/{name}")
-def get_file(name: str):
-    """관제 화면의 스크립트·스타일 파일. 요청마다 읽으므로 저장하면 바로 반영된다."""
-    return asset_response(name, atlas=True)
+router.include_router(access_static)
+

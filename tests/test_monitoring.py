@@ -737,3 +737,14 @@ class MonitoringAccessTilesTests(unittest.TestCase):
                 self.assertEqual(t.tile_vworld("Base", 6, 1, x, request).body, b"test")
             self.assertEqual(get.call_count, 3)
             self.assertEqual(len(t.TILE_MEM), 1)
+
+
+class MonitoringAccessStaticTests(unittest.TestCase):
+    def test_static(self):
+        from monitoring.access.static import get_file
+        from ui.assets import content
+        from fastapi import HTTPException
+        self.assertEqual(get_file("atlas.js").body, content("atlas_assets/atlas.js"))
+        with self.assertRaises(HTTPException) as error:
+            get_file("lab.js")
+        self.assertEqual(error.exception.status_code, 404)
