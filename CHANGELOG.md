@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.519 — 2026-12-13
+
+### Changed
+
+- Moved moving window formulas to ui/lab_formula/rolling.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.518 — 2026-12-13
 
 ### Changed
