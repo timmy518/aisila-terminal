@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.342 — 2026-12-13
+
+### Changed
+
+- Moved news group controls to ui/terminal/news/folding.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.341 — 2026-12-13
 
 ### Changed

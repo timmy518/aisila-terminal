@@ -100,6 +100,7 @@
     "terminal/news/state.js",
     "terminal/news/headlines.js",
     "terminal/news/tokens.js",
-    "terminal/news/grouping.js"
+    "terminal/news/grouping.js",
+    "terminal/news/folding.js"
   ]
 }
