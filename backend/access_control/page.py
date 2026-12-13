@@ -8,6 +8,7 @@ PARTS = (
     "setup.html",
     "recovery.html",
     "change.html",
+    "mail.html",
 )
 
 

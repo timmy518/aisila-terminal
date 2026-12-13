@@ -7,12 +7,7 @@
 <!-- setup.html -->
 <!-- recovery.html -->
 <!-- change.html -->
-<hr><form id="f-mail"><h2>메일 설정 (비밀번호를 잊었을 때 쓰는 것)</h2><p id="mail-note"></p>
-<label>보내는 메일 주소 (지메일·네이버 등 본인 계정)<input name="user" type="email" autocomplete="off"></label><label>그 메일 계정의 앱 비밀번호 (지메일: 영문 16자)<input name="pass" type="password" autocomplete="new-password"></label><label>받을 주소 (비우면 보내는 주소로 받습니다)<input name="to" type="email" autocomplete="off"></label>
-<details><summary>메일 서버를 직접 정하기 (보통은 비워 둡니다)</summary><label>서버 (비우면 보내는 주소에 맞춰 고릅니다)<input name="host" autocomplete="off"></label><label>포트 (비우면 587, 다음·카카오는 465)<input name="port" inputmode="numeric" autocomplete="off"></label></details>
-<label>이 사이트(AISiLa Terminal) 로그인 비밀번호 — 본인 확인용, 메일 비밀번호가 아닙니다<input name="pw_now" type="password" autocomplete="current-password" required></label>
-<div class="row"><button>메일 설정 저장</button><button type="button" class="sub" id="b-test">메일 시험 보내기</button></div>
-<p>지메일: 구글 계정에서 2단계 인증을 켠 뒤 <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">앱 비밀번호</a>를 만들어 그 16자리를 넣습니다 (평소 비밀번호로는 보낼 수 없습니다).<br>네이버: 메일 환경설정에서 'POP3/SMTP 사용'을 켜고, 2단계 인증을 쓰면 '애플리케이션 비밀번호'를 넣습니다.</p></form></section>
+<!-- mail.html -->
 <div id="msg"></div></main>
 <script>
 const $=(s)=>document.querySelector(s),msg=(t,ok)=>{const m=$('#msg');m.textContent=t||'';m.className=ok?'ok':'';if(t)m.scrollIntoView({block:'nearest'});};
