@@ -1,11 +1,9 @@
 """뉴스·소셜 번역 순서."""
+from translation.context import prepare_pass
 from translation.cooldowns import prune_cooldowns
 from translation.fallback_batches import fallback_batches
 from translation.quality import check_translation
 from translation.results import translated_titles
-from translation.providers import providers
-from translation.audience import audience_tools
-from translation.title_sources import title_sources
 from translation.local_titles import keep_local
 from translation.queue import pending_titles
 from translation.rejections import active_rejections
@@ -32,20 +30,18 @@ def _translate_pending(titles, limit=TR_PER_PASS):
         no = active_rejections(now)
         todo = pending_titles(titles, cache, giveup, no, only, now, limit)
         todo = keep_local(todo, new)
-        lang_of, market_titles, social = title_sources()
-        call = providers(conf, lang_of)
-        prompt_of, split = audience_tools(social)
+        context = prepare_pass(conf)
         rest = list(todo)
         # ① Claude
         if _tr_ready(conf)[:1] == ["claude"]:
-            mine, rest = claude_tr.route([t for t in todo if t not in no], conf, lang_of)
+            mine, rest = claude_tr.route([t for t in todo if t not in no], conf, context.lang_of)
             rest += [t for t in todo if t in no]  # 전에 Claude 가 못 한 제목은 처음부터 제미나이 → Apps Script
-            chunks = split(mine)
+            chunks = context.split(mine)
 
             def one(chunk):
                 fails = set()  # Claude 가 답은 했는데 못 쓴 자리 (호출 오류·상한·쉬는 중은 넣지 않는다 — 다음 회차에 다시 Claude 로)
                 if TR["skip"].get("claude", 0) > time.time(): return chunk, None, None, fails  # 앞 묶음에서 쉬기 시작했으면 부르지 않는다
-                try: return chunk, claude_tr.translate(chunk, conf, lang_of, market_titles, prompt_of(chunk), fails=fails), None, fails
+                try: return chunk, claude_tr.translate(chunk, conf, context.lang_of, context.market_titles, context.prompt_of(chunk), fails=fails), None, fails
                 except Exception as e: return chunk, None, e, set()
             with ThreadPoolExecutor(max_workers=TR_CLAUDE_PAR) as pool:
                 for chunk, out, err, fails in pool.map(one, chunks):
@@ -64,16 +60,16 @@ def _translate_pending(titles, limit=TR_PER_PASS):
         if only:
             rest = []
         engines = [n for n in _tr_ready(conf) if n != "claude"]
-        batches = fallback_batches(engines, rest, split, lang_of)
+        batches = fallback_batches(engines, rest, context.split, context.lang_of)
         for i, (src, batch) in enumerate(batches):
             if i: time.sleep(1)  # 호출 사이를 조금 띄운다 (10-28 4초→1초: 제미나이는 유료 등급 — 4초는 무료 등급의 분당 한도용이었고 소셜까지 상시 번역하니 밀렸다)
             done, pending = False, list(batch)
             for name in [n for n in _tr_ready(conf) if n != "claude"]:
                 try:
-                    out = call[name](pending, src, prompt_of(pending))
+                    out = context.call[name](pending, src, context.prompt_of(pending))
                     if not isinstance(out, list) or len(out) != len(pending): raise RuntimeError("번역 개수가 원문과 다름")
                     good = translated_titles(pending, out)
-                    check_translation(name, good, lang_of)
+                    check_translation(name, good, context.lang_of)
                     if good: new.update(good); cache.update(good); _tr_ok(name, len(good)); done = True
                     pending = [t for t in pending if t not in good]
                     if not pending: break

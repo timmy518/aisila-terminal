@@ -314,3 +314,17 @@ class TranslationCooldownsTests(unittest.TestCase):
         prune_cooldowns(rows,100)
         self.assertEqual(len(rows),4900)
         self.assertEqual(min(rows),101)
+
+
+class TranslationContextTests(unittest.TestCase):
+    def test_context(self):
+        from translation import context as m
+        from unittest.mock import patch
+        with patch.object(m,"title_sources",return_value=({"a":"fr"},{"news"},{"post"})) as titles,patch.object(m,"providers") as providers:
+            c=m.prepare_pass({"sample":True})
+            self.assertEqual(c.market_titles,{"news"})
+            self.assertEqual(c.split(["post","news"]),[["news"],["post"]])
+            self.assertNotEqual(c.prompt_of(["post"]),c.prompt_of(["news"]))
+            self.assertIs(c.call,providers.return_value)
+            providers.assert_called_once_with(c.conf,c.lang_of)
+            titles.assert_called_once()

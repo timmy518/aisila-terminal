@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1478 — 2026-12-14
+
+### Changed
+
+- Moved translation pass context to translation.context. Checked that each pass binds its own language, market, prompt and provider inputs.
+
 ## 0.1.1477 — 2026-12-14
 
 ### Changed
