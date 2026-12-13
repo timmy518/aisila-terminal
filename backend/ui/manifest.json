@@ -293,6 +293,7 @@
     "atlas/start.js",
     "atlas/layout.js",
     "atlas/region_controls.js",
-    "atlas/quake.js"
+    "atlas/quake.js",
+    "atlas/weather_library.js"
   ]
 }
