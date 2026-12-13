@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.264 — 2026-12-13
+
+### Changed
+
+- Moved settings dialog styles to ui/terminal/settings/dialog.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.263 — 2026-12-13
 
 ### Changed
