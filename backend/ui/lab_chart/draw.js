@@ -20,9 +20,7 @@
             paintLabGrid(this, g, pane, {pr, r, axes, ranges, ys, ticks, xAt, dim, line, accent});
             g.save(); g.beginPath(); g.rect(pr.x, r.y, pr.w, r.h); g.clip();
             paintLabSeries(g, pane, r, ranges, ys, xAt, unit, v0, v1);
-            // 표시선 (기준일, 사건 날짜 등)
-            this.spec.marks.forEach((m) => { const p = this.spec.xMode === 'date' ? lowerBound(this.xs, m.x) : m.x, x = Math.round(xAt(p)) + 0.5; g.strokeStyle = m.color || accent; g.setLineDash([3, 3]); g.lineWidth = 1; g.beginPath(); g.moveTo(x, r.y); g.lineTo(x, r.y + r.h); g.stroke(); g.setLineDash([]);
-                if (n === 0 && m.label) { g.fillStyle = m.color || accent; g.textAlign = x > pr.x + pr.w - 90 ? 'right' : 'left'; g.fillText(m.label, x + (g.textAlign === 'right' ? -4 : 4), r.y + r.h - 9 - 13 * (m.row || 0)); } });  // 범례(위쪽)와 겹치지 않게 아래쪽에 적는다
+            paintLabMarks(this, g, n, pr, r, xAt, accent);
             g.restore();
             // 범례: 칸 왼쪽 위에 이름을 색으로 적는다
             let lx = pr.x + 6, ly = r.y + 10; g.textAlign = 'left';

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.858 — 2026-12-13
+
+### Changed
+
+- Extract lab time markers. Verified marks on multiple panes with labels confined to the first pane.
+
 ## 0.1.857 — 2026-12-13
 
 ### Changed

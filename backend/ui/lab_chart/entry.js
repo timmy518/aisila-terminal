@@ -24,6 +24,7 @@
 /* @include lab_chart/drawing/series.js */
 /* @include lab_chart/drawing/scale.js */
 /* @include lab_chart/drawing/grid.js */
+/* @include lab_chart/drawing/marks.js */
 /* @include lab_chart/draw.js */
 /* @include lab_chart/labels.js */
 /* @include lab_chart/hover.js */
