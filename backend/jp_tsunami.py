@@ -18,10 +18,7 @@ import math
 from coastal.japan.areas import areas
 from coastal.japan.codes import EAST_SEA
 from coastal.japan.bulletins import tsunami_state
-from coastal.japan.layer import layer_tsunami
-from coastal.buoys.layer import layer_dart
 from coastal.japan.routes import router
+from coastal.japan.registry import LAYERS
 
 # ---------------------------------------------------------------- NOAA DART 부표
-LAYERS = {"jp_tsunami": layer_tsunami, "jp_dart": layer_dart}
-

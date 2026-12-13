@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1398 — 2026-12-14
+
+### Changed
+
+- Moved JMA tsunami and DART layer registration to `coastal.japan.registry`. Checked both existing layer names and their handlers.
+
 ## 0.1.1397 — 2026-12-14
 
 ### Changed

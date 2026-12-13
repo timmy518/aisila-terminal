@@ -1017,3 +1017,11 @@ class CoastalJapanRoutesTests(unittest.TestCase):
              patch.object(m,"dart_state",side_effect=[[{"mode":"event"},{"mode":"normal"}],ValueError()]):
             self.assertEqual(m.tsunami(),{"jma":{"level":0},"dart":[{"mode":"event"}]})
             self.assertEqual(m.tsunami(),{"jma":{"level":0},"dart":[]})
+
+
+class CoastalJapanRegistryTests(unittest.TestCase):
+    def test_registry(self):
+        from coastal.japan.registry import LAYERS
+        from coastal.japan.layer import layer_tsunami
+        from coastal.buoys.layer import layer_dart
+        self.assertEqual(LAYERS,{"jp_tsunami":layer_tsunami,"jp_dart":layer_dart})
