@@ -1,12 +1,3 @@
-
-    // ---------------------------------------------------------------- 성과·위험 (가격 자료를 넣는다)
-    const C8 = '성과·위험';
-    const years = (s) => { const t = s.t.filter((_, i) => ok(s.v[i])); return t.length > 1 ? (t[t.length - 1] - t[0]) / 365.25 : NaN; };
-    const cagr = (s) => { const a = vals(s); return a.length > 1 && a[0] > 0 ? (a[a.length - 1] / a[0]) ** (1 / years(s)) - 1 : NaN; };
-    def('cagr', '연복리수익률', C8, '처음부터 끝까지의 연 복리 수익률 (%)', ['s:가격'], 'num', (s) => cagr(s) * 100);
-    def('totret', '누적수익률', C8, '처음 대비 끝의 수익률 (%)', ['s:가격'], 'num', (s) => { const a = vals(s); return (a[a.length - 1] / a[0] - 1) * 100; });
-    def('annret', '연평균수익률', C8, '칸 수익률 평균 × 한 해의 칸 수 (산술, %)', ['s:가격'], 'num', (s) => mean(rets(s).v) * ppy(s) * 100);
-    def('annvol', '연변동성', C8, '칸 수익률 표준편차 × √(한 해의 칸 수) (%)', ['s:가격'], 'num', (s) => sd(rets(s).v) * Math.sqrt(ppy(s)) * 100);
     def('sharpe', '샤프비율', C8, '(연평균수익률 − 무위험이자율) ÷ 연변동성', ['s:가격', 'n:무위험이자율%=0'], 'num', (s, rf) => { const r = rets(s).v; return (mean(r) * ppy(s) - rf / 100) / (sd(r) * Math.sqrt(ppy(s))); });
     def('sortino', '소르티노비율', C8, '(연평균수익률 − 무위험이자율) ÷ 하락 변동성', ['s:가격', 'n:무위험이자율%=0'], 'num', (s, rf) => { const r = rets(s).v, dn = Math.sqrt(mean(r.map((v) => Math.min(0, v) ** 2))) * Math.sqrt(ppy(s)); return (mean(r) * ppy(s) - rf / 100) / dn; });
     def('maxdd', '최대낙폭', C8, '최고점 대비 가장 크게 떨어진 폭 (%)', ['s:가격'], 'num', (s) => { let m = -Infinity, dd = 0; vals(s).forEach((v) => { m = Math.max(m, v); dd = Math.min(dd, v / m - 1); }); return dd * 100; });
