@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1303 — 2026-12-14
+
+### Changed
+
+- Moved traffic feed requests to traffic_kr.provider. Verified missing configuration, successful responses and quota refusal using a simulated transport.
+
 ## 0.1.1302 — 2026-12-14
 
 ### Changed

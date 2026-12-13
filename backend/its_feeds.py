@@ -7,6 +7,7 @@
   재난 7일치 약 20건(침수 D03·하천범람 D04·땅꺼짐 D06·화재(산불) D07, 위치는 점 'X Y' 또는 WKT 'POLYGON((…))', 시험 글이 섞임) ·
   위험물질 차량 사고 약 160건(6월 것부터 쌓여 있고, 끝났다는 표시가 없는 옛것이 많다 → 최근 것만) ·
   교통예측은 본선 구간(sectionId)마다 그 구간과 우회도로 링크들의 시간대별 예측 속도 (구간 1·10·30은 있고 60은 없음)."""
+from traffic_kr.provider import fetch
 import json
 import os
 import re
@@ -15,12 +16,8 @@ import time
 from datetime import datetime, timedelta, timezone
 
 
-import its_quota
-import secret_vault
 from traffic_kr.feed_errors import FeedError
-from traffic_kr.connection import HTTP, URL
 from traffic_kr.feed_state import ERRORS, GUARD, LOCKS, MEM
-from traffic_kr.items import _items
 
 KST = timezone(timedelta(hours=9))
 def get(api, use, params, keep):
@@ -32,31 +29,7 @@ def get(api, use, params, keep):
     with lock:
         hit = MEM.get(mark)
         if hit and time.time() - hit[0] < keep: return hit[1]
-        key = secret_vault.get_secret("its_kr_key")
-        if not key: raise FeedError("its_kr_key가 없습니다")
-        its_quota.take(use, api)
-        try: res = HTTP.get(URL + api, params={"apiKey": key, **params, "getType": "json"}, headers={"User-Agent": "Mozilla/5.0"}, timeout=40)
-        except Exception as e:
-            ERRORS[api] = f"{time.strftime('%H:%M')} 연결 실패 ({type(e).__name__})"
-            raise FeedError(f"국가교통정보센터 연결 실패 ({type(e).__name__})") from None
-        if res.status_code != 200:
-            if its_quota.is_refusal(res):
-                its_quota.refused(api); ERRORS[api] = f"{time.strftime('%H:%M')} 월 한도 초과"
-                raise its_quota.QuotaStop(its_quota.REFUSED_TEXT)
-            ERRORS[api] = f"{time.strftime('%H:%M')} HTTP {res.status_code}"
-            raise FeedError(f"국가교통정보센터 HTTP {res.status_code}")
-        try: body = res.json()
-        except ValueError:
-            ERRORS[api] = f"{time.strftime('%H:%M')} JSON이 아닌 답"
-            raise FeedError("국가교통정보센터의 답이 JSON이 아닙니다") from None
-        head = body.get("header") or {}
-        if str(head.get("resultCode")) == "4001":
-            its_quota.refused(api); ERRORS[api] = f"{time.strftime('%H:%M')} 월 한도 초과"
-            raise its_quota.QuotaStop(its_quota.REFUSED_TEXT)
-        if str(head.get("resultCode", "0")) not in ("0", "", "None"):
-            ERRORS[api] = f"{time.strftime('%H:%M')} {head.get('resultCode')} {str(head.get('resultMsg') or '')[:40]}"
-            raise FeedError(f"국가교통정보센터 {head.get('resultCode')} {str(head.get('resultMsg') or '')[:40]}")
-        items = _items(body)
+        items = fetch(api, use, params)
         now = time.time()
         for old in [k for k, v in MEM.items() if now - v[0] > 7200]: del MEM[old]
         with GUARD:

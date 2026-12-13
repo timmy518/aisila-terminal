@@ -203,3 +203,23 @@ class TrafficKrItemsTests(unittest.TestCase):
             self.assertEqual(_items(value),[sample])
         self.assertEqual(_items({}),[])
         self.assertEqual(_items({"body":{"items":{}}}),[])
+
+
+class TrafficKrProviderTests(unittest.TestCase):
+    def test_provider(self):
+        from traffic_kr import provider as m
+        from secrets import token_hex
+        from unittest.mock import patch
+        with patch.object(m,"HTTP") as client,patch.object(m,"ERRORS",{}),patch.object(m.its_quota,"take") as take, \
+             patch.object(m.its_quota,"refused") as refused,patch.object(m.secret_vault,"get_secret",side_effect=["",token_hex(16),token_hex(16)]):
+            with self.assertRaises(m.FeedError):
+                m.fetch("sample","map",{})
+            client.get.assert_not_called()
+            response=client.get.return_value
+            response.status_code=200
+            response.json.side_effect=[{"body":{"items":[{"id":1}]}},{"header":{"resultCode":4001}}]
+            self.assertEqual(m.fetch("sample","map",{}),[{"id":1}])
+            with self.assertRaises(m.its_quota.QuotaStop):
+                m.fetch("sample","map",{})
+            self.assertEqual(take.call_count,2)
+            refused.assert_called_once_with("sample")
