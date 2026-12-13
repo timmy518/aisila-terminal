@@ -817,3 +817,13 @@ class CoastalJapanLatestTests(unittest.TestCase):
         other=dict(first,json="a_VTSE51_1.json")
         self.assertEqual(latest([later,first,{},other]),{("a","VTSE41"):later,("a","VTSE51"):other})
         self.assertEqual(latest(None),{})
+
+
+class CoastalJapanActiveTests(unittest.TestCase):
+    def test_active(self):
+        from coastal.japan.active import active_areas
+        area={"Area":{"Name":"sample","Code":"110"},"Category":{"Kind":{"Code":"51"}},"MaxHeight":{"TsunamiHeight":3}}
+        body={"Tsunami":{"Forecast":{"Item":[{},area]}}}
+        item,=active_areas(body,"e1")
+        self.assertEqual((item["code"],item["lvl"],item["height"],item["eid"]),("110",3,"3m","e1"))
+        self.assertEqual(active_areas({},"e1"),[])

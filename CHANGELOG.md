@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1383 — 2026-12-14
+
+### Changed
+
+- Moved active JMA forecast areas to coastal.japan.active. Checked unsupported codes, classifications and normalized heights.
+
 ## 0.1.1382 — 2026-12-14
 
 ### Changed
