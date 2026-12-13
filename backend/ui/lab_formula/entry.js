@@ -24,17 +24,7 @@
 /* @include lab_formula/rolling.js */
 /* @include lab_formula/correlation.js */
 /* @include lab_formula/trend.js */
-
-    // ---------------------------------------------------------------- 식 계산
-    const OPS = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => (b !== 0 ? a / b : NaN), '%': (a, b) => a % b, '^': Math.pow,
-        '<': (a, b) => +(a < b), '>': (a, b) => +(a > b), '<=': (a, b) => +(a <= b), '>=': (a, b) => +(a >= b), '==': (a, b) => +(a === b), '!=': (a, b) => +(a !== b), '&&': (a, b) => +(!!a && !!b), '||': (a, b) => +(!!a || !!b) };
-    function elementwise(a, b, f) {
-        if (isTable(a) || isTable(b)) throw new Error('표는 사칙연산에 쓸 수 없습니다');
-        if (isSeries(a) && isSeries(b)) { const bv = alignTo(a, b); return mk(a.t, a.v.map((v, i) => (ok(v) && ok(bv[i]) ? f(v, bv[i]) : NaN)), a); }
-        if (isSeries(a)) return map(a, (v) => f(v, b));
-        if (isSeries(b)) return map(b, (v) => f(a, v));
-        return f(a, b);
-    }
+/* @include lab_formula/operators.js */
     // env: { vars: Map(이름 → 값), fns: Map(이름 → parseDefinition 결과) }
     function evaluate(node, env, depth) {
         depth = depth || 0;

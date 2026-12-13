@@ -259,6 +259,7 @@
     "lab_formula/transforms.js",
     "lab_formula/rolling.js",
     "lab_formula/correlation.js",
-    "lab_formula/trend.js"
+    "lab_formula/trend.js",
+    "lab_formula/operators.js"
   ]
 }

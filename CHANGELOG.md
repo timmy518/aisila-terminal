@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.522 — 2026-12-13
+
+### Changed
+
+- Moved elementwise formula operators to ui/lab_formula/operators.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.521 — 2026-12-13
 
 ### Changed
