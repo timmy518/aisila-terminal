@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.443 — 2026-12-13
+
+### Changed
+
+- Moved asset breakdown markup to ui/cashflow/totals.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.442 — 2026-12-13
 
 ### Changed

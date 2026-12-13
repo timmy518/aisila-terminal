@@ -181,6 +181,7 @@
     "cashflow/header.html",
     "cashflow/stocks.html",
     "cashflow/bonds.html",
-    "cashflow/income.html"
+    "cashflow/income.html",
+    "cashflow/totals.html"
   ]
 }
