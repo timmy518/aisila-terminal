@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1236 — 2026-12-14
+
+### Changed
+
+- Moved KMA upper-air observation parsing to `weather_kr.observations.upper`. Checked temperature and wind by level and the minimum pressure reached.
+
 ## 0.1.1235 — 2026-12-14
 
 ### Changed

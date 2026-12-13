@@ -50,6 +50,7 @@ from weather_kr.observations.gts_ships import GSHIP_COLS, parse_gts_ship
 from weather_kr.observations.gts_buoys import GBUOY_COLS, parse_gts_buoy
 from weather_kr.observations.airports import AMOS_COLS, parse_amos
 from weather_kr.observations.aircraft import AMDAR_COLS, parse_amdar
+from weather_kr.observations.upper import UPPER_COLS, parse_upper
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -124,28 +125,6 @@ def parse_typ_names(text):
     for t in by_space(text):
         if len(t) >= 7 and t[0].isdigit() and t[1].isdigit(): out[f"{t[0]}-{t[1]}"] = f"제{t[1]}호 태풍 {t[6]}"
     return out
-
-
-LEVELS = (850, 700, 500, 300, 200, 100)
-UPPER_COLS = ["lon", "lat", "name", "t850", "t700", "t500", "t300", "t200", "t100", "ws850", "ws500", "ws300", "ws200", "wd300", "to", "top", "ts", "stn"]
-def parse_upper(text, upp):
-    """고층(레윈존데): TM STN PA GH TA TD WD WS FLAG → 지점마다 표준 기압면(850~100hPa)의 기온·바람과 가장 높이 올라간 기압면"""
-    by = {}
-    for t in by_space(text):
-        if len(t) < 8: continue
-        pa = f(t[2])
-        if pa is None: continue
-        s = by.setdefault(t[1], {"tm": t[0], "top": pa, "lv": {}})
-        s["top"] = min(s["top"], pa)
-        lv = round(pa)
-        if lv in LEVELS and abs(pa - lv) < 0.05: s["lv"][lv] = (f(t[4], -900), f(t[6]), f(t[7]))
-    rows = []
-    for stn, s in by.items():
-        at = upp.get(stn) or upp.get(stn[-3:]) or upp.get(str(int(stn) % 1000) if stn.isdigit() else "")
-        if not at: continue
-        g = lambda lv, i: (s["lv"].get(lv) or (None, None, None))[i]
-        rows.append([at[0], at[1], at[2]] + [g(lv, 0) for lv in LEVELS] + [g(850, 2), g(500, 2), g(300, 2), g(200, 2), g(300, 1), turn(g(300, 1)), s["top"], epoch(s["tm"], timezone.utc), stn])
-    return table(UPPER_COLS, rows, note=odd(text, rows))
 
 
 HEIGHTS = (500, 1500, 3000, 5000)

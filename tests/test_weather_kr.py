@@ -429,3 +429,13 @@ class WeatherKrObservationsAircraftTests(unittest.TestCase):
         row,=result["rows"]
         self.assertEqual(row[2:9],["AAA→BBB 1100m",1100,-10,5.1,270,90,"상승"])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsUpperTests(unittest.TestCase):
+    def test_upper(self):
+        from weather_kr.observations import upper as m
+        result=m.parse_upper("202501011200 47001 850 0 -5 0 190 3\n202501011200 47001 300 0 -37 0 270 18\n202501011200 47001 150 0 -38 0 180 20",{"1":[127,36,"sample"]})
+        row,=result["rows"]
+        self.assertEqual(row[3:9],[-5,None,None,-37,None,None])
+        self.assertEqual(row[11:16],[18,None,270,90,150])
+        self.assertEqual(len(row),len(result["cols"]))
