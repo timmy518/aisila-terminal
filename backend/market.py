@@ -5359,7 +5359,7 @@ def _fh_wanted():
 
 
 def _fh_run(key):
-    from atlas import WebSocket  # 표준 라이브러리만으로 짠 웹소켓 클라이언트
+    from transport.websocket import WebSocket  # 표준 라이브러리만으로 짠 웹소켓 클라이언트
     wait = 5
     while time.time() - FH["seen"] < 300 and _fh_key() == key:
         ws = None

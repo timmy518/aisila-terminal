@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.30 — 2026-12-13
+
+### Changed
+
+- Moved the shared WebSocket client to `transport.websocket`. Checked fragmented input and the close frame.
+
 ## 0.1.29 — 2026-12-13
 
 ### Changed
