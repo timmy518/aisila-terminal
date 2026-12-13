@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.920 — 2026-12-13
+
+### Changed
+
+- Extract atlas region and map navigation. Verified initialization in both regional and world views.
+
 ## 0.1.919 — 2026-12-13
 
 ### Changed
