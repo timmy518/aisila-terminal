@@ -12,6 +12,7 @@
                  · 한국 탭 쓰나미 알림 띠(/kma/tsunami) · 지진 알림(quake_alerts) · 조위계 쓰나미 근거(tsunami_gate — 공식 발표가 먼저). 자료·주기의 까닭은 그 칸 머리말.
 
 atlas.py가 끝에서 attach()로 설정 읽기·붙잡기 함수를 넘겨주고 LIVE와 router를 가져간다. 응답 꼴은 2026-10-12에 실제 응답을 받아 확인했다."""
+from weather_kr.item_route import router as weather_kr_item_route
 from weather_kr.catalog_route import router as weather_kr_catalog_route
 from weather_kr.usage_route import router as weather_kr_usage_route
 import html
@@ -27,7 +28,7 @@ from fastapi.responses import Response
 
 from weather_kr.errors import KmaError
 from weather_kr.hooks import attach, conf
-from weather_kr.clock import KST, kst_now, utc_now, ymd
+from weather_kr.clock import KST, kst_now, ymd
 from weather_kr.usage import usage
 from weather_kr.transport import T01
 from weather_kr.text import text_of
@@ -91,16 +92,7 @@ router.include_router(weather_kr_usage_route)
 
 router.include_router(weather_kr_catalog_route)
 
-@router.get("/item/{item_id}")
-def get_item(item_id: str):
-    item = catalog()["items"].get(item_id)
-    if not item: raise HTTPException(status_code=404, detail="없는 API")
-    names = allowed_params(item)
-    notes = {p[0]: [p[1], p[2]] for p in item.get("params", []) if p and p[0] in names}
-    return {"id": item["id"], "cat": item["cat"], "sub": item["sub"], "group": item["group"], "name": item["name"], "kind": item["kind"], "path": item["path"],
-            "params": [[n, item.get("sample", {}).get(n, ""), *(notes.get(n) or ["", ""])] for n in names], "outputs": item.get("outputs", []),
-            "now": {"kst": ymd(kst_now()), "utc": ymd(utc_now())}}
-
+router.include_router(weather_kr_item_route)
 
 @router.get("/call/{item_id}")
 def get_call(item_id: str, request: Request):

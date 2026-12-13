@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1258 — 2026-12-14
+
+### Changed
+
+- Moved the KMA catalog item endpoint to `weather_kr.item_route`. Verified missing-item responses and allowed parameter descriptions.
+
 ## 0.1.1257 — 2026-12-14
 
 ### Changed
