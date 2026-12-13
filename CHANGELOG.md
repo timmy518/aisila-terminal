@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.619 — 2026-12-13
+
+### Changed
+
+- Build both dependency graphs from one parse per file. Check a relative import cycle inside an async function and extend provider checks to all regional modules.
+
 ## 0.1.618 — 2026-12-13
 
 ### Fixed
