@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from news.polling import poll_feeds
 from news.selection import visible_ids
 from news.deduplicate import merge_stories
 from events.routes import router as events_routes
@@ -11,13 +12,12 @@ import calendar
 import html
 import io
 import json
-import random
 import re
 import threading
 import time
 import xml.etree.ElementTree as ET
 import zipfile
-from concurrent.futures import ThreadPoolExecutor, wait
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote
 
@@ -92,8 +92,8 @@ from news.sources.search import (
     gn_search,
 )
 from news.sources.exceptions import GN_BLOCK
-from news.catalog import FEEDS, STAGGER_FEEDS, include_local_sources
-from news.feed import FEED_STATE, _fetch_feed
+from news.catalog import FEEDS, include_local_sources
+from news.feed import FEED_STATE
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -241,22 +241,12 @@ def translations_for(titles):
 
 # ---------------------------------------------------------------- 뉴스 (RSS, 제목과 링크만)
 
-FEED_POOL = ThreadPoolExecutor(max_workers=60)  # 처음 켰을 때 한 바퀴 도는 시간을 줄인다 (피드 280개쯤일 때 40, 10-27 세계 매체를 더해 700개를 넘어 60)
 
 
 NEWS_SCOPE = {"core": set()}  # 시장 탭에 나가는 기사 id. 뉴스 캐시(NEWS)에는 '뉴스' 탭용까지 전부 들어 있다
 NEWS_ALL = {"items": []}  # 하루치 전부 (최신 3,000건 밖의 것까지). 뉴스 탭의 '하루치 전부 받기'와 낱말 감시(q)가 쓴다 (2026-10-11)
 def load_news():
-    now, due = time.time(), []
-    for feed in FEEDS:
-        state = FEED_STATE.setdefault(feed[1], {"items": [], "next": now + random.uniform(20, 600) if feed[1] in STAGGER_FEEDS else 0.0, "cond": {}, "error": None})
-        if state["next"] <= now:
-            state["next"] = now + 60  # 수집이 끝나기 전에 다시 걸리지 않게 미리 미뤄둔다
-            due.append(feed)
-    cold = not any(s["items"] for s in FEED_STATE.values())
-    # 느린 피드는 기다리지 않는다. 뒤에서 마저 받고 다음 회차에 합쳐진다
-    wait([FEED_POOL.submit(_fetch_feed, feed) for feed in due], timeout=12 if cold else 4)
-
+    now = poll_feeds()
     items = merge_stories(FEED_STATE, now)
     keep, wide = visible_ids(items, now)
     NEWS_SCOPE["core"] = keep

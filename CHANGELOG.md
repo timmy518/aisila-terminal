@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.146 — 2026-12-13
+
+### Changed
+
+- Moved due feed polling to news.polling. Checked initial staggering and overlapping poll prevention.
+
 ## 0.1.145 — 2026-12-13
 
 ### Changed

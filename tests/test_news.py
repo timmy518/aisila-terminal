@@ -209,3 +209,17 @@ class NewsSelectionTests(unittest.TestCase):
         self.assertIn(0, wide)
         self.assertNotIn(3001, wide)
         self.assertTrue(3002 in core and 3002 in wide)
+
+
+class NewsPollingTests(unittest.TestCase):
+    def test_polling(self):
+        from news import polling as p
+        from unittest.mock import patch
+        feeds = [("one", "a"), ("two", "b")]
+        with patch.dict(p.FEED_STATE, clear=True), patch.object(p, "FEEDS", feeds), patch.object(p, "STAGGER_FEEDS", {"b"}), \
+             patch.object(p, "wait"), patch.object(p.time, "time", return_value=100), patch.object(p.FEED_POOL, "submit") as submit:
+            p.poll_feeds()
+            p.poll_feeds()
+            submit.assert_called_once_with(p._fetch_feed, feeds[0])
+            self.assertEqual(p.FEED_STATE["a"]["next"], 160)
+            self.assertGreater(p.FEED_STATE["b"]["next"], 100)
