@@ -207,33 +207,8 @@ def get_stock_data_kr(ticker: str) -> tuple:
 
 app.add_middleware(GZipMiddleware, minimum_size=1000)  # 뉴스 목록처럼 큰 응답은 압축해서 보낸다
 
-# 시장 대시보드 API. 여기서 오류가 나도 현금흐름 기능은 그대로 동작하도록 분리
-try:
-    from market import router as market_router
-    app.include_router(market_router)
-except Exception as e:
-    print(f"[market] 모듈 로딩 실패: {e}")
-
-# Yahoo 실시간 시세 대신 받기: 브라우저가 Yahoo 스트림에 직접 못 붙을 때만 화면이 부른다 (yahoo_relay.py, 2026-10-27). 못 불러와도 다른 기능은 그대로
-try:
-    import yahoo_relay
-    app.include_router(yahoo_relay.router)
-except Exception as e:
-    print(f"[yahoo_relay] 모듈 로딩 실패: {e}")
-
-# 토스증권 Open API: 열쇠 넣는 칸 · 연결 시험 · 묶음별 호출 한도 지키기 (toss.py, 2026-10-27). 시세 줄에 붙이는 것은 사용자 승인 뒤. 못 불러와도 다른 기능은 그대로
-try:
-    import toss
-    app.include_router(toss.router)
-except Exception as e:
-    print(f"[toss] 모듈 로딩 실패: {e}")
-
-# 한국 시장 지도 (kr_map.py, 2026-10-28): 코스피 200·코스닥 150 (운용사 ETF 구성 종목 — 못 받으면 시가총액 근사) — 토스 섹터·시가총액 + 네이버 실시간 + Yahoo 일봉. /api/mkt/kmap. 못 불러와도 다른 기능은 그대로
-try:
-    import kr_map
-    app.include_router(kr_map.router)
-except Exception as e:
-    print(f"[kr_map] 모듈 로딩 실패: {e}")
+import app_routes
+app_routes.install(app)
 
 # 사이트 전체 로그인 (관리자 한 사람만): 이 줄 뒤로는 로그인하지 않은 요청이 어떤 쪽·API에도 닿지 못한다 (/login, /auth/… 만 열려 있다).
 # 불러오지 못하면 사이트가 열린 채로 뜨는 것보다 아예 뜨지 않는 편이 낫다 — 그래서 try로 감싸지 않는다.

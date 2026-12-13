@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.31 — 2026-12-13
+
+### Changed
+
+- Removed reverse imports from markets to the map and regional routers. Checked all API paths and prefixes.
+
 ## 0.1.30 — 2026-12-13
 
 ### Changed

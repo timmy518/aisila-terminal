@@ -5592,23 +5592,4 @@ def get_candles(sym: str, tf: str = "D"):
 #     news_backup = None
 #     print(f"[market] 뉴스 백업을 켜지 못함: {type(e).__name__}: {e}")
 
-# 랩 탭(통계 분석 도구)은 lab.py에 따로 있다. 거기서 문제가 생겨도 나머지 화면은 그대로 돌게 한다
-try:
-    from lab import router as lab_router
-    router.include_router(lab_router)
-except Exception as e:
-    print(f"[lab] 랩 탭을 붙이지 못함: {type(e).__name__}: {e}")
-
-# 매크로 탭의 지역별 화면(한국·일본·중국·유럽·크립토)은 regions.py에 따로 있다
-try:
-    from regions import router as regions_router
-    router.include_router(regions_router)
-except Exception as e:
-    print(f"[regions] 지역별 매크로를 붙이지 못함: {type(e).__name__}: {e}")
-
-# 관제 탭(실시간 모니터링 지도)은 atlas.py에 따로 있다
-try:
-    from atlas import router as atlas_router
-    router.include_router(atlas_router)
-except Exception as e:
-    print(f"[atlas] 관제 탭을 붙이지 못함: {type(e).__name__}: {e}")
+# 랩 탭과 지역 매크로·관제의 경로 등록은 app_routes에서 담당한다.

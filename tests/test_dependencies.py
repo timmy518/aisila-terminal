@@ -56,6 +56,6 @@ class DependencyTests(unittest.TestCase):
     def test_imports(self):
         root = Path(main.__file__).parent
         self.assertEqual(cyclic_modules(import_graph(root, False)), set())
-        existing = {"market", "regions", "atlas", "tsunami_gate", "quake_alerts", "kr_tide", "ioc_tide"}
+        existing = {"atlas", "tsunami_gate", "quake_alerts", "kr_tide", "ioc_tide"}
         self.assertFalse(cyclic_modules(import_graph(root, True)) - existing)
 
