@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.258 — 2026-12-13
+
+### Changed
+
+- Moved order book and trade styles to ui/terminal/perpetual/orderbook.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.257 — 2026-12-13
 
 ### Changed
