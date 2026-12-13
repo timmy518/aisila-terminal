@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.344 — 2026-12-13
+
+### Changed
+
+- Moved market news rendering to ui/terminal/news/market.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.343 — 2026-12-13
 
 ### Changed
