@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.983 — 2026-12-13
+
+### Changed
+
+- Moved Yahoo quote decoding to `relay.protobuf`. Tested empty and synthetic messages with symbols, prices, times and sessions.
+
 ## 0.1.982 — 2026-12-13
 
 ### Fixed
