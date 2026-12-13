@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.241 — 2026-12-13
+
+### Added
+
+- Parse delivered scripts and UI sources. Verify 171 registered lab functions, basic arithmetic, invalid formulas and a distribution calculation using Node.js.
+
 ## 0.1.240 — 2026-12-13
 
 ### Changed
