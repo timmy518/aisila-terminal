@@ -892,3 +892,16 @@ class RegionalAssemblyTests(unittest.TestCase):
             spec["panels"].pop()
             with self.assertRaises(RuntimeError):
                 a.build("test")
+
+
+class RegionalSnapshotsTests(unittest.TestCase):
+    def test_snapshots(self):
+        from regional import snapshots as s
+        from unittest.mock import patch
+        with patch.dict(s.CACHES, clear=True), patch.object(s, "Cache") as cache:
+            cache.return_value.get.return_value = {"name": "sample"}
+            self.assertEqual(s.snapshot("jp")[0], {"name": "sample"})
+            s.snapshot("jp")
+            s.snapshot("kr")
+            self.assertEqual(cache.call_count, 2)
+            self.assertEqual(set(s.CACHES), {"jp", "kr"})

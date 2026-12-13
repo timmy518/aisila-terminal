@@ -14,7 +14,7 @@
 한국·유럽·홍콩의 변동성 지수(VKOSPI는 KRX가 로그인을 요구, VSTOXX·VHSI는 Yahoo에 없음), 닛케이 VI(닛케이가 자료의 재배포를 금한다고 적어 둠).
 변동성 지수가 없는 곳은 지수의 최근 20일 실현 변동성을 대신 보여 준다.
 """
-from markets.cache import Cache
+from regional.snapshots import snapshot
 import threading
 import time
 
@@ -23,7 +23,7 @@ from fastapi import APIRouter, HTTPException
 from regional.korea.live import kr_live
 from regional.intraday.overview import region_live
 from regional.catalog import REGIONS
-from regional.assembly import LAST_CTX, build
+from regional.assembly import LAST_CTX
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -47,7 +47,7 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 지역별 구성: (칸 이름표, 제목, 너비(6칸 중), 만드는 함수)
 
 # ---------------------------------------------------------------- 이번 주 일정 (ForexFactory 주간 일정을 통화로 거른다) · 미 국채 경매 (TreasuryDirect 공개 API, 열쇠 없음) — 2026-10-11
-CACHES = {}
+
 LIVE = {"lock": threading.Lock()}  # 지역 -> (만든 때, 장중에 바뀌는 칸들)
 LIVE_FN = {"kr": kr_live, "jp": lambda ctx: region_live("jp", ctx), "cn": lambda ctx: region_live("cn", ctx), "eu": lambda ctx: region_live("eu", ctx)}
 
@@ -68,7 +68,6 @@ def get_region_live(name: str):
 @router.get("/{name}")
 def get_region(name: str):
     if name not in REGIONS: raise HTTPException(status_code=404, detail="없는 지역입니다")
-    cache = CACHES.get(name) or CACHES.setdefault(name, Cache("매크로 " + REGIONS[name]["name"], lambda: build(name), 300))
-    data = cache.get()
+    data, cache = snapshot(name)
     if not data: raise HTTPException(status_code=503, detail="자료를 받지 못했습니다" + (f" ({cache.error})" if cache.error else ""))
     return data

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.697 — 2026-12-13
+
+### Changed
+
+- Moved regional snapshot caching to regional.snapshots. Verified per-region reuse with isolated cache objects.
+
 ## 0.1.696 — 2026-12-13
 
 ### Changed
