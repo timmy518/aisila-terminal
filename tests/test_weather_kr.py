@@ -105,3 +105,24 @@ class WeatherKrLedgerTests(unittest.TestCase):
             m._save(True)
             self.assertEqual(json.loads(path.read_bytes())["day"],"2025-01-02")
             self.assertNotIn("last_error",json.loads(path.read_bytes()))
+
+
+class WeatherKrQuotaTests(unittest.TestCase):
+    def test_quota(self):
+        from weather_kr import quota as m
+        from collections import deque
+        from unittest.mock import patch
+        counters=dict(calls=0,bytes=0,lab_calls=0,lab_bytes=0,refused=0,by={})
+        with patch.object(m,"USE",counters),patch.object(m,"_roll"),patch.object(m,"_save") as save, \
+             patch.object(m,"RECENT",deque()),patch.object(m,"RECENT_LAB",deque()):
+            m.book("sample",True)
+            m.spent("sample",30,True)
+            self.assertEqual(counters["by"],{"sample":[1,30]})
+            self.assertEqual(counters["lab_calls"],1)
+            self.assertEqual(counters["lab_bytes"],30)
+            save.assert_called_once()
+            counters["calls"]=m.STOP["calls"]
+            with self.assertRaises(m.KmaError):
+                m.book("next")
+            self.assertEqual(counters["refused"],1)
+            self.assertNotIn("next",counters["by"])

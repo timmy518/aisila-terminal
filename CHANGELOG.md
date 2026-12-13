@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1209 — 2026-12-14
+
+### Changed
+
+- Moved KMA request accounting to `weather_kr.quota`. Checked combined accounting and refusal at the configured cutoff using isolated counters.
+
 ## 0.1.1208 — 2026-12-14
 
 ### Changed
