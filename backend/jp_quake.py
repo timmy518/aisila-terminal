@@ -26,9 +26,9 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.client import get
 # from seismic.monitor.clock import CLOCK, now_t
 # from seismic.monitor.early import eew_at
+# from seismic.monitor.pictures import IMG, picture
 
 # router = APIRouter(prefix="/jp/quake")
-# IMG = {"rt": "/data/map_img/RealTimeImg/jma_s/{d}/{t}.jma_s.gif", "ps": "/data/map_img/PSWaveImg/eew/{d}/{t}.eew.gif", "est": "/data/map_img/EstShindoImg/eew/{d}/{t}.eew.gif"}
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
 # RE_T = re.compile(r"^\d{14}$")
 
@@ -41,20 +41,6 @@ LAYERS = {"jp_jma": layer_jma}
 # HIST = deque(maxlen=12)  # (t, [관측점마다 실시간 진도 | None]) — 이어지는 초만
 # SHAKE = {}  # t -> 결과
 # EVENT = {"cur": None}
-
-
-# def picture(kind, t):
-#     """그 초의 그림 (없으면 None). 같은 초는 한 번만 받는다. 닿지 못하면 RuntimeError"""
-#     key = (kind, t)
-#     body = PICS.get(key)
-#     if body is None:
-#         res = get(IMG[kind].format(d=t[:8], t=t))
-#         if res.status_code != 200 or not res.content.startswith(b"GIF"): return None
-#         body = res.content
-#         if len(PICS) > 240:
-#             for old in sorted(PICS, key=lambda k: k[1])[:120]: del PICS[old]
-#         PICS[key] = body
-#     return body
 
 
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)

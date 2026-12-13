@@ -171,3 +171,23 @@ class SeismicMonitorEarlyTests(unittest.TestCase):
             self.assertEqual(set(row),set(m.EEW_FIELDS))
             self.assertEqual(row["report_num"],"3")
             self.assertIs(m.eew_at("2"),row)
+
+
+class SeismicMonitorPicturesTests(unittest.TestCase):
+    def test_pictures(self):
+        if not _monitor_code(self, "pictures"):
+            return
+        from seismic.monitor import pictures as m
+        from unittest.mock import patch
+        with patch.dict(m.PICS,{},clear=True),patch.object(m,"get") as get:
+            get.return_value.status_code=200
+            get.return_value.content=b"not a GIF"
+            self.assertIsNone(m.picture("rt","20250101000000"))
+            self.assertFalse(m.PICS)
+            get.return_value.content=b"GIF-test"
+            m.PICS.update({("rt",f"{n:014}"):b"old" for n in range(241)})
+            self.assertEqual(m.picture("rt","20250101000000"),b"GIF-test")
+            self.assertEqual(m.picture("rt","20250101000000"),b"GIF-test")
+            self.assertEqual(get.call_count,2)
+            self.assertEqual(len(m.PICS),122)
+            self.assertNotIn(("rt","00000000000000"),m.PICS)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1410 — 2026-12-14
+
+### Changed
+
+- Moved time-indexed strong motion images to `seismic.monitor.pictures`. Checked mocked image signatures, reuse and eviction of old frames.
+
 ## 0.1.1409 — 2026-12-14
 
 ### Changed
