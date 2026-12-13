@@ -1,0 +1,6 @@
+    def('beta', '베타', C8, '기준 자료(시장) 수익률에 대한 민감도', ['s:가격', 's:기준가격'], 'num', (s, m) => { const [a, b] = retPairs(s, m); return covar(a, b) / variance(b); });
+    def('alpha', '알파', C8, '베타로 설명되지 않는 연 초과수익률 (%, 젠센 알파)', ['s:가격', 's:기준가격', 'n:무위험이자율%=0'], 'num', (s, m, rf) => { const [a, b] = retPairs(s, m), beta = covar(a, b) / variance(b), r = rf / 100 / ppy(s); return (mean(a) - r - beta * (mean(b) - r)) * ppy(s) * 100; });
+    def('te', '추적오차', C8, '기준 대비 초과수익률의 연 표준편차 (%)', ['s:가격', 's:기준가격'], 'num', (s, m) => { const [a, b] = retPairs(s, m); return sd(a.map((v, i) => v - b[i])) * Math.sqrt(ppy(s)) * 100; });
+    def('ir', '정보비율', C8, '연 초과수익률 ÷ 추적오차', ['s:가격', 's:기준가격'], 'num', (s, m) => { const [a, b] = retPairs(s, m), d = a.map((v, i) => v - b[i]); return mean(d) * ppy(s) / (sd(d) * Math.sqrt(ppy(s))); });
+    def('upcapture', '상승포착', C8, '기준이 오른 칸에서의 평균 수익률 비율 (%)', ['s:가격', 's:기준가격'], 'num', (s, m) => { const [a, b] = retPairs(s, m), up = b.map((v, i) => i).filter((i) => b[i] > 0); return mean(up.map((i) => a[i])) / mean(up.map((i) => b[i])) * 100; });
+    def('downcapture', '하락포착', C8, '기준이 내린 칸에서의 평균 수익률 비율 (%)', ['s:가격', 's:기준가격'], 'num', (s, m) => { const [a, b] = retPairs(s, m), dn = b.map((v, i) => i).filter((i) => b[i] < 0); return mean(dn.map((i) => a[i])) / mean(dn.map((i) => b[i])) * 100; });
