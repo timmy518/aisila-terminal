@@ -36,6 +36,7 @@ from markets.http import HEADERS, PLAIN_UA, SESSION
 from markets.settings import DATA_DIR, settings
 from markets.cache import Cache
 from research.symbols import RE_SYMBOL, clean_symbol
+from research.cache import STOCK_CACHE, stock_cached
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -4510,7 +4511,6 @@ def get_status():
 
 NASDAQ_API = "https://api.nasdaq.com/api"
 YAHOO = {"session": None, "crumb": None, "lock": threading.Lock()}
-STOCK_CACHE = {}  # (종류, 종목) -> Cache
 FINRA_DAYS, FINRA_LOCK = {}, threading.Lock()  # 'YYYYMMDD' -> 그날 파일 내용 (없으면 None과 확인 시각)
 STOCK_POOL = ThreadPoolExecutor(max_workers=12)
 US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
@@ -4537,18 +4537,6 @@ def research_symbol(sym):
             raise HTTPException(status_code=404, detail="해당 거래소에서 종목을 찾지 못했습니다")
         return listed
     return clean_symbol(sym)
-
-
-def stock_cached(kind, sym, loader, ttl):
-    key = (kind, sym)
-    cache = STOCK_CACHE.get(key)
-    if cache is None:
-        if len(STOCK_CACHE) >= 600:  # 오래 안 본 종목부터 버린다
-            for old in sorted(STOCK_CACHE, key=lambda k: STOCK_CACHE[k].ts)[:200]: STOCK_CACHE.pop(old, None)
-        cache = STOCK_CACHE[key] = Cache(f"{kind}:{sym}", lambda: loader(sym), ttl)
-    data = cache.get()
-    if data is None: raise HTTPException(status_code=502, detail=f"{sym} {kind} 자료를 받지 못했습니다")
-    return data
 
 
 def _num(text):

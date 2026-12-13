@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.15 — 2026-12-13
+
+### Changed
+
+- Moved research cache entries to `research.cache`. Verified reuse by ticker and dataset.
+
 ## 0.1.14 — 2026-12-13
 
 ### Changed
