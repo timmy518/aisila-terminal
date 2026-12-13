@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1336 — 2026-12-14
+
+### Changed
+
+- Shared station baseline estimation across both tide sources. Checked the minimum sample size, original percentile index and a zero result.
+
 ## 0.1.1335 — 2026-12-14
 
 ### Fixed

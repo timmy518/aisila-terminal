@@ -16,6 +16,7 @@
   공식 쓰나미 정보)가 있을 때만 '쓰나미 의심 후보'(over). 근거가 없으면 '조위 이상'(anom) — 풍랑·부진동으로도 이만큼 커진다. 알림도 over 만 센다.
   관측소 80km 안 풍랑·강풍 특보는 표시만(기준은 그대로). 규칙과 값은 tsunami_gate.py.
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다)."""
+from coastal.calibration import calibrate
 from coastal.failures import TideError, problem
 import json
 import os
@@ -95,11 +96,9 @@ def baseline():
                 rows += part; time.sleep(0.3)
                 if len(part) < 300: break
         y = med3([v for _, v in sorted(dict(rows).items())])
-        m = []
-        for t in range(105, len(y), 2):
-            r = residual(y[:t + 1])
-            if r: m.append(max(abs(v) for v in r))
-        if len(m) > 200: m.sort(); out["p999"][code] = round(m[int(0.999 * (len(m) - 1))], 1)
+        value = calibrate(y, residual)
+        if value is not None:
+            out["p999"][code] = value
     if out["p999"]:
         os.makedirs(os.path.dirname(BASE_FILE), exist_ok=True)
         with open(BASE_FILE, "w", encoding="utf-8") as f: json.dump(out, f, ensure_ascii=False, indent=1)

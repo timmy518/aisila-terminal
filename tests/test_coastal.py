@@ -233,3 +233,14 @@ class CoastalErrorsTests(unittest.TestCase):
             self.assertFalse(value in message or quote(value,safe="") in message)
             self.assertIn(type(error).__name__,message)
         self.assertEqual(problem(TideError("HTTP 404")),"HTTP 404")
+
+
+class CoastalCalibrationTests(unittest.TestCase):
+    def test_calibration(self):
+        from coastal.calibration import calibrate
+        def sample(values):
+            return [-len(values),1]
+        self.assertIsNone(calibrate([1]*505,sample))
+        self.assertEqual(calibrate([1]*506,sample),504)
+        self.assertEqual(calibrate([1]*506,lambda _: [0]),0)
+        self.assertIsNone(calibrate([1]*506,lambda _: None))
