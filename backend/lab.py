@@ -17,24 +17,12 @@ import requests
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import Response
 from series_lab.period import day_of
+from series_lab.observations import series
 
 router = APIRouter(prefix="/lab")
 
 BROWSER = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
 RE_KEY = re.compile(r"^([a-z]{2,8}):([A-Za-z0-9^=.\-_/@&,% ]{1,120})$")
-
-
-def series(key, name, days, values, unit="", extra=None):
-    """소스 함수들이 돌려주는 공통 모양. t: 날짜 수(오름차순), v: 값(봉 자료면 종가). extra에 o·h·l·vol을 넣으면 봉으로 그릴 수 있다."""
-    rows = sorted((d, i) for i, d in enumerate(days))
-    order = [i for _, i in rows]
-    t = [d for d, _ in rows]
-    gaps = sorted(b - a for a, b in zip(t, t[1:]))
-    gap = gaps[len(gaps) // 2] if gaps else 1
-    out = {"key": key, "name": name or key, "unit": unit or "", "freq": "D" if gap <= 4 else "W" if gap <= 9 else "M" if gap <= 35 else "Q" if gap <= 100 else "A",
-           "t": t, "v": [values[i] for i in order]}
-    for field, column in (extra or {}).items(): out[field] = [column[i] for i in order]
-    return out
 
 
 def src_yahoo(code):

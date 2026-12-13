@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1062 — 2026-12-14
+
+### Changed
+
+- Moved lab series alignment to `series_lab.observations`. Checked sorting of aligned columns and all sampling frequency boundaries.
+
 ## 0.1.1061 — 2026-12-14
 
 ### Changed

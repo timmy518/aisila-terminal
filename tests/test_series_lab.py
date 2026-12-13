@@ -17,3 +17,11 @@ class SeriesLabPeriodTests(unittest.TestCase):
         for label in ("1970-02-30","1970-Q5","bad"):
             with self.assertRaises(ValueError):
                 day_of(label)
+
+
+class SeriesLabObservationsTests(unittest.TestCase):
+    def test_observations(self):
+        from series_lab.observations import series
+        r = series("a","",[7,0,14],[2,1,3],extra={"x":[20,10,30]})
+        self.assertEqual((r["t"],r["v"],r["x"],r["freq"]),([0,7,14],[1,2,3],[10,20,30],"W"))
+        self.assertEqual([series("k","n",[0,n],[1,2])["freq"] for n in (4,5,9,10,35,36,100,101)], list("DWWMMQQA"))
