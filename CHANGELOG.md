@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1129 — 2026-12-14
+
+### Changed
+
+- Moved archive character decoding to `news_archive.markup`. Checked explicit UTF-8 and replacement of damaged bytes. Verified the published module remains inactive.
+
 ## 0.1.1128 — 2026-12-14
 
 ### Changed

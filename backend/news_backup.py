@@ -49,6 +49,7 @@ def start(get_items, settings):
 # from news_archive.download import fetch
 # from news_archive.cleanup import _clean
 # from news_archive.tail import RE_PROSE, _trim_tail
+# from news_archive.markup import _soup
 
 # # 사진을 줄여 담는 데 Pillow를 쓴다. 컨테이너 이미지에 없으면 이 폴더의 vendor에 받아 둔 것을 쓰고, 그것도 없으면 서버가 한 번 받아 둔다
 # # (PyPI의 Pillow 10.4.0, 약 5MB. 이미지를 다시 빌드하지 않아도 재시작만으로 켜지게 하려는 것). 끝내 못 구하면 사진을 받은 그대로 담는다
@@ -130,14 +131,6 @@ def start(get_items, settings):
 #     found = re.search(r'"articleInnerTextContent":"((?:[^"\\]|\\.)*)"', html)
 #     try: return json.loads('"' + found.group(1) + '"').split("\n") if found else []
 #     except ValueError: return []
-
-
-# RE_UTF8 = re.compile(rb'charset=["\']?utf-?8', re.I)
-
-
-# def _soup(raw):
-#     """페이지가 UTF-8이라고 밝히면 UTF-8로 읽는다. 깨진 글자가 한두 개 섞여 있으면 lxml이 다른 인코딩(windows-1252 등)으로 잘못 짐작해 본문이 비거나 글자가 깨진다 (시사저널·인천일보, 2026-10-11)"""
-#     return BeautifulSoup(raw.decode("utf-8", "replace") if RE_UTF8.search(raw[:4000]) else raw, "lxml")
 
 
 # def body_lines(raw):
