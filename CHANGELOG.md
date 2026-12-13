@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.525 — 2026-12-13
+
+### Changed
+
+- Moved statistical test distributions to ui/lab_formula2/distributions.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.524 — 2026-12-13
 
 ### Changed
