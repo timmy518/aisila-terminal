@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.950 — 2026-12-13
+
+### Changed
+
+- Extract calendar rows and collapsed groups. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.949 — 2026-12-13
 
 ### Changed
