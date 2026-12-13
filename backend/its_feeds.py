@@ -11,24 +11,13 @@ import json
 import os
 import re
 import time
-from datetime import datetime, timedelta, timezone
 
 
 from traffic_kr.feed_errors import FeedError
 from traffic_kr.feed_state import ERRORS
 from traffic_kr.read import get
 from traffic_kr.coordinates import lonlat, where
-
-KST = timezone(timedelta(hours=9))
-def stamp(text):
-    """'YYYYMMDDHHMMSS'(또는 앞 12자리) 한국 시각 → 초. 못 읽으면 0"""
-    t = re.sub(r"\D", "", str(text or ""))
-    for fmt, n in (("%Y%m%d%H%M%S", 14), ("%Y%m%d%H%M", 12), ("%Y%m%d", 8)):
-        if len(t) >= n:
-            try: return int(datetime.strptime(t[:n], fmt).replace(tzinfo=KST).timestamp())
-            except ValueError: continue
-    return 0
-
+from traffic_kr.timestamps import stamp
 
 # ---------------------------------------------------------------- 도로전광표지(VMS)
 VMS_COLS = ["lon", "lat", "name", "road", "dir", "msg", "lines", "id"]

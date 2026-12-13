@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1307 — 2026-12-14
+
+### Changed
+
+- Moved traffic event timestamps to `traffic_kr.timestamps`. Checked Korean dates, minute and second resolution and malformed text.
+
 ## 0.1.1306 — 2026-12-14
 
 ### Changed

@@ -269,3 +269,12 @@ class TrafficKrCoordinatesTests(unittest.TestCase):
             self.assertIsNone(m.lonlat(a,b))
         self.assertEqual(m.where("LINESTRING (126 36, 128 38)"),(127,37))
         self.assertIsNone(m.where("missing"))
+
+
+class TrafficKrTimestampsTests(unittest.TestCase):
+    def test_timestamps(self):
+        from traffic_kr.timestamps import stamp
+        self.assertEqual(stamp("19700102"),15*3600)
+        self.assertEqual(stamp("1970-01-02 00:01"),15*3600+60)
+        self.assertEqual(stamp("1970-01-02 00:01:05"),15*3600+65)
+        self.assertEqual(stamp("missing"),0)
