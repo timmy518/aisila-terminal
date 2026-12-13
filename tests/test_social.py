@@ -56,3 +56,17 @@ class SocialIdentityTests(unittest.TestCase):
                 with patch.object(db.os, "replace") as write:
                     db._bsky_did_keep("test", "new")
                     write.assert_not_called()
+
+
+class SocialPostsTests(unittest.TestCase):
+    def test_posts(self):
+        from social import posts as p
+        from unittest.mock import Mock
+        res = Mock()
+        res.json.return_value = {"feed": [{"post": {"uri": "at://id/app.bsky.feed.post/a", "author": {"labels": [{"val": "!no-unauthenticated"}]}}}]}
+        with self.assertRaises(p.SocialNoAuth):
+            p._social_posts(p.BSKY, res)
+        res.json.return_value = [{"reblog": {"content": "example"}, "url": "link", "created_at": "time"}]
+        self.assertEqual(p._social_posts(p.TRUTH, res), [("↻ example", "link", "time")])
+        res.content = b"<rss><item><description>X</description><link>Y</link></item></rss>"
+        self.assertEqual(p._social_posts("rss", res), [("X", "Y", "")])

@@ -72,11 +72,11 @@ from translation.engines import TR, _haiku_only, _tr_configured, _tr_fail, _tr_o
 from translation.cache import TR_CACHE_MAX, _tr_cache, _tr_save
 from translation.gemini import GEMINI_MODELS, _translate_gemini
 from translation.apps_script import _translate_gas, _translate_gas_mixed
-from social.platforms import BSKY, TG, TRUTH
+from social.platforms import BSKY, TG
 from social.catalog import FEEDS_SOCIAL
-from social.text import _social_text
-from social.bluesky import _bsky_handle, _bsky_text
-from social.identity import BSKY_DID, _bsky_did_keep
+from social.bluesky import _bsky_handle
+from social.identity import BSKY_DID
+from social.posts import SocialNoAuth, TG, _social_posts, social_plat
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -2051,11 +2051,6 @@ def load_news():
 SOCIAL_STATE = {}  # 주소 -> {items, next, cond, error}
 SOCIAL_MAX_AGE = 48 * 3600  # 글이 뜸한 분석가 계정도 보이게 이틀치
 RE_ONLY_LINKS = re.compile(r"(?:https?://\S+\s*)+")
-# RE_TG_BLOCK = re.compile(r'<div class="tgme_widget_message_wrap.*?(?=<div class="tgme_widget_message_wrap|\Z)', re.S)
-# RE_TG_TEXT = re.compile(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', re.S)
-# RE_TG_TIME = re.compile(r'<time[^>]*datetime="([^"]+)"')
-# RE_TG_POST = re.compile(r'data-post="([^"]+)"')
-social_plat = lambda url: "tg" if url.startswith(TG) else "truth" if url.startswith(TRUTH) else "bsky" if url.startswith(BSKY) else "rss"
 # 블루스카이는 웹 RSS 대신 공식 공개 API 로 받는다 (10-28 사용자 승인). 웹 RSS 는 bsky.app/profile/<이름>/rss → 302 → /profile/did:…/rss 로 계정 하나에 두 번 부르고,
 # 재시작 때 1초 간격(실제 초당 2번)으로도 약 4분·500번 뒤 429 로 막혔다(오류 계정 215). 공개 API 는 다른 서버이고 계정 하나에 한 번이다.
 # 웹 RSS 와 같게: 답글 빼고(filter=posts_no_replies) 최근 30개, 다시 올린 글(reason)은 뺀다. 글 주소는 RSS 때와 같은 꼴(지금 이름 + 글 번호)이라 id·번역 기억이 그대로 맞는다.
@@ -2063,47 +2058,6 @@ BSKY_API = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed"
 # 계정 주인이 '로그인한 사람에게만 보이기'로 해 둔 계정(작성자 라벨 !no-unauthenticated — 웹 RSS 는 403 을 주던 31곳)은 그 뜻대로 글을 쓰지 않고 하루 뒤 다시 본다(설정을 바꿨을 수 있어 목록에서 빼지는 않는다)
 SOCIAL_NOAUTH_REST = 86400
 SOCIAL_BSKY_GONE_REST = 6 * 3600  # 공개 API 가 400(계정을 못 찾음)을 주면 쉬는 시간
-
-
-class SocialNoAuth(Exception):
-    pass
-
-
-def _social_posts(url, res):
-    """(본문, 링크, 시각 글) 목록. 트루스소셜·블루스카이(10-28 공개 API)는 JSON, 나머지는 RSS·Atom(제목이 있으면 제목, 없으면 본문 — Mastodon 글은 제목이 없다)"""
-    if url.startswith(BSKY):
-        out = []
-        for x in res.json().get("feed") or []:
-            p = x.get("post") or {}
-            a, uri = p.get("author") or {}, p.get("uri") or ""
-            if x.get("reason") or "/app.bsky.feed.post/" not in uri: continue  # 다시 올린 글은 뺀다(웹 RSS 도 뺐다) — 남의 글이라 아래 라벨 보기보다 먼저
-            if any(lb.get("val") == "!no-unauthenticated" for lb in a.get("labels") or []): raise SocialNoAuth()
-            _bsky_did_keep(_bsky_handle(url), a.get("did"))
-            rec = p.get("record") or {}
-            out.append((_social_text(_bsky_text(rec)), BSKY + (a.get("handle") or _bsky_handle(url)) + "/post/" + uri.rsplit("/", 1)[-1], rec.get("createdAt") or p.get("indexedAt") or ""))
-        return out
-#     if url.startswith(TG):
-#         out = []
-#         for blk in RE_TG_BLOCK.findall(res.text):
-#             m_text, m_time, m_post = RE_TG_TEXT.search(blk), RE_TG_TIME.search(blk), RE_TG_POST.search(blk)
-#             if m_text and m_time and m_post: out.append((_social_text(m_text.group(1)), "https://t.me/" + m_post.group(1), m_time.group(1)))
-#         return out
-    if url.startswith(TRUTH):
-        out = []
-        for s in res.json():
-            src = s.get("reblog") or s
-            text = _social_text(src.get("content")) or ("(사진·영상)" if src.get("media_attachments") else "")
-            if s.get("reblog") and text: text = "↻ " + text  # 다른 계정 글을 다시 올린 것
-            out.append((text, s.get("url") or src.get("url") or "", s.get("created_at") or ""))
-        return out
-    out = []
-    for node in ET.fromstring(res.content).iter():
-        if node.tag.split("}")[-1] not in ("item", "entry"): continue
-        f = {}
-        for c in node: f.setdefault(c.tag.split("}")[-1], (c.text or "").strip() or c.get("href", ""))
-        text = _social_text(f.get("title")) or _social_text(f.get("description") or f.get("content") or f.get("summary"))
-        out.append((text, html.unescape(f.get("link", "")), f.get("pubDate") or f.get("published") or f.get("updated") or ""))
-    return out
 
 
 def _fetch_social(feed):

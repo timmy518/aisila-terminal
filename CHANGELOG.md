@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.117 — 2026-12-13
+
+### Changed
+
+- Moved social post decoding to `social.posts`. Checked restricted accounts, reblogs and RSS content fallback.
+
 ## 0.1.116 — 2026-12-13
 
 ### Changed
