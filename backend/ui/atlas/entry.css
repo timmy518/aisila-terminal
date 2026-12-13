@@ -4,15 +4,7 @@
 /* @include atlas/map.css */
 /* @include atlas/catalog.css */
 /* @include atlas/details.css */
-@media (max-width: 900px) {
-    #page-atlas.active { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-    .at-main { height: 68vh; } #page-atlas .panel-body { max-height: 46vh; }
-}
-
-/* 휴대폰(좁은 화면)에서는 지도와 길 찾기 칸을 레이어 목록보다 먼저 (내비로 쓰기 좋게 — 레이어 목록은 아래로) */
-@media (max-width: 900px) {
-    #page-atlas.active > .at-regions { order: 0; } #page-atlas.active > .at-main { order: 1; } #page-atlas.active > .panel:last-child { order: 2; } #page-atlas.active > .panel:nth-child(2) { order: 3; }
-}
+/* @include atlas/mobile.css */
 /* 열쇠 넣기 (2026-10-27) */
 .at-keybox .at-keyput { background: none; border: 1px solid var(--border-dim, #444); color: #ffb000; font: inherit; font-size: 11px; padding: 0 6px; margin-left: 4px; cursor: pointer; }
 .at-keyform { margin: 4px 6px 6px; padding: 6px; border: 1px solid var(--border-dim, #444); background: rgba(0, 0, 0, .5); font-size: 12px; }

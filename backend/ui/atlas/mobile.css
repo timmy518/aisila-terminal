@@ -1,0 +1,9 @@
+@media (max-width: 900px) {
+    #page-atlas.active { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .at-main { height: 68vh; } #page-atlas .panel-body { max-height: 46vh; }
+}
+
+/* 휴대폰(좁은 화면)에서는 지도와 길 찾기 칸을 레이어 목록보다 먼저 (내비로 쓰기 좋게 — 레이어 목록은 아래로) */
+@media (max-width: 900px) {
+    #page-atlas.active > .at-regions { order: 0; } #page-atlas.active > .at-main { order: 1; } #page-atlas.active > .panel:last-child { order: 2; } #page-atlas.active > .panel:nth-child(2) { order: 3; }
+}

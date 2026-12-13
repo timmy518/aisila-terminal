@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.538 — 2026-12-13
+
+### Changed
+
+- Moved responsive map styles to ui/atlas/mobile.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.537 — 2026-12-13
 
 ### Changed
