@@ -949,3 +949,12 @@ class CoastalBuoysReadTests(unittest.TestCase):
             response.status_code=404
             with self.assertRaisesRegex(RuntimeError,"HTTP 404"):
                 m.dart_one("sample")
+
+
+class CoastalBuoysDeviationTests(unittest.TestCase):
+    def test_deviation(self):
+        from coastal.buoys.deviation import deviation
+        rows=[(t*600,1,100+t) for t in range(10)]
+        self.assertEqual(deviation(rows,6000,110.3),30.0)
+        self.assertIsNone(deviation(rows[:5],6000,110))
+        self.assertIsNone(deviation([(600,1,100)]*10,6000,110))

@@ -13,6 +13,7 @@
 
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
+from coastal.buoys.deviation import deviation
 import math
 import time
 
@@ -33,21 +34,7 @@ def dart_eval(rows):
     if not rows: return None
     ts, typ, h = rows[-1]
     ev = [r for r in rows if r[1] in (2, 3) and ts - r[0] <= 4 * 3600]
-    base = [r for r in rows if ts - 3 * 3600 <= r[0] < ts - 60]
-    dev = None
-    if len(base) >= 6:  # 앞 3시간을 2차식으로 맞춰 지금 값과 비교 (조석 어림 빼기)
-        t0 = base[0][0]; X = [(r[0] - t0) / 3600 for r in base]; Y = [r[2] for r in base]
-        n = len(X); sx = [sum(x ** k for x in X) for k in range(5)]; sy = [sum((x ** k) * y for x, y in zip(X, Y)) for k in range(3)]
-        M = [[sx[i + j] for j in range(3)] + [sy[i]] for i in range(3)]
-        try:
-            for c in range(3):  # 가우스 소거
-                p = max(range(c, 3), key=lambda r: abs(M[r][c])); M[c], M[p] = M[p], M[c]
-                for r in range(3):
-                    if r != c:
-                        fct = M[r][c] / M[c][c]; M[r] = [a - fct * b for a, b in zip(M[r], M[c])]
-            a = [M[i][3] / M[i][i] for i in range(3)]; x = (ts - t0) / 3600
-            dev = round((h - (a[0] + a[1] * x + a[2] * x * x)) * 100, 1)
-        except ZeroDivisionError: dev = None
+    dev = deviation(rows, ts, h)
     return ts, ("event" if ev else "normal"), h, dev, (min(r[0] for r in ev) if ev else None)
 
 

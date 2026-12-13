@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1392 — 2026-12-14
+
+### Changed
+
+- Moved DART depth deviation to coastal.buoys.deviation. Reused quadratic prediction and checked linear trends, insufficient readings and singular observations.
+
 ## 0.1.1391 — 2026-12-14
 
 ### Changed
