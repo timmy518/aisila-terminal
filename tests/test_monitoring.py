@@ -1436,3 +1436,16 @@ class MonitoringTrafficIncidentTimeTests(unittest.TestCase):
         self.assertEqual(incident_stamp("20240229103000.0"),datetime(2024,2,29,10,30,tzinfo=timezone(timedelta(hours=9))).timestamp())
         for bad in (None,"invalid","20260230103000"):
             self.assertEqual(incident_stamp(bad),0)
+
+
+class MonitoringTrafficIncidentLifetimeTests(unittest.TestCase):
+    def test_incident_lifetime(self):
+        from monitoring.traffic.incident_lifetime import active_incident
+        today=500*86400
+        for accident,days in ((True,2),(False,365)):
+            start=today-days*86400
+            self.assertTrue(active_incident(accident,start,0,today))
+            self.assertFalse(active_incident(accident,start-1,0,today))
+            self.assertFalse(active_incident(accident,today-2,today-1,today))
+            self.assertTrue(active_incident(accident,today-2,today,today))
+        self.assertFalse(active_incident(True,0,today+1,today))

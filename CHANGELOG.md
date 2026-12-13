@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1590 — 2026-12-14
+
+### Changed
+
+- Moved incident display time limits to monitoring.traffic.incident_lifetime. Tested the two-day and one-year boundaries and expired reports.
+
 ## 0.1.1589 — 2026-12-14
 
 ### Changed
