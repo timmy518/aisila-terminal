@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.148 — 2026-12-13
+
+### Changed
+
+- Moved news and social translation dispatch to `translation.dispatch`. Checked local handling of links and numbers, duplicate removal and state recovery.
+
 ## 0.1.147 — 2026-12-13
 
 ### Changed

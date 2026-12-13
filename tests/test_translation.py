@@ -108,3 +108,19 @@ class TranslationAppsScriptTests(unittest.TestCase):
             self.assertEqual(send.call_args_list[0].args[0], ["A", "C"])
             with self.assertRaises(RuntimeError):
                 a._translate_gas_mixed(["x"], "mock", {})
+
+
+class TranslationDispatchTests(unittest.TestCase):
+    def test_dispatch(self):
+        from translation import dispatch as d
+        from unittest.mock import patch
+        link = "https" + "://example.org"
+        with patch.object(d, "settings", return_value={}), patch.object(d, "_tr_cache", return_value={}), \
+             patch.object(d, "_tr_save") as save, patch.object(d, "_tr_ready", return_value=["apps-script"]), \
+             patch.object(d.secret_vault, "get_secret", return_value="example"), patch.object(d, "_translate_gas", return_value=["결과"]) as translate, \
+             patch.dict(d.TR, errors={}, busy=True, giveup={}, claude_no={}, stats={}), patch.object(d.SOCIAL, "data", [{"title": "Test", "lang": "fr"}]):
+            d._translate_pending(["Test", "Test", "123", "한글", link])
+            translate.assert_called_once_with(["Test"], "example", "fr")
+            self.assertEqual(save.call_args.args[0], {"Test": "결과", "123": "123", "한글": "한글", link: d.TR_LINK_KO})
+            self.assertFalse(d.TR["busy"])
+            self.assertEqual(d.TR["errors"], {})
