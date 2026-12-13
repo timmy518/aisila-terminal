@@ -96,3 +96,24 @@ class KmapConstituentsTests(unittest.TestCase):
             else:
                 self.assertIsNone(value)
                 send.assert_not_called()
+
+
+class KmapMembershipCacheTests(unittest.TestCase):
+    def test_membership_cache(self):
+        from kmap import membership_cache as m
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from pathlib import Path
+        import main
+        enabled = len(main.app.routes) == 86
+        with TemporaryDirectory() as tmp, patch.object(m, "DATA_DIR", tmp), patch.object(m, "CONS_FILE", str(Path(tmp, "sample.json"))), \
+             patch.dict(m.CONS, data=None, busy=set(), tried={}, error={}), patch.object(m.threading, "Thread") as thread, \
+             patch.object(m, "fetch_cons", return_value={"codes": {"000001": "A"}}) as read:
+            m.ensure_cons("k200")
+            if enabled:
+                thread.return_value.join.assert_called_once_with(5)
+            else:
+                thread.assert_not_called()
+            m._refresh_cons("k200")
+            self.assertEqual(Path(m.CONS_FILE).exists(), enabled)
+            self.assertEqual(m.cons_of("k200"), read.return_value if enabled else None)

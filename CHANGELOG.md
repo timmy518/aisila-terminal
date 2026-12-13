@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1004 — 2026-12-13
+
+### Changed
+
+- Moved Korean index membership caching to `kmap.membership_cache`. Tested initial waits, public omissions and persisted refresh data.
+
 ## 0.1.1003 — 2026-12-13
 
 ### Changed

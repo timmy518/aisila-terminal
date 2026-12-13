@@ -18,7 +18,7 @@
 토스 호출은 toss.get 위에서만(허용 주소·묶음 빠르기·토큰 한 개). 하루 약 (대·중분류 섹터 수 + 2 + 몇)번.
 market.py 를 불러오지 않는다(PC 시험 때 market 을 불러오면 바깥 수집이 실제로 돈다 — 10-28 번역 창 사고).
 """
-import json, os, re, sys, threading, time
+import os, re, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from urllib.parse import quote
@@ -28,11 +28,10 @@ from fastapi import APIRouter
 import toss
 from kmap.values import INDEXES, _num
 from kmap.clock import KST, _kr_open, _ms_day, _today
-from kmap.files import CONS_FILE, DATA_DIR
 from kmap.transport import HTTP, NAVER_RT
 from kmap.sector_source import SECT
 from kmap.sector_cache import ensure_sectors
-from kmap.constituents import CONS_RETRY, CONS_TTL, fetch_cons
+from kmap.membership_cache import CONS, cons_of, ensure_cons
 
 router = APIRouter(prefix="/api/mkt")
 QUOTES, HIST = {}, {}  # idx -> (받은 시각, {종목: …}) — 가격은 짧게, 일봉은 3시간
@@ -42,60 +41,6 @@ Q_LOCK = threading.Lock()
 # ---------------------------------------------------------------- 업종 (토스 섹터, 하루 한 번)
 
 # ---------------------------------------------------------------- 구성 종목 (운용사 ETF 구성 종목, 6시간마다)
-CONS = {"data": None, "busy": set(), "tried": {}, "error": {}}  # data: {지수: {"ts", "date", "src", "codes": {종목코드: 이름}}}
-CONS_LOCK = threading.Lock()
-
-
-def _refresh_cons(idx):
-    # 게시용에서 웹 자동 수집 중지
-    # try:
-    #     got = fetch_cons(idx)
-    #     with CONS_LOCK:
-    #         data = dict(CONS["data"] or {})
-    #         data[idx] = got
-    #         CONS["data"] = data
-    #         CONS["error"].pop(idx, None)
-    #         os.makedirs(DATA_DIR, exist_ok=True)
-    #         with open(CONS_FILE + ".tmp", "w", encoding="utf-8") as f: json.dump(data, f, ensure_ascii=False)
-    #         os.replace(CONS_FILE + ".tmp", CONS_FILE)
-    # except Exception as e:  # 운용사 누리집이 막히거나 자료 꼴이 바뀌었으면 알린다 (받아 둔 명단이 있으면 그것으로, 없으면 근사로 그린다)
-    #     CONS["error"][idx] = (type(e).__name__ + ": " + str(e))[:200]
-    #     print("[kr_map] 구성 종목 받기 실패:", idx, CONS["error"][idx], flush=True)
-    # finally:
-    #     with CONS_LOCK: CONS["busy"].discard(idx)
-    return None
-
-
-def ensure_cons(idx):
-    # 게시용에서 웹 자동 수집 중지
-    # """구성 종목이 없거나 CONS_TTL 이 지났으면 뒤에서 다시 받는다. 아직 하나도 없을 때만 5초까지 기다린다(한 번 요청이라 보통 1초 안)."""
-    # th, have = None, None
-    # with CONS_LOCK:
-    #     if CONS["data"] is None:
-    #         try:
-    #             with open(CONS_FILE, encoding="utf-8") as f: CONS["data"] = json.load(f)
-    #         except (OSError, ValueError): pass
-    #         if not isinstance(CONS["data"], dict): CONS["data"] = {}
-    #     have = cons_of(idx)
-    #     stale = not have or time.time() - (have.get("ts") or 0) > CONS_TTL
-    #     if stale and idx not in CONS["busy"] and time.time() - CONS["tried"].get(idx, 0) > (CONS_RETRY if idx in CONS["error"] else 0):
-    #         CONS["busy"].add(idx)
-    #         CONS["tried"][idx] = time.time()
-    #         th = threading.Thread(target=_refresh_cons, args=(idx,), daemon=True)
-    # if th:
-    #     th.start()
-    #     if not have: th.join(5)
-    return None
-
-
-def cons_of(idx):
-    # 게시용에서 웹 자동 수집 중지
-    # """받아 둔 실제 구성 종목 {"ts", "date", "src", "codes"} — 없거나 꼴이 틀리면 None"""
-    # got = (CONS["data"] or {}).get(idx)
-    # return got if isinstance(got, dict) and isinstance(got.get("codes"), dict) and got["codes"] else None
-    return None
-
-
 def _basis(idx, real, stocks):
     """화면 설명 줄·점검용: 지금 지도 명단이 실제 구성 종목인지(출처·기준일·운용사 명단 수·그린 수) 시가총액 근사인지(까닭)"""
     err = "게시본은 운용사 웹 수집을 끄고 시가총액 순으로 근사합니다"
