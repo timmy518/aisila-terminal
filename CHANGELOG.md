@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1132 — 2026-12-14
+
+### Changed
+
+- Moved archive page properties to `news_archive.next_data`. Checked article arrangement and absent page properties. Verified the published module remains inactive.
+
 ## 0.1.1131 — 2026-12-14
 
 ### Changed

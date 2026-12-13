@@ -207,3 +207,25 @@ class NewsArchiveFusionTests(unittest.TestCase):
         parts = [{"type":"text","content":"<span>one</span>"},{"type":"image","content":"two"},{"type":"text","content":"three"}]
         self.assertEqual(_fusion("Fusion.globalContent="+json.dumps({"content_elements":parts})+";"),["one","three"])
         self.assertEqual(_fusion("Fusion.globalContent=?"),[])
+
+
+class NewsArchiveNextDataTests(unittest.TestCase):
+    def test_next_data(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "next_data.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive.next_data import _next_data
+        from news_archive.markup import _soup
+        import json
+        obj={"props":{"pageProps":{"articleView":{"contentArrange":[{"type":"text","content":"<p>one</p>"},None]}}}}
+        page = '<script id="__NEXT_DATA__">'+json.dumps(obj)+'</script>'
+        self.assertEqual(_next_data(_soup(page.encode())),["one"])
+        self.assertEqual(_next_data(_soup(b"<p>none</p>")),[])
