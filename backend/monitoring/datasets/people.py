@@ -1,4 +1,5 @@
 """직위와 국가 연결."""
+from monitoring.datasets.cabinet import append_terms
 from monitoring.datasets.appointments import latest_appointments
 from monitoring.datasets.terms import term_starts
 from monitoring.datasets.leaders import leader_rows
@@ -19,9 +20,6 @@ def build_people():
         since = term_starts(sparql)
         for qid, role, shift in MINISTERS:
             best = latest_appointments(qid, sparql)
-            for iso, b in best.items():
-                c = land.get(iso)
-                if not c or not (b.get("ko") or b.get("en")) or b["start"][:10] < (since.get(iso) or "9999")[:10]: continue
-                rows.append([round(c[4] + shift, 3), c[5], b.get("ko") or b["en"], role, c[2], iso, b.get("en") or "", b.get("img") or "", b["p"].rsplit("/", 1)[1]])
+            append_terms(rows, land, best, since, role, shift)
     except Exception as e: print(f"[atlas] 장관 목록을 받지 못함: {type(e).__name__}: {e}")
     return table(["lon", "lat", "name", "role", "country", "iso", "en", "img", "qid"], rows)

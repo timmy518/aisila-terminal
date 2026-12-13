@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1596 — 2026-12-14
+
+### Changed
+
+- Moved cabinet entry filtering to monitoring.datasets.cabinet. Checked missing and outdated records and inclusive start dates.
+
 ## 0.1.1595 — 2026-12-14
 
 ### Changed

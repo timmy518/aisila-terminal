@@ -1502,3 +1502,14 @@ class MonitoringDatasetsAppointmentsTests(unittest.TestCase):
         with patch("time.sleep"):
             self.assertEqual(latest_appointments("Q1",query),{"XX":new})
             self.assertEqual(query.call_count,3)
+
+
+class MonitoringDatasetsCabinetTests(unittest.TestCase):
+    def test_cabinet(self):
+        from monitoring.datasets.cabinet import append_terms
+        rows=[]
+        land={"XX":["XX","","Example",0,10,20]}
+        best={"XX":{"en":"A","p":"example/Q7","start":"2025-01-02T00:00:00"}}
+        for starts in ({},{"XX":"2025-01-03"},{"XX":"2025-01-02"}):
+            append_terms(rows,land,best,starts,"예시",0.7)
+        self.assertEqual(rows,[[10.7,20,"A","예시","Example","XX","A","","Q7"]])
