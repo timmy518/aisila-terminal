@@ -74,6 +74,7 @@
     "terminal/streams/relay.js",
     "terminal/heatmap/layout.js",
     "terminal/heatmap/map.js",
+    "terminal/heatmap/sector_view.js",
     "terminal/heatmap/sectors.js",
     "terminal/base/tooltips.js",
     "terminal/heatmap/overview.js",
