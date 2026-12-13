@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1213 — 2026-12-14
+
+### Changed
+
+- Moved KMA response decoding to `weather_kr.text`. Checked UTF-8 and CP949, comments, blank lines and trailing delimiters.
+
 ## 0.1.1212 — 2026-12-14
 
 ### Changed

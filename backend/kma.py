@@ -32,16 +32,12 @@ from weather_kr.counters import USE
 from weather_kr.quota import book, spent
 from weather_kr.usage import usage
 from weather_kr.transport import CGI, HTTP, HUB, HUB_GAP, HUB_LAST, HUB_LINE, T01, UA
+from weather_kr.text import by_comma, by_space, data_lines, text_of
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
 # ---------------------------------------------------------------- 1. 호출 예산
 # ---------------------------------------------------------------- 2. 받기
-def text_of(body):
-    try: return body.decode("utf-8")
-    except UnicodeDecodeError: return body.decode("cp949", "replace")
-
-
 def hub(path, params=None, tag="etc", lab=False, cap=8_000_000, timeout=40):
     """기상청 API허브를 한 번 부른다 → (본문, 종류, 잘렸는가). 본문은 cap 바이트까지만 받는다. 200이 아니면 열쇠를 지운 오류 글로 KmaError"""
     key = conf("kma_key")
@@ -81,17 +77,6 @@ def hub_text(path, params=None, tag="etc", cap=8_000_000):
 
 
 # ---------------------------------------------------------------- 글 읽기 도구
-def data_lines(text): return [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")]
-def by_space(text): return [l.split() for l in data_lines(text)]
-def by_comma(text):
-    out = []
-    for l in data_lines(text):
-        cells = [c.strip() for c in l.split(",")]
-        while cells and cells[-1] in ("", "="): cells.pop()
-        if cells: out.append(cells)
-    return out
-
-
 def f(x, low=-0.5):
     """숫자로. low 이하(기상청의 '자료 없음' 표시: -9, -99, -999 …)이면 None. 음수가 있을 수 있는 값(기온)은 low를 낮춰 부른다"""
     try: v = float(x)

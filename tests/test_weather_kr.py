@@ -173,3 +173,12 @@ class WeatherKrTransportTests(unittest.TestCase):
         self.assertGreater(m.HUB_GAP,0)
         with m.HUB_LINE:
             self.assertTrue(m.HUB_LINE.locked())
+
+
+class WeatherKrTextTests(unittest.TestCase):
+    def test_text(self):
+        from weather_kr.text import text_of,by_space,by_comma
+        for encoding in ("utf-8","cp949"):
+            self.assertEqual(text_of("관측".encode(encoding)),"관측")
+        self.assertEqual(by_space("# comment\n  a  b\n   # other\n\n"),[["a","b"]])
+        self.assertEqual(by_comma("a, ,c,=,\n \n # other"),[["a","","c"]])
