@@ -36,3 +36,16 @@ class WeatherKrFallbackTests(unittest.TestCase):
             self.assertEqual(m._cached("sample",10,make),42)
             with self.assertRaises(OSError):
                 m._cached("new",10,make)
+
+
+class WeatherKrHooksTests(unittest.TestCase):
+    def test_hooks(self):
+        from weather_kr import hooks as m
+        import kma
+        from unittest.mock import patch
+        with patch.dict(m.HOOK):
+            kma.attach(conf=str.upper)
+            self.assertEqual(kma.conf("test"),"TEST")
+            m.attach(cached=lambda key,ttl,make:(key,ttl,make()))
+            self.assertEqual(m.cached("sample",42,lambda:5),("sample",42,5))
+            self.assertEqual(kma.conf("test"),"TEST")

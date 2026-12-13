@@ -29,7 +29,7 @@ from fastapi.responses import Response
 
 from weather_kr.paths import CATALOG_FILE, STN_FILE, USAGE_FILE
 from weather_kr.errors import KmaError
-from weather_kr.fallback import _cached, _conf
+from weather_kr.hooks import attach, cached, conf
 
 router = APIRouter(prefix="/kma")
 HUB = "https://apihub.kma.go.kr"
@@ -39,14 +39,6 @@ HTTP = requests.Session()
 
 
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
-HOOK = {"conf": _conf, "cached": _cached}
-def attach(conf=None, cached=None):
-    if conf: HOOK["conf"] = conf
-    if cached: HOOK["cached"] = cached
-def conf(name): return HOOK["conf"](name)
-def cached(key, ttl, make): return HOOK["cached"](key, ttl, make)
-
-
 # ---------------------------------------------------------------- 1. 호출 예산
 LIMIT = {"calls": 20000, "bytes": 5 * 1024 ** 3}            # 기상청이 정한 하루 한도
 STOP = {"calls": 18000, "bytes": int(4.5 * 1024 ** 3)}      # 여기서 스스로 멈춘다

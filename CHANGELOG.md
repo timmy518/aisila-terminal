@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1204 — 2026-12-14
+
+### Changed
+
+- Moved KMA configuration and cache hooks to `weather_kr.hooks`. Verified that the configuration and cache providers can be replaced independently.
+
 ## 0.1.1203 — 2026-12-14
 
 ### Changed
