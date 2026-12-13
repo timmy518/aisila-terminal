@@ -188,3 +188,14 @@ class TranslationRetryPolicyTests(unittest.TestCase):
         self.assertEqual((p.TR_CLAUDE_NO_SEC,p.TR_CLAUDE_NO_MAX,p.TR_CLAUDE_PAR),(48*3600,50000,2))
         self.assertEqual(continuous.TR_CLAUDE_NO_SEC,p.TR_CLAUDE_NO_SEC)
         self.assertEqual(status.TR_CLAUDE_NO_SEC,p.TR_CLAUDE_NO_SEC)
+
+
+class TranslationRejectionsTests(unittest.TestCase):
+    def test_rejections(self):
+        from translation import rejections as m
+        from unittest.mock import patch
+        rows={"old":9,"edge":10,"recent":11}
+        with patch.dict(m.TR,claude_no=rows):
+            result=m.active_rejections(10+48*3600)
+            self.assertIs(result,rows)
+            self.assertEqual(result,{"recent":11})

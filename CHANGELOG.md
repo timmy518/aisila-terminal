@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1467 — 2026-12-14
+
+### Changed
+
+- Moved translation rejection expiry to translation.rejections. Verified expiry at and beyond the configured interval.
+
 ## 0.1.1466 — 2026-12-14
 
 ### Changed

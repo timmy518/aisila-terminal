@@ -1,4 +1,5 @@
 """뉴스·소셜 번역 순서."""
+from translation.rejections import active_rejections
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -15,7 +16,7 @@ from translation.engines import TR, _haiku_only, _tr_fail, _tr_ok, _tr_ready
 from translation.gemini import GEMINI_MODELS, _translate_gemini
 from translation.links import TR_LINK_KO, _link_only
 from translation.prompts import TR_PROMPT, TR_PROMPT_SOCIAL
-from translation.retry_policy import TR_CLAUDE_NO_MAX, TR_CLAUDE_NO_SEC, TR_CLAUDE_PAR
+from translation.retry_policy import TR_CLAUDE_NO_MAX, TR_CLAUDE_PAR
 
 TR_NOWORDS = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/\S*|@[\w.\-]+|#\w+", re.I)  # 링크·@아이디·#태그 (이것만 남는 글은 번역하지 않는다)
 
@@ -32,8 +33,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
                 "apps-script": lambda batch, src, prompt: _translate_gas(batch, secret_vault.get_secret("translate_gas_url"), src) if src else _translate_gas_mixed(batch, secret_vault.get_secret("translate_gas_url"), lang_of)}
         now, giveup = time.time(), TR.setdefault("giveup", {})
         only = _haiku_only(conf)
-        no = TR.setdefault("claude_no", {})
-        for t in [t for t, at in no.items() if at <= now - TR_CLAUDE_NO_SEC]: del no[t]
+        no = active_rejections(now)
         todo = [t for t in dict.fromkeys(titles) if t not in cache and giveup.get(t, 0) <= now
                 and not (only and t in no)][:limit]
         for t in todo:  # 번역할 낱말이 없는 글은 엔진에 보내지 않는다 (엔진마다 검사에 걸려 돈만 쓰고 매 회차 다시 부르는 일이 없게)
