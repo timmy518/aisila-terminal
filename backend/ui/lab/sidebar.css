@@ -1,0 +1,15 @@
+/* 오른쪽: 공식 · 구간 대조 · 내 공식 · 저장 */
+.lab-side { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #666 #141414; }
+.lab-form { padding: 6px 8px; border-bottom: 1px solid var(--border-dim); display: flex; flex-direction: column; gap: 5px; }
+.lab-form .row { display: flex; align-items: center; gap: 6px; } .lab-form .row label { flex: none; width: 76px; } .lab-form .row > input, .lab-form .row > select { flex: 1; }
+.lab-form .desc { color: var(--text-dim); font-size: 11px; line-height: 1.5; } .lab-form b { color: var(--text-accent); font-weight: normal; }
+.lab-form .msg { color: var(--text-down); font-size: 11px; } .lab-form .row.wrap { flex-wrap: wrap; } #page-lab .chip, #page-lab button.act { white-space: nowrap; flex: none; }
+#page-lab .lab-form .chip { border-color: var(--border-dim); }
+.lab-fn { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 3px 8px; color: var(--text-bright); font: inherit; font-size: 12px; cursor: pointer; }
+.lab-side .lab-fcats { position: sticky; top: 0; z-index: 2; background: var(--bg-panel); }  /* 공식 분류 바로가기 — 스크롤해도 위에 (10-28) */
+.lab-fcat { padding: 7px 8px 3px; color: var(--text-accent); font-size: 11px; border-bottom: 1px solid var(--border-dim); background: #0f0f0f; }
+.lab-fcat small { color: var(--text-dim); margin-left: 4px; }
+.lab-fn:hover { background: #141414; } .lab-fn.on { background: #1b1b1b; color: var(--text-accent); } .lab-fn small { color: var(--text-dim); margin-left: 6px; font-size: 11px; }
+.lab-win { border: 1px solid var(--border-dim); padding: 5px 6px; display: flex; flex-direction: column; gap: 4px; }
+.lab-win input[type="range"] { flex: 1; accent-color: var(--text-accent); }
+

@@ -199,6 +199,7 @@
     "lab/controls.css",
     "lab/items.css",
     "lab/catalog.css",
-    "lab/results.css"
+    "lab/results.css",
+    "lab/sidebar.css"
   ]
 }
