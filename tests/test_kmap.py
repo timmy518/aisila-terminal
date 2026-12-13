@@ -184,3 +184,17 @@ class KmapStateTests(unittest.TestCase):
         self.assertEqual((s.VIEW_TTL, s.REST_BATCH, s.TICK_MAX), (30, 200, 6000))
         self.assertIsNot(s.TICKS["rows"], s.LIVE["last"])
         self.assertIn("seq", s.TICKS)
+
+
+class KmapViewersTests(unittest.TestCase):
+    def test_viewers(self):
+        from kmap import viewers as v
+        from unittest.mock import patch
+        with patch.dict(v.LIVE, views={"k200": 100, "q150": 90}, tick_seen=96, merged=((), 0, []),
+                        syms={"k200": [(1, "A")], "q150": [(3, "B")]}), \
+             patch.object(v, "_kr_open", return_value=True), patch.object(v.time, "time", return_value=110) as clock:
+            self.assertEqual(v.live_syms(), ["B", "A"])
+            clock.return_value = 120
+            self.assertEqual(v.live_syms(), ["A"])
+            clock.return_value = 126
+            self.assertFalse(v.live_syms())

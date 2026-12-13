@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1010 — 2026-12-13
+
+### Changed
+
+- Moved active map viewers and subscriptions to `kmap.viewers`. Checked active-view expiry, symbol priority and inactive clients.
+
 ## 0.1.1009 — 2026-12-13
 
 ### Changed
