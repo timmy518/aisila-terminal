@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.813 — 2026-12-13
+
+### Changed
+
+- Extract economic series chart rendering. Verified daily timestamps and the fallback from OHLC data to observations.
+
 ## 0.1.812 — 2026-12-13
 
 ### Changed

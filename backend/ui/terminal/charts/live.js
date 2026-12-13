@@ -24,11 +24,7 @@
                     if (feed.kind === 'lab') {  // 경제 지표·각국 금리: 랩 탭과 같은 통로(FRED). 일별·월별 자료라 실시간이 아니고, 위의 주기 단추와 무관하게 그 자료의 주기로 그린다
                         const data = await getJSON('/api/mkt/lab/series?key=' + encodeURIComponent(feed.sym));
                         if (dead) return;
-                        const o = data.o || data.v, h = data.h || data.v, l = data.l || data.v;
-                        chart.setStyles({ candle: { type: 'area' } });
-                        setAll(data.t.map((day, i) => [day * 86400, o[i], h[i], l[i], data.v[i], 0]));
-                        nameBox.textContent = `${data.name || feed.sym} ${data.unit || ''}`.trim();
-                        say(`FRED · ${{ D: '일별', W: '주별', M: '월별', Q: '분기별', A: '연간' }[data.freq] || ''} 자료 (실시간 아님)`, false);
+                        paintEconomicSeries(data, feed, chart, setAll, nameBox, say);
                     } else if (feed.kind !== 'yahoo') {
                         const iv = TF_BINANCE[tf], pair = feed.sym.toLowerCase(), venue = feed.kind === 'hl' ? 'Hyperliquid' : feed.kind === 'bnf' ? '바이낸스 선물' : '바이낸스';
                         let rows = null;
