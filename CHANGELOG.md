@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1025 — 2026-12-13
+
+### Changed
+
+- Moved broker usage windows to `broker.quota`. Checked sliding windows, per-group isolation and observed limits.
+
 ## 0.1.1024 — 2026-12-13
 
 ### Changed
