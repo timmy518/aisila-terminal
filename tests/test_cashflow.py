@@ -202,3 +202,24 @@ class CashflowExchangeTests(unittest.TestCase):
             ticker.return_value.fast_info = {"lastPrice": 1300}
             self.assertEqual(x.get_usd_krw_rate(), 1200 if len(main.app.routes) == 86 else 1300)
             self.assertEqual(session.call_count, int(len(main.app.routes) == 86))
+
+
+class CashflowUsTests(unittest.TestCase):
+    def test_us(self):
+        from cashflow import us
+        from unittest.mock import patch
+        import main
+        with patch.object(us, "_polygon_key", return_value="") as key, patch.object(us, "get_robust_session") as factory, \
+             patch.object(us, "yahoo_price_and_dividend", return_value=(10, 0)) as chart, patch.object(us.yf, "Ticker") as ticker, \
+             patch.object(us, "annual_dividend", return_value=5), patch.object(us, "previous_close", return_value=15):
+            self.assertEqual(us.get_stock_data_us(" abc.b "), (10, 0))
+            chart.assert_called_once_with("ABC-B")
+            ticker.assert_not_called()
+            key.return_value = "sample"
+            self.assertEqual(us.get_stock_data_us("ABC"), (15, 5))
+            key.return_value = ""
+            chart.return_value = (0, 2)
+            factory.return_value.get.return_value.text = '<fin-streamer data-symbol="ABC" data-field="regularMarketPrice" value="20"/>'
+            ticker.return_value.fast_info = {"lastPrice": 25}
+            self.assertEqual(us.get_stock_data_us("ABC"), (20 if len(main.app.routes) == 86 else 25, 2))
+            self.assertEqual(factory.return_value.get.call_count, int(len(main.app.routes) == 86))

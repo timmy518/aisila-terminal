@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.235 — 2026-12-13
+
+### Changed
+
+- Moved US stock quote fallback to `cashflow.us`. Verified share-class notation, price priority and no retry for a valid zero dividend.
+
 ## 0.1.234 — 2026-12-13
 
 ### Changed
