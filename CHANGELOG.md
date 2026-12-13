@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1387 — 2026-12-14
+
+### Changed
+
+- Moved JMA bulletin aggregation to coastal.japan.combine. Verified exclusion of expired and cancelled bulletins and precedence for overlapping areas.
+
 ## 0.1.1386 — 2026-12-14
 
 ### Changed

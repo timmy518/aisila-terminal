@@ -13,10 +13,8 @@
 
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
+from coastal.japan.combine import combine
 from coastal.japan.extent import apply_extent
-from coastal.japan.supplements import add_observations
-from coastal.japan.events import add_event
-from coastal.japan.active import active_areas
 from coastal.japan.latest import latest
 import math
 import time
@@ -27,8 +25,6 @@ from coastal.japan.areas import areas
 from coastal.japan.client import HTTP, TSU_LIST
 from coastal.japan.state import CACHE, LOCK
 from coastal.japan.codes import EAST_SEA
-from coastal.japan.values import epoch
-from coastal.japan.detail import detail
 
 router = APIRouter(prefix="/jp/quake")
 def tsunami_state():
@@ -43,23 +39,7 @@ def tsunami_state():
             st["error"] = f"기상청 쓰나미 목록을 받지 못했습니다 ({type(e).__name__})"
             CACHE["state"] = (time.time() - 20, st); return st
         last = latest(lst)
-        now, best = time.time(), {}
-        for (eid, k), x in last.items():
-            if k != "VTSE41" or x.get("ift") == "取消": continue
-            rdt = epoch(x.get("rdt"))
-            if rdt is None or now - rdt > 48 * 3600: continue
-            try: d = detail(x["json"])
-            except Exception as e:
-                st["error"] = f"쓰나미 발표 상세를 받지 못했습니다 ({type(e).__name__})"; continue
-            valid = epoch((d.get("Head") or {}).get("ValidDateTime"))
-            if valid and valid < now: continue  # 예보는 유효 시각이 지나면 끝
-            body = d.get("Body") or {}
-            alive = active_areas(body, eid)
-            if not alive: continue
-            add_event(st, d, x, body, alive, eid, rdt, valid)
-            for a in alive:
-                if a["code"] not in best or a["lvl"] > best[a["code"]]["lvl"]: best[a["code"]] = a
-            add_observations(st, last, eid)
+        best = combine(st, last)
         apply_extent(st, best)
         CACHE["state"] = (time.time(), st)
         return st

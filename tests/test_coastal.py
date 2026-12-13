@@ -865,3 +865,24 @@ class CoastalJapanExtentTests(unittest.TestCase):
         self.assertEqual(st["east_bbox"],[130,30,131,31])
         self.assertEqual(st["bbox"],st["east_bbox"])
         self.assertEqual(st["obs"][0]["h"],3)
+
+
+class CoastalJapanCombineTests(unittest.TestCase):
+    def test_combine(self):
+        from coastal.japan import combine as m
+        from unittest.mock import patch
+        now="2025-01-01T00:00:00Z"
+        latest={(str(i),"VTSE41"):{"rdt":now,"json":str(i)} for i in range(4)}
+        latest[("0","VTSE41")]["ift"]="取消"
+        def record(name):
+            if name=="1":
+                return {"Head":{"ValidDateTime":"2024-12-31T23:55:00Z"}}
+            category="62" if name=="2" else "51"
+            item={"Area":{"Code":"110"},"Category":{"Kind":{"Code":category}}}
+            return {"Body":{"Tsunami":{"Forecast":{"Item":[item]}}}}
+        st={"events":[],"error":""}
+        with patch.object(m.time,"time",return_value=1735689600),patch.object(m,"detail",side_effect=record) as lookup:
+            result=m.combine(st,latest)
+            self.assertEqual(result["110"]["lvl"],3)
+            self.assertEqual(lookup.call_count,3)
+            self.assertEqual(len(st["events"]),2)
