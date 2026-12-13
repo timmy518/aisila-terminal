@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.673 — 2026-12-13
+
+### Changed
+
+- Moved DefiLlama flow charts to regional.crypto.flows. Tested the 30-day comparison and sampled series.
+
 ## 0.1.672 — 2026-12-13
 
 ### Changed

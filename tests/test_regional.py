@@ -584,3 +584,14 @@ class RegionalCryptoMarketCapTests(unittest.TestCase):
                 "market_cap_percentage": {"btc": 50, "eth": 21}, "market_cap_change_percentage_24h_usd": -4}}
             rows = c.market()
             self.assertEqual((rows[0]["dir"], rows[1]["value"]), (-1, "50.0%"))
+
+
+class RegionalCryptoFlowsTests(unittest.TestCase):
+    def test_flows(self):
+        from regional.crypto import flows
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(flows, "get") as query:
+            query.return_value.json.return_value = [{"date": i + 1, "tvl": (31 - i) * 1e9} for i in range(31)]
+            row = flows.flow("test", "test", "test", lambda d: d["tvl"], "test")[0]
+            self.assertEqual((row["dir"], row["spark"][-1], len(row["spark"])), (-1, 1, 11))
