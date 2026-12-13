@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1085 — 2026-12-14
+
+### Changed
+
+- Moved Korean number parsing to `translation_numbers.korean`. Checked large Korean units, dates and legal article numbers.
+
 ## 0.1.1084 — 2026-12-14
 
 ### Changed

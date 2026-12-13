@@ -32,3 +32,12 @@ class TranslationNumbersCombineTests(unittest.TestCase):
         self.assertEqual(merge(seq,plain_tail=1),[(25000,True)])
         self.assertEqual(merge(seq,plain_tail=0),[(20000,True),(5000,False)])
         self.assertEqual(merge([]),[])
+
+
+class TranslationNumbersKoreanTests(unittest.TestCase):
+    def test_korean(self):
+        from translation_numbers.korean import ko_values
+        self.assertEqual(ko_values("제12조 2항"),[(12,False),(2,False)])
+        self.assertEqual(ko_values("2억 5천만"),[(250000000,True)])
+        self.assertEqual(ko_values("2026.12.01"),[(2026,False),(12,False),(1,False)])
+        self.assertEqual(ko_values("25 조정"),[(25,False)])
