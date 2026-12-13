@@ -333,6 +333,7 @@
     "atlas_kma/dialog.js",
     "atlas_kma/list.js",
     "atlas_kma/parameters.js",
-    "atlas_kma/table.js"
+    "atlas_kma/table.js",
+    "atlas_kma/request.js"
   ]
 }

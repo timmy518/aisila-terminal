@@ -1,0 +1,29 @@
+    async function call() {
+        const out = $('#ak-out'), q = query(), id = cur.id;
+        out.innerHTML = '<span class="dim">기상청을 부르는 중...</span>';
+        let body;
+        try { body = await getJSON(`${API}call/${id}?${q}`); } catch (e) { out.innerHTML = '<div class="ak-err">서버가 응답하지 않았습니다.</div>'; return; }
+        if (!cur || cur.id !== id) return;
+        use(body.usage);
+        const meta = body.bytes != null ? `<div class="dim">받은 크기 ${num(body.bytes)}B${body.cut ? ' (너무 커서 앞부분만 받음)' : ''}${body.skipped && body.skipped.length ? ` · 받지 않은 인자: ${esc(body.skipped.join(', '))}` : ''}</div>` : '';
+        if (body.kind === 'error') out.innerHTML = `<div class="ak-err">${esc(body.note)}</div><div class="dim">'활용신청이 필요한 API'라고 나오면 기상청 API허브에서 그 API를 활용신청해야 합니다. 그 밖에는 인자(특히 시각)를 바꿔 보세요.</div>`;
+        else if (body.kind === 'image') out.innerHTML = `${meta}<img alt="" src="${API}call/${id}?${q}&_as=img">`;
+        else if (body.kind === 'file') out.innerHTML = `${meta}<span class="dim">${esc(body.note || '')}</span>`;
+        else if (body.kind === 'json') {
+            const rows = firstList(body.data, 0), pretty = JSON.stringify(body.data, null, 1);
+            if (rows) { const head = [...new Set(rows.slice(0, 50).flatMap((r) => Object.keys(r)))]; out.innerHTML = meta + grid(head, rows.map((r) => head.map((h) => r[h])), rows.length); }
+            else out.innerHTML = `${meta}<pre>${esc(pretty.slice(0, 200000))}</pre>`;
+        } else {
+            const t = body.table, raw = `<pre>${esc(body.text.slice(0, 300000))}</pre>`;
+            out.innerHTML = meta + (t && t.rows.length ? `<div class="ak-acts" style="padding-left:0"><button type="button" class="chip on" data-a="as-table">표</button><button type="button" class="chip" data-a="as-raw">원문</button></div><div id="ak-table">${grid(t.head, t.rows, t.lines)}</div><div id="ak-raw" hidden>${raw}</div>` : raw);
+        }
+    }
+
+    function click(ev) {
+        const row = ev.target.closest('[data-id]'), a = ev.target.dataset.a;
+        if (row) return show(row.dataset.id);
+        if (a === 'close' && onClose) onClose();
+        else if (a === 'call' && cur) call();
+        else if (a === 'file' && cur) { const link = document.createElement('a'); link.href = `${API}call/${cur.id}?${query()}&_as=file`; link.download = ''; document.body.appendChild(link); link.click(); link.remove(); }
+        else if (a === 'as-table' || a === 'as-raw') { $('#ak-table').hidden = a !== 'as-table'; $('#ak-raw').hidden = a !== 'as-raw'; box.querySelectorAll('[data-a^="as-"]').forEach((b) => b.classList.toggle('on', b.dataset.a === a)); }
+    }
