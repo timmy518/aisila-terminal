@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.755 — 2026-12-13
+
+### Changed
+
+- Moved travel advisory matching to `monitoring.locations.travel`. Checked alternative country names and skipped unrecognized entries.
+
 ## 0.1.754 — 2026-12-13
 
 ### Changed

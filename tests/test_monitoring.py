@@ -835,3 +835,15 @@ class MonitoringSpaceScheduleTests(unittest.TestCase):
             row, = s.live_launches({})["rows"]
             self.assertEqual(row[:3], [2, 1, "Demo"])
             self.assertEqual(len(row[-1]), 300)
+
+
+class MonitoringLocationsTravelTests(unittest.TestCase):
+    def test_travel(self):
+        from monitoring.locations import travel as t
+        from unittest.mock import patch
+        sample = {"rows": [["KR", "", "한국", "Republic of Korea"]]}
+        with patch.object(t, "cached", side_effect=lambda key, ttl, call: call()), patch.object(t, "fetch") as send, \
+             patch.object(t, "read_set", return_value=sample):
+            send.return_value.content = b"<feed><item/><item><title>South Korea Travel Advisory - Level 2</title></item></feed>"
+            level = t.live_advisories({})["KR"]
+            self.assertEqual((level["name"], level["level"]), ("한국", 2))
