@@ -748,3 +748,26 @@ class WeatherKrResponsesTests(unittest.TestCase):
         with m.LAB_LOCK:
             self.assertIsInstance(m.LAB_MEM,dict)
             self.assertTrue(m.LAB_LOCK.locked())
+
+
+class WeatherKrRequestTests(unittest.TestCase):
+    def test_request(self):
+        from weather_kr import request as m
+        from unittest.mock import patch
+        item={"path":"/sample"}
+        payload=(b"data","text/plain",False)
+        with patch.object(m,"LAB_MEM",{}),patch.object(m,"hub",return_value=payload) as fetch, \
+             patch.object(m,"usage",return_value={}),patch.object(m.time,"time",return_value=1200) as clock:
+            self.assertEqual(m.request_data("1",item,{"a":"b","c":"d"},"text",""),payload)
+            self.assertEqual(m.request_data("1",item,{"c":"d","a":"b"},"text",""),payload)
+            fetch.assert_called_once()
+            clock.return_value=1321
+            m.request_data("1",item,{"a":"b","c":"d"},"text","")
+            self.assertEqual(fetch.call_count,2)
+            for n in range(10):
+                m.request_data(str(n),item,{},"text","")
+            self.assertEqual(len(m.LAB_MEM),6)
+            fetch.side_effect=m.KmaError("sample")
+            self.assertEqual(m.request_data("other",item,{},"text","")["kind"],"error")
+            with self.assertRaises(m.HTTPException):
+                m.request_data("other",item,{},"text","img")

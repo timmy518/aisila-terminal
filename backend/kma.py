@@ -12,6 +12,7 @@
                  · 한국 탭 쓰나미 알림 띠(/kma/tsunami) · 지진 알림(quake_alerts) · 조위계 쓰나미 근거(tsunami_gate — 공식 발표가 먼저). 자료·주기의 까닭은 그 칸 머리말.
 
 atlas.py가 끝에서 attach()로 설정 읽기·붙잡기 함수를 넘겨주고 LIVE와 router를 가져간다. 응답 꼴은 2026-10-12에 실제 응답을 받아 확인했다."""
+from weather_kr.request import request_data
 from weather_kr.download import download
 from weather_kr.preview import preview
 from weather_kr.query import query
@@ -35,7 +36,7 @@ from weather_kr.usage import usage
 from weather_kr.transport import T01
 from weather_kr.values import f
 from weather_kr.tables import table
-from weather_kr.hub import hub, hub_text
+from weather_kr.hub import hub_text
 from weather_kr.layers import layer
 from weather_kr.observations.aws import AWS_COLS
 from weather_kr.observations.asos import ASOS_COLS
@@ -66,9 +67,7 @@ from weather_kr.sources.events import make_eqk, make_lgt
 from weather_kr.sources.aviation import make_amdar, make_amos
 from weather_kr.sources.upper import make_upper, make_wpf
 from weather_kr.typhoon_layers import live_typ, live_typ_track
-from weather_kr.catalog_policy import CAPS
 from weather_kr.catalog import catalog
-from weather_kr.responses import LAB_LOCK, LAB_MEM
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -100,20 +99,10 @@ def get_call(item_id: str, request: Request):
     raw_as, params, skipped = query(item, request)
     kind = item["kind"]
     if kind == "file" and raw_as != "file": return {"kind": "file", "note": "파일을 내려받는 API입니다. '파일 받기'를 누르면 40MB까지 받습니다 (받은 크기만큼 하루 용량에서 나갑니다)."}
-    memo = item_id + "?" + "&".join(f"{k}={params[k]}" for k in sorted(params))
-    with LAB_LOCK:
-        for k in [k for k, v in LAB_MEM.items() if time.time() - v[0] > 120]: del LAB_MEM[k]
-        hit = LAB_MEM.get(memo)
-    if hit: body, ctype, cut = hit[1], hit[2], hit[3]
-    else:
-        try: body, ctype, cut = hub(item["path"], params, "자료실", lab=True, cap=CAPS.get(kind, 3_000_000), timeout=60)
-        except KmaError as e:
-            if raw_as: raise HTTPException(status_code=502, detail=str(e))
-            return {"kind": "error", "note": str(e), "usage": usage()}
-        if len(body) <= 12_000_000:
-            with LAB_LOCK:
-                LAB_MEM[memo] = (time.time(), body, ctype, cut)
-                while len(LAB_MEM) > 6: LAB_MEM.pop(next(iter(LAB_MEM)))
+    result = request_data(item_id, item, params, kind, raw_as)
+    if isinstance(result, dict):
+        return result
+    body, ctype, cut = result
     base = ctype.split(";")[0].strip().lower()
     is_image = base.startswith("image/")
     if raw_as in ("img", "file"):

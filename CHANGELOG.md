@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1263 — 2026-12-14
+
+### Changed
+
+- Moved KMA catalog request caching to weather_kr.request. Verified stable cache keys, expiration, entry limits and error handling.
+
 ## 0.1.1262 — 2026-12-14
 
 ### Changed
