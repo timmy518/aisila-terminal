@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.440 — 2026-12-13
+
+### Changed
+
+- Moved stock and dividend entry markup to ui/cashflow/stocks.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.439 — 2026-12-13
 
 ### Changed

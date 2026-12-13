@@ -1,0 +1,20 @@
+    <!-- 아래 입력 칸의 기본값(종목·수량·예금 이름·원금·이율·소득 이름)은 화면 예시 값이다 — 실제 보유분이 아님 (2026-11-06 사용자 확인) -->
+
+    <div class="panel">
+        <div class="panel-title">
+            <span>주식</span><span class="sub">시세·배당 자동 조회 · 배당은 미국 3·6·9·12월, 한국 4·12월 지급으로 계산</span>
+            <button class="btn btn-add" onclick="addRow('stock-container', 'stock')">종목 추가</button>
+        </div>
+        <div id="stock-container" class="panel-body">
+            <div class="input-row stock-row">
+                <select class="market"><option value="US">미국 시장</option><option value="KR">한국 시장</option></select>
+                <input type="text" class="ticker" placeholder="티커 (예: SCHD, 005930)" value="SCHD">
+                <input type="text" class="shares" placeholder="보유 수량" value="1,000" oninput="formatNumberOnInput(this)">
+                <div class="tax-container">
+                    <label><input type="checkbox" class="apply-tax" checked>세금 반영</label>
+                </div>
+                <button class="btn btn-remove" onclick="this.parentElement.remove()">삭제</button>
+            </div>
+        </div>
+    </div>
+
