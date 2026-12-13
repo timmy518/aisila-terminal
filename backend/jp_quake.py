@@ -7,6 +7,7 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
+# from seismic.monitor.status_route import router as monitor_status_route
 # from seismic.monitor.static_route import router as monitor_static_route
 # from seismic.monitor.image_route import router as monitor_image_route
 # from seismic.monitor.points_route import router as monitor_points_route
@@ -23,7 +24,6 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.stations import PTS
 # from seismic.monitor.frames import shake_at
-# from seismic.monitor.status import status
 
 # router = APIRouter(prefix="/jp/quake")
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
@@ -34,10 +34,6 @@ LAYERS = {"jp_jma": layer_jma}
 # router.include_router(monitor_image_route)
 
 # router.include_router(monitor_static_route)
-
-# @router.get("/status")
-# def get_status(): return status()
-
 
 # # ---------------------------------------------------------------- 관제 탭 일본 레이어 '지진' 묶음 (2026-10-26 사용자 "레이어로도 되게끔 기능을 복사")
 # # 지진 창과 같은 값을 레이어 목록의 레이어로도 낸다 — atlas.py 의 LIVE 에 붙는다 (live/jp_shake · live/jp_eew · live/jp_jma). 지진 창은 그대로 둔다.
@@ -94,3 +90,6 @@ LAYERS = {"jp_jma": layer_jma}
 
 
 # LAYERS = {"jp_shake": layer_shake, "jp_eew": layer_eew, "jp_jma": layer_jma}
+
+# router.include_router(monitor_status_route)
+

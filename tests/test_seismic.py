@@ -458,3 +458,15 @@ class SeismicMonitorStatusTests(unittest.TestCase):
             out=m.status()
             self.assertEqual((out["synced"],out["synced_ago_s"],out["offset_s"],out["shake_last"]),(True,8,1.4,"3"))
             self.assertEqual(out["event"],dict(id="a",last=3,n=2,level=4))
+
+
+class SeismicMonitorStatusRouteTests(unittest.TestCase):
+    def test_status_route(self):
+        if not _monitor_code(self, "status_route"):
+            return
+        import jp_quake
+        from seismic.monitor import status_route as m
+        from unittest.mock import patch
+        self.assertEqual([r.path for r in jp_quake.router.routes],["/jp/quake/"+p for p in ["now","points","img/{kind}/{t}","static/{name}","status"]])
+        with patch.object(m,"status",return_value={"synced":True}):
+            self.assertEqual(m.get_status(),{"synced":True})

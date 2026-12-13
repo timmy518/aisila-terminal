@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1429 — 2026-12-14
+
+### Changed
+
+- Moved strong motion status endpoint to `seismic.monitor.status_route`. Checked the order of the five routes and status delegation.
+
 ## 0.1.1428 — 2026-12-14
 
 ### Changed
