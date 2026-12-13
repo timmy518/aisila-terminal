@@ -38,6 +38,7 @@ const Atlas = (() => {
 /* @include atlas/satellites.js */
 /* @include atlas/category_list.js */
 /* @include atlas/categories.js */
+/* @include atlas/key_form.js */
 /* @include atlas/credentials.js */
 /* @include atlas/pointer.js */
 /* @include atlas/selection.js */

@@ -463,6 +463,7 @@
     "atlas/satellites.js",
     "atlas/category_list.js",
     "atlas/categories.js",
+    "atlas/key_form.js",
     "atlas/credentials.js",
     "atlas/pointer.js",
     "atlas/selection.js",
