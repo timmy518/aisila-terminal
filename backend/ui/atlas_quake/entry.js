@@ -7,6 +7,7 @@
 // 화면이 안 보이면(다른 탭·창을 내림, 관제 탭이 아님) 아무것도 받지 않는다.
 const AtlasQuake = (() => {
     'use strict';
+/* @include atlas_quake/endpoints.js */
 /* @include atlas_quake/config.js */
 /* @include atlas_quake/state.js */
 /* @include atlas_quake/style.js */
