@@ -694,3 +694,27 @@ class CoastalJapanAreaFileTests(unittest.TestCase):
             self.assertEqual(_read_areas(f),{})
             f.write_text(json.dumps({"areas":{"111":data,"112":{},"1133":data}}),encoding="utf-8")
             self.assertEqual(_read_areas(f),{"111":data})
+
+
+class CoastalJapanAreasTests(unittest.TestCase):
+    def test_areas(self):
+        from coastal.japan import areas as m
+        from unittest.mock import patch
+        import main
+        import jp_tsunami
+        official=m._read_areas(m.AREAS_FILE)
+        self.assertEqual(len(official),66)
+        with patch.object(m,"AREAS",{"data":None}):
+            chosen=jp_tsunami.areas()
+            self.assertEqual(set(official),set(chosen))
+            self.assertIs(chosen,m.areas())
+            for code,item in official.items():
+                for key in ("name","label","bbox","lines"):
+                    self.assertEqual(item[key],chosen[code][key])
+            extra=len(main.app.routes)==86
+            if extra:
+                self.assertEqual(len(m.AREAS["comparison"]["checked"]),66)
+                self.assertTrue(all("공식 GIS" in x["source"] for x in chosen.values()))
+            else:
+                self.assertEqual(chosen,official)
+                self.assertNotIn("comparison",m.AREAS)

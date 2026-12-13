@@ -14,7 +14,6 @@
   GET /jp/quake/tsunami → {"jma": {...}, "dart": [...]}  (지진 창이 30초마다)
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
 import math
-import os
 import re
 import threading
 import time
@@ -22,13 +21,11 @@ from datetime import datetime, timezone
 
 import requests
 from fastapi import APIRouter
-from coastal.japan.area_file import _read_areas
+from coastal.japan.areas import areas
 
 router = APIRouter(prefix="/jp/quake")
 HTTP = requests.Session()
 HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)"})
-HERE = os.path.dirname(os.path.abspath(__file__))
-AREAS_FILE = os.path.join(HERE, "atlas_data", "jp_tsunami", "areas.json")
 TSU_LIST = "https://www.jma.go.jp/bosai/tsunami/data/list.json"
 TSU_DATA = "https://www.jma.go.jp/bosai/tsunami/data/"
 LOCK = threading.Lock()
@@ -74,16 +71,6 @@ def height_text(h):
     m = re.match(r"^([<>]?)\s*([\d.]+)\s*m?\s*(\+?)$", h)
     if m: return f"{m.group(1)}{m.group(2)}m{m.group(3)}"
     return h
-
-
-AREAS = {"data": None}
-
-
-def areas():
-    if AREAS["data"] is None:
-        data = _read_areas(AREAS_FILE)
-        AREAS["data"] = data
-    return AREAS["data"]
 
 
 CACHE = {"list": (0.0, None), "state": (0.0, None)}
@@ -302,7 +289,3 @@ def tsunami():
 
 LAYERS = {"jp_tsunami": layer_tsunami, "jp_dart": layer_dart}
 
-# 쓰나미 예보구역 출처는 일본 기상청(気象庁) 「津波予報区」 공식 GIS입니다.
-# https://www.data.jma.go.jp/developer/gis.html (20240520_AreaTsunami_GIS.zip)
-# AISiLa Terminal에서 미귀속 4건을 제외한 66개 구역의 해안선을 연결·단순화하고 작은 폐곡선을 생략했습니다.
-# 좌표는 소수 셋째 자리로 반올림하고 표지 위치와 구역 범위를 계산해 JSON으로 변환했습니다.

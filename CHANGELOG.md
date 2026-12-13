@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1373 — 2026-12-14
+
+### Changed
+
+- Moved JMA forecast area selection to `coastal.japan.areas`. Checked all 66 official GIS areas, names, labels, extents and repeated access.
+
 ## 0.1.1372 — 2026-12-14
 
 ### Changed
