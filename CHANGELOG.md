@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1111 — 2026-12-14
+
+### Changed
+
+- Moved the translation response specification to `claude_translation.format`. Checked the required translation list and closed response schema.
+
 ## 0.1.1110 — 2026-12-14
 
 ### Changed

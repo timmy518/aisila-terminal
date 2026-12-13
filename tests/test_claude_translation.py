@@ -125,3 +125,12 @@ class ClaudeTranslationBudgetTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     b._check_cap({"claude_month_usd":1})
                 self.assertEqual(b._check_cap({"claude_month_usd":2}),"sample")
+
+
+class ClaudeTranslationFormatTests(unittest.TestCase):
+    def test_format(self):
+        from claude_translation.format import SCHEMA, HAIKU_EXTRA
+        self.assertEqual(SCHEMA["required"],["translations"])
+        self.assertFalse(SCHEMA["additionalProperties"])
+        self.assertEqual(SCHEMA["properties"]["translations"]["items"]["type"],"string")
+        self.assertTrue(HAIKU_EXTRA.strip())
