@@ -19,15 +19,11 @@ import threading
 import time
 from datetime import datetime, timezone
 
-import requests
 from fastapi import APIRouter
 from coastal.japan.areas import areas
+from coastal.japan.client import HTTP, TSU_DATA, TSU_LIST
 
 router = APIRouter(prefix="/jp/quake")
-HTTP = requests.Session()
-HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)"})
-TSU_LIST = "https://www.jma.go.jp/bosai/tsunami/data/list.json"
-TSU_DATA = "https://www.jma.go.jp/bosai/tsunami/data/"
 LOCK = threading.Lock()
 
 # 쓰나미 경보 등 종류 코드 (기상청 防災情報XML 코드표) → (한국어, 세기 순위, 색)

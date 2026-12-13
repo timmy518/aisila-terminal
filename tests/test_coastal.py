@@ -718,3 +718,12 @@ class CoastalJapanAreasTests(unittest.TestCase):
             else:
                 self.assertEqual(chosen,official)
                 self.assertNotIn("comparison",m.AREAS)
+
+
+class CoastalJapanClientTests(unittest.TestCase):
+    def test_client(self):
+        from coastal.japan import client as m
+        from urllib.parse import urlparse
+        self.assertEqual(urlparse(m.TSU_DATA).hostname,"www.jma.go.jp")
+        self.assertEqual(m.TSU_LIST,m.TSU_DATA+"list.json")
+        self.assertTrue(m.HTTP.headers.get("User-Agent"))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1374 — 2026-12-14
+
+### Changed
+
+- Moved JMA tsunami transport settings to `coastal.japan.client`. Verified existing JMA endpoint paths and shared request settings.
+
 ## 0.1.1373 — 2026-12-14
 
 ### Changed
