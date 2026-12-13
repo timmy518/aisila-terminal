@@ -77,6 +77,7 @@ from social.catalog import FEEDS_SOCIAL
 from social.bluesky import _bsky_handle
 from social.identity import BSKY_DID
 from social.posts import SocialNoAuth, TG, _social_posts, social_plat
+from social.hosts import _host_val, _social_host
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -2114,14 +2115,6 @@ SOCIAL_SEM, SOCIAL_SEM_LOCK, SOCIAL_NEXT_AT = {}, threading.Lock(), {}
 SOCIAL_429_PAUSE, SOCIAL_429_PAUSE_MAX, SOCIAL_GAP_MAX_X, SOCIAL_GAP_EASE = 60, 900, 4, 0.99
 SOCIAL_PAUSE, SOCIAL_GAP_NOW, SOCIAL_429 = {}, {}, {}  # 사이트 -> 멈춤이 끝나는 시각 · 지금 간격 · (10분 안에 거듭 막힌 횟수, 마지막 시각)
 # 사이트 키는 목록 주소의 호스트다 — 블루스카이는 'bsky.app'(counts.throttle 에도 그렇게 보임)이지만 실제 요청은 public.api.bsky.app 로 간다(BSKY_API). 줄 세우기·간격·멈춤 모두 같은 키라 서로 맞는다
-
-
-def _social_host(url):
-    return (urlparse(url).hostname or "").lower()
-
-
-def _host_val(table, host, default):
-    return next((v for h, v in table.items() if host == h or host.endswith("." + h)), default)
 
 
 def _social_throttle(url, retry_after=None):

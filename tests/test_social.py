@@ -70,3 +70,11 @@ class SocialPostsTests(unittest.TestCase):
         self.assertEqual(p._social_posts(p.TRUTH, res), [("↻ example", "link", "time")])
         res.content = b"<rss><item><description>X</description><link>Y</link></item></rss>"
         self.assertEqual(p._social_posts("rss", res), [("X", "Y", "")])
+
+
+class SocialHostsTests(unittest.TestCase):
+    def test_hosts(self):
+        from social.hosts import _social_host, _host_val
+        table = {"example.test": 2}
+        self.assertEqual(_host_val(table, _social_host("https" + "://A.Example.Test/"), 1), 2)
+        self.assertEqual(_host_val(table, "notexample.test", 1), 1)

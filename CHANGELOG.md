@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.118 — 2026-12-13
+
+### Changed
+
+- Moved social host settings to `social.hosts`. Checked subdomain matching and lookalike hosts.
+
 ## 0.1.117 — 2026-12-13
 
 ### Changed
