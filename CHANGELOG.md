@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1318 — 2026-12-14
+
+### Changed
+
+- Moved official tsunami bulletin lookup to `coastal.signals.official`. Verified the existing source order, fallback and dual-source failure using mocks.
+
 ## 0.1.1317 — 2026-12-14
 
 ### Changed

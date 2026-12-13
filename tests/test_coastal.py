@@ -18,3 +18,18 @@ class CoastalSignalsDistanceTests(unittest.TestCase):
         self.assertAlmostEqual(km(0,179,0,-179),222.39,places=2)
         self.assertIsNone(num("missing"))
         self.assertEqual(num("3.5"),3.5)
+
+
+class CoastalSignalsOfficialTests(unittest.TestCase):
+    def test_official(self):
+        import tsunami_gate
+        from coastal.signals import official as m
+        from unittest.mock import patch
+        with patch("kma.tsunami_state",side_effect=[{"official":"sample"},{},ValueError()]), \
+             patch("jp_tsunami.tsunami_state",side_effect=[{"level":1},ValueError()]) as secondary:
+            self.assertIn("sample",tsunami_gate.official())
+            secondary.assert_not_called()
+            self.assertIn("일본 기상청",m.official())
+            errors=[]
+            self.assertEqual(m._official(errors),"")
+            self.assertEqual(len(errors),2)
