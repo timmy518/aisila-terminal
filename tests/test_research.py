@@ -192,3 +192,14 @@ class ResearchSecTests(unittest.TestCase):
             with self.assertRaises(s.SecResting):
                 s.sec_get("sample")
             send.assert_called_once()
+
+
+class ResearchSecTickersTests(unittest.TestCase):
+    def test_sec_tickers(self):
+        from research import sec_tickers as s
+        from unittest.mock import patch
+        with patch.dict(s.SEC, ciks=None), patch.object(s, "sec_get", return_value={"0": {"ticker": "aaa-b", "cik_str": "001"}}) as send:
+            self.assertEqual(s.sec_cik("AAA.B"), 1)
+            self.assertEqual(s.sec_cik("AAA-B"), 1)
+            self.assertIsNone(s.sec_cik("MISSING"))
+            send.assert_called_once()

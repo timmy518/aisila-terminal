@@ -99,6 +99,7 @@ from research.tipranks import TIPRANKS, tipranks_key
 from research.tipranks_site import TR_SITE
 from research.analyst import load_stock_analyst
 from research.sec import SEC, SecResting, sec_get
+from research.sec_tickers import sec_cik
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -221,14 +222,6 @@ live_ttl = lambda: 60 if map_ttl() == 120 else 900  # 장중에는 1분, 장이 
 SEC_ITEMS = {"1.01": "중요 계약 체결", "1.02": "중요 계약 해지", "1.03": "파산·법정관리", "1.05": "사이버보안 사고", "2.01": "자산 인수·처분 완료", "2.02": "실적 발표", "2.03": "채무 발생",
              "2.04": "채무 조기상환 사유", "2.05": "구조조정 비용", "2.06": "자산 손상", "3.01": "상장 유지 요건 미달", "3.02": "미등록 주식 발행", "3.03": "주주 권리 변경", "4.01": "감사인 변경",
              "4.02": "재무제표 신뢰 불가", "5.01": "지배권 변동", "5.02": "임원·이사 변동", "5.03": "정관 변경", "5.07": "주주총회 표결 결과", "7.01": "공정공시", "8.01": "기타 주요 사항"}  # 8-K 항목 번호
-
-
-def sec_cik(sym):
-    now = time.time()
-    if not SEC["ciks"] or now - SEC["ciks_ts"] > 86400:  # 종목 코드 -> SEC 회사 번호(CIK) 목록. 하루에 한 번 받는다
-        rows = sec_get("https://www.sec.gov/files/company_tickers.json").values()
-        SEC["ciks"], SEC["ciks_ts"] = {str(r["ticker"]).upper(): int(r["cik_str"]) for r in rows}, now
-    return SEC["ciks"].get(sym.replace(".", "-"))
 
 
 def load_sec_filings(sym, count=60):

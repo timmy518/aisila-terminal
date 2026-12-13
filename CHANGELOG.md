@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.167 — 2026-12-13
+
+### Changed
+
+- Moved SEC issuer lookup to `research.sec_tickers`. Checked ticker aliases and same-day issuer cache reuse.
+
 ## 0.1.166 — 2026-12-13
 
 ### Changed
