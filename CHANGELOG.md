@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1247 — 2026-12-14
+
+### Changed
+
+- Moved KMA GTS marine requests to `weather_kr.sources.gts`. Checked hourly request parameters and response limits for ships and buoys.
+
 ## 0.1.1246 — 2026-12-14
 
 ### Changed

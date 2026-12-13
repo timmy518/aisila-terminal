@@ -562,3 +562,16 @@ class WeatherKrSourcesMarineTests(unittest.TestCase):
             m.make_kship()
             self.assertEqual([c.args[2] for c in source.call_args_list],["sea","kship","kship"])
             self.assertEqual(source.call_args.args[1]["tm"],"202501010900")
+
+
+class WeatherKrSourcesGtsTests(unittest.TestCase):
+    def test_gts(self):
+        from weather_kr.sources import gts as m
+        from unittest.mock import patch
+        with patch.object(m,"hub_text",return_value="") as source:
+            m.make_gts_ship()
+            m.make_gts_buoy()
+            self.assertEqual([c.args[2] for c in source.call_args_list],["gts_ship","gts_buoy"])
+            for call in source.call_args_list:
+                self.assertEqual(call.kwargs["cap"],6000000)
+                self.assertTrue(call.args[1]["tm"].endswith("00"))
