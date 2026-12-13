@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.928 — 2026-12-13
+
+### Changed
+
+- Extract scenario probability estimates. Preserved the existing formula and sampling interval with and without an available volatility.
+
 ## 0.1.927 — 2026-12-13
 
 ### Changed

@@ -19,10 +19,7 @@
         const {xs, atEnd, atDay} = simulationCurves(S, end);
         const {even, slope, hi, lo} = simulationBounds(S, end);
         const cost = sim.legs.reduce((t, l) => t + l.q * (l.kind === 'S' ? 1 : 100) * simEntry(l), 0);
-        // 수익 확률: 만기 주가가 로그정규분포(등가격 IV)를 따른다고 볼 때 손익이 0보다 클 확률
-        const atm = legs.length ? optAtm(d.expiries[legs[0].exp], S) : null, iv = atm && atm.iv ? atm.iv : 0.3, T = Math.max(end, 0.5) / 365;
-        let pop = 0;
-        for (let z = -4; z <= 4; z += 0.05) if (simPnl(S * Math.exp((RATE - iv * iv / 2) * T + iv * Math.sqrt(T) * z), end) > 0) pop += normPdf(z) * 0.05;
+        const pop = simulationProbability(d, legs, S, end);
         const money = (v) => (v < 0 ? '−$' : '$') + big(Math.abs(v));
         $('sim-stats').innerHTML = kvCell(cost >= 0 ? '순비용 (지불)' : '순수취 (받음)', money(Math.abs(cost))) + kvCell('최대 이익', slope > 1e-6 ? '제한 없음' : money(hi), 'up') + kvCell('최대 손실', slope < -1e-6 ? '제한 없음' : money(lo), 'down')
             + kvCell('손익분기', even.length ? even.map((v) => usd(v)).join(' · ') : '없음') + kvCell('수익 확률 (추정)', `${Math.round(pop * 100)}%`) + kvCell('만기까지', `${Math.round(end)}일`);
