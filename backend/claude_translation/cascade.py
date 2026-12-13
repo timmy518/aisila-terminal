@@ -1,4 +1,5 @@
 """Haiku 후 Sonnet 재번역."""
+from claude_translation.haiku_results import apply_haiku
 from claude_translation.languages import split_languages
 import time
 
@@ -9,7 +10,6 @@ from claude_translation.format import HAIKU_EXTRA
 from claude_translation.history import note
 from claude_translation.models import HAIKU, SONNET
 from claude_translation.numbers import nums_ok
-from claude_translation.retry_note import record_retry
 from claude_translation.retry_numbers import retry_numbers
 from claude_translation.scripts import ok
 from claude_translation.state import LOCK, U
@@ -28,13 +28,7 @@ def _translate_haiku_sonnet(titles, conf, lang_of, base_prompt, key, fails=None)
             if got:  # 순서 밀림 판정은 haiku_gemini 와 같다: 느슨한 검사 + 숫자, 3개 이상이고 25% 이상이면 묶음 통째로 Sonnet
                 got = review_batch(titles, idx, got, lang_of, "Sonnet", strict=False)
             else: note("Haiku 답 못 씀→Sonnet", f"{len(idx)}개", "", "거절·응답 깨짐·개수 다름")
-            for n, i in enumerate(idx):
-                t = got[n] if got else None
-                if ok(titles[i], t, strict=True) and nums_ok(titles[i], t, lang_of.get(titles[i])): out[i] = t.strip()
-                else:
-                    sonnet.append(i)
-                    if got:
-                        record_retry(titles[i], t, lang_of.get(titles[i]), "Sonnet")
+            apply_haiku(titles, idx, got, lang_of, out, sonnet)
     if sonnet:
         try:
             _check_cap(conf)  # 같은 묶음의 Haiku 호출로 이달 상한에 닿았을 수 있다 — Sonnet 을 부르기 전에 한 번 더

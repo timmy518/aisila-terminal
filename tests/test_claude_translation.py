@@ -241,16 +241,16 @@ class ClaudeTranslationSingleTests(unittest.TestCase):
 
 class ClaudeTranslationCascadeTests(unittest.TestCase):
     def test_cascade(self):
-        from claude_translation import cascade as c
+        from claude_translation import cascade as c, state
         from unittest.mock import patch
         failed = set()
         args = (["one","two","three"],{"claude_haiku_langs":["en"]},{"one":"en","two":"fr","three":"en"},"","sample",failed)
-        with patch.dict(c.U,sonnet_lang=0,sonnet_failed=0),patch.object(c,"_ask",side_effect=[["가","bad"],["나","다"]]) as ask, \
-             patch.object(c,"_check_cap") as cap, patch.object(c,"record_retry"):
+        with patch.dict(state.U,sonnet_lang=0,sonnet_failed=0),patch.object(c,"_ask",side_effect=[["가","bad"],["나","다"]]) as ask, \
+             patch.object(c,"_check_cap") as cap, patch("claude_translation.haiku_results.record_retry"):
             self.assertEqual(c._translate_haiku_sonnet(*args),["가","나","다"])
             cap.assert_called_once()
             self.assertEqual([v.args[2] for v in ask.call_args_list],[["one","three"],["two","three"]])
-            self.assertEqual(c.U["sonnet_lang"],1)
+            self.assertEqual(state.U["sonnet_lang"],1)
             self.assertFalse(failed)
 
 
@@ -291,3 +291,16 @@ class ClaudeTranslationLanguagesTests(unittest.TestCase):
             result=m.split_languages(["a","b","c","d"],{"claude_haiku_langs":["en"]},{"a":"fr","b":"en","d":"ja"})
             self.assertEqual(result,([None]*4,[1,2],[0,3]))
             self.assertEqual(m.U["sonnet_lang"],2)
+
+
+class ClaudeTranslationHaikuResultsTests(unittest.TestCase):
+    def test_haiku_results(self):
+        from claude_translation import haiku_results as m
+        from unittest.mock import patch
+        out=[None]*4
+        queue=[1]
+        with patch.object(m,"record_retry") as note,patch.object(m,"ok",side_effect=[True,False,True]),patch.object(m,"nums_ok",side_effect=[True,False]):
+            m.apply_haiku(["a","b","c","d"],[0,2,3],[" 하나 ","bad","틀림"],{},out,queue)
+            self.assertEqual(out,["하나",None,None,None])
+            self.assertEqual(queue,[1,2,3])
+            self.assertEqual(note.call_count,2)

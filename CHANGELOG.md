@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1554 — 2026-12-14
+
+### Changed
+
+- Moved Haiku result review to claude_translation.haiku_results. Shared item-level checks between both modes and verified the retry order after text and number mismatches.
+
 ## 0.1.1553 — 2026-12-14
 
 ### Changed

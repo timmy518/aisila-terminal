@@ -7,7 +7,7 @@ from claude_translation.format import HAIKU_EXTRA
 from claude_translation.history import note
 from claude_translation.models import HAIKU, SONNET
 from claude_translation.numbers import nums_ok
-from claude_translation.retry_note import record_retry
+from claude_translation.haiku_results import apply_haiku
 from claude_translation.retry_numbers import retry_numbers
 from claude_translation.scripts import ok
 from claude_translation.selection import split_mixed
@@ -25,13 +25,7 @@ def translate_mixed(titles, conf, lang_of, market_titles, base_prompt, key):
             got, error = None, e
         if got:  # 묶음 안에서 순서가 밀렸으면 여러 개가 한꺼번에 걸린다 → 그 묶음을 통째로 Sonnet 으로 (멀쩡해 보이는 것도 다른 제목의 번역일 수 있다)
             got = review_batch(titles, haiku, got, lang_of, "Sonnet", strict=True)
-        for n, i in enumerate(haiku):
-            t = got[n] if got else None
-            if ok(titles[i], t, strict=True) and nums_ok(titles[i], t, lang_of.get(titles[i])): out[i] = t.strip()
-            else:
-                sonnet.append(i)
-                if got:
-                    record_retry(titles[i], t, lang_of.get(titles[i]), "Sonnet")
+        apply_haiku(titles, haiku, got, lang_of, out, sonnet)
     if sonnet:
         try:
             got = _ask(SONNET, base_prompt, [titles[i] for i in sonnet], key)
