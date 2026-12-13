@@ -795,3 +795,11 @@ class WeatherKrTsunamiPolicyTests(unittest.TestCase):
         self.assertEqual((m.TSU_EVERY,m.TSU_MSG_EVERY,m.TSU_MSG_GAP,m.TSU_WINDOW_S),(60,300,180,86400))
         self.assertEqual(m.TSU_LATEST[1]["orderCm"],"L")
         self.assertTrue(m.TSU_MSG.startswith("/api/"))
+
+
+class WeatherKrTsunamiStateTests(unittest.TestCase):
+    def test_state(self):
+        from weather_kr.tsunami import state as m
+        with m.TSU_LOCK:
+            self.assertTrue({"at","ok_at","busy","recs","hold","msgs","msg_for","msg_at"}.issubset(m.TSU))
+            self.assertTrue(m.TSU_LOCK.locked())

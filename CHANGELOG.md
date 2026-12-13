@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1266 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami shared state to `weather_kr.tsunami.state`. Checked observation and notification state and the shared lock.
+
 ## 0.1.1265 — 2026-12-14
 
 ### Changed
