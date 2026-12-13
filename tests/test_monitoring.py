@@ -1016,3 +1016,18 @@ class MonitoringDatasetsListingsTests(unittest.TestCase):
             self.assertEqual(l.ship_listed(0, 2), "b")
             read.side_effect = ValueError()
             self.assertIsNone(l.ship_listed(1, None))
+
+
+class MonitoringAviationAuthTests(unittest.TestCase):
+    def test_auth(self):
+        from monitoring.aviation import auth as a
+        from unittest.mock import patch
+        with patch.object(a, "conf", return_value=None) as conf, patch.object(a, "cached", side_effect=lambda k, t, fn: fn()), \
+             patch.object(a.requests, "post") as send:
+            self.assertIsNone(a._token())
+            send.assert_not_called()
+            conf.return_value = "sample"
+            send.return_value.json.return_value = {"access_token": "sample-result"}
+            self.assertEqual(a._token(), "sample-result")
+            send.side_effect = RuntimeError()
+            self.assertIsNone(a._token())

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.770 — 2026-12-13
+
+### Changed
+
+- Moved OpenSky credentials to `monitoring.aviation.auth`. Verified missing configuration and unavailable authentication without external calls.
+
 ## 0.1.769 — 2026-12-13
 
 ### Changed
