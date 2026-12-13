@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.494 — 2026-12-13
+
+### Changed
+
+- Moved lab comparison windows to ui/lab/comparison.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.493 — 2026-12-13
 
 ### Changed
