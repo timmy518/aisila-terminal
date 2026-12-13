@@ -239,12 +239,12 @@ class NewsServiceTests(unittest.TestCase):
 
 class NewsRoutesTests(unittest.TestCase):
     def test_routes(self):
-        from news import routes as r
+        from news import routes as r, search
         from unittest.mock import patch
         item = {"id": 1, "title": "Test", "lang": "en", "src": "news"}
         other = dict(item, id=2, title="Other")
-        with patch.object(r.NEWS, "get", return_value=[item, other]), patch.dict(r.NEWS_SCOPE, core={1}), \
-             patch.dict(r.NEWS_ALL, items=[item, other]), patch.object(r, "_tr_cache", return_value={"Other": "테스트"}), \
+        with patch.object(r.NEWS, "get", return_value=[item, other]), patch.dict(search.NEWS_SCOPE, core={1}), \
+             patch.dict(search.NEWS_ALL, items=[item, other]), patch.object(search, "_tr_cache", return_value={"Other": "테스트"}), \
              patch.object(r, "settings", return_value={}), patch.object(r, "_tr_configured", return_value=[]) as engines, \
              patch.object(r, "translations_for", return_value={}), patch.dict(r.TR_FIRST, clear=True), patch.dict(r.TR, busy=True), \
              patch.object(r.time, "time", return_value=1000) as clock:
@@ -342,3 +342,18 @@ class NewsRecordTests(unittest.TestCase):
             self.assertEqual(one["flash"],1)
             self.assertEqual(two["wide"],1)
             self.assertNotIn("flash",two)
+
+
+class NewsSearchTests(unittest.TestCase):
+    def test_search(self):
+        from news import search as m
+        from unittest.mock import patch
+        a={"id":1,"title":"A","src":"first","lang":"en"}
+        b=dict(a,id=2,title="B",src="second")
+        with patch.dict(m.NEWS_SCOPE,core={1}),patch.dict(m.NEWS_ALL,items=[b]*16000),patch.object(m,"_tr_cache",return_value={"B":"이름"}) as ko:
+            self.assertEqual(m.select_items([a,b],"market","",0),[a])
+            self.assertEqual(m.select_items([a],"all","",3000),[a])
+            self.assertEqual(len(m.select_items([a],"all","",20000)),15000)
+            ko.assert_not_called()
+            self.assertEqual(m.select_items([a],"all","이름",2),[b,b])
+            self.assertEqual(m.select_items([a],"all","SECOND",1),[b])

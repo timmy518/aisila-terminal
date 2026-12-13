@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1613 — 2026-12-14
+
+### Changed
+
+- Moved news scope and search limits to news.search. Checked market versus daily archive selection, translated search and the 15,000-item limit.
+
 ## 0.1.1612 — 2026-12-14
 
 ### Changed
