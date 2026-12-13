@@ -194,3 +194,16 @@ class BrokerSocketTests(unittest.TestCase):
         s.buf = bytes([1,1,65,137,1,1,128,1,66])
         self.assertEqual(s.recv(),"AB")
         self.assertEqual(s.sock.sendall.call_args.args[0][0],138)
+
+
+class BrokerSubscriptionsTests(unittest.TestCase):
+    def test_subscriptions(self):
+        from broker import subscriptions as s
+        from unittest.mock import patch
+        with patch.dict(s.STREAMS["kr"],state="받는 중",last_trade=70), patch.dict(s.STREAMS["us"],rejected={"B":"declined"}), \
+             patch.dict(s.SUBS,kr={"A","B"}), patch.dict(s.DECL,kr={"B","C"}), patch.dict(s.US_WANT,at=90,codes={"A":"A","B":"B"}), patch.object(s.time,"time",return_value=100) as now:
+            self.assertEqual(s.kr_live_codes(), {"B"})
+            self.assertEqual(s.us_wanted(), {"A":"A"})
+            now.return_value += 1
+            self.assertFalse(s.kr_live_codes())
+            self.assertFalse(s.us_wanted())

@@ -50,8 +50,9 @@ from broker.diagnosis import public_ip
 from broker.response import iso_ms
 from broker.tokens import token
 from broker.client import get
-from broker.channels import CHANNEL, DECL, KR_LIVE_QUIET, KR_ROUTE, RE_KR, STREAM, STREAMS, SUBS, US_WANT, WS_IDLE, WS_MAX, WS_PING
+from broker.channels import CHANNEL, DECL, KR_ROUTE, RE_KR, STREAM, STREAMS, SUBS, US_WANT, WS_IDLE, WS_MAX, WS_PING
 from broker.socket import WS
+from broker.subscriptions import kr_live_codes, us_wanted
 
 router = APIRouter(prefix="/api/mkt/toss")
 # ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
@@ -81,20 +82,6 @@ def kr_wanted():
             elif len(out) < WS_MAX: out[code] = s; mapc.add(code)
     KR_ROUTE["watch"], KR_ROUTE["map"] = watch, mapc
     return out
-
-
-def kr_live_codes():
-    """국내 실시간 연결로 지금 받는 종목 코드(6자리) = 서버가 확정한 구독 ∩ 마지막으로 보낸 선언 — 연결이 받는 중이고 KR_LIVE_QUIET 초 안에 체결이 왔을 때만.
-    아니면 빈 집합 → 한국 지도는 그 종목도 토스 현재가로 조회한다 (11-06)"""
-    S = STREAMS["kr"]
-    if S["state"] != "받는 중" or time.time() - S["last_trade"] > KR_LIVE_QUIET: return set()
-    return SUBS["kr"] & DECL["kr"]
-
-
-def us_wanted():
-    """미국 웹소켓에 붙일 종목 — us_loop 이 10초 안에 골라 둔 것만 (us_loop 이 쉬면 비고, 1분 뒤 연결이 닫힌다)"""
-    if time.time() - US_WANT["at"] > 10: return {}
-    return {c: s for c, s in US_WANT["codes"].items() if c not in STREAMS["us"]["rejected"]}
 
 
 # 국내 체결 묶기 (10-28 — 시장 탭 국내 테이프 40종목을 붙이면서): 대형주는 매수·매도 호가 사이를 오가며 초당 여러 번 체결돼 그대로 넘기면 서버 줄(FH)과 화면이 그만큼 받는다.

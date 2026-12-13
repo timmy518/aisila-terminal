@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1039 — 2026-12-14
+
+### Changed
+
+- Moved broker subscription expiry to `broker.subscriptions`. Checked stale Korean quotes, expired US demand and rejected symbols.
+
 ## 0.1.1038 — 2026-12-14
 
 ### Changed
