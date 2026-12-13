@@ -40,3 +40,4 @@ function checkAsync(suite) {
     }).finally(() => clearTimeout(watchdog));
 }
 checkAsync(require('./option_clock.js')(parts));
+checkAsync(require('./option_sequence.js')(parts));

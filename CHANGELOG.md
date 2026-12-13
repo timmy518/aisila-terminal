@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.622 — 2026-12-13
+
+### Fixed
+
+- Ignore late results and errors after switching option symbols. Verified an out-of-order return to the original symbol.
+
 ## 0.1.621 — 2026-12-13
 
 ### Fixed

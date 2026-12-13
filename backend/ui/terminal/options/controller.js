@@ -1,12 +1,15 @@
+    let opSequence = 0;
     async function opLoad(sym) {
+        const request = ++opSequence;
         if (sym && sym !== opSym) { opSym = sym; store.set('opSym', sym); opData = null; opExp = 0; sim.legs = []; }
         opErr = '';
         if (!opData) opRender();
         try {
-            const mine = opSym, data = await loadOptions(opSym);
-            if (mine !== opSym) return;
+            const data = await loadOptions(opSym);
+            if (request !== opSequence) return;
             if (opData !== data) { opData = data; opExp = Math.min(opExp, data.expiries.length - 1); }
         } catch (err) {  // 새 서버는 까닭을 ' — ' 뒤에 붙인다. 붙지 않았으면 다시 켜기 전의 서버(CBOE 만 부름)
+            if (request !== opSequence) return;
             const why = String(err.message || err);
             opData = null; opErr = `이 종목의 옵션 자료를 받지 못했습니다 — ${why}${why.includes(' — ') ? '' : ' · 서버를 다시 시작하면 새 출처(MarketData.app 등)로 받습니다'}`; console.warn(err);
         }
