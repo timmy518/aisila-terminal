@@ -250,3 +250,18 @@ class RegionalKoreaLiveTests(unittest.TestCase):
             data = l.kr_live({})
             self.assertTrue(data["open"])
             self.assertEqual(set(data["panels"]), {"sectors", "flow", "market"})
+
+
+class RegionalSessionsTests(unittest.TestCase):
+    def test_sessions(self):
+        from regional import sessions as s
+        from datetime import datetime, timezone
+        from unittest.mock import patch
+        instant = datetime(2025, 3, 30, 1, tzinfo=timezone.utc)
+        self.assertFalse(s.eu_summer(instant.replace(hour=0, minute=59)))
+        self.assertEqual(s.local_time("eu", instant.timestamp()).hour, 3)
+        self.assertEqual(s.local_time("uk", instant.timestamp()).hour, 2)
+        with patch.object(s, "local_time") as clock:
+            for h, m, active in [(11, 29, True), (11, 30, False), (12, 30, True), (15, 30, False)]:
+                clock.return_value = datetime(2025, 1, 6, h, m)
+                self.assertEqual(s.in_session("jp"), active)

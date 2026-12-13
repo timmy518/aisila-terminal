@@ -49,6 +49,7 @@ from regional.korea.symbols import KR_IDX, KR_PERF
 from regional.korea.market import kr_market
 from regional.korea.performance import kr_perf
 from regional.korea.live import kr_live
+from regional.sessions import in_session, local_time
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -63,35 +64,6 @@ router = APIRouter(prefix="/region")
 
 # 게시용에서 웹 자동 수집 중지
 # G_URL = "https://www.google.com/finance/_/GoogleFinanceUi/data/batchexecute?rpcids=xh8wxf&hl=en"
-# 시장별 거래 시간: (현지 시각이 UTC보다 몇 시간 빠른가, [(여는 분, 닫는 분)…]). 점심 휴장이 있는 곳은 둘로 나눈다. 유럽은 서머타임이 있어 시차를 그때그때 셈한다
-SESSIONS = {"jp": (9, [(540, 690), (750, 930)]), "cn": (8, [(570, 690), (780, 900)]), "hk": (8, [(570, 720), (780, 970)]), "eu": (None, [(540, 1055)]), "uk": (None, [(480, 995)])}
-
-
-def eu_summer(now):
-    """유럽 서머타임인가: 3월 마지막 일요일 01:00 UTC부터 10월 마지막 일요일 01:00 UTC까지"""
-    def last_sunday(month):
-        d = datetime(now.year, month, 31, 1, tzinfo=timezone.utc)
-        return d - timedelta(days=(d.weekday() + 1) % 7)
-    return last_sunday(3) <= now < last_sunday(10)
-
-
-def local_time(market, at=None):
-    """그 시장의 현지 시각 (at: 유닉스 초. 없으면 지금)"""
-    now = datetime.fromtimestamp(at, timezone.utc) if at else datetime.now(timezone.utc)
-    offset = SESSIONS[market][0]
-    if offset is None: offset = (2 if eu_summer(now) else 1) - (1 if market == "uk" else 0)
-    return now + timedelta(hours=offset)
-
-
-def in_session(market):
-    """지금 그 시장의 정규 거래 시간인가 (휴일은 모른다). fx: 외환은 월요일 아침부터 토요일 아침까지 쉬지 않는다"""
-    if market == "fx":
-        utc = datetime.now(timezone.utc)
-        return not (utc.weekday() == 5 or (utc.weekday() == 6 and utc.hour < 21) or (utc.weekday() == 4 and utc.hour >= 21))
-    t = local_time(market)
-    return t.weekday() < 5 and any(a <= t.hour * 60 + t.minute < b for a, b in SESSIONS[market][1])
-
-
 def g_quotes(pairs):
     # 게시용에서 웹 자동 수집 중지
     # """구글 파이낸스 일괄 조회: {(종목, 거래소): {price 현재가, pct 등락률(%), at 그 값의 시각(유닉스 초), name}}. 없는 종목은 빠진다"""

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.647 — 2026-12-13
+
+### Changed
+
+- Moved regional market hours to `regional.sessions`. Checked European clock changes and the Tokyo lunch break.
+
 ## 0.1.646 — 2026-12-13
 
 ### Changed
