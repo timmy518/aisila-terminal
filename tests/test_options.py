@@ -200,14 +200,14 @@ class OptionsFallbackTests(unittest.TestCase):
 class OptionsServiceTests(unittest.TestCase):
     def test_service(self):
         from unittest.mock import Mock, patch
-        from options import service as svc, selection
+        from options import service as svc, selection, interest
 
         key = ("X", "2099-12-18", "C", 100)
         chain = {key: [100, 1, 2, 1, 4, 0, .25, .4, 0, 0, 0]}
         result = dict(chain=chain, spot=101, when=1700000000, next=1700000300,
                       note="test", live=False, session=None)
         calls = {"marketdata": Mock(side_effect=selection.OptSkip("none")), "alpaca": Mock(return_value=result)}
-        with patch.dict(selection.OPT_FETCH, calls), patch.object(svc, "_opt_occ") as occ, \
+        with patch.dict(selection.OPT_FETCH, calls), patch.object(interest, "_opt_occ") as occ, \
              patch.dict(selection.OPT_SRC["alpaca"]), patch.object(selection, "_opt_order", return_value=list(calls)):
             data = svc.load_stock_options("X")
             self.assertEqual([row["state"] for row in data["tried"]], ["skip", "ok"])
@@ -300,3 +300,23 @@ class OptionsSelectionTests(unittest.TestCase):
             self.assertEqual(used,"tradytics")
             self.assertNotIn("private",repr(tried))
             self.assertNotIn("private",str(report.call_args))
+
+
+class OptionsInterestTests(unittest.TestCase):
+    def test_interest(self):
+        from options import interest as m
+        from unittest.mock import patch
+        a=dict(chain={"k":[1,1,1,1,1,0]})
+        tried=[]
+        with patch.object(m,"_opt_occ",return_value={"k":5}) as occ,patch.dict(m.OPT_SRC["occ"]):
+            self.assertIsNone(m.fetch_interest("X","X",("X",),a,tried))
+            occ.assert_not_called()
+            a["chain"]["k"][5]=None
+            self.assertEqual(m.fetch_interest("X","X",("X",),a,tried),{"k":5})
+            self.assertEqual(tried[-1]["state"],"ok")
+            occ.side_effect=m.OptSkip("skip")
+            self.assertIsNone(m.fetch_interest("X","X",("X",),None,tried))
+            self.assertEqual(tried[-1]["state"],"skip")
+            occ.side_effect=ValueError()
+            self.assertIsNone(m.fetch_interest("X","X",("X",),a,tried))
+            self.assertEqual(tried[-1]["state"],"fail")

@@ -1,4 +1,5 @@
 """옵션 체인 조합."""
+from options.interest import fetch_interest
 from options.selection import choose_chain
 from options.symbols import contract_roots
 import time
@@ -7,26 +8,15 @@ from datetime import datetime, timezone
 from options.catalog import OPT_FIELDS, OPT_NAMES
 from options.enrichment import _opt_fill, _opt_iv30
 from options.ny_time import _ny_ts
-from options.providers.occ import _opt_occ
 from options.providers.spot import _opt_spot
 from options.quota import OPT_SRC
 from options.sessions import NY_CLOSE, _md_session
-from options.values import OptSkip, _opt_err
 
 def load_stock_options(sym):
     """옵션 체인 전체 (출처 넷을 차례대로 · 빈 칸은 서로 채움 — 맨 위 설명). 지표 계산은 화면이 한다"""
     code, roots = contract_roots(sym)
     tried, base, used = choose_chain(sym, code, roots)
-    occ = None
-    if base is None or any(r[5] is None for r in base["chain"].values()):
-        try:
-            occ = _opt_occ(code, roots)
-            OPT_SRC["occ"].update(ok=time.time(), error="", last=sym + " " + str(len(occ)) + "계약")
-            tried.append({"src": "OCC", "state": "ok", "why": "미결제약정 " + str(len(occ)) + "계약"})
-        except OptSkip as e: tried.append({"src": "OCC", "state": "skip", "why": str(e)})
-        except Exception as e:
-            OPT_SRC["occ"]["error"] = _opt_err(e)
-            tried.append({"src": "OCC", "state": "fail", "why": _opt_err(e)})
+    occ = fetch_interest(sym, code, roots, base, tried)
     partial = []
     if base is None:
         if not occ: raise RuntimeError("옵션 자료를 주는 곳이 없음: " + " · ".join(t["src"] + " " + t["why"] for t in tried))

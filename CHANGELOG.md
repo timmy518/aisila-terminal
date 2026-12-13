@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1496 — 2026-12-14
+
+### Changed
+
+- Moved conditional open interest requests to options.interest. Checked the distinction between zero and missing open interest using mocked requests.
+
 ## 0.1.1495 — 2026-12-14
 
 ### Changed
