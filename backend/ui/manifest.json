@@ -189,6 +189,7 @@
     "terminal/options/simulation/curves.js",
     "terminal/options/simulation/bounds.js",
     "terminal/options/simulation/probability.js",
+    "terminal/options/simulation/output.js",
     "terminal/options/simulation.js",
     "terminal/options/events.js",
     "terminal/research/values.js",
