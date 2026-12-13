@@ -923,3 +923,14 @@ class WeatherKrTsunamiMapBoundsTests(unittest.TestCase):
             self.assertLessEqual(m.TSU_BOX[lo],m.TSU_COAST[lo])
             self.assertLess(m.TSU_COAST[lo],m.TSU_COAST[hi])
             self.assertLessEqual(m.TSU_COAST[hi],m.TSU_BOX[hi])
+
+
+class WeatherKrTsunamiCurrentTests(unittest.TestCase):
+    def test_current(self):
+        from weather_kr.tsunami import current as m
+        from unittest.mock import patch
+        first={"issued":800,"warn":"강원"}
+        second={"issued":1000,"msg":"관측 정보"}
+        with patch.dict(m.TSU,hold=first,recs=[second]):
+            self.assertEqual(m.current("",1050),(first,second,True,3))
+            self.assertEqual(m.current("kma_key",1050),(None,None,False,-1))

@@ -12,6 +12,7 @@
                  · 한국 탭 쓰나미 알림 띠(/kma/tsunami) · 지진 알림(quake_alerts) · 조위계 쓰나미 근거(tsunami_gate — 공식 발표가 먼저). 자료·주기의 까닭은 그 칸 머리말.
 
 atlas.py가 끝에서 attach()로 설정 읽기·붙잡기 함수를 넘겨주고 LIVE와 router를 가져간다. 응답 꼴은 2026-10-12에 실제 응답을 받아 확인했다."""
+from weather_kr.tsunami.current import current
 from weather_kr.call_route import router as weather_kr_call_route
 from weather_kr.item_route import router as weather_kr_item_route
 from weather_kr.catalog_route import router as weather_kr_catalog_route
@@ -60,8 +61,8 @@ from weather_kr.sources.upper import make_upper, make_wpf
 from weather_kr.typhoon_layers import live_typ, live_typ_track
 from weather_kr.tsunami.policy import TSU_EVERY, TSU_MSG_GAP, TSU_WINDOW_S
 from weather_kr.tsunami.state import TSU, TSU_LOCK
-from weather_kr.tsunami.times import tsu_current, tsu_when
-from weather_kr.tsunami.levels import TSU_CAT, TSU_KO, tsu_level
+from weather_kr.tsunami.times import tsu_when
+from weather_kr.tsunami.levels import TSU_CAT, TSU_KO
 from weather_kr.tsunami.coast import tsu_places
 from weather_kr.tsunami.refresh import tsu_run
 from weather_kr.tsunami.map_bounds import TSU_BOX, TSU_COAST
@@ -110,12 +111,7 @@ def tsu_view(need=""):
     """지금 상태 → dict (레이어·알림 띠·지진 알림·조위계 근거가 같이 쓴다). rec 은 보이는 발표 — 마지막 발표(오래된 것이어도)이거나, 발효 중인 경보·주의보를
     붙잡아 둔 동안에는 그 특보. later 는 붙잡아 둔 특보 뒤에 올라온 정보. 나머지는 '지금 발표'일 때만 찬다"""
     now = time.time()
-    r = None if need else (TSU["recs"] or [None])[0]
-    h, later = (None if need else TSU.get("hold")), None
-    if h and r and tsu_current(h, now) and tsu_level(r) == 1 and r["issued"] >= h["issued"]:
-        later, r = r, h  # 해제 발표 전에 올라온 정보(관측정보 등)는 특보를 덮지 않는다
-    cur = tsu_current(r, now)
-    lvl = tsu_level(r) if cur else -1
+    r, later, cur, lvl = current(need, now)
     areas, msg = [], None
     if cur:
         for cat, cl, what in TSU_CAT:

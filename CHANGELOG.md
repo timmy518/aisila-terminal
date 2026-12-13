@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1277 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami bulletin selection to weather_kr.tsunami.current. Verified separate handling of later reports and missing configuration.
+
 ## 0.1.1276 — 2026-12-14
 
 ### Changed
