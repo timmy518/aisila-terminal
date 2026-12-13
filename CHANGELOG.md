@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.370 — 2026-12-13
+
+### Changed
+
+- Moved symbol search interactions to ui/terminal/search/symbols.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.369 — 2026-12-13
 
 ### Changed
