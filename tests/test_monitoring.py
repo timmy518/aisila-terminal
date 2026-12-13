@@ -34,3 +34,12 @@ class MonitoringHttpTests(unittest.TestCase):
             self.assertEqual(get.call_args.kwargs["timeout"], 7)
             self.assertEqual(get.call_args.kwargs["headers"], {"Accept": "text/plain"})
             response.raise_for_status.assert_called_once_with()
+
+
+class MonitoringRecordsTests(unittest.TestCase):
+    def test_records(self):
+        from monitoring.records import inside, num, table
+        self.assertTrue(inside(175, 2, (160, 0, -160, 5)))
+        self.assertFalse(inside(0, 2, (160, 0, -160, 5)))
+        self.assertIsNone(num("bad"))
+        self.assertEqual(table(["v"], [], need="key"), {"cols": ["v"], "rows": [], "need": "key"})
