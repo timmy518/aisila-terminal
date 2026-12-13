@@ -17,27 +17,14 @@
   관측소 80km 안 풍랑·강풍 특보는 표시만(기준은 그대로). 규칙과 값은 tsunami_gate.py.
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다)."""
 from coastal.candidates import candidates
-import threading
-import time
 
 
 from coastal.paths import SETTINGS_FILE
-from coastal.policy import EVERY_S, FACTOR, RUN_MIN
+from coastal.policy import FACTOR, RUN_MIN
 from coastal.smoothing import med3
 from coastal.residuals import residual
 from coastal.description import how
-from coastal.korea.state import LOCK, STATE
-from coastal.korea.refresh import refresh
-
-def state():
-    """지금 상태 (5분 보관). 오래됐으면 뒤에서 새로 받기 시작하고, 받아 둔 것을 바로 돌려준다"""
-    with LOCK:
-        stale = time.time() - STATE["at"] > EVERY_S
-        if stale and not STATE["busy"]:
-            STATE["busy"] = True
-            threading.Thread(target=refresh, daemon=True, name="kr_tide").start()
-        return {"at": int(STATE["at"]), "rows": list(STATE["rows"].values()), "error": STATE["error"], "busy": STATE["busy"]}
-
+from coastal.korea.snapshot import state
 
 def suspect(official=False):
     """쓰나미 의심인 관측소 목록 (세는 관측소에서 기준을 3분 넘게 넘는 곳). 2곳 이상, 공식 쓰나미 정보가 있으면 1곳 이상일 때만 돌려준다"""

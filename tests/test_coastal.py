@@ -385,3 +385,14 @@ class CoastalKoreaRefreshTests(unittest.TestCase):
             self.assertEqual(set(state["rows"]),{"a","b"})
             m.refresh()
             self.assertEqual(state["error"],"b")
+
+
+class CoastalKoreaSnapshotTests(unittest.TestCase):
+    def test_snapshot(self):
+        from coastal.korea import snapshot as m
+        from unittest.mock import patch
+        state={"at":0,"busy":False,"rows":{"a":{"name":"sample"}},"error":""}
+        with patch.object(m,"STATE",state),patch.object(m.threading,"Thread") as worker,patch.object(m.time,"time",return_value=1000):
+            self.assertEqual(m.state()["rows"],[{"name":"sample"}])
+            self.assertTrue(m.state()["busy"])
+            worker.return_value.start.assert_called_once()

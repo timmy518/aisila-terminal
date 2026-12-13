@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1348 — 2026-12-14
+
+### Changed
+
+- Moved Korean tide refresh scheduling to `coastal.korea.snapshot`. Verified nonblocking snapshots and deduplication of refresh requests.
+
 ## 0.1.1347 — 2026-12-14
 
 ### Changed
