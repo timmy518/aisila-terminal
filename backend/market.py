@@ -56,6 +56,7 @@ from macro.recession import RECESSION
 from macro.history import SCORE_FILE, score_history
 from macro.routes import get_macro
 from events.weekly import CALENDAR
+from events.nasdaq import _nasdaq
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -104,12 +105,6 @@ CAL = {"econ": {}, "earn": {}, "div": {}, "splits": [], "ts": 0.0, "busy": False
 # 열쇠는 .env 의 POLYGON_API_KEY(main.py 현금흐름 계산과 같은 열쇠) — 없거나 못 받으면 지금처럼 나스닥 것만 나간다.
 MASSIVE_API = "https://api.massive.com"
 CAL_EXTRA = {"div": [], "splits": [], "ts": 0.0, "tried": 0.0, "error": None, "calls": 0}  # calls: 서버가 뜬 뒤 Massive 를 부른 횟수
-
-
-def _nasdaq(path):
-    res = SESSION.get("https://api.nasdaq.com/api/calendar/" + path, timeout=15)
-    res.raise_for_status()
-    return res.json().get("data") or {}
 
 
 def _econ_day(day):

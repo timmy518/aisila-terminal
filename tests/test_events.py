@@ -18,3 +18,14 @@ class EventsWeeklyTests(unittest.TestCase):
         with patch.object(weekly.requests, "get") as get:
             get.return_value.json.return_value = rows
             self.assertEqual([row["impact"] for row in weekly.load_calendar()], ["Holiday", "High"])
+
+
+class EventsNasdaqTests(unittest.TestCase):
+    def test_nasdaq(self):
+        from events import nasdaq
+        from unittest.mock import patch
+        with patch.object(nasdaq.SESSION, "get") as get:
+            get.return_value.json.return_value = {"data": None}
+            self.assertEqual(nasdaq._nasdaq("earnings"), {})
+            self.assertTrue(get.call_args.args[0].endswith("/calendar/earnings"))
+            self.assertEqual(get.call_args.kwargs["timeout"], 15)

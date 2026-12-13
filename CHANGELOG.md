@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.79 — 2026-12-13
+
+### Changed
+
+- Moved Nasdaq calendar requests to `events.nasdaq`. Checked empty responses and request timeouts.
+
 ## 0.1.78 — 2026-12-13
 
 ### Changed
