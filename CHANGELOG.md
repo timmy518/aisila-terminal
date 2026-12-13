@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1425 — 2026-12-14
+
+### Changed
+
+- Moved strong motion station endpoint to `seismic.monitor.points_route`. Checked the six public-facing fields and the unavailable response.
+
 ## 0.1.1424 — 2026-12-14
 
 ### Changed

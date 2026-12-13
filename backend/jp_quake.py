@@ -7,6 +7,7 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
+# from seismic.monitor.points_route import router as monitor_points_route
 # from seismic.monitor.current_route import router as monitor_current_route
 # import math
 # import re
@@ -23,7 +24,7 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.clock import CLOCK, now_t
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.pictures import IMG, picture
-# from seismic.monitor.stations import PTS, points
+# from seismic.monitor.stations import PTS
 # from seismic.monitor.history import EVENT, SHAKE
 # from seismic.monitor.frames import shake_at
 
@@ -34,12 +35,7 @@ LAYERS = {"jp_jma": layer_jma}
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
 # router.include_router(monitor_current_route)
 
-# @router.get("/points")
-# def quake_points():
-#     lst = points()
-#     if not lst: raise HTTPException(status_code=503, detail=PTS["error"] or "관측점 목록이 없습니다")
-#     return {"source": PTS["about"], "points": [[p[0], p[1], p[2], p[3], p[4], p[5]] for p in lst]}
-
+# router.include_router(monitor_points_route)
 
 # @router.get("/img/{kind}/{t}")
 # def quake_img(kind: str, t: str):

@@ -385,3 +385,18 @@ class SeismicMonitorCurrentRouteTests(unittest.TestCase):
             with self.assertRaises(HTTPException) as exc:
                 m.quake_now()
             self.assertEqual(exc.exception.status_code,502)
+
+
+class SeismicMonitorPointsRouteTests(unittest.TestCase):
+    def test_points_route(self):
+        if not _monitor_code(self, "points_route"):
+            return
+        from seismic.monitor import points_route as m
+        from unittest.mock import patch
+        from fastapi import HTTPException
+        with patch.dict(m.PTS,about="sample",error=""),patch.object(m,"points",return_value=[list(range(8))]) as points:
+            self.assertEqual(m.quake_points(),{"source":"sample","points":[list(range(6))]})
+            points.return_value=None
+            with self.assertRaises(HTTPException) as exc:
+                m.quake_points()
+            self.assertEqual(exc.exception.status_code,503)
