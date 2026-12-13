@@ -265,6 +265,7 @@
     "cashflow/expenses.html",
     "cashflow/palette.js",
     "cashflow/amounts.js",
+    "cashflow/interest_fields.js",
     "cashflow/fields.js",
     "cashflow/simulation/currency.js",
     "cashflow/simulation/stocks.js",
