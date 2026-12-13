@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1071 — 2026-12-14
+
+### Changed
+
+- Moved the lab series cache to `series_lab.cache`. Checked cache expiry, stale data on transient failures and response codes.
+
 ## 0.1.1070 — 2026-12-14
 
 ### Changed

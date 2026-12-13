@@ -125,3 +125,21 @@ class SeriesLabCatalogTests(unittest.TestCase):
         self.assertTrue(one["groups"])
         self.assertEqual(one,other)
         self.assertTrue(all("key" in i and "name" in i for g in one["groups"] for i in g["items"]))
+
+
+class SeriesLabCacheTests(unittest.TestCase):
+    def test_cache(self):
+        from series_lab import cache as c
+        from unittest.mock import patch, Mock
+        from fastapi import HTTPException
+        load = Mock(side_effect=[{"v":[2]},OSError(),LookupError("not found"),OSError()])
+        with patch.dict(c.SOURCES,xx=(load,5)), patch.dict(c.CACHE,clear=True), patch.object(c.time,"time",return_value=100) as now:
+            r = c.load_series("xx:A")
+            self.assertIs(c.load_series("xx:A"),r)
+            load.assert_called_once_with("A")
+            now.return_value = 106
+            self.assertIs(c.load_series("xx:A"),r)
+            for name,status in (("xx:A",404),("xx:B",502),("bad",400)):
+                with self.assertRaises(HTTPException) as err:
+                    c.load_series(name)
+                self.assertEqual(err.exception.status_code,status)
