@@ -1,12 +1,12 @@
 """체결 대기 API."""
+from streaming.subscriptions import start_sources
 from streaming.interest import watch_symbols
-import threading
 import time
 
 from fastapi import APIRouter
 
-from streaming.finnhub import _fh_key, _fh_run, _key_tag
-from streaming.polling import POLL, POLLERS, _poll_run
+from streaming.finnhub import _fh_key
+from streaming.polling import POLL
 from streaming.trades import FH, FH_COND
 
 router = APIRouter()
@@ -21,14 +21,7 @@ def get_trades(after: int = 0, syms: str = "", tape: str = ""):
         FH["seen"] = now
         if len(FH["want"]) > 300:
             for sym in [s for s, at in FH["want"].items() if now - at > 300]: FH["want"].pop(sym, None)
-        if not key: FH["state"] = "열쇠 없음"
-        elif _key_tag(key) != FH["bad"] and not FH["thread"]:
-            FH["thread"] = threading.Thread(target=_fh_run, args=(key,), daemon=True)
-            FH["thread"].start()
-        for name, args in POLLERS.items():
-            if not POLL[name]["thread"]:
-                POLL[name]["thread"] = threading.Thread(target=_poll_run, args=(name,) + args, daemon=True)
-                POLL[name]["thread"].start()
+        start_sources(key)
         if after <= 0 or after > FH["seq"] or FH["seq"] - after > 2000: after = FH["seq"]  # 처음이거나, 서버가 다시 켜졌거나, 너무 밀렸으면 지금부터
         end = now + (20 if FH["waiting"] < 12 else 1)  # 기다리는 화면이 너무 많으면 오래 붙잡지 않는다 (요청을 처리할 일꾼이 모자라지 않게)
         FH["waiting"] += 1

@@ -113,7 +113,7 @@ class StreamingRoutesTests(unittest.TestCase):
         from streaming import routes as r
         from unittest.mock import patch
         rows = [(1, "X", 2, 100, 1, "f"), (2, "A", 3, 200, 4, "f")]
-        with patch.dict(r.FH, want={}, seq=2, trades=rows, waiting=0), patch.dict(r.POLLERS, clear=True), \
+        with patch.dict(r.FH, want={}, seq=2, trades=rows, waiting=0), patch.dict("streaming.subscriptions.POLLERS", clear=True), \
              patch.object(r, "_fh_key", return_value=""), patch.object(r.time, "sleep"):
             out = r.get_trades(after=1, syms="A,123456.KS,***")
             self.assertEqual(out["rows"], [list(rows[-1][1:])])
@@ -194,7 +194,7 @@ class StreamingFinnhubDiagnosticsTests(unittest.TestCase):
                  patch.dict(f.FH,seen=1000,state="",thread="stub",bad="",want={},seq=2,trades=[(2,"DEMO",50,1,2,"f")],waiting=0), \
                  patch.object(f.time,"time",return_value=1000),patch.object(f,"_fh_key",side_effect=[sample,sample,None,None]), \
                  patch("transport.websocket.WebSocket") as ws,patch.object(routes,"_fh_key",return_value=sample) as key, \
-                 patch.dict(routes.POLLERS,clear=True),patch.object(routes.time,"sleep"),patch.object(routes.threading,"Thread") as spawn, \
+                 patch.dict("streaming.subscriptions.POLLERS",clear=True),patch.object(routes.time,"sleep"),patch("streaming.subscriptions.threading.Thread") as spawn, \
                  patch.object(status.secret_vault,"has_secret",return_value=True):
                 ws.return_value.recv.return_value=json.dumps({"type":"error","msg":sample+" "+quote(sample,safe="")})
                 if error!="reply":ws.side_effect=ConnectionError(error)
@@ -262,3 +262,18 @@ class StreamingInterestTests(unittest.TestCase):
             self.assertEqual(m.FH["kr_tape"],31)
             m.watch_symbols("B","",40)
             self.assertEqual(m.FH["kr_tape"],31)
+
+
+class StreamingSubscriptionsTests(unittest.TestCase):
+    def test_subscriptions(self):
+        from streaming import subscriptions as m
+        from unittest.mock import patch
+        with patch.dict(m.FH,thread=None,bad=m._key_tag("old")),patch.dict(m.POLLERS,{"other":("a",)},clear=True),patch.dict(m.POLL,other={"thread":None}),patch.object(m.threading,"Thread") as create:
+            m.start_sources("")
+            m.start_sources("old")
+            self.assertEqual(create.call_count,1)
+            self.assertIsNone(m.FH["thread"])
+            m.start_sources("new")
+            m.start_sources("new")
+            self.assertEqual(create.call_count,2)
+            self.assertEqual(create.return_value.start.call_count,2)

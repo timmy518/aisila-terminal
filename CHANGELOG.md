@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.460 — 2026-12-13
+
+### Changed
+
+- Moved trade source activation to streaming.subscriptions. Checked missing and rejected credentials and avoided duplicate primary or fallback workers.
+
 ## 0.1.459 — 2026-12-13
 
 ### Changed
