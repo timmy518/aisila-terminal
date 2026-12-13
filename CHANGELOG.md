@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1621 — 2026-12-14
+
+### Changed
+
+- Moved social post merging to social.merge. Checked latest-first order, duplicate IDs and stable ties.
+
 ## 0.1.1620 — 2026-12-14
 
 ### Changed

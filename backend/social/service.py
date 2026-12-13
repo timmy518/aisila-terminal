@@ -1,4 +1,5 @@
 """소셜 글 갱신·병합."""
+from social.merge import merge_posts
 from social.dispatch_order import order_by_delay
 from social.due_feeds import reserve_due
 from social.initial_queue import initialize_feeds
@@ -20,12 +21,7 @@ def load_social():
     due = reserve_due(FEEDS_SOCIAL, SOCIAL_STATE, now)
     due = order_by_delay(due)
     wait([SOCIAL_POOL.submit(_fetch_social_paced, feed) for feed in due], timeout=30 if cold else 10)  # 처음 한 번은 30초까지 기다려 첫 화면부터 채운다
-    seen, items = set(), []
-    for it in sorted((i for s in list(SOCIAL_STATE.values()) for i in s["items"]), key=lambda i: -i["ts"]):
-        if it["id"] in seen: continue
-        seen.add(it["id"])
-        items.append(it)
-    return items
+    return merge_posts(SOCIAL_STATE)
 
 
 SOCIAL = Cache("소셜", load_social, 60)  # 뉴스 탭 '소셜·OSINT' (10-27)

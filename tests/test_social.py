@@ -418,3 +418,12 @@ class SocialDispatchOrderTests(unittest.TestCase):
         rows=[(i,"//"+h+".test/x") for i,h in enumerate("AAABBC")]
         with patch.object(m,"SOCIAL_SEND_GAP",{"a.test":1,"b.test":2}):
             self.assertEqual([r[0] for r in m.order_by_delay(rows)],[0,3,5,1,2,4])
+
+
+class SocialMergeTests(unittest.TestCase):
+    def test_merge(self):
+        from social.merge import merge_posts
+        a,b,c=({"id":i,"ts":t} for i,t in [(1,7),(2,7),(1,6)])
+        states={"first":{"items":[c,b]},"second":{"items":[a]}}
+        self.assertEqual(merge_posts(states),[b,a])
+        self.assertEqual(states["first"]["items"],[c,b])
