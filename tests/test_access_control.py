@@ -351,3 +351,23 @@ class AccessControlLogoutTests(unittest.TestCase):
         cookie=SimpleCookie(result.headers["set-cookie"])[COOKIE]
         self.assertEqual(cookie["max-age"],"0")
         self.assertEqual(cookie["path"],"/")
+
+
+class AccessControlChangeTests(unittest.TestCase):
+    def test_change(self):
+        from access_control import change as m
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        record={"user":{"id":"sample","hash":"sample-result","salt":"00","ver":"old"}}
+        request=SimpleNamespace(cookies={})
+        with patch.object(m,"FAILS",{}),patch.object(m,"who",return_value="test"),patch.object(m,"blocked",return_value=0), \
+             patch.object(m,"session_of",side_effect=[None,{},{}]),patch.object(m,"state",return_value=record), \
+             patch.object(m,"digest",side_effect=["other","sample-result"]),patch.object(m,"save") as save, \
+             patch.object(m,"give_cookie",return_value=True):
+            self.assertEqual(m.auth_change(request,{}).status_code,401)
+            self.assertEqual(m.auth_change(request,{}).status_code,403)
+            save.assert_not_called()
+            self.assertTrue(m.auth_change(request,{"id":"updated"}))
+            self.assertEqual(record["user"]["id"],"updated")
+            self.assertNotEqual(record["user"]["ver"],"old")
+            save.assert_called_once_with(record)

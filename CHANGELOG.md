@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1195 — 2026-12-14
+
+### Changed
+
+- Moved credential changes to access_control.change. Checked session and current password requirements and version changes after renaming a user.
+
 ## 0.1.1194 — 2026-12-14
 
 ### Changed
