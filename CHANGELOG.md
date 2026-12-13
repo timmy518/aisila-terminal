@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.545 — 2026-12-13
+
+### Changed
+
+- Moved atlas region controls to ui/atlas/region_controls.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.544 — 2026-12-13
 
 ### Changed

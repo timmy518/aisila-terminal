@@ -291,6 +291,7 @@
     "atlas/regions.js",
     "atlas/state.js",
     "atlas/start.js",
-    "atlas/layout.js"
+    "atlas/layout.js",
+    "atlas/region_controls.js"
   ]
 }
