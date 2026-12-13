@@ -363,6 +363,7 @@
     "atlas_quake/notices.js",
     "atlas_quake/layers.js",
     "atlas_quake/overlay.js",
-    "atlas_quake/jma.js"
+    "atlas_quake/jma.js",
+    "atlas_quake/list.js"
   ]
 }
