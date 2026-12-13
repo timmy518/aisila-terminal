@@ -1,4 +1,5 @@
 """뉴스·소셜 번역 순서."""
+from translation.claude_response import handle_response
 from translation.claude_batch import translate_chunk
 from translation.accepted import store_titles
 from translation.context import prepare_pass
@@ -44,16 +45,7 @@ def _translate_pending(titles, limit=TR_PER_PASS):
                 return translate_chunk(chunk, context)
             with ThreadPoolExecutor(max_workers=TR_CLAUDE_PAR) as pool:
                 for chunk, out, err, fails in pool.map(one, chunks):
-                    if err is not None: _tr_fail("claude", err)
-                    if not isinstance(out, list) or len(out) != len(chunk):
-                        rest += chunk  # 통째로 다음 엔진으로
-                        continue
-                    for i in fails:
-                        if out[i] is None: no[chunk[i]] = time.time()
-                    good = translated_titles(chunk, out)
-                    if good:
-                        store_titles("claude", good, new, cache)
-                    rest += [t for t in chunk if t not in good]  # 검사에 걸린 것·허용 언어 밖은 다음 엔진으로
+                    rest += handle_response(chunk, out, err, fails, no, new, cache)
             if len(no) > TR_CLAUDE_NO_MAX:
                 for t in sorted(no, key=no.get)[:len(no) - TR_CLAUDE_NO_MAX]: del no[t]
         # ② 제미나이 → Apps Script. 전용 모드의 미번역 제목은 원문으로 남긴다.

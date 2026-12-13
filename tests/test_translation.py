@@ -363,3 +363,19 @@ class TranslationClaudeBatchTests(unittest.TestCase):
             fail=m.translate_chunk(rows,ctx)
             self.assertIsInstance(fail[2],ValueError)
             self.assertEqual(fail[3],set())
+
+
+class TranslationClaudeResponseTests(unittest.TestCase):
+    def test_claude_response(self):
+        from translation import claude_response as m
+        from unittest.mock import patch
+        rows=["a","b","c"]
+        no,new,cache={},{},{}
+        with patch.object(m.time,"time",return_value=10),patch.object(m,"_tr_fail") as fail,patch("translation.accepted._tr_ok"):
+            self.assertEqual(m.handle_response(rows,None,ValueError(),set(),no,new,cache),rows)
+            fail.assert_called_once()
+            self.assertEqual(m.handle_response(rows,[1],None,set(),no,new,cache),rows)
+            self.assertEqual(m.handle_response(rows,[" 결과 ",None,""],None,{1},no,new,cache),["b","c"])
+            self.assertEqual(no,{"b":10})
+            self.assertEqual(new,{"a":"결과"})
+            self.assertEqual(cache,new)

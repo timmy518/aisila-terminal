@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1481 — 2026-12-14
+
+### Changed
+
+- Moved Claude result handling to translation.claude_response. Checked malformed replies, rejection times and immediate caching of successful titles.
+
 ## 0.1.1480 — 2026-12-14
 
 ### Changed
