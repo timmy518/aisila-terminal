@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.682 — 2026-12-13
+
+### Changed
+
+- Moved implied volatility sentiment to regional.crypto.implied. Checked inverse ranking over a rising volatility index.
+
 ## 0.1.681 — 2026-12-13
 
 ### Changed

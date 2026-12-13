@@ -1,9 +1,9 @@
 """디지털 자산 심리 세부 지표."""
+from regional.crypto.implied import implied
 from regional.crypto.funding_score import funding
 from regional.crypto.concentration import crowding
 from regional.crypto.prices import year
 from regional.crypto.prices import momentum, volatility, volume
-import time
 from datetime import datetime, timezone
 
 from regional.crypto.daily import binance_daily
@@ -41,11 +41,6 @@ def crypto_sentiment():
 
     add("선물 펀딩비", "비트코인 무기한 선물 펀딩비의 7일 평균. 지난 1년 가까이와 견줘 높을수록 롱 쏠림 = 탐욕", funding)
 
-    def implied():
-        now = int(time.time() * 1000)
-        d = get(f"https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&start_timestamp={now - 400 * 86400000}&end_timestamp={now}&resolution=1D", timeout=15).json()["result"]["data"]
-        v = [x[4] for x in d]
-        return rank(v[-1], year(v), invert=True)
     add("옵션 내재변동성", "데리비트 DVOL(옵션 가격에 담긴 예상 변동성). 지난 1년과 견줘 높을수록 공포", implied)
 
     def stable():

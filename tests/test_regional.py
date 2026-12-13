@@ -682,3 +682,12 @@ class RegionalCryptoFundingScoreTests(unittest.TestCase):
             self.assertEqual(f.funding(), 100)
             query.return_value.json.return_value.pop()
             self.assertIsNone(f.funding())
+
+
+class RegionalCryptoImpliedTests(unittest.TestCase):
+    def test_implied(self):
+        from regional.crypto import implied as i
+        from unittest.mock import patch
+        with patch.object(i, "get") as query:
+            query.return_value.json.return_value = {"result": {"data": [[0, 0, 0, 0, v] for v in range(40)]}}
+            self.assertEqual(i.implied(), 0)
