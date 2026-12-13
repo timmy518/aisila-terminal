@@ -139,3 +139,15 @@ class AccessControlIdentityTests(unittest.TestCase):
             check.reset_mock()
             self.assertTrue(i.logged(req))
             check.assert_not_called()
+
+
+class AccessControlRequestTests(unittest.TestCase):
+    def test_request(self):
+        from access_control import request as r
+        from types import SimpleNamespace
+        req=SimpleNamespace(headers={},client=SimpleNamespace(host="local"),url=SimpleNamespace(scheme="http"))
+        self.assertEqual(r.who(req),"local")
+        self.assertFalse(r.secure(req))
+        req.headers={"x-forwarded-for":"first, last ","x-forwarded-proto":"https"}
+        self.assertEqual(r.who(req),"last")
+        self.assertTrue(r.secure(req))

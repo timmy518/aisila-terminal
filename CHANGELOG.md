@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1167 — 2026-12-14
+
+### Changed
+
+- Moved account request context to `access_control.request`. Checked direct and forwarded request context and HTTPS handling.
+
 ## 0.1.1166 — 2026-12-14
 
 ### Changed
