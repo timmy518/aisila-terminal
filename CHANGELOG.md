@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.501 — 2026-12-13
+
+### Changed
+
+- Moved lab chart series indexing to ui/lab_chart/series.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.500 — 2026-12-13
 
 ### Changed
