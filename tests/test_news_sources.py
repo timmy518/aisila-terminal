@@ -63,3 +63,14 @@ class SourceCatalogTests(unittest.TestCase):
             *feeds.AVIATION_ENERGY,
             *feeds.PUBLIC_SOURCES,
         ])
+
+    def test_editions(self):
+        from news.sources import editions as feeds
+        self.check_rows([
+            *feeds.KOREA_WATCH,
+            *feeds.NEWS_TOPICS,
+            *feeds.TOPIC_SEARCH,
+            *feeds.EDITION_SEARCH,
+            *feeds.TOPIC_CHANNELS,
+            *feeds.TOPIC_EDITIONS,
+        ])

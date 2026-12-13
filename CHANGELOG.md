@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.132 — 2026-12-13
+
+### Changed
+
+- Moved 178 regional and topical news searches. Verified the original order, source, language and refresh interval.
+
 ## 0.1.131 — 2026-12-13
 
 ### Changed
