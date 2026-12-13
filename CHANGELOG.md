@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.390 — 2026-12-13
+
+### Changed
+
+- Moved research header updates to ui/terminal/research/header.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.389 — 2026-12-13
 
 ### Changed

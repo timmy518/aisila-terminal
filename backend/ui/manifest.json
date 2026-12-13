@@ -148,6 +148,7 @@
     "terminal/options/events.js",
     "terminal/research/values.js",
     "terminal/research/state.js",
-    "terminal/research/request.js"
+    "terminal/research/request.js",
+    "terminal/research/header.js"
   ]
 }
