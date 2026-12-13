@@ -33,6 +33,7 @@
     "terminal/charts/page.html",
     "terminal/options/page.html",
     "terminal/layout/extensions.html",
-    "terminal/perpetual/page.html"
+    "terminal/perpetual/page.html",
+    "terminal/layout/cashflow.html"
   ]
 }

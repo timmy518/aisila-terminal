@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.275 — 2026-12-13
+
+### Changed
+
+- Moved the cash flow page container to ui/terminal/layout/cashflow.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.274 — 2026-12-13
 
 ### Changed
