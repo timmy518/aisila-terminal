@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.349 — 2026-12-13
+
+### Changed
+
+- Moved Korean stock tape groups to ui/terminal/tape/korea.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.348 — 2026-12-13
 
 ### Changed
