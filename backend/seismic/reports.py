@@ -5,14 +5,10 @@ from datetime import datetime
 
 import requests
 from seismic.labels import PREF_KO, SHINDO_KO
+from seismic.hypocenter import where
 
 JMA_LIST = "https://www.jma.go.jp/bosai/quake/data/list.json"
 JMA = {"at": 0.0, "rows": None, "error": ""}
-def where(cod):  # '+32.4+130.6-10000/' → (위도, 경도, 깊이 km)
-    m = re.match(r"^([+-][\d.]+)([+-][\d.]+)(?:([+-]\d+))?/", cod or "")
-    return (float(m.group(1)), float(m.group(2)), abs(int(m.group(3))) / 1000 if m.group(3) else None) if m else None
-
-
 def layer_jma(q):
     """레이어 '기상청 지진 정보' — 기상청 지진 목록(1분 보관)을 지진마다 하나로: 진원은 진원이 있는 마지막 발표, 진도는 진도가 있는 마지막 발표. 7일 안, 진원이 있는 것"""
     cols = ["lon", "lat", "mag", "name", "ts", "depth", "maxi", "shindo", "prefs", "title", "en"]

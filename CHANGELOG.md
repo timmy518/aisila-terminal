@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1402 — 2026-12-14
+
+### Changed
+
+- Moved JMA hypocenter coordinates to `seismic.hypocenter`. Verified signed coordinates, depth conversion and missing values.
+
 ## 0.1.1401 — 2026-12-14
 
 ### Changed

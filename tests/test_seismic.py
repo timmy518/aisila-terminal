@@ -34,3 +34,11 @@ class SeismicLabelsTests(unittest.TestCase):
         self.assertEqual(PREF_KO[13],"도쿄")
         self.assertEqual(PREF_KO[47],"오키나와")
         self.assertEqual([SHINDO_KO[k] for k in ("5-","5+","6-","6+")],["5약","5강","6약","6강"])
+
+
+class SeismicHypocenterTests(unittest.TestCase):
+    def test_hypocenter(self):
+        from seismic.hypocenter import where
+        self.assertEqual(where("+32.4+130.6-10000/"),(32.4,130.6,10))
+        self.assertEqual(where("-33.5-174.25/"),(-33.5,-174.25,None))
+        self.assertIsNone(where(None))
