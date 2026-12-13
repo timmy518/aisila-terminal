@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1524 — 2026-12-14
+
+### Changed
+
+- Moved Korean exchange symbol lookup to research.search_kr. Checked listing suffixes, board and country filtering and the eight-result cap.
+
 ## 0.1.1523 — 2026-12-14
 
 ### Changed

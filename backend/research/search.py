@@ -1,4 +1,5 @@
 """종목·지수 검색 API."""
+from research.search_kr import add_korean_listings
 import re
 import time
 
@@ -29,15 +30,7 @@ def search_symbols(q: str = "", scope: str = ""):
     names = {} if numeric else NAMES.get() or {}
     if RE_HANGUL.search(q) or (numeric and research):
         if wide or research:
-            try:
-                res = SESSION.get("https://ac.stock.naver.com/ac", params={"q": q, "target": "stock,index"}, headers={"Referer": "https://m.stock.naver.com/"}, timeout=6)
-                for item in res.json().get("items") or []:
-                    code, board = str(item.get("code") or ""), item.get("typeCode")
-                    if item.get("nationCode") != "KOR" or board not in ("KOSPI", "KOSDAQ") or not re.match(r"^\d{6}$", code): continue
-                    sym = code + (".KS" if board == "KOSPI" else ".KQ")
-                    seen.add(sym); rows.append({"sym": sym, "name": "", "ko": item.get("name") or "", "exch": board, "type": "EQUITY"})
-                    if len(rows) >= 8: break
-            except Exception as e: print(f"[market] 국내 종목 이름 찾기 실패: {e}")
+            add_korean_listings(q, rows, seen)
         for sym, ko in names.items():  # 미리 받아 둔 미국 종목의 한글 이름에서 찾는다
             if q in ko and sym not in seen:
                 seen.add(sym); rows.append({"sym": sym, "name": "", "ko": ko, "exch": "", "type": ""})

@@ -524,3 +524,19 @@ class ResearchSearchTypesTests(unittest.TestCase):
             self.assertTrue(RE_ANY_SYMBOL.fullmatch(symbol))
         for symbol in ("x","../file","A"*25,""):
             self.assertFalse(RE_ANY_SYMBOL.fullmatch(symbol))
+
+
+class ResearchSearchKrTests(unittest.TestCase):
+    def test_search_kr(self):
+        from research import search_kr as m
+        from unittest.mock import patch
+        a=dict(code="000123",typeCode="KOSPI",nationCode="KOR",name="가나다")
+        items=[dict(a,code="123"),dict(a,nationCode="US"),dict(a,typeCode="unknown"),a]
+        items.extend(dict(a,code=str(200000+i),typeCode="KOSDAQ") for i in range(10))
+        rows,seen=[],set()
+        with patch.object(m.SESSION,"get") as get:
+            get.return_value.json.return_value={"items":items}
+            m.add_korean_listings("가",rows,seen)
+            self.assertEqual(len(rows),8)
+            self.assertEqual([v["sym"] for v in rows[:2]],["000123.KS","200000.KQ"])
+            self.assertEqual(len(seen),8)
