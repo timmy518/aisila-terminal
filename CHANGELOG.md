@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.744 — 2026-12-13
+
+### Changed
+
+- Moved the atlas layer catalog endpoint to `monitoring.access.layers`. Checked 104 live and 98 public layers and presence-only credential flags.
+
 ## 0.1.743 — 2026-12-13
 
 ### Changed

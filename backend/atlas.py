@@ -7,6 +7,7 @@
 새 출처를 더하려면 함수를 하나 만들어 LIVE나 SETS에 한 줄 넣고, atlas_layers.json에 레이어를 한 줄 적는다.
 열쇠가 필요한 출처는 data/settings.json에서 읽는다(KEYS). 열쇠가 비어 있으면 그 출처만 건너뛴다.
 점 자료는 {"cols": [...], "rows": [[...]]} 모양으로 내보낸다. 앞의 두 칸은 언제나 경도, 위도."""
+from monitoring.access.layers import router as access_layers
 from monitoring.datasets.routes import router as datasets_routes
 from monitoring.access.settings import router as access_settings
 from monitoring.traffic.usage import router as traffic_usage
@@ -61,7 +62,7 @@ from monitoring.locations.search import live_search
 from monitoring.access.settings import KEYS
 router = APIRouter(prefix="/atlas")
 register_datasets()
-from monitoring.paths import ASSET_DIR, SET_DIR
+from monitoring.paths import SET_DIR
 # ================================================================ 항공
 AC_COLS = ["lon", "lat", "track", "alt", "gs", "cs", "hex", "type", "reg", "mil", "squawk", "ground", "sanc", "age"]  # age: 그 위치가 몇 초 전의 것인지
 SANC_SEEN = {}  # 제재 목록에 있는 등록번호로 지금 날고 있는 항공기: 식별번호 -> (본 시각, 줄, 목록의 내용)
@@ -975,11 +976,7 @@ router.include_router(access_settings)
 
 router.include_router(datasets_routes)
 
-@router.get("/layers")
-def get_layers():
-    with open(os.path.join(ASSET_DIR, "atlas_layers.json"), "r", encoding="utf-8") as f: body = json.load(f)
-    return {**body, "keys": {name: bool(conf(name)) for name in KEYS}, "key_for": KEYS}
-
+router.include_router(access_layers)
 
 @router.get("/status")
 def get_status():

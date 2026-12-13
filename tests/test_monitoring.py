@@ -677,3 +677,16 @@ class MonitoringDatasetsRoutesTests(unittest.TestCase):
             ensure.assert_not_called()
             data = r.get_set("sample")
             self.assertEqual((data.body, data.headers["Cache-Control"]), (b"[]", "max-age=600"))
+
+
+class MonitoringAccessLayersTests(unittest.TestCase):
+    def test_layers(self):
+        from monitoring.access import layers as l
+        from unittest.mock import patch
+        import main
+        with patch.object(l, "conf", return_value="mock-value"):
+            body = l.get_layers()
+            self.assertEqual(len(body["layers"]), 104 if len(main.app.routes) == 86 else 98)
+            self.assertTrue(body["keys"])
+            self.assertTrue(all(flag is True for flag in body["keys"].values()))
+            self.assertEqual(body["key_for"], l.KEYS)
