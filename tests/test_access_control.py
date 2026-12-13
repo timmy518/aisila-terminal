@@ -338,3 +338,16 @@ class AccessControlLoginTests(unittest.TestCase):
             self.assertTrue(m.auth_login(object(),{"id":"sample"}))
             cookie.assert_called_once()
             self.assertFalse(m.FAILS)
+
+
+class AccessControlLogoutTests(unittest.TestCase):
+    def test_logout(self):
+        from access_control.logout import auth_logout
+        from access_control.policy import COOKIE
+        from http.cookies import SimpleCookie
+        import asyncio
+        result=asyncio.run(auth_logout())
+        self.assertEqual(result.status_code,200)
+        cookie=SimpleCookie(result.headers["set-cookie"])[COOKIE]
+        self.assertEqual(cookie["max-age"],"0")
+        self.assertEqual(cookie["path"],"/")

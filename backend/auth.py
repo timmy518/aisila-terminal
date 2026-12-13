@@ -10,6 +10,7 @@ main.py가 `auth.install(app)` 한 줄로 붙인다. 그 뒤로는 로그인하�
 메일: 계정 관리 화면에서 넣는다 → data/auth.json 의 mail (user 보내는 주소 · pass 그 계정의 앱 비밀번호 · to 받을 주소, 비우면 보내는 주소 · host · port, 비우면 주소에 맞춰 고른다).
       화면에서 넣은 것이 없으면 data/settings.json 의 mail_user · mail_pass · mail_to · mail_smtp_host · mail_smtp_port (손으로 적은 것)를 쓴다.
 오류 글에는 비밀번호·코드·열쇠를 싣지 않는다."""
+from access_control.logout import auth_logout
 from access_control.login import auth_login
 from access_control.setup import auth_setup
 from access_control.mail_settings import auth_mail
@@ -59,9 +60,7 @@ def install(app):
 
     app.post("/auth/login")(auth_login)
 
-    @app.post("/auth/logout")
-    async def auth_logout():
-        r = say(True); r.delete_cookie(COOKIE, path="/"); return r
+    app.post("/auth/logout")(auth_logout)
 
     @app.post("/auth/change")
     def auth_change(request: Request, body: dict = Body(default={})):

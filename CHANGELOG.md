@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1194 — 2026-12-14
+
+### Changed
+
+- Moved the logout endpoint to access_control.logout. Verified cookie name, expiration and path.
+
 ## 0.1.1193 — 2026-12-14
 
 ### Changed
