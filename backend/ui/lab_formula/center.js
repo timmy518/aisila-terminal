@@ -1,0 +1,10 @@
+    const C1 = '기술통계';
+    def('count', '개수', C1, '값이 있는 칸의 수', ['s:자료'], 'num', S((a) => a.length));
+    def('sum', '합', C1, '모든 값의 합', ['s:자료'], 'num', S(sum));
+    def('mean', '평균', C1, '산술평균', ['s:자료'], 'num', S(mean));
+    def('gmean', '기하평균', C1, '기하평균 (값이 모두 0보다 커야 한다)', ['s:자료'], 'num', S((a) => Math.exp(mean(a.map(Math.log)))));
+    def('hmean', '조화평균', C1, '조화평균', ['s:자료'], 'num', S((a) => a.length / sum(a.map((v) => 1 / v))));
+    def('wmean', '가중평균', C1, '가중치 자료로 가중한 평균', ['s:자료', 's:가중치'], 'num', (x, w) => { const [a, b] = pairs(x, w); return sum(a.map((v, i) => v * b[i])) / sum(b); });
+    def('tmean', '절사평균', C1, '양쪽 끝의 일정 비율을 빼고 낸 평균', ['s:자료', 'n:비율=0.1'], 'num', (s, p) => { const a = sorted(vals(s)), k = Math.floor(a.length * p); return mean(a.slice(k, a.length - k)); });
+    def('median', '중앙값', C1, '가운데 값', ['s:자료'], 'num', S((a) => quantile(a, 0.5)));
+    def('mode', '최빈값', C1, '가장 자주 나온 값', ['s:자료'], 'num', S((a) => { const c = new Map(); let best = NaN, top = 0; a.forEach((v) => { const n = (c.get(v) || 0) + 1; c.set(v, n); if (n > top) { top = n; best = v; } }); return best; }));
