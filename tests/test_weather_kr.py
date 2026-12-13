@@ -639,3 +639,13 @@ class WeatherKrTyphoonLayersTests(unittest.TestCase):
             self.assertEqual((m.live_typ({}),m.live_typ_track({})),(1,2))
             a,b=load.call_args_list
             self.assertEqual(a,b)
+
+
+class WeatherKrCatalogPolicyTests(unittest.TestCase):
+    def test_catalog_policy(self):
+        from weather_kr.catalog_policy import allowed_params,RE_VALUE,CAPS
+        item={"sample":{"a":"","b":"","authKey":""},"params":[["b"],["c"],["ServiceKey"],["bad-name"],[]]}
+        self.assertEqual(allowed_params(item),["a","b","c"])
+        self.assertTrue(RE_VALUE.fullmatch("한글 2025-01"))
+        self.assertFalse(RE_VALUE.fullmatch("x"*81))
+        self.assertEqual(CAPS["file"],40000000)

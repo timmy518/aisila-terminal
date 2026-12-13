@@ -64,6 +64,7 @@ from weather_kr.sources.events import make_eqk, make_lgt
 from weather_kr.sources.aviation import make_amdar, make_amos
 from weather_kr.sources.upper import make_upper, make_wpf
 from weather_kr.typhoon_layers import live_typ, live_typ_track
+from weather_kr.catalog_policy import CAPS, RE_VALUE, allowed_params
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -81,10 +82,6 @@ LIVE = {"kma_aws": layer("aws", 180, make_aws, AWS_COLS), "kma_asos": layer("aso
 
 
 # ---------------------------------------------------------------- 5. 자료실: 목록에 있는 API를 대신 불러 준다
-RE_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,39}$")
-RE_VALUE = re.compile(r"^[0-9A-Za-z가-힣_.,:+\-/ ]{0,80}$")
-DENY = {"authkey", "servicekey"}
-CAPS = {"text": 3_000_000, "json": 3_000_000, "xml": 2_000_000, "image": 12_000_000, "imgurl": 12_000_000, "file": 40_000_000}
 CAT = {"at": 0.0, "mtime": 0.0, "items": {}, "list": []}
 LAB_MEM, LAB_LOCK = {}, threading.Lock()  # 방금 받은 응답을 2분 동안 (같은 것을 두 번 부르지 않게: 표로 보고 → 그림으로 다시 볼 때)
 
@@ -98,13 +95,6 @@ def catalog():
         with open(CATALOG_FILE, "r", encoding="utf-8") as fh: body = json.load(fh)
         CAT.update(mtime=mtime, items={i["id"]: i for i in body["items"]}, list=[[i["id"], i["cat"], i["sub"], i["group"], i["name"], i["kind"], i["path"].rsplit("/", 1)[-1]] for i in body["items"]])
     return CAT
-
-
-def allowed_params(item):
-    names = [k for k in item.get("sample", {})]
-    for p in item.get("params", []):
-        if p and p[0] not in names: names.append(p[0])
-    return [n for n in names if RE_NAME.match(n) and n.lower() not in DENY]
 
 
 def guess_table(text, limit=3000):

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1253 — 2026-12-14
+
+### Changed
+
+- Moved KMA catalog parameter policy to `weather_kr.catalog_policy`. Checked parameter order, deduplication and exclusion of credential names.
+
 ## 0.1.1252 — 2026-12-14
 
 ### Changed
