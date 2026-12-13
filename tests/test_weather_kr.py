@@ -975,3 +975,18 @@ class WeatherKrTsunamiViewTests(unittest.TestCase):
             self.assertEqual(view["msg"]["tm"],805)
             self.assertEqual(len(view["bbox"]),4)
             self.assertIsNone(m.tsu_view(need="kma_key")["rec"])
+
+
+class WeatherKrTsunamiServiceTests(unittest.TestCase):
+    def test_service(self):
+        from weather_kr.tsunami import service as m
+        import kma
+        from unittest.mock import patch
+        with patch.dict(m.TSU,busy=False,at=0),patch.object(m,"conf",side_effect=["",True,True]), \
+             patch.object(m.threading,"Thread") as worker,patch.object(m.time,"time",return_value=500):
+            self.assertEqual(kma.tsunami_state()["need"],"kma_key")
+            worker.assert_not_called()
+            m.tsunami_state()
+            m.tsunami_state()
+            worker.assert_called_once()
+            worker.return_value.start.assert_called_once()

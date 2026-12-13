@@ -16,8 +16,6 @@ from weather_kr.call_route import router as weather_kr_call_route
 from weather_kr.item_route import router as weather_kr_item_route
 from weather_kr.catalog_route import router as weather_kr_catalog_route
 from weather_kr.usage_route import router as weather_kr_usage_route
-import threading
-import time
 
 from fastapi import APIRouter
 
@@ -59,11 +57,9 @@ from weather_kr.sources.aviation import make_amdar, make_amos
 from weather_kr.sources.upper import make_upper, make_wpf
 from weather_kr.typhoon_layers import live_typ, live_typ_track
 from weather_kr.tsunami.policy import TSU_EVERY
-from weather_kr.tsunami.state import TSU, TSU_LOCK
 from weather_kr.tsunami.times import tsu_when
 from weather_kr.tsunami.levels import TSU_KO
-from weather_kr.tsunami.refresh import tsu_run
-from weather_kr.tsunami.view import tsu_view
+from weather_kr.tsunami.service import tsunami_state
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -89,20 +85,6 @@ router.include_router(weather_kr_item_route)
 
 # ---------------------------------------------------------------- 6. 지진해일 특보·정보 (기상청 공식 발표)
 TSU_COLS = ["lon", "lat", "name", "b", "kind", "what", "area", "msg", "loc", "mag", "eq", "ts", "text", "state"]
-
-
-def tsunami_state():
-    """기상청 지진해일 특보·정보의 지금 상태 (60초 보관). 새로 받는 일은 뒤에서(스레드 하나) 하고 부른 쪽은 기다리지 않는다 — 기상청 호출은 다른 레이어와 한 줄로 서고
-    한 번에 40초까지 걸릴 수 있어, 지진 알림(/quake/alerts)·알림 띠(/kma/tsunami)가 그동안 같이 멈추지 않게. 처음 받기 전에는 loading. 열쇠가 없거나 못 받아도 꼴을 갖춘 dict (예외 없음)"""
-    if not conf("kma_key"): return tsu_view(need="kma_key")
-    go = False
-    with TSU_LOCK:
-        if not TSU["busy"] and time.time() - TSU["at"] >= TSU_EVERY:
-            TSU.update(busy=True, at=time.time()); go = True
-    if go:
-        try: threading.Thread(target=tsu_run, daemon=True, name="kma_tsunami").start()
-        except RuntimeError: tsu_run()  # 스레드를 못 만들면 여기서 받는다
-    return tsu_view()
 
 
 def live_tsunami(q):

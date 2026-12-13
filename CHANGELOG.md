@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1281 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami refresh scheduling to `weather_kr.tsunami.service`. Checked absent configuration and deduplication of simultaneous requests using a fake worker.
+
 ## 0.1.1280 — 2026-12-14
 
 ### Changed
