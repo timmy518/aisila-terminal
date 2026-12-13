@@ -254,3 +254,18 @@ class RelaySupplementalRowsTests(unittest.TestCase):
             m.publish_rows([("A","NYSE",5,6),("B","NASDAQ",4,None)],False,20)
             self.assertEqual(m.LAST,{"A":[5,6,2,20],"B":[6,4,1,20]})
             self.assertEqual(m.GOOGLE["rows"],4)
+
+
+class RelayExchangeCacheTests(unittest.TestCase):
+    def test_exchange_cache(self):
+        from relay import exchange_cache as m
+        from pathlib import Path
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder,"sub","map.json")
+            self.assertEqual(m.load_cache(str(path)),{})
+            m.save_cache(str(path),{"B":"NYSE","X":""})
+            self.assertEqual(m.load_cache(str(path)),{"B":"NYSE","X":""})
+            self.assertFalse(Path(str(path)+".tmp").exists())
+            path.write_text("{",encoding="utf-8")
+            self.assertEqual(m.load_cache(str(path)),{})

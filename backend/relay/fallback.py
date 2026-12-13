@@ -1,7 +1,7 @@
 """중계용 보조 조회 수명 관리."""
 from relay.supplemental_rows import publish_rows
 from relay.exchange_lookup import find_exchanges
-import json
+from relay.exchange_cache import load_cache, save_cache
 import os
 import re
 import time
@@ -23,9 +23,7 @@ def google_loop():
     # 게시용에서 웹 자동 수집 중지
     # """구글 예비 경로: Yahoo가 막혀 있는 동안만 5초마다. 부르는 화면이 1분 없거나 Yahoo가 다시 열리면 끝난다"""
     # if GOOGLE["exch"] is None:
-    #     try:
-    #         with open(EXCH_FILE, encoding="utf-8") as f: GOOGLE["exch"] = json.load(f)
-    #     except Exception: GOOGLE["exch"] = {}
+    #     GOOGLE["exch"] = load_cache(EXCH_FILE)
     # exch = GOOGLE["exch"]
     # while yahoo_down() and not toss_covering():  # 토스가 대신 받기 시작하면 구글은 멈춘다
     #     now = time.time()
@@ -34,9 +32,7 @@ def google_loop():
     #     try:
     #         unknown = find_exchanges(syms, exch, google_ask)
     #         if unknown:
-    #             os.makedirs(DATA_DIR, exist_ok=True)
-    #             with open(EXCH_FILE + ".tmp", "w", encoding="utf-8") as f: json.dump(exch, f)
-    #             os.replace(EXCH_FILE + ".tmp", EXCH_FILE)
+    #             save_cache(EXCH_FILE, exch)
     #         known = [s for s in syms if exch.get(s)]
     #         regular, stamp = ny_regular(), int(time.time() * 1000)
     #         for i in range(0, len(known), GOOGLE_PAIRS):

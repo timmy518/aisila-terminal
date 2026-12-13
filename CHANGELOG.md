@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1566 — 2026-12-14
+
+### Changed
+
+- Separated exchange cache reads and replacements. Tested missing, corrupt and round-trip cases with temporary files.
+
 ## 0.1.1565 — 2026-12-14
 
 ### Changed
