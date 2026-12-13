@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1381 — 2026-12-14
+
+### Changed
+
+- Moved JMA coastal estimates to `coastal.japan.estimated`. Checked non-numeric height conditions and arrival labels.
+
 ## 0.1.1380 — 2026-12-14
 
 ### Changed

@@ -23,9 +23,10 @@ from coastal.japan.client import HTTP, TSU_LIST
 from coastal.japan.state import CACHE, LOCK
 from coastal.japan.codes import EAST_SEA, KIND, WARN, ko
 from coastal.japan.values import epoch, items, kind_of, txt
-from coastal.japan.heights import _num, height_text
+from coastal.japan.heights import height_text
 from coastal.japan.detail import detail
 from coastal.japan.observed import observed
+from coastal.japan.estimated import estimated
 
 router = APIRouter(prefix="/jp/quake")
 def tsunami_state():
@@ -94,16 +95,6 @@ def tsunami_state():
         for key in ("obs", "offshore"): st[key].sort(key=lambda o: -(o.get("h") or 0))
         CACHE["state"] = (time.time(), st)
         return st
-
-
-def estimated(d, eid):
-    """VTSE52 의 '먼바다 관측으로 어림한 해안 높이': Tsunami/Estimation/Item"""
-    out = []
-    for it in items((((d.get("Body") or {}).get("Tsunami") or {}).get("Estimation") or {}).get("Item")):
-        fh, mh = it.get("FirstHeight") or {}, it.get("MaxHeight") or {}
-        h = height_text(mh.get("TsunamiHeight") or mh.get("Condition"))
-        out.append({"name": txt((it.get("Area") or {}).get("Name")), "arrival": epoch(fh.get("ArrivalTime")), "fcond": ko(txt(fh.get("Condition"))), "height": h, "h": _num(h), "eid": eid})
-    return out
 
 
 def layer_tsunami(q):

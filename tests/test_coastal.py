@@ -796,3 +796,14 @@ class CoastalJapanObservedTests(unittest.TestCase):
         self.assertEqual(row["cond"],"관측 중")
         item["Station"]=[station,station]
         self.assertEqual(len(observed(body,"e1")),2)
+
+
+class CoastalJapanEstimatedTests(unittest.TestCase):
+    def test_estimated(self):
+        from coastal.japan.estimated import estimated
+        item={"Area":{"Name":"area"},"FirstHeight":{"Condition":"欠測"},"MaxHeight":{"Condition":"高い"}}
+        body={"Body":{"Tsunami":{"Estimation":{"Item":item}}}}
+        row,=estimated(body,"e1")
+        self.assertEqual((row["name"],row["height"],row["fcond"]),("area","높음","결측"))
+        self.assertIsNone(row["h"])
+        self.assertEqual(estimated({},"e2"),[])
