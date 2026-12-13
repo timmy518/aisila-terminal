@@ -56,6 +56,7 @@
     "terminal/settings/service_state.js",
     "terminal/settings/service_form.js",
     "terminal/settings/service_fields.js",
+    "terminal/settings/service_requests.js",
     "terminal/settings/services.js",
     "terminal/settings/events.js",
     "terminal/news/watch.js",
