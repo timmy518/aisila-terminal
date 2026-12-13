@@ -263,3 +263,21 @@ class ClaudeTranslationMixedTests(unittest.TestCase):
             self.assertEqual(out,["첫째",None])
             self.assertEqual(m.U["to_next"],1)
             self.assertIn("offline",m.U["last_error"])
+
+
+class ClaudeTranslationEntryTests(unittest.TestCase):
+    def test_entry(self):
+        import claude_tr as t
+        from claude_translation import modes
+        from unittest.mock import patch
+        with patch.dict(modes.MODE_NOW),patch.object(t,"_translate_haiku") as single,patch.object(t,"_translate_haiku_sonnet") as dual,patch.object(t,"translate_mixed") as mixed:
+            with self.assertRaises(RuntimeError):
+                t.translate(["a"],{}, {},set(),"")
+            dual.assert_not_called()
+            with patch.object(t,"_check_cap",return_value="fixture"):
+                for mode in ("haiku_only","haiku_gemini","mixed","haiku"):
+                    t.translate(["a"],{"claude_mode":mode},{},set(),"")
+                self.assertEqual([call.kwargs["only"] for call in single.call_args_list],[True,False])
+                dual.assert_called_once()
+                mixed.assert_called_once()
+        self.assertTrue(all(callable(getattr(t,name)) for name in t.__all__))

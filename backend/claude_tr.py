@@ -1,50 +1,26 @@
-"""뉴스 제목 번역 — Claude 엔진.
-market.py 의 번역 엔진 줄(TR_ENGINES) 맨 앞에서 불린다. Claude API 키는 암호화 볼트에서 읽는다.
+"""번역 방식 선택과 외부 인터페이스.
 
-전용 방식 — "haiku_only": 모든 언어를 Haiku로 번역한다. 검사·호출 실패 시 원문을 유지한다.
-
-기본 방식 — "haiku" (기본 · claude_mode 가 비었거나 "haiku" 면 이것, 2026-12-03 사용자 결정: 제미나이 잔액이 바닥나 Haiku 밖 언어가 거의 번역되지 않아서):
-  - Haiku 5.5 가 HAIKU_LANGS(또는 claude_haiku_langs) 언어 + 언어를 모르는 제목. 언어는 아는데 허용 목록 밖(어려운 문자 32개·hr·sl·sq·no·fi·ms·lt·lv·is·새 언어 전부)은 Sonnet 5.5.
-  - Haiku 번역이 검사(엄격 글자·숫자)에 걸린 제목, 묶음 통째 버림(느슨한 검사 + 숫자, 3개 이상이고 25% 이상)·Haiku 답을 못 쓸 때(거절·깨짐·개수 다름)의 묶음 전부 → Sonnet.
-  - Sonnet 결과는 mixed 와 같다: 느슨한 글자 검사 통과면 씀, 숫자가 안 맞으면 생각 켜고 한 번 더(맞으면 바꿈), 글자 실패·거절·오류면 None → market.py 가 제미나이 → Apps Script.
-  - Haiku 호출 자체가 예외면 Haiku 몫은 Sonnet 으로 돌리지 않고 엔진 실패로 올린다(같은 호출에서 Sonnet 몫이 번역됐으면 그건 돌려준다). Sonnet 호출 앞에서 이달 상한을 한 번 더 본다.
-  - translate(fails=집합): Claude 가 답은 했는데 검사·거절로 못 쓴 제목의 자리를 넣는다 → market.py 가 그 제목은 48시간 Claude 를 건너뛴다(같은 제목에 돈을 되풀이해 쓰지 않게).
-
-옛 방식 — "haiku_gemini" (2026-10-28 ~ 12-03 기본, 사용자 "소넷을 안쓰고 하이쿠단독에 어려운언어만 제미나이로" · "그렇게 바꿔서 진행하고 상시번역으로 하도록해" — 되돌리려면 settings.json claude_mode "haiku_gemini"):
-  - Sonnet 은 쓰지 않는다 (10-27 하루 $19 중 Sonnet 이 93%). Haiku 5.5 가 HAIKU_LANGS(시험에서 Haiku 가 괜찮았던 25개 언어) + 언어를 모르는 제목(리서치 종목 뉴스 등 영어).
-  - 그 밖의 언어(어려운 문자 언어 SONNET_LANGS + 시험에서 Haiku 가 약했던 hr·sq·lt·is·lv·no·sl·fi·ms 등 + 새 언어)는 route() 가 처음부터 제미나이로 보낸다
-    (10-28 시험: 어려운 문자 148개 뜻 틀림 — 제미나이 22% · Haiku 66%(다른 제목 번역 52개) · Sonnet 3%).
-  - Haiku 번역이 검사(글자·숫자)에 걸리면 그 제목은 비워 돌려주고 market.py 가 제미나이 → Apps Script 로. 묶음의 25%(3개 이상)가 걸리면 순서 밀림으로 보고 묶음 통째로.
-  - settings.json claude_mode 를 "mixed" 로 바꾸면 아래 ② 방식으로 돌아간다(재시작 없이).
-
-예전 ② 방식 ("mixed", 2026-10-27 사용자 "일단 당장은 2번방식을 차용해서 하도록해 · 임시방편"): (시험 근거: 바탕화면 클로드 프로젝트\\번역시험\\언어별_시험_결과.md — 410개, Opus 블라인드 채점: 뜻 틀림 Sonnet 5% · Haiku(보강) 15% · 제미나이 약 15~18%):
-  - Sonnet 5.5 (claude-sonnet-5-5, 생각 끔 = between_tools, 서버 지시문 그대로): 시장 탭 기사 · Haiku 허용 목록(HAIKU_LANGS) 밖의 언어(어려운 문자 언어·시험에서 약했던 소량 언어·새 언어) · 뉴스 목록에 없는 제목(리서치 탭 종목 뉴스)
-  - Haiku 5.5 (claude-haiku-5-5, 생각 끔, 지시문 보강: 이름·글자 규칙 + 큰 수 단위 환산 + 덧붙이지 않기 + 보통 낱말과 이름 구별): HAIKU_LANGS 의 일반 기사
-    한 묶음에서 Haiku 번역이 25% 넘게(3개 이상) 검사에 걸리면 순서 밀림으로 보고 그 묶음을 통째로 Sonnet 으로
-  - Haiku 번역이 검사에 걸리면(한글 없음·원문 그대로·외국 글자·로마자 낱말이 남음·한글과 로마자가 한 낱말에 섞임·숫자가 원문과 안 맞음) 그 제목만 Sonnet 으로 다시.
-    Sonnet 번역의 숫자가 안 맞으면 Sonnet 이 생각을 켜고(effort medium) 한 번 더 — 그래도 안 맞으면 첫 Sonnet 번역을 쓴다(제미나이로 넘기지 않는다).
-    Sonnet 번역이 글자 검사에 걸리거나 거절(refusal)이면 비워 돌려주고 market.py 가 그 제목만 다음 엔진(제미나이 → Apps Script)으로. Claude 가 통째로 멈추면 제미나이가 맡는다.
-  - 숫자 맞춰 보기는 numcheck.py (10-27 사용자 "숫자단위는 맞춰봐야할거같은데 영어권뿐만이 아니라 오만나라가 지들나라언어로"): 언어별 큰 수 단위·소수점 습관으로 원문 값을 읽어 번역의 조·억·만과 견준다.
-  - 임시방편: 다른 창이 피드를 계속 더하는 중이라 언어 배정은 settings.json 으로 재시작 없이 바꾼다 —
-    claude_mode ("haiku" 기본 · "haiku_gemini" = 10-28 옛 방식 · "mixed" = ②) · claude_haiku_langs (Haiku 를 쓸 언어 목록, 없으면 HAIKU_LANGS) · claude_sonnet_langs (② 에서 늘 Sonnet, 없으면 SONNET_LANGS) · claude_sonnet_market (② 에서 시장 탭을 Sonnet 으로, 기본 true) · claude_month_usd (이달 상한 달러, 0·없음 = 상한 없음)
-  - 요청은 requests 로 직접 (사용자 선택 "하이쿠 리퀘스트 방식", anthropic-version 2026-10-21 — temperature 등은 보내지 않는다). 쓴 토큰과 어림 비용은 data/claude_usage.json (달마다)."""
-
-from claude_translation.history import note
-from claude_translation.numbers import nums_ok
-from claude_translation.scripts import ok
-from claude_translation.mixed import translate_mixed
-from claude_translation.files import stopped
-from claude_translation.numbers import nums_why, prep
-from claude_translation.modes import mode, route
+번역 중지 설정과 한도를 확인한 후 선택한 방식에 전달한다.
+문자·숫자 검사는 다른 번역 엔진에서도 공유한다.
+"""
 from claude_translation.budget import _check_cap
-from claude_translation.status import status
-from claude_translation.single import _translate_haiku
 from claude_translation.cascade import _translate_haiku_sonnet
+from claude_translation.files import stopped
+from claude_translation.history import note
+from claude_translation.mixed import translate_mixed
+from claude_translation.modes import mode, route
+from claude_translation.numbers import nums_ok, nums_why, prep
+from claude_translation.scripts import ok
+from claude_translation.single import _translate_haiku
+from claude_translation.status import status
+
+__all__ = ["note", "nums_ok", "nums_why", "ok", "prep", "route", "status", "stopped", "translate"]
+
 
 def translate(titles, conf, lang_of, market_titles, base_prompt, fails=None):
-    """titles 를 번역해 같은 길이의 목록으로. 못 한 것은 None (market.py 가 다음 엔진으로 넘긴다).
+    """titles 를 번역해 같은 길이의 목록으로. 못 한 것은 None (번역 작업이 다음 엔진으로 넘긴다).
     lang_of: 제목 → 언어 코드 (뉴스·소셜 목록에서) · market_titles: 시장 탭 기사 제목들 (mixed 에서만 쓴다)
-    fails: 집합을 주면 Claude 가 답은 했는데 검사·거절·깨진 답으로 못 쓴 제목의 자리(번호)를 넣는다 (12-03 — market.py 가 그 제목은 48시간 Claude 를 건너뛴다).
+    fails: 집합을 주면 Claude 가 답은 했는데 검사·거절·깨진 답으로 못 쓴 제목의 자리(번호)를 넣는다 (12-03 — 번역 작업이 그 제목은 48시간 Claude 를 건너뛴다).
       호출 오류·상한처럼 일시적인 까닭, 옛 방식에서 허용 밖이라 안 보낸 것은 넣지 않는다. mixed 는 넣지 않는다(손대지 않음)"""
     key = _check_cap(conf)
     m = mode(conf)

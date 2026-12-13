@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1121 — 2026-12-14
+
+### Changed
+
+- Retained shared checks and mode selection in the entry point. Checked all four modes and that the stop flag takes priority.
+
 ## 0.1.1120 — 2026-12-14
 
 ### Changed
