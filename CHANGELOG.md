@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.602 — 2026-12-13
+
+### Changed
+
+- Moved earthquake viewport selection to ui/atlas_quake/zoom.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.601 — 2026-12-13
 
 ### Changed
