@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.566 — 2026-12-13
+
+### Changed
+
+- Moved watch area updates to ui/atlas/zones.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.565 — 2026-12-13
 
 ### Changed

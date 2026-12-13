@@ -312,6 +312,7 @@
     "atlas/categories.js",
     "atlas/credentials.js",
     "atlas/pointer.js",
-    "atlas/selection.js"
+    "atlas/selection.js",
+    "atlas/zones.js"
   ]
 }
