@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.633 — 2026-12-13
+
+### Changed
+
+- Prepare each test directory once and copy sources with four workers. Verified byte equality, independence from the original and rejection of existing targets.
+
 ## 0.1.632 — 2026-12-13
 
 ### Changed

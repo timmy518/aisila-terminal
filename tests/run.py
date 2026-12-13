@@ -1,7 +1,7 @@
 """Run with python -B tests/run.py. Only import app code in a disposable directory."""
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
-import shutil
 import socket
 import sys
 import tempfile
@@ -42,17 +42,27 @@ def source_files(base=SOURCE):
             yield path
 
 
+def _copy_source(pair):
+    source, target = pair
+    # A separate file lets a test change its own copy without touching the checkout.
+    with target.open("xb") as out:
+        out.write(source.read_bytes())
+
+
+def copy_sources(base, root):
+    pairs = [(p, root / p.relative_to(base)) for p in source_files(base)
+             if p.is_file() and not p.is_symlink()]
+    for directory in {target.parent for _, target in pairs}:
+        directory.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        # Wait for every write and propagate errors before importing the application.
+        for _ in pool.map(_copy_source, pairs):
+            pass
+
+
 def isolated_app(root):
     # Do not copy a deployment's settings, login data, caches, or vault.
-    for path in source_files():
-        rel = path.relative_to(SOURCE)
-        if not path.is_file() or path.is_symlink():
-            continue
-        if path.suffix not in {".py", ".js", ".css", ".html", ".json"}:
-            continue
-        target = root / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(path, target)
+    copy_sources(SOURCE, root)
     data = root / "data"
     data.mkdir()
     (data / "claude_off.json").write_text("{}")
