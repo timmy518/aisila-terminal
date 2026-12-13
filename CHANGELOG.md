@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1476 — 2026-12-14
+
+### Changed
+
+- Moved fallback translation batches to translation.fallback_batches. Checked mixed-language batches, grouping by source, content order and the default language.
+
 ## 0.1.1475 — 2026-12-14
 
 ### Changed

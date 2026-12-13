@@ -291,3 +291,14 @@ class TranslationQualityTests(unittest.TestCase):
             self.assertEqual(m.TR["gemini_num_off"],1)
             self.assertEqual(guard.note.call_count,2)
             guard.nums_why.assert_called_once_with("b","번역2","ja")
+
+
+class TranslationFallbackBatchesTests(unittest.TestCase):
+    def test_fallback_batches(self):
+        from translation.fallback_batches import fallback_batches
+        from translation.audience import audience_tools
+        _,split=audience_tools({"b"})
+        args=["a","b","c","d"],split,{"a":"fr","b":"en","c":"fr"}
+        self.assertEqual(fallback_batches(["gemini"],*args),[(None,["a","c","d"]),(None,["b"])])
+        self.assertEqual(fallback_batches(["apps-script"],*args),[("fr",["a","c"]),("en",["d"]),("en",["b"])])
+        self.assertEqual(fallback_batches([],[],split,{}),[])
