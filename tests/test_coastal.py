@@ -447,3 +447,11 @@ class CoastalIocRulesTests(unittest.TestCase):
         self.assertEqual(m.BOX,(115,15,165,55))
         self.assertEqual((m.MAX_RATE,m.LIST_FRESH_H,m.LATE_S,m.GAP_FILL,m.EVERY_S),(2,24,1800,6,300))
         self.assertRegex(m.utcday(),r"^\d{4}-\d{2}-\d{2}$")
+
+
+class CoastalIocLabelsTests(unittest.TestCase):
+    def test_labels(self):
+        from coastal.ioc import labels as m
+        self.assertEqual(m.COUNTRY_KO["Japan"],"일본")
+        self.assertEqual(m.NAME_KO["abas"],"아바시리")
+        self.assertEqual(m.NAME_KO.get("sample","other"),"other")

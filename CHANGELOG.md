@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1354 — 2026-12-14
+
+### Changed
+
+- Moved localized IOC station names to `coastal.ioc.labels`. Checked Korean country and station names and fallback labels.
+
 ## 0.1.1353 — 2026-12-14
 
 ### Changed
