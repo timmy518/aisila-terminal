@@ -1232,3 +1232,15 @@ class MonitoringMaritimeCatalogTests(unittest.TestCase):
         self.assertIs(catalog.AIS, records.AIS)
         for handler in (catalog.live_sanctioned, catalog.live_dark):
             self.assertIn(handler, LIVE.values())
+
+
+class MonitoringMaritimePortsTests(unittest.TestCase):
+    def test_ports(self):
+        from monitoring.maritime import ports as p
+        from unittest.mock import patch
+        ships = {n: {"lon": 1, "lat": 2, "t": 10, "sog": n} for n in range(5)}
+        with patch.dict(p.AIS, ships=ships), patch.object(p, "read_set", return_value={"rows": [[1, 2, "Port", "XX"]]}), \
+             patch.object(p.time, "time", return_value=20):
+            self.assertEqual(p.live_hot_ports({})["rows"], [[1, 2, "Port", "XX", 5, 1]])
+            ships.pop(1)
+            self.assertFalse(p.live_hot_ports({})["rows"])

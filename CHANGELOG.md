@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.789 — 2026-12-13
+
+### Changed
+
+- Moved port traffic summaries to `monitoring.maritime.ports`. Tested a synthetic port count and the stationary total.
+
 ## 0.1.788 — 2026-12-13
 
 ### Changed
