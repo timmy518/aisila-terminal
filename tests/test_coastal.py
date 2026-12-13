@@ -124,3 +124,13 @@ class CoastalSignalsWeatherTests(unittest.TestCase):
             self.assertTrue(label.startswith("a ("))
             self.assertIn("외 1곳",label)
             self.assertEqual(m.weather(33,127),"")
+
+
+class CoastalSignalsReportTests(unittest.TestCase):
+    def test_report(self):
+        from coastal.signals import report as m
+        from unittest.mock import patch
+        with patch.object(m,"refresh",return_value={"official":"sample","quakes":[{},{}],"wx":[{}],"errors":[]}):
+            row=m.status()
+            self.assertEqual((row["quakes"],row["wx"],row["official"]),(2,1,"sample"))
+            self.assertEqual(row["rule"],m.RULE)

@@ -18,7 +18,5 @@ from coastal.signals.sources import _sources
 from coastal.signals.cache import refresh
 from coastal.signals.basis import basis
 from coastal.signals.weather import weather
+from coastal.signals.report import status
 
-def status():
-    c = refresh()
-    return {"official": c["official"], "quakes": len(c["quakes"]), "wx": len(c["wx"]), "errors": c["errors"], "rule": RULE}

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1326 — 2026-12-14
+
+### Changed
+
+- Moved tide signal diagnostics to `coastal.signals.report`. Verified bulletin labels, item counts and diagnostics.
+
 ## 0.1.1325 — 2026-12-14
 
 ### Changed
