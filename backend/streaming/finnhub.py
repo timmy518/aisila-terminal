@@ -1,4 +1,5 @@
 """Finnhub 체결 수신."""
+import hashlib
 import json
 import time
 
@@ -9,6 +10,11 @@ from streaming.trades import FH, _emit
 
 def _fh_key():  # 호출 시점에 암호화 볼트에서 복호화 (메모리 평문 캐시 없음)
     return secret_vault.get_secret("finnhub_key")
+
+
+def _key_tag(key):
+    """인증이 거절된 키는 재시도 여부를 비교할 때만 사용한다."""
+    return hashlib.sha256(key.encode("utf-8")).digest()
 
 
 def _fh_run(key):
@@ -43,10 +49,10 @@ def _fh_run(key):
                         else: FH["dropped"] = FH.get("dropped", 0) + 1
                     _emit(rows)
                     wait = 5
-                elif m.get("type") == "error": FH["state"] = f"Finnhub: {str(m.get('msg'))[:80]}"
+                elif m.get("type") == "error": FH["state"] = "Finnhub: 시세 수신 오류"
         except ConnectionError as e:
             if "401" in str(e) or "403" in str(e):
-                FH["state"], FH["bad"] = "열쇠를 받아 주지 않습니다 — finnhub_key를 확인해 주세요", key
+                FH["state"], FH["bad"] = "열쇠를 받아 주지 않습니다 — finnhub_key를 확인해 주세요", _key_tag(key)
                 break
             FH["state"] = "다시 붙는 중"; time.sleep(wait); wait = min(wait * 2, 120)
         except Exception as e:

@@ -5,7 +5,7 @@ import time
 from fastapi import APIRouter
 
 from markets.instruments import RE_KR_TICKER, RE_US_TICKER
-from streaming.finnhub import _fh_key, _fh_run
+from streaming.finnhub import _fh_key, _fh_run, _key_tag
 from streaming.google import G_IDS
 from streaming.naver import N_INDEX
 from streaming.polling import POLL, POLLERS, _poll_run
@@ -27,7 +27,7 @@ def get_trades(after: int = 0, syms: str = "", tape: str = ""):
         if len(FH["want"]) > 300:
             for sym in [s for s, at in FH["want"].items() if now - at > 300]: FH["want"].pop(sym, None)
         if not key: FH["state"] = "열쇠 없음"
-        elif key != FH["bad"] and not FH["thread"]:
+        elif _key_tag(key) != FH["bad"] and not FH["thread"]:
             FH["thread"] = threading.Thread(target=_fh_run, args=(key,), daemon=True)
             FH["thread"].start()
         for name, args in POLLERS.items():

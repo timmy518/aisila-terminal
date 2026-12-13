@@ -180,3 +180,32 @@ class StreamingStatusTests(unittest.TestCase):
             self.assertEqual(data["queued"], 13)
             self.assertEqual(list(data["finnhub"]["codes"]), [str(i) for i in range(19, 7, -1)])
             self.assertEqual(set(data["naver"]), {"state", "count", "polls", "fails"})
+
+
+class StreamingFinnhubDiagnosticsTests(unittest.TestCase):
+    def test_finnhub_diagnostics(self):
+        from streaming import finnhub as f, status, routes
+        from unittest.mock import patch
+        from urllib.parse import quote
+        import json
+        sample="demo value/with?query"
+        for error in ("reply","401","403"):
+            with self.subTest(error=error), \
+                 patch.dict(f.FH,seen=1000,state="",thread="stub",bad="",want={},seq=2,trades=[(2,"DEMO",50,1,2,"f")],waiting=0), \
+                 patch.object(f.time,"time",return_value=1000),patch.object(f,"_fh_key",side_effect=[sample,sample,None,None]), \
+                 patch("transport.websocket.WebSocket") as ws,patch.object(routes,"_fh_key",return_value=sample) as key, \
+                 patch.dict(routes.POLLERS,clear=True),patch.object(routes.time,"sleep"),patch.object(routes.threading,"Thread") as spawn, \
+                 patch.object(status.secret_vault,"has_secret",return_value=True):
+                ws.return_value.recv.return_value=json.dumps({"type":"error","msg":sample+" "+quote(sample,safe="")})
+                if error!="reply":ws.side_effect=ConnectionError(error)
+                f._fh_run(sample)
+                self.assertNotEqual(f.FH["bad"],sample)
+                snapshot=status.stream_status(1000)
+                trades=routes.get_trades(after=1)
+                self.assertNotIn("demo",str((snapshot,trades)))
+                self.assertEqual(spawn.called,error=="reply")
+                if error!="reply":
+                    self.assertEqual(f.FH["bad"],f._key_tag(sample))
+                    key.return_value="new value"
+                    routes.get_trades(after=1)
+                    spawn.return_value.start.assert_called_once_with()

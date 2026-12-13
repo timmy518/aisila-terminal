@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.430 — 2026-12-13
+
+### Fixed
+
+- Replaced provider errors with a local message and retained only a digest for rejected-key comparisons. Verified both responses, suppression of repeated attempts and reconnection with a different key.
+
 ## 0.1.429 — 2026-12-13
 
 ### Changed
