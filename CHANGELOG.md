@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.728 — 2026-12-13
+
+### Changed
+
+- Moved traffic incident filtering to `monitoring.traffic.rows`. Verified time windows, event categories and invalid coordinates.
+
 ## 0.1.727 — 2026-12-13
 
 ### Changed

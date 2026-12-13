@@ -454,3 +454,19 @@ class MonitoringTrafficMessagesTests(unittest.TestCase):
         self.assertEqual(event_text("<작업>::도로::가::나::2차로::안내", "도로"),
                          ("작업", "도로", "2차로", "가 → 나 · 안내"))
         self.assertEqual(event_text("<작업>::가::나", ""), ("작업", "", "", "가 나"))
+
+
+class MonitoringTrafficRowsTests(unittest.TestCase):
+    def test_rows(self):
+        from monitoring.traffic.rows import incident_rows, INCIDENT_COLS
+        from datetime import datetime, timezone, timedelta
+        now = datetime(2026, 1, 8, 11, tzinfo=timezone(timedelta(hours=9))).timestamp()
+        good = dict(coordX=127, coordY=37.5, startDate="20260108103000", roadName=" 예시  도로 ",
+                    eventType="교통사고", message="사고", roadDrcType="기점")
+        items = [good, dict(good, coordX=None), dict(good, coordY=40), dict(good, endDate="20260108105000"),
+                 dict(good, message="포트홀"), dict(good, eventType="공사"), dict(good, startDate="20251101000000", endDate="20260107120000")]
+        acc, = incident_rows(items, True, now)
+        work, = incident_rows(items, False, now)
+        self.assertEqual(len(acc), len(INCIDENT_COLS))
+        self.assertEqual(acc[3:6], ["교통사고", "예시 도로", "기점 방향"])
+        self.assertEqual(work[3], "공사")
