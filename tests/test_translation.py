@@ -71,3 +71,14 @@ class TranslationCacheTests(unittest.TestCase):
                 c._tr_save({"latest": "최근"})
                 self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"more": "추가", "latest": "최근"})
                 self.assertEqual(log.read_bytes(), b"")
+
+
+class TranslationPrepareTests(unittest.TestCase):
+    def test_prepare(self):
+        from translation import prepare as p
+        from unittest.mock import patch
+        titles = ["first", "second"]
+        with patch.object(p.claude_tr, "prep", side_effect=str.upper):
+            self.assertEqual(p._tr_prep(titles), ["FIRST", "SECOND"])
+        with patch.object(p, "claude_tr", None):
+            self.assertEqual(p._tr_prep(titles), ["first", "second"])

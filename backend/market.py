@@ -72,6 +72,7 @@ from translation.batches import TR_BATCH, TR_PER_PASS, _tr_chunks
 from translation.prompts import TR_PROMPT, TR_PROMPT_SOCIAL
 from translation.engines import TR, _haiku_only, _tr_configured, _tr_fail, _tr_ok, _tr_ready
 from translation.cache import TR_CACHE_MAX, _tr_cache, _tr_save
+from translation.prepare import _tr_prep
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -109,11 +110,6 @@ TR_FIRST = {}  # 아직 번역 안 된 제목 -> 처음 본 시각 (0 = 이미 �
 # 번역 대상은 국내(ko)가 아닌 모든 기사다 (2026-10-26 사용자: "일본 중국 아랍 등등 전세계 매체를 가리지 않아도 돼").
 # Apps Script(LanguageApp)는 원문 언어를 알려 줘야 해서 언어별로 묶어 보낸다. 피드의 언어 이름이 구글 번역 코드와 다른 것만 여기 적는다
 GAS_LANG = {"zh": "zh-CN", "he": "iw"}  # 10-27 히브리어 추가
-def _tr_prep(titles):
-    """엔진에 보낼 글: 인도식 단위(crore·lakh)를 billion·million 으로 (10-28 — 모델들이 crore 를 자주 10배로 틀림). 캐시 열쇠는 원래 제목"""
-    return [claude_tr.prep(t) for t in titles] if claude_tr else list(titles)
-
-
 def _translate_gemini(titles, key, model, prompt=None):
     body = {"system_instruction": {"parts": [{"text": prompt or TR_PROMPT}]},
             "contents": [{"parts": [{"text": json.dumps(_tr_prep(titles), ensure_ascii=False)}]}],

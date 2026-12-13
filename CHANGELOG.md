@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.109 — 2026-12-13
+
+### Changed
+
+- Moved translation text preparation to `translation.prepare`. Verified input preprocessing without mutating cached titles.
+
 ## 0.1.108 — 2026-12-13
 
 ### Changed
