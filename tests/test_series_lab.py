@@ -35,3 +35,18 @@ class SeriesLabRequestTests(unittest.TestCase):
             self.assertIsNotNone(RE_KEY.fullmatch(key))
         self.assertIsNone(RE_KEY.fullmatch("a:b"))
         self.assertIsNone(RE_KEY.fullmatch("fred:"+"x"*121))
+
+
+class SeriesLabYahooTests(unittest.TestCase):
+    def test_yahoo(self):
+        from series_lab import yahoo as y
+        from unittest.mock import patch
+        q = {"open":[1,None,1],"high":[2,None,1],"low":[1,None,1],"close":[1,3,None],"volume":[10,None,1]}
+        item = {"meta":{"currency":"USD"},"timestamp":[1,23,86400],"indicators":{"quote":[q]}}
+        with patch.object(y.requests,"get") as call:
+            call.return_value.json.return_value = {"chart":{"result":[item]}}
+            r = y.src_yahoo("ABC")
+            self.assertEqual((r["t"],r["v"],r["o"],r["vol"],r["unit"]), ([0],[3],[3],[0],"USD"))
+            call.return_value.json.return_value = {"chart":{}}
+            with self.assertRaises(LookupError):
+                y.src_yahoo("ABC")

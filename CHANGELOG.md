@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1064 — 2026-12-14
+
+### Changed
+
+- Moved lab daily stock data to `series_lab.yahoo`. Checked duplicate dates, missing opens and absent volume.
+
 ## 0.1.1063 — 2026-12-14
 
 ### Changed
