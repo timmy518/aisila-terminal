@@ -26,10 +26,8 @@ from fastapi import Body, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 import secret_vault
+from access_control.paths import AUTH_FILE, CODE_FILE, DATA_DIR, SETTINGS_FILE
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.getenv("TERMINAL_DATA_DIR") or os.path.join(BASE, "data")
-AUTH_FILE, CODE_FILE, SETTINGS_FILE = os.path.join(DATA_DIR, "auth.json"), os.path.join(DATA_DIR, "auth_setup_code.txt"), os.path.join(DATA_DIR, "settings.json")
 COOKIE, DAYS, ITER = "aisila_sid", 365, 310_000  # 로그인은 마지막으로 쓴 날부터 DAYS일 (2026-10-21 사용자 "로그인 유지되게" — 30일 → 365일, 쓰는 동안 하루 한 번 늘림)
 OPEN = ("/login", "/auth/")  # 로그인 없이 닿는 주소의 앞머리
 RE_ID = re.compile(r"^[A-Za-z0-9_.@-]{3,32}$")

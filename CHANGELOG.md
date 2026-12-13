@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1157 — 2026-12-14
+
+### Changed
+
+- Moved authentication data paths to `access_control.paths`. Checked the account, initialization and settings paths against the configured data directory.
+
 ## 0.1.1156 — 2026-12-14
 
 ### Changed
