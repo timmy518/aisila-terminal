@@ -455,3 +455,12 @@ class CoastalIocLabelsTests(unittest.TestCase):
         self.assertEqual(m.COUNTRY_KO["Japan"],"일본")
         self.assertEqual(m.NAME_KO["abas"],"아바시리")
         self.assertEqual(m.NAME_KO.get("sample","other"),"other")
+
+
+class CoastalIocStateTests(unittest.TestCase):
+    def test_state(self):
+        from coastal.ioc import state as i
+        from coastal.korea import state as k
+        self.assertIsNot(i.LOCK,k.LOCK)
+        self.assertIsNot(i.STATE,k.STATE)
+        self.assertIn("list",i.STATE)

@@ -36,12 +36,11 @@ import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 
 from coastal.ioc.directory import DIR
 from coastal.ioc.rules import BOX, EVERY_S, GAP_FILL, LATE_S, LIST_FRESH_H, MAX_RATE, utcday
 from coastal.ioc.labels import COUNTRY_KO, NAME_KO
+from coastal.ioc.state import LOCK, STATE
 
 API = "https://api.ioc-sealevelmonitoring.org/v2"
 HTTP = requests.Session()
 HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)", "Accept": "application/json"})
-LOCK = threading.Lock()
-STATE = {"at": 0.0, "busy": False, "rows": {}, "error": "", "base_at": 0.0, "base": None, "list": None}
 def key():
     return secret_vault.get_secret("ioc_slsmf_key")
 

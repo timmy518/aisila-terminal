@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1355 — 2026-12-14
+
+### Changed
+
+- Moved IOC shared state to `coastal.ioc.state`. Verified independent locks and list state between Korean and IOC stations.
+
 ## 0.1.1354 — 2026-12-14
 
 ### Changed
