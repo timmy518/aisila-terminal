@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.572 — 2026-12-13
+
+### Changed
+
+- Moved weather and camera details to ui/atlas/cameras.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.571 — 2026-12-13
 
 ### Changed
