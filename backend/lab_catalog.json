@@ -1,0 +1,2403 @@
+{
+ "note": "랩 탭의 자료 목록. 항목을 더하려면 items에 {key, name}을 넣는다 (key는 '소스:코드'). 요청마다 다시 읽으므로 서버를 다시 켤 필요가 없다.",
+ "groups": [
+  {
+   "country": "미국",
+   "kind": "지수",
+   "items": [
+    {
+     "key": "yahoo:^GSPC",
+     "name": "S&P 500",
+     "freq": "D",
+     "from": "1927",
+     "n": 24806
+    },
+    {
+     "key": "yahoo:^IXIC",
+     "name": "나스닥 종합",
+     "freq": "D",
+     "from": "1971",
+     "n": 14032
+    },
+    {
+     "key": "yahoo:^NDX",
+     "name": "나스닥 100",
+     "freq": "D",
+     "from": "1985",
+     "n": 10331
+    },
+    {
+     "key": "yahoo:^DJI",
+     "name": "다우존스",
+     "freq": "D",
+     "from": "1992",
+     "n": 8750
+    },
+    {
+     "key": "yahoo:^RUT",
+     "name": "러셀 2000",
+     "freq": "D",
+     "from": "1987",
+     "n": 9840
+    },
+    {
+     "key": "yahoo:^SOX",
+     "name": "필라델피아 반도체",
+     "freq": "D",
+     "from": "1994",
+     "n": 8159
+    },
+    {
+     "key": "yahoo:^VIX",
+     "name": "VIX 변동성지수",
+     "freq": "D",
+     "from": "1990",
+     "n": 9258
+    },
+    {
+     "key": "fred:NASDAQCOM",
+     "name": "나스닥 종합 (FRED, 1971~)",
+     "freq": "D",
+     "from": "1971",
+     "n": 14033
+    },
+    {
+     "key": "yahoo:^NYA",
+     "name": "NYSE 종합",
+     "freq": "D",
+     "from": "1965",
+     "n": 15294
+    },
+    {
+     "key": "yahoo:^MID",
+     "name": "S&P 400 중형주",
+     "freq": "D",
+     "from": "1981",
+     "n": 11536
+    },
+    {
+     "key": "yahoo:^VIX3M",
+     "name": "VIX 3개월",
+     "freq": "D",
+     "from": "2006",
+     "n": 5091
+    },
+    {
+     "key": "yahoo:^VVIX",
+     "name": "VVIX (VIX의 변동성)",
+     "freq": "D",
+     "from": "2007",
+     "n": 4965
+    },
+    {
+     "key": "yahoo:^SKEW",
+     "name": "SKEW 지수",
+     "freq": "D",
+     "from": "1990",
+     "n": 9187
+    },
+    {
+     "key": "yahoo:^MOVE",
+     "name": "MOVE 채권 변동성",
+     "freq": "D",
+     "from": "2002",
+     "n": 5913
+    },
+    {
+     "key": "fred:VIXCLS",
+     "name": "VIX (FRED)",
+     "freq": "D",
+     "from": "1990",
+     "n": 9291
+    },
+    {
+     "key": "fred:GVZCLS",
+     "name": "금 변동성 GVZ",
+     "freq": "D",
+     "from": "2008",
+     "n": 4619
+    },
+    {
+     "key": "fred:OVXCLS",
+     "name": "원유 변동성 OVX",
+     "freq": "D",
+     "from": "2007",
+     "n": 4887
+    },
+    {
+     "key": "fred:SP500",
+     "name": "S&P 500 (FRED, 최근 10년)",
+     "freq": "D",
+     "from": "2016",
+     "n": 2514
+    }
+   ]
+  },
+  {
+   "country": "미국",
+   "kind": "채권·금리",
+   "items": [
+    {
+     "key": "fred:DFF",
+     "name": "연방기금금리 (일별)",
+     "freq": "D",
+     "from": "1954",
+     "n": 26391
+    },
+    {
+     "key": "fred:FEDFUNDS",
+     "name": "연방기금금리 (월평균)",
+     "freq": "M",
+     "from": "1954",
+     "n": 867
+    },
+    {
+     "key": "fred:SOFR",
+     "name": "SOFR",
+     "freq": "D",
+     "from": "2018",
+     "n": 2123
+    },
+    {
+     "key": "fred:DGS1MO",
+     "name": "국채 1개월",
+     "freq": "D",
+     "from": "2001",
+     "n": 6295
+    },
+    {
+     "key": "fred:DGS3MO",
+     "name": "국채 3개월",
+     "freq": "D",
+     "from": "1981",
+     "n": 11271
+    },
+    {
+     "key": "fred:DGS6MO",
+     "name": "국채 6개월",
+     "freq": "D",
+     "from": "1981",
+     "n": 11271
+    },
+    {
+     "key": "fred:DGS1",
+     "name": "국채 1년",
+     "freq": "D",
+     "from": "1961",
+     "n": 16173
+    },
+    {
+     "key": "fred:DGS2",
+     "name": "국채 2년",
+     "freq": "D",
+     "from": "1976",
+     "n": 12581
+    },
+    {
+     "key": "fred:DGS5",
+     "name": "국채 5년",
+     "freq": "D",
+     "from": "1961",
+     "n": 16173
+    },
+    {
+     "key": "fred:DGS7",
+     "name": "국채 7년",
+     "freq": "D",
+     "from": "1969",
+     "n": 14303
+    },
+    {
+     "key": "fred:DGS10",
+     "name": "국채 10년",
+     "freq": "D",
+     "from": "1961",
+     "n": 16173
+    },
+    {
+     "key": "fred:DGS20",
+     "name": "국채 20년",
+     "freq": "D",
+     "from": "1961",
+     "n": 14484
+    },
+    {
+     "key": "fred:DGS30",
+     "name": "국채 30년",
+     "freq": "D",
+     "from": "1977",
+     "n": 12403
+    },
+    {
+     "key": "fred:GS10",
+     "name": "국채 10년 (월평균, 1953~)",
+     "freq": "M",
+     "from": "1953",
+     "n": 882
+    },
+    {
+     "key": "fred:T10Y2Y",
+     "name": "장단기 금리차 10년-2년",
+     "freq": "D",
+     "from": "1976",
+     "n": 12582
+    },
+    {
+     "key": "fred:T10Y3M",
+     "name": "장단기 금리차 10년-3개월",
+     "freq": "D",
+     "from": "1982",
+     "n": 11191
+    },
+    {
+     "key": "fred:DFII10",
+     "name": "실질금리 10년 (물가연동국채)",
+     "freq": "D",
+     "from": "2003",
+     "n": 5942
+    },
+    {
+     "key": "fred:T10YIE",
+     "name": "기대인플레이션 10년",
+     "freq": "D",
+     "from": "2003",
+     "n": 5943
+    },
+    {
+     "key": "fred:DAAA",
+     "name": "무디스 Aaa 회사채 금리",
+     "freq": "D",
+     "from": "1983",
+     "n": 10983
+    },
+    {
+     "key": "fred:DBAA",
+     "name": "무디스 Baa 회사채 금리",
+     "freq": "D",
+     "from": "1986",
+     "n": 10224
+    },
+    {
+     "key": "fred:BAA10Y",
+     "name": "Baa-국채 10년 스프레드 (1986~)",
+     "freq": "D",
+     "from": "1986",
+     "n": 10188
+    },
+    {
+     "key": "fred:BAMLH0A0HYM2",
+     "name": "하이일드 스프레드 OAS (최근 3년)",
+     "freq": "D",
+     "from": "2023",
+     "n": 786
+    },
+    {
+     "key": "fred:BAMLC0A0CM",
+     "name": "투자등급 스프레드 OAS (최근 3년)",
+     "freq": "D",
+     "from": "2023",
+     "n": 785
+    },
+    {
+     "key": "fred:MORTGAGE30US",
+     "name": "30년 모기지 금리",
+     "freq": "W",
+     "from": "1971",
+     "n": 2897
+    },
+    {
+     "key": "yahoo:^TNX",
+     "name": "국채 10년 금리 (Yahoo, 봉)",
+     "freq": "D",
+     "from": "1961",
+     "n": 16176
+    },
+    {
+     "key": "yahoo:ZN=F",
+     "name": "국채 10년 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6538
+    },
+    {
+     "key": "yahoo:TLT",
+     "name": "장기국채 ETF (TLT)",
+     "freq": "D",
+     "from": "2002",
+     "n": 6084
+    },
+    {
+     "key": "yahoo:HYG",
+     "name": "하이일드 채권 ETF (HYG)",
+     "freq": "D",
+     "from": "2007",
+     "n": 4902
+    },
+    {
+     "key": "yahoo:LQD",
+     "name": "투자등급 채권 ETF (LQD)",
+     "freq": "D",
+     "from": "2002",
+     "n": 6084
+    },
+    {
+     "key": "fred:EFFR",
+     "name": "실효 연방기금금리",
+     "freq": "D",
+     "from": "2000",
+     "n": 6596
+    },
+    {
+     "key": "fred:IORB",
+     "name": "지급준비금 이자율 IORB",
+     "freq": "D",
+     "from": "2021",
+     "n": 1903
+    },
+    {
+     "key": "fred:DTB3",
+     "name": "3개월 국채 할인율",
+     "freq": "D",
+     "from": "1954",
+     "n": 18184
+    },
+    {
+     "key": "fred:T5YIE",
+     "name": "기대인플레이션 5년",
+     "freq": "D",
+     "from": "2003",
+     "n": 5948
+    },
+    {
+     "key": "fred:DFII5",
+     "name": "실질금리 5년",
+     "freq": "D",
+     "from": "2003",
+     "n": 5947
+    },
+    {
+     "key": "fred:TREAST",
+     "name": "연준 국채 보유",
+     "freq": "W",
+     "from": "2002",
+     "n": 1243
+    },
+    {
+     "key": "fred:WSHOMCB",
+     "name": "연준 MBS 보유",
+     "freq": "W",
+     "from": "2002",
+     "n": 1243
+    },
+    {
+     "key": "fred:NFCI",
+     "name": "시카고 연준 금융여건지수",
+     "freq": "W",
+     "from": "1971",
+     "n": 2909
+    },
+    {
+     "key": "fred:STLFSI4",
+     "name": "세인트루이스 금융스트레스",
+     "freq": "W",
+     "from": "1993",
+     "n": 1710
+    },
+    {
+     "key": "fred:USEPUINDXD",
+     "name": "경제정책 불확실성 (일)",
+     "freq": "D",
+     "from": "1985",
+     "n": 15256
+    }
+   ]
+  },
+  {
+   "country": "미국",
+   "kind": "물가·경기",
+   "items": [
+    {
+     "key": "fred:CPIAUCSL",
+     "name": "소비자물가지수 CPI",
+     "freq": "M",
+     "from": "1946",
+     "n": 955
+    },
+    {
+     "key": "fred:CPILFESL",
+     "name": "근원 CPI",
+     "freq": "M",
+     "from": "1956",
+     "n": 835
+    },
+    {
+     "key": "fred:PCEPI",
+     "name": "PCE 물가지수",
+     "freq": "M",
+     "from": "1958",
+     "n": 812
+    },
+    {
+     "key": "fred:PCEPILFE",
+     "name": "근원 PCE 물가지수",
+     "freq": "M",
+     "from": "1958",
+     "n": 812
+    },
+    {
+     "key": "fred:PPIACO",
+     "name": "생산자물가지수",
+     "freq": "M",
+     "from": "1912",
+     "n": 1364
+    },
+    {
+     "key": "fred:UNRATE",
+     "name": "실업률",
+     "freq": "M",
+     "from": "1947",
+     "n": 944
+    },
+    {
+     "key": "fred:PAYEMS",
+     "name": "비농업 고용",
+     "freq": "M",
+     "from": "1938",
+     "n": 1053
+    },
+    {
+     "key": "fred:ICSA",
+     "name": "신규 실업수당 청구",
+     "freq": "W",
+     "from": "1967",
+     "n": 3117
+    },
+    {
+     "key": "fred:GDPC1",
+     "name": "실질 GDP",
+     "freq": "Q",
+     "from": "1946",
+     "n": 318
+    },
+    {
+     "key": "fred:INDPRO",
+     "name": "산업생산",
+     "freq": "M",
+     "from": "1918",
+     "n": 1292
+    },
+    {
+     "key": "fred:RSAFS",
+     "name": "소매판매",
+     "freq": "M",
+     "from": "1992",
+     "n": 416
+    },
+    {
+     "key": "fred:UMCSENT",
+     "name": "미시간 소비자심리",
+     "freq": "M",
+     "from": "1952",
+     "n": 676
+    },
+    {
+     "key": "fred:HOUST",
+     "name": "주택 착공",
+     "freq": "M",
+     "from": "1958",
+     "n": 812
+    },
+    {
+     "key": "fred:CSUSHPINSA",
+     "name": "케이스-실러 주택가격",
+     "freq": "M",
+     "from": "1987",
+     "n": 475
+    },
+    {
+     "key": "fred:M2SL",
+     "name": "통화량 M2",
+     "freq": "M",
+     "from": "1958",
+     "n": 812
+    },
+    {
+     "key": "fred:WALCL",
+     "name": "연준 총자산",
+     "freq": "W",
+     "from": "2002",
+     "n": 1242
+    },
+    {
+     "key": "fred:RRPONTSYD",
+     "name": "역레포 잔액",
+     "freq": "D",
+     "from": "2003",
+     "n": 3339
+    },
+    {
+     "key": "fred:WTREGEN",
+     "name": "재무부 일반계정",
+     "freq": "W",
+     "from": "2002",
+     "n": 1242
+    },
+    {
+     "key": "fred:GFDEBTN",
+     "name": "연방정부 부채",
+     "freq": "Q",
+     "from": "1965",
+     "n": 242
+    },
+    {
+     "key": "fred:DTWEXBGS",
+     "name": "달러지수 (광의)",
+     "freq": "D",
+     "from": "2006",
+     "n": 5198
+    },
+    {
+     "key": "fred:MICH",
+     "name": "미시간 기대인플레이션 1년",
+     "freq": "M",
+     "from": "1978",
+     "n": 584
+    },
+    {
+     "key": "fred:JTSJOL",
+     "name": "JOLTS 구인건수",
+     "freq": "M",
+     "from": "2000",
+     "n": 309
+    },
+    {
+     "key": "fred:PERMIT",
+     "name": "건축 허가",
+     "freq": "M",
+     "from": "1960",
+     "n": 800
+    },
+    {
+     "key": "fred:DSPIC96",
+     "name": "실질 가처분소득",
+     "freq": "M",
+     "from": "1959",
+     "n": 812
+    },
+    {
+     "key": "fred:PSAVERT",
+     "name": "저축률",
+     "freq": "M",
+     "from": "1959",
+     "n": 812
+    },
+    {
+     "key": "fred:CIVPART",
+     "name": "경제활동참가율",
+     "freq": "M",
+     "from": "1948",
+     "n": 944
+    },
+    {
+     "key": "fred:UNEMPLOY",
+     "name": "실업자 수",
+     "freq": "M",
+     "from": "1948",
+     "n": 944
+    },
+    {
+     "key": "fred:CES0500000003",
+     "name": "시간당 임금",
+     "freq": "M",
+     "from": "2006",
+     "n": 247
+    },
+    {
+     "key": "fred:TOTALSA",
+     "name": "자동차 판매",
+     "freq": "M",
+     "from": "1976",
+     "n": 609
+    },
+    {
+     "key": "fred:ISRATIO",
+     "name": "재고/판매 비율",
+     "freq": "M",
+     "from": "1992",
+     "n": 415
+    },
+    {
+     "key": "fred:BUSLOANS",
+     "name": "기업 대출",
+     "freq": "M",
+     "from": "1947",
+     "n": 957
+    },
+    {
+     "key": "fred:DRCCLACBS",
+     "name": "카드 연체율",
+     "freq": "Q",
+     "from": "1991",
+     "n": 142
+    },
+    {
+     "key": "fred:DRSFRMACBS",
+     "name": "모기지 연체율",
+     "freq": "Q",
+     "from": "1991",
+     "n": 142
+    },
+    {
+     "key": "fred:CPIENGSL",
+     "name": "에너지 물가",
+     "freq": "M",
+     "from": "1957",
+     "n": 835
+    },
+    {
+     "key": "fred:GDPDEF",
+     "name": "GDP 디플레이터",
+     "freq": "Q",
+     "from": "1947",
+     "n": 318
+    },
+    {
+     "key": "fred:TCU",
+     "name": "설비 가동률",
+     "freq": "M",
+     "from": "1967",
+     "n": 716
+    },
+    {
+     "key": "fred:USALOLITONOSTSAM",
+     "name": "OECD 경기선행지수 (미국)",
+     "freq": "M",
+     "from": "1955",
+     "n": 829
+    },
+    {
+     "key": "fred:CSCICP03USM665S",
+     "name": "OECD 소비자신뢰 (미국)",
+     "freq": "M",
+     "from": "1960",
+     "n": 769
+    },
+    {
+     "key": "fred:BSCICP03USM665S",
+     "name": "OECD 기업신뢰 (미국)",
+     "freq": "M",
+     "from": "1950",
+     "n": 889
+    },
+    {
+     "key": "fred:GEPUCURRENT",
+     "name": "세계 경제정책 불확실성",
+     "freq": "M",
+     "from": "1997",
+     "n": 355
+    }
+   ]
+  },
+  {
+   "country": "미국",
+   "kind": "업종·테마 ETF",
+   "items": [
+    {
+     "key": "yahoo:XLK",
+     "name": "기술 XLK",
+     "freq": "D",
+     "from": "1998",
+     "n": 6992
+    },
+    {
+     "key": "yahoo:XLF",
+     "name": "금융 XLF",
+     "freq": "D",
+     "from": "1998",
+     "n": 6992
+    },
+    {
+     "key": "yahoo:XLE",
+     "name": "에너지 XLE",
+     "freq": "D",
+     "from": "1998",
+     "n": 6992
+    },
+    {
+     "key": "yahoo:XLV",
+     "name": "헬스케어 XLV",
+     "freq": "D",
+     "from": "1998",
+     "n": 6992
+    },
+    {
+     "key": "yahoo:XLY",
+     "name": "경기소비재 XLY",
+     "freq": "D",
+     "from": "1998",
+     "n": 6992
+    },
+    {
+     "key": "yahoo:XLP",
+     "name": "필수소비재 XLP",
+     "freq": "D",
+     "from": "1998",
+     "n": 6992
+    },
+    {
+     "key": "yahoo:XLI",
+     "name": "산업재 XLI",
+     "freq": "D",
+     "from": "1998",
+     "n": 6992
+    },
+    {
+     "key": "yahoo:XLB",
+     "name": "소재 XLB",
+     "freq": "D",
+     "from": "1998",
+     "n": 6992
+    },
+    {
+     "key": "yahoo:XLU",
+     "name": "유틸리티 XLU",
+     "freq": "D",
+     "from": "1998",
+     "n": 6992
+    },
+    {
+     "key": "yahoo:XLRE",
+     "name": "부동산 XLRE",
+     "freq": "D",
+     "from": "2015",
+     "n": 2767
+    },
+    {
+     "key": "yahoo:XLC",
+     "name": "통신 XLC",
+     "freq": "D",
+     "from": "2018",
+     "n": 2089
+    },
+    {
+     "key": "yahoo:SMH",
+     "name": "반도체 SMH",
+     "freq": "D",
+     "from": "2000",
+     "n": 6627
+    },
+    {
+     "key": "yahoo:IWF",
+     "name": "러셀 1000 성장 IWF",
+     "freq": "D",
+     "from": "2000",
+     "n": 6632
+    },
+    {
+     "key": "yahoo:IWD",
+     "name": "러셀 1000 가치 IWD",
+     "freq": "D",
+     "from": "2000",
+     "n": 6632
+    },
+    {
+     "key": "yahoo:MTUM",
+     "name": "모멘텀 MTUM",
+     "freq": "D",
+     "from": "2013",
+     "n": 3391
+    },
+    {
+     "key": "yahoo:QUAL",
+     "name": "퀄리티 QUAL",
+     "freq": "D",
+     "from": "2013",
+     "n": 3328
+    },
+    {
+     "key": "yahoo:USMV",
+     "name": "저변동 USMV",
+     "freq": "D",
+     "from": "2011",
+     "n": 3764
+    },
+    {
+     "key": "yahoo:ARKK",
+     "name": "ARK 혁신 ARKK",
+     "freq": "D",
+     "from": "2014",
+     "n": 3002
+    },
+    {
+     "key": "yahoo:EEM",
+     "name": "신흥국 EEM",
+     "freq": "D",
+     "from": "2003",
+     "n": 5911
+    },
+    {
+     "key": "yahoo:EFA",
+     "name": "선진국(미국 제외) EFA",
+     "freq": "D",
+     "from": "2001",
+     "n": 6317
+    },
+    {
+     "key": "yahoo:KWEB",
+     "name": "중국 인터넷 KWEB",
+     "freq": "D",
+     "from": "2013",
+     "n": 3318
+    },
+    {
+     "key": "yahoo:FXI",
+     "name": "중국 대형주 FXI",
+     "freq": "D",
+     "from": "2004",
+     "n": 5536
+    },
+    {
+     "key": "yahoo:EWJ",
+     "name": "일본 EWJ",
+     "freq": "D",
+     "from": "1996",
+     "n": 7691
+    },
+    {
+     "key": "yahoo:EWY",
+     "name": "한국 EWY",
+     "freq": "D",
+     "from": "2000",
+     "n": 6642
+    },
+    {
+     "key": "yahoo:EWZ",
+     "name": "브라질 EWZ",
+     "freq": "D",
+     "from": "2000",
+     "n": 6599
+    },
+    {
+     "key": "yahoo:INDA",
+     "name": "인도 INDA",
+     "freq": "D",
+     "from": "2012",
+     "n": 3692
+    },
+    {
+     "key": "yahoo:GLD",
+     "name": "금 GLD",
+     "freq": "D",
+     "from": "2004",
+     "n": 5507
+    },
+    {
+     "key": "yahoo:SLV",
+     "name": "은 SLV",
+     "freq": "D",
+     "from": "2006",
+     "n": 5145
+    },
+    {
+     "key": "yahoo:USO",
+     "name": "원유 USO",
+     "freq": "D",
+     "from": "2006",
+     "n": 5158
+    },
+    {
+     "key": "yahoo:IBIT",
+     "name": "비트코인 현물 IBIT",
+     "freq": "D",
+     "from": "2024",
+     "n": 689
+    }
+   ]
+  },
+  {
+   "country": "한국",
+   "kind": "지수·환율",
+   "items": [
+    {
+     "key": "yahoo:^KS11",
+     "name": "코스피",
+     "freq": "D",
+     "from": "1996",
+     "n": 7337
+    },
+    {
+     "key": "yahoo:^KQ11",
+     "name": "코스닥",
+     "freq": "D",
+     "from": "2000",
+     "n": 6398
+    },
+    {
+     "key": "yahoo:KRW=X",
+     "name": "원/달러 환율",
+     "freq": "D",
+     "from": "2003",
+     "n": 5925
+    },
+    {
+     "key": "fred:DEXKOUS",
+     "name": "원/달러 환율 (FRED, 1981~)",
+     "freq": "D",
+     "from": "1981",
+     "n": 11362
+    },
+    {
+     "key": "yahoo:JPYKRW=X",
+     "name": "원/엔 환율",
+     "freq": "D",
+     "from": "2003",
+     "n": 5925
+    },
+    {
+     "key": "yahoo:005930.KS",
+     "name": "삼성전자",
+     "freq": "D",
+     "from": "2000",
+     "n": 6686
+    },
+    {
+     "key": "yahoo:000660.KS",
+     "name": "SK하이닉스",
+     "freq": "D",
+     "from": "2000",
+     "n": 6686
+    },
+    {
+     "key": "yahoo:069500.KS",
+     "name": "KODEX 200",
+     "freq": "D",
+     "from": "2007",
+     "n": 4282
+    },
+    {
+     "key": "yahoo:229200.KS",
+     "name": "KODEX 코스닥150",
+     "freq": "D",
+     "from": "2015",
+     "n": 2671
+    },
+    {
+     "key": "yahoo:132030.KS",
+     "name": "KODEX 골드선물",
+     "freq": "D",
+     "from": "2010",
+     "n": 3908
+    },
+    {
+     "key": "yahoo:EURKRW=X",
+     "name": "원/유로 환율",
+     "freq": "D",
+     "from": "2003",
+     "n": 5946
+    },
+    {
+     "key": "yahoo:CNYKRW=X",
+     "name": "원/위안 환율",
+     "freq": "D",
+     "from": "2026",
+     "n": 1
+    }
+   ]
+  },
+  {
+   "country": "한국",
+   "kind": "채권·금리",
+   "items": [
+    {
+     "key": "dbn:BIS/WS_CBPOL/M.KR",
+     "name": "한국은행 기준금리 (월)",
+     "freq": "M",
+     "from": "1999",
+     "n": 314
+    },
+    {
+     "key": "dbn:BIS/WS_CBPOL/D.KR",
+     "name": "한국은행 기준금리 (일)",
+     "freq": "D",
+     "from": "1999",
+     "n": 6529
+    },
+    {
+     "key": "fred:IRLTLT01KRM156N",
+     "name": "국채 10년 금리 (월, 2000~)",
+     "freq": "M",
+     "from": "2000",
+     "n": 311
+    },
+    {
+     "key": "fred:IR3TIB01KRM156N",
+     "name": "3개월 은행간 금리 (월)",
+     "freq": "M",
+     "from": "1991",
+     "n": 428
+    },
+    {
+     "key": "fred:INTDSRKRM193N",
+     "name": "한국은행 할인율 (월)",
+     "freq": "M",
+     "from": "1963",
+     "n": 750
+    },
+    {
+     "key": "fred:IRSTCI01KRM156N",
+     "name": "콜금리 (월)",
+     "freq": "M",
+     "from": "1991",
+     "n": 428
+    }
+   ]
+  },
+  {
+   "country": "한국",
+   "kind": "물가·경기",
+   "items": [
+    {
+     "key": "fred:KORCPIALLMINMEI",
+     "name": "소비자물가지수",
+     "freq": "M",
+     "from": "1959",
+     "n": 767
+    },
+    {
+     "key": "fred:CPALTT01KRM659N",
+     "name": "소비자물가 상승률 (전년비)",
+     "freq": "M",
+     "from": "1959",
+     "n": 767
+    },
+    {
+     "key": "fred:LRHUTTTTKRM156S",
+     "name": "실업률",
+     "freq": "M",
+     "from": "1990",
+     "n": 439
+    },
+    {
+     "key": "fred:KORPROINDMISMEI",
+     "name": "산업생산",
+     "freq": "M",
+     "from": "1990",
+     "n": 411
+    },
+    {
+     "key": "fred:XTEXVA01KRM667S",
+     "name": "수출액",
+     "freq": "M",
+     "from": "1956",
+     "n": 834
+    },
+    {
+     "key": "fred:XTIMVA01KRM667S",
+     "name": "수입액",
+     "freq": "M",
+     "from": "1956",
+     "n": 834
+    },
+    {
+     "key": "wb:KR/NY.GDP.MKTP.KD.ZG",
+     "name": "GDP 성장률 (연)",
+     "freq": "A",
+     "from": "1960",
+     "n": 65
+    },
+    {
+     "key": "wb:KR/NY.GDP.MKTP.CD",
+     "name": "GDP (달러, 연)",
+     "freq": "A",
+     "from": "1959",
+     "n": 66
+    },
+    {
+     "key": "fred:QKRR628BIS",
+     "name": "실질 주택가격 (BIS)",
+     "freq": "Q",
+     "from": "1975",
+     "n": 205
+    },
+    {
+     "key": "fred:MYAGM2KRM189N",
+     "name": "통화량 M2",
+     "freq": "M",
+     "from": "1960",
+     "n": 689
+    },
+    {
+     "key": "fred:KORLOLITONOSTSAM",
+     "name": "OECD 경기선행지수 (한국)",
+     "freq": "M",
+     "from": "1990",
+     "n": 409
+    },
+    {
+     "key": "fred:CSCICP03KRM665S",
+     "name": "OECD 소비자신뢰 (한국)",
+     "freq": "M",
+     "from": "1998",
+     "n": 301
+    }
+   ]
+  },
+  {
+   "country": "한국",
+   "kind": "종목",
+   "items": [
+    {
+     "key": "yahoo:035420.KS",
+     "name": "NAVER",
+     "freq": "D",
+     "from": "2002",
+     "n": 5954
+    },
+    {
+     "key": "yahoo:005380.KS",
+     "name": "현대차",
+     "freq": "D",
+     "from": "2000",
+     "n": 6689
+    },
+    {
+     "key": "yahoo:373220.KS",
+     "name": "LG에너지솔루션",
+     "freq": "D",
+     "from": "2022",
+     "n": 1144
+    },
+    {
+     "key": "yahoo:207940.KS",
+     "name": "삼성바이오로직스",
+     "freq": "D",
+     "from": "2016",
+     "n": 2423
+    },
+    {
+     "key": "yahoo:068270.KS",
+     "name": "셀트리온",
+     "freq": "D",
+     "from": "2005",
+     "n": 5244
+    },
+    {
+     "key": "yahoo:105560.KS",
+     "name": "KB금융",
+     "freq": "D",
+     "from": "2001",
+     "n": 6174
+    },
+    {
+     "key": "yahoo:000270.KS",
+     "name": "기아",
+     "freq": "D",
+     "from": "2000",
+     "n": 6689
+    },
+    {
+     "key": "yahoo:005490.KS",
+     "name": "POSCO홀딩스",
+     "freq": "D",
+     "from": "2000",
+     "n": 6689
+    },
+    {
+     "key": "yahoo:035720.KS",
+     "name": "카카오",
+     "freq": "D",
+     "from": "2000",
+     "n": 6661
+    },
+    {
+     "key": "yahoo:012450.KS",
+     "name": "한화에어로스페이스",
+     "freq": "D",
+     "from": "2000",
+     "n": 6689
+    }
+   ]
+  },
+  {
+   "country": "일본",
+   "kind": "지수·환율",
+   "items": [
+    {
+     "key": "yahoo:^N225",
+     "name": "닛케이 225",
+     "freq": "D",
+     "from": "1965",
+     "n": 15179
+    },
+    {
+     "key": "fred:NIKKEI225",
+     "name": "닛케이 225 (FRED, 1949~)",
+     "freq": "D",
+     "from": "1949",
+     "n": 19211
+    },
+    {
+     "key": "yahoo:JPY=X",
+     "name": "엔/달러 환율",
+     "freq": "D",
+     "from": "1996",
+     "n": 7761
+    },
+    {
+     "key": "fred:DEXJPUS",
+     "name": "엔/달러 환율 (FRED, 1971~)",
+     "freq": "D",
+     "from": "1971",
+     "n": 13970
+    },
+    {
+     "key": "yahoo:1306.T",
+     "name": "TOPIX ETF",
+     "freq": "D",
+     "from": "2009",
+     "n": 4358
+    },
+    {
+     "key": "yahoo:1321.T",
+     "name": "닛케이 225 ETF",
+     "freq": "D",
+     "from": "2009",
+     "n": 4361
+    }
+   ]
+  },
+  {
+   "country": "일본",
+   "kind": "채권·금리",
+   "items": [
+    {
+     "key": "dbn:BIS/WS_CBPOL/M.JP",
+     "name": "일본은행 정책금리 (월)",
+     "freq": "M",
+     "from": "1945",
+     "n": 838
+    },
+    {
+     "key": "fred:IRLTLT01JPM156N",
+     "name": "국채 10년 금리 (월, 1989~)",
+     "freq": "M",
+     "from": "1989",
+     "n": 452
+    },
+    {
+     "key": "fred:IR3TIB01JPM156N",
+     "name": "3개월 은행간 금리 (월)",
+     "freq": "M",
+     "from": "2002",
+     "n": 292
+    },
+    {
+     "key": "fred:INTDSRJPM193N",
+     "name": "일본은행 할인율 (월)",
+     "freq": "M",
+     "from": "1952",
+     "n": 772
+    }
+   ]
+  },
+  {
+   "country": "일본",
+   "kind": "물가·경기",
+   "items": [
+    {
+     "key": "fred:JPNCPIALLMINMEI",
+     "name": "소비자물가지수",
+     "freq": "M",
+     "from": "1954",
+     "n": 798
+    },
+    {
+     "key": "fred:CPALTT01JPM659N",
+     "name": "소비자물가 상승률 (전년비)",
+     "freq": "M",
+     "from": "1955",
+     "n": 786
+    },
+    {
+     "key": "fred:LRHUTTTTJPM156S",
+     "name": "실업률",
+     "freq": "M",
+     "from": "1954",
+     "n": 859
+    },
+    {
+     "key": "fred:JPNPROINDMISMEI",
+     "name": "산업생산",
+     "freq": "M",
+     "from": "1954",
+     "n": 831
+    },
+    {
+     "key": "wb:JP/NY.GDP.MKTP.KD.ZG",
+     "name": "GDP 성장률 (연)",
+     "freq": "A",
+     "from": "1960",
+     "n": 65
+    },
+    {
+     "key": "fred:MYAGM2JPM189N",
+     "name": "통화량 M2",
+     "freq": "M",
+     "from": "1967",
+     "n": 602
+    },
+    {
+     "key": "fred:QJPR628BIS",
+     "name": "실질 주택가격 (BIS)",
+     "freq": "Q",
+     "from": "1955",
+     "n": 284
+    },
+    {
+     "key": "fred:JPNLOLITONOSTSAM",
+     "name": "OECD 경기선행지수 (일본)",
+     "freq": "M",
+     "from": "1959",
+     "n": 781
+    }
+   ]
+  },
+  {
+   "country": "일본",
+   "kind": "종목",
+   "items": [
+    {
+     "key": "yahoo:7203.T",
+     "name": "도요타",
+     "freq": "D",
+     "from": "1999",
+     "n": 6851
+    },
+    {
+     "key": "yahoo:6758.T",
+     "name": "소니",
+     "freq": "D",
+     "from": "2000",
+     "n": 6678
+    },
+    {
+     "key": "yahoo:8306.T",
+     "name": "미쓰비시UFJ",
+     "freq": "D",
+     "from": "2005",
+     "n": 5181
+    },
+    {
+     "key": "yahoo:9984.T",
+     "name": "소프트뱅크그룹",
+     "freq": "D",
+     "from": "2000",
+     "n": 6678
+    },
+    {
+     "key": "yahoo:8035.T",
+     "name": "도쿄일렉트론",
+     "freq": "D",
+     "from": "2000",
+     "n": 6678
+    },
+    {
+     "key": "yahoo:6861.T",
+     "name": "키엔스",
+     "freq": "D",
+     "from": "2001",
+     "n": 6419
+    }
+   ]
+  },
+  {
+   "country": "중국",
+   "kind": "지수·환율",
+   "items": [
+    {
+     "key": "yahoo:000001.SS",
+     "name": "상하이 종합",
+     "freq": "D",
+     "from": "1997",
+     "n": 7087
+    },
+    {
+     "key": "yahoo:399001.SZ",
+     "name": "선전 성분",
+     "freq": "D",
+     "from": "1997",
+     "n": 7054
+    },
+    {
+     "key": "yahoo:^HSI",
+     "name": "홍콩 항셍",
+     "freq": "D",
+     "from": "1986",
+     "n": 9812
+    },
+    {
+     "key": "yahoo:CNY=X",
+     "name": "위안/달러 환율",
+     "freq": "D",
+     "from": "2001",
+     "n": 6329
+    },
+    {
+     "key": "fred:DEXCHUS",
+     "name": "위안/달러 환율 (FRED, 1981~)",
+     "freq": "D",
+     "from": "1981",
+     "n": 11416
+    },
+    {
+     "key": "yahoo:510300.SS",
+     "name": "CSI 300 ETF",
+     "freq": "D",
+     "from": "2012",
+     "n": 3491
+    },
+    {
+     "key": "yahoo:3033.HK",
+     "name": "항셍테크 ETF",
+     "freq": "D",
+     "from": "2020",
+     "n": 1503
+    }
+   ]
+  },
+  {
+   "country": "중국",
+   "kind": "금리·물가·경기",
+   "items": [
+    {
+     "key": "dbn:BIS/WS_CBPOL/M.CN",
+     "name": "인민은행 정책금리 (월)",
+     "freq": "M",
+     "from": "1996",
+     "n": 354
+    },
+    {
+     "key": "fred:INTDSRCNM193N",
+     "name": "인민은행 할인율 (월)",
+     "freq": "M",
+     "from": "1990",
+     "n": 423
+    },
+    {
+     "key": "fred:CHNCPIALLMINMEI",
+     "name": "소비자물가지수",
+     "freq": "M",
+     "from": "1993",
+     "n": 388
+    },
+    {
+     "key": "fred:CPALTT01CNM659N",
+     "name": "소비자물가 상승률 (전년비)",
+     "freq": "M",
+     "from": "1987",
+     "n": 460
+    },
+    {
+     "key": "wb:CN/NY.GDP.MKTP.KD.ZG",
+     "name": "GDP 성장률 (연)",
+     "freq": "A",
+     "from": "1960",
+     "n": 65
+    },
+    {
+     "key": "wb:CN/NY.GDP.MKTP.CD",
+     "name": "GDP (달러, 연)",
+     "freq": "A",
+     "from": "1959",
+     "n": 66
+    },
+    {
+     "key": "fred:MYAGM2CNM189N",
+     "name": "통화량 M2",
+     "freq": "M",
+     "from": "1998",
+     "n": 249
+    },
+    {
+     "key": "fred:QCNR628BIS",
+     "name": "실질 주택가격 (BIS)",
+     "freq": "Q",
+     "from": "2005",
+     "n": 84
+    },
+    {
+     "key": "fred:XTEXVA01CNM667S",
+     "name": "수출액",
+     "freq": "M",
+     "from": "1992",
+     "n": 414
+    },
+    {
+     "key": "fred:CHNLOLITONOSTSAM",
+     "name": "OECD 경기선행지수 (중국)",
+     "freq": "M",
+     "from": "1992",
+     "n": 381
+    }
+   ]
+  },
+  {
+   "country": "중국",
+   "kind": "종목",
+   "items": [
+    {
+     "key": "yahoo:0700.HK",
+     "name": "텐센트",
+     "freq": "D",
+     "from": "2004",
+     "n": 5511
+    },
+    {
+     "key": "yahoo:9988.HK",
+     "name": "알리바바",
+     "freq": "D",
+     "from": "2019",
+     "n": 1690
+    },
+    {
+     "key": "yahoo:600519.SS",
+     "name": "구이저우마오타이",
+     "freq": "D",
+     "from": "2001",
+     "n": 6178
+    },
+    {
+     "key": "yahoo:300750.SZ",
+     "name": "CATL",
+     "freq": "D",
+     "from": "2018",
+     "n": 2018
+    },
+    {
+     "key": "yahoo:1211.HK",
+     "name": "BYD",
+     "freq": "D",
+     "from": "2002",
+     "n": 6001
+    }
+   ]
+  },
+  {
+   "country": "EU",
+   "kind": "지수·환율",
+   "items": [
+    {
+     "key": "yahoo:^STOXX50E",
+     "name": "유로스톡스 50",
+     "freq": "D",
+     "from": "2007",
+     "n": 4891
+    },
+    {
+     "key": "yahoo:^GDAXI",
+     "name": "독일 DAX",
+     "freq": "D",
+     "from": "1987",
+     "n": 9802
+    },
+    {
+     "key": "yahoo:^FCHI",
+     "name": "프랑스 CAC 40",
+     "freq": "D",
+     "from": "1990",
+     "n": 9294
+    },
+    {
+     "key": "yahoo:^FTSE",
+     "name": "영국 FTSE 100",
+     "freq": "D",
+     "from": "1984",
+     "n": 10800
+    },
+    {
+     "key": "yahoo:EURUSD=X",
+     "name": "유로/달러 환율",
+     "freq": "D",
+     "from": "2003",
+     "n": 5927
+    },
+    {
+     "key": "fred:DEXUSEU",
+     "name": "유로/달러 환율 (FRED, 1999~)",
+     "freq": "D",
+     "from": "1999",
+     "n": 6955
+    },
+    {
+     "key": "fred:DEXUSUK",
+     "name": "파운드/달러 환율 (FRED)",
+     "freq": "D",
+     "from": "1971",
+     "n": 13976
+    },
+    {
+     "key": "yahoo:^IBEX",
+     "name": "스페인 IBEX 35",
+     "freq": "D",
+     "from": "1993",
+     "n": 8426
+    },
+    {
+     "key": "yahoo:FTSEMIB.MI",
+     "name": "이탈리아 FTSE MIB",
+     "freq": "D",
+     "from": "1997",
+     "n": 7350
+    },
+    {
+     "key": "yahoo:^AEX",
+     "name": "네덜란드 AEX",
+     "freq": "D",
+     "from": "1992",
+     "n": 8675
+    },
+    {
+     "key": "yahoo:^SSMI",
+     "name": "스위스 SMI",
+     "freq": "D",
+     "from": "1990",
+     "n": 9019
+    },
+    {
+     "key": "yahoo:^STOXX",
+     "name": "STOXX 유럽 600",
+     "freq": "D",
+     "from": "2004",
+     "n": 5648
+    }
+   ]
+  },
+  {
+   "country": "EU",
+   "kind": "채권·금리",
+   "items": [
+    {
+     "key": "fred:ECBDFR",
+     "name": "ECB 예금금리",
+     "freq": "D",
+     "from": "1999",
+     "n": 10137
+    },
+    {
+     "key": "fred:ECBMRRFR",
+     "name": "ECB 기준금리 (재융자)",
+     "freq": "D",
+     "from": "1999",
+     "n": 7106
+    },
+    {
+     "key": "dbn:ECB/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y",
+     "name": "유로존 국채 2년 (일)",
+     "freq": "D",
+     "from": "2004",
+     "n": 5643
+    },
+    {
+     "key": "dbn:ECB/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y",
+     "name": "유로존 국채 10년 (일)",
+     "freq": "D",
+     "from": "2004",
+     "n": 5643
+    },
+    {
+     "key": "dbn:ECB/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_30Y",
+     "name": "유로존 국채 30년 (일)",
+     "freq": "D",
+     "from": "2004",
+     "n": 5643
+    },
+    {
+     "key": "fred:IRLTLT01DEM156N",
+     "name": "독일 국채 10년 (월, 1956~)",
+     "freq": "M",
+     "from": "1956",
+     "n": 844
+    },
+    {
+     "key": "fred:IRLTLT01FRM156N",
+     "name": "프랑스 국채 10년 (월)",
+     "freq": "M",
+     "from": "1959",
+     "n": 800
+    },
+    {
+     "key": "fred:IRLTLT01ITM156N",
+     "name": "이탈리아 국채 10년 (월)",
+     "freq": "M",
+     "from": "1991",
+     "n": 426
+    },
+    {
+     "key": "fred:IRLTLT01GBM156N",
+     "name": "영국 국채 10년 (월)",
+     "freq": "M",
+     "from": "1959",
+     "n": 800
+    },
+    {
+     "key": "fred:IRLTLT01EZM156N",
+     "name": "유로존 국채 10년 (월)",
+     "freq": "M",
+     "from": "1970",
+     "n": 673
+    },
+    {
+     "key": "fred:IUDSOIA",
+     "name": "영국 SONIA",
+     "freq": "D",
+     "from": "1997",
+     "n": 7521
+    },
+    {
+     "key": "fred:IRSTCI01EZM156N",
+     "name": "유로존 단기금리 (월)",
+     "freq": "M",
+     "from": "1994",
+     "n": 385
+    }
+   ]
+  },
+  {
+   "country": "EU",
+   "kind": "물가·경기",
+   "items": [
+    {
+     "key": "fred:CP0000EZ19M086NEST",
+     "name": "유로존 소비자물가지수 HICP",
+     "freq": "M",
+     "from": "1996",
+     "n": 357
+    },
+    {
+     "key": "fred:LRHUTTTTEZM156S",
+     "name": "유로존 실업률",
+     "freq": "M",
+     "from": "1990",
+     "n": 391
+    },
+    {
+     "key": "fred:CLVMNACSCAB1GQEA19",
+     "name": "유로존 실질 GDP",
+     "freq": "Q",
+     "from": "1995",
+     "n": 126
+    },
+    {
+     "key": "wb:DE/NY.GDP.MKTP.KD.ZG",
+     "name": "독일 GDP 성장률 (연)",
+     "freq": "A",
+     "from": "1960",
+     "n": 65
+    },
+    {
+     "key": "fred:DEUCPIALLMINMEI",
+     "name": "독일 소비자물가지수",
+     "freq": "M",
+     "from": "1955",
+     "n": 843
+    },
+    {
+     "key": "fred:GBRCPIALLMINMEI",
+     "name": "영국 소비자물가지수",
+     "freq": "M",
+     "from": "1955",
+     "n": 843
+    },
+    {
+     "key": "fred:LRHUTTTTDEM156S",
+     "name": "독일 실업률",
+     "freq": "M",
+     "from": "1991",
+     "n": 427
+    },
+    {
+     "key": "fred:QDER628BIS",
+     "name": "독일 실질 주택가격 (BIS)",
+     "freq": "Q",
+     "from": "1970",
+     "n": 225
+    },
+    {
+     "key": "fred:EA19LOLITONOSTSAM",
+     "name": "OECD 경기선행지수 (유로존)",
+     "freq": "M",
+     "from": "1965",
+     "n": 684
+    }
+   ]
+  },
+  {
+   "country": "EU",
+   "kind": "종목",
+   "items": [
+    {
+     "key": "yahoo:ASML.AS",
+     "name": "ASML",
+     "freq": "D",
+     "from": "1998",
+     "n": 7264
+    },
+    {
+     "key": "yahoo:SAP.DE",
+     "name": "SAP",
+     "freq": "D",
+     "from": "1998",
+     "n": 7294
+    },
+    {
+     "key": "yahoo:MC.PA",
+     "name": "LVMH",
+     "freq": "D",
+     "from": "2000",
+     "n": 6879
+    },
+    {
+     "key": "yahoo:NOVO-B.CO",
+     "name": "노보 노디스크",
+     "freq": "D",
+     "from": "2001",
+     "n": 6487
+    },
+    {
+     "key": "yahoo:SIE.DE",
+     "name": "지멘스",
+     "freq": "D",
+     "from": "1996",
+     "n": 7663
+    }
+   ]
+  },
+  {
+   "country": "그 밖의 나라",
+   "kind": "지수",
+   "items": [
+    {
+     "key": "yahoo:^TWII",
+     "name": "대만 가권",
+     "freq": "D",
+     "from": "1997",
+     "n": 7170
+    },
+    {
+     "key": "yahoo:^NSEI",
+     "name": "인도 니프티 50",
+     "freq": "D",
+     "from": "2007",
+     "n": 4673
+    },
+    {
+     "key": "yahoo:^BSESN",
+     "name": "인도 센섹스",
+     "freq": "D",
+     "from": "1997",
+     "n": 7208
+    },
+    {
+     "key": "yahoo:^BVSP",
+     "name": "브라질 보베스파",
+     "freq": "D",
+     "from": "1993",
+     "n": 8283
+    },
+    {
+     "key": "yahoo:^AXJO",
+     "name": "호주 ASX 200",
+     "freq": "D",
+     "from": "1992",
+     "n": 8562
+    },
+    {
+     "key": "yahoo:^GSPTSE",
+     "name": "캐나다 TSX",
+     "freq": "D",
+     "from": "1979",
+     "n": 11867
+    },
+    {
+     "key": "yahoo:^STI",
+     "name": "싱가포르 STI",
+     "freq": "D",
+     "from": "1987",
+     "n": 9689
+    },
+    {
+     "key": "yahoo:^JKSE",
+     "name": "인도네시아 종합",
+     "freq": "D",
+     "from": "1990",
+     "n": 8883
+    },
+    {
+     "key": "yahoo:^MXX",
+     "name": "멕시코 IPC",
+     "freq": "D",
+     "from": "1991",
+     "n": 8741
+    },
+    {
+     "key": "yahoo:2330.TW",
+     "name": "TSMC",
+     "freq": "D",
+     "from": "2000",
+     "n": 6654
+    },
+    {
+     "key": "yahoo:^KLSE",
+     "name": "말레이시아 KLCI",
+     "freq": "D",
+     "from": "1993",
+     "n": 8070
+    },
+    {
+     "key": "yahoo:^SET.BK",
+     "name": "태국 SET",
+     "freq": "D",
+     "from": "2026",
+     "n": 1
+    },
+    {
+     "key": "yahoo:^NZ50",
+     "name": "뉴질랜드 NZX 50",
+     "freq": "D",
+     "from": "2003",
+     "n": 5869
+    },
+    {
+     "key": "yahoo:^TA125.TA",
+     "name": "이스라엘 TA-125",
+     "freq": "D",
+     "from": "1992",
+     "n": 7970
+    },
+    {
+     "key": "yahoo:XU100.IS",
+     "name": "터키 BIST 100",
+     "freq": "D",
+     "from": "1997",
+     "n": 7312
+    },
+    {
+     "key": "yahoo:^MERV",
+     "name": "아르헨티나 메르발",
+     "freq": "D",
+     "from": "1996",
+     "n": 7343
+    }
+   ]
+  },
+  {
+   "country": "그 밖의 나라",
+   "kind": "환율",
+   "items": [
+    {
+     "key": "yahoo:GBPUSD=X",
+     "name": "파운드/달러",
+     "freq": "D",
+     "from": "2003",
+     "n": 5944
+    },
+    {
+     "key": "yahoo:AUDUSD=X",
+     "name": "호주달러/달러",
+     "freq": "D",
+     "from": "2006",
+     "n": 5308
+    },
+    {
+     "key": "yahoo:CAD=X",
+     "name": "캐나다달러/달러",
+     "freq": "D",
+     "from": "2003",
+     "n": 6000
+    },
+    {
+     "key": "yahoo:CHF=X",
+     "name": "스위스프랑/달러",
+     "freq": "D",
+     "from": "2003",
+     "n": 5998
+    },
+    {
+     "key": "yahoo:MXN=X",
+     "name": "멕시코페소/달러",
+     "freq": "D",
+     "from": "2003",
+     "n": 5953
+    },
+    {
+     "key": "yahoo:INR=X",
+     "name": "인도루피/달러",
+     "freq": "D",
+     "from": "2003",
+     "n": 5929
+    },
+    {
+     "key": "yahoo:BRL=X",
+     "name": "브라질헤알/달러",
+     "freq": "D",
+     "from": "2003",
+     "n": 5514
+    },
+    {
+     "key": "yahoo:ZAR=X",
+     "name": "남아공랜드/달러",
+     "freq": "D",
+     "from": "2003",
+     "n": 5946
+    },
+    {
+     "key": "yahoo:TRY=X",
+     "name": "터키리라/달러",
+     "freq": "D",
+     "from": "2005",
+     "n": 5661
+    },
+    {
+     "key": "yahoo:TWD=X",
+     "name": "대만달러/달러",
+     "freq": "D",
+     "from": "2004",
+     "n": 5437
+    },
+    {
+     "key": "yahoo:SGD=X",
+     "name": "싱가포르달러/달러",
+     "freq": "D",
+     "from": "2003",
+     "n": 5944
+    },
+    {
+     "key": "yahoo:HKD=X",
+     "name": "홍콩달러/달러",
+     "freq": "D",
+     "from": "2001",
+     "n": 6390
+    },
+    {
+     "key": "fred:DTWEXAFEGS",
+     "name": "달러지수 (선진국 통화)",
+     "freq": "D",
+     "from": "2006",
+     "n": 5203
+    },
+    {
+     "key": "fred:DTWEXEMEGS",
+     "name": "달러지수 (신흥국 통화)",
+     "freq": "D",
+     "from": "2006",
+     "n": 5203
+    }
+   ]
+  },
+  {
+   "country": "원자재·크립토",
+   "kind": "원자재",
+   "items": [
+    {
+     "key": "yahoo:GC=F",
+     "name": "금 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6549
+    },
+    {
+     "key": "yahoo:SI=F",
+     "name": "은 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6550
+    },
+    {
+     "key": "yahoo:HG=F",
+     "name": "구리 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6553
+    },
+    {
+     "key": "yahoo:CL=F",
+     "name": "WTI 원유 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6557
+    },
+    {
+     "key": "yahoo:BZ=F",
+     "name": "브렌트유 선물",
+     "freq": "D",
+     "from": "2007",
+     "n": 4775
+    },
+    {
+     "key": "yahoo:NG=F",
+     "name": "천연가스 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6554
+    },
+    {
+     "key": "fred:DCOILWTICO",
+     "name": "WTI 원유 현물 (FRED, 1986~)",
+     "freq": "D",
+     "from": "1986",
+     "n": 9512
+    },
+    {
+     "key": "fred:DCOILBRENTEU",
+     "name": "브렌트유 현물 (FRED, 1987~)",
+     "freq": "D",
+     "from": "1987",
+     "n": 9097
+    },
+    {
+     "key": "yahoo:PL=F",
+     "name": "백금 선물",
+     "freq": "D",
+     "from": "1997",
+     "n": 6580
+    },
+    {
+     "key": "yahoo:PA=F",
+     "name": "팔라듐 선물",
+     "freq": "D",
+     "from": "1998",
+     "n": 6591
+    },
+    {
+     "key": "yahoo:ZW=F",
+     "name": "밀 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6576
+    },
+    {
+     "key": "yahoo:ZC=F",
+     "name": "옥수수 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6564
+    },
+    {
+     "key": "yahoo:ZS=F",
+     "name": "대두 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6556
+    },
+    {
+     "key": "yahoo:KC=F",
+     "name": "커피 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6712
+    },
+    {
+     "key": "yahoo:SB=F",
+     "name": "설탕 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6675
+    },
+    {
+     "key": "yahoo:CT=F",
+     "name": "면화 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6714
+    },
+    {
+     "key": "yahoo:CC=F",
+     "name": "코코아 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6714
+    },
+    {
+     "key": "yahoo:LE=F",
+     "name": "생우 선물",
+     "freq": "D",
+     "from": "2001",
+     "n": 6419
+    },
+    {
+     "key": "yahoo:HE=F",
+     "name": "돼지 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6487
+    },
+    {
+     "key": "yahoo:ALI=F",
+     "name": "알루미늄 선물",
+     "freq": "D",
+     "from": "2014",
+     "n": 3090
+    },
+    {
+     "key": "yahoo:HO=F",
+     "name": "난방유 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6555
+    },
+    {
+     "key": "yahoo:RB=F",
+     "name": "휘발유 선물",
+     "freq": "D",
+     "from": "2000",
+     "n": 6516
+    },
+    {
+     "key": "fred:PCOPPUSDM",
+     "name": "구리 현물 (IMF, 월)",
+     "freq": "M",
+     "from": "1992",
+     "n": 415
+    },
+    {
+     "key": "fred:DHHNGSP",
+     "name": "헨리허브 천연가스 현물",
+     "freq": "D",
+     "from": "1997",
+     "n": 5702
+    },
+    {
+     "key": "yahoo:URA",
+     "name": "우라늄 ETF URA",
+     "freq": "D",
+     "from": "2010",
+     "n": 4005
+    },
+    {
+     "key": "yahoo:LIT",
+     "name": "리튬·배터리 ETF LIT",
+     "freq": "D",
+     "from": "2010",
+     "n": 4079
+    },
+    {
+     "key": "yahoo:COPX",
+     "name": "구리 광산 ETF COPX",
+     "freq": "D",
+     "from": "2010",
+     "n": 4145
+    }
+   ]
+  },
+  {
+   "country": "원자재·크립토",
+   "kind": "크립토·달러",
+   "items": [
+    {
+     "key": "yahoo:BTC-USD",
+     "name": "비트코인",
+     "freq": "D",
+     "from": "2014",
+     "n": 4401
+    },
+    {
+     "key": "yahoo:ETH-USD",
+     "name": "이더리움",
+     "freq": "D",
+     "from": "2017",
+     "n": 3252
+    },
+    {
+     "key": "yahoo:DX-Y.NYB",
+     "name": "달러지수 DXY",
+     "freq": "D",
+     "from": "1971",
+     "n": 14157
+    },
+    {
+     "key": "yahoo:SOL-USD",
+     "name": "솔라나",
+     "freq": "D",
+     "from": "2020",
+     "n": 2375
+    },
+    {
+     "key": "yahoo:XRP-USD",
+     "name": "리플",
+     "freq": "D",
+     "from": "2017",
+     "n": 3258
+    },
+    {
+     "key": "yahoo:BNB-USD",
+     "name": "BNB",
+     "freq": "D",
+     "from": "2017",
+     "n": 3258
+    },
+    {
+     "key": "yahoo:DOGE-USD",
+     "name": "도지코인",
+     "freq": "D",
+     "from": "2017",
+     "n": 3258
+    },
+    {
+     "key": "yahoo:BTC-KRW",
+     "name": "비트코인 (원화)",
+     "freq": "D",
+     "from": "2014",
+     "n": 4407
+    },
+    {
+     "key": "yahoo:MSTR",
+     "name": "스트래티지 (MSTR)",
+     "freq": "D",
+     "from": "1998",
+     "n": 7127
+    },
+    {
+     "key": "yahoo:COIN",
+     "name": "코인베이스",
+     "freq": "D",
+     "from": "2021",
+     "n": 1380
+    }
+   ]
+  },
+  {
+   "country": "기업 재무",
+   "kind": "예시 (종목/항목 꼴로 직접 넣는다)",
+   "items": [
+    {
+     "key": "fin:AAPL/quarterlyTotalRevenue",
+     "name": "애플 매출 (분기)",
+     "freq": "Q",
+     "from": "2025",
+     "n": 5
+    },
+    {
+     "key": "fin:AAPL/annualNetIncome",
+     "name": "애플 순이익 (연)",
+     "freq": "A",
+     "from": "2022",
+     "n": 4
+    },
+    {
+     "key": "fin:005930.KS/quarterlyTotalRevenue",
+     "name": "삼성전자 매출 (분기)",
+     "freq": "Q",
+     "from": "2025",
+     "n": 5
+    },
+    {
+     "key": "fin:NVDA/quarterlyFreeCashFlow",
+     "name": "엔비디아 잉여현금흐름 (분기)",
+     "freq": "Q",
+     "from": "2025",
+     "n": 5
+    }
+   ]
+  }
+ ]
+}

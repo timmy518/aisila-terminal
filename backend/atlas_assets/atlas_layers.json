@@ -1,0 +1,414 @@
+{
+ "note": "관제 탭의 레이어 목록. 요청마다 다시 읽으므로 고치면 바로 반영된다(서버를 다시 켤 필요 없음). src는 /api/mkt/atlas/ 뒤에 붙는 주소: live/이름(서버가 받아 오는 자료) 또는 set/이름(atlas_data/이름.json). kind: points 점, lines 선, fill 면, raster 그림 타일, 그 밖(flights·sats·h3·countries·daynight·radar·hillshade)은 atlas.js가 따로 그린다. view: point면 보고 있는 곳의 위도·경도·반경을, bbox면 화면 범위를 붙여 받는다. every: 몇 초마다 다시 받을지. need: 필요한 열쇠 이름. fields: 눌렀을 때 보여 줄 [이름, 칸, 단위]. feed: 사건 목록에 넣을지. tabs: 이 레이어를 목록에 내놓을 지도 탭들(world 전세계, kr 대한민국, jp 일본). 없으면 모든 탭.",
+ "groups": [ "지진·쓰나미",
+  "실시간 이동",
+  "하늘·우주",
+  "카메라",
+  "한국 도로",
+  "기상청 · 지상 관측",
+  "기상청 · 바다",
+  "기상청 · 하늘",
+  "기상청 · 위험 기상",
+  "분쟁·사건",
+  "재난·환경",
+  "뉴스·화제",
+  "기반 시설",
+  "정부·인물",
+  "기상·바다 (위성)",
+  "나라 통계",
+  "배경 겹치기"
+ ],
+ "layers": [
+  { "id": "flights", "name": "항공기", "group": "실시간 이동", "kind": "flights", "every": 10, "on": true, "icon": "plane", "rotate": "track", "action": "flight", "note": "위치는 1초마다 이어 그린다. 가까이 보면 그 지역을 10~20초마다 새로 받고, 아주 멀리 보면 전 세계 한 장(열쇠 없으면 15분, 있으면 30초마다). 색은 고도, 빨강은 군용기, 자홍은 제재 목록의 기체", "fields": [ [ "편명", "cs" ], [ "기종", "type" ], [ "등록", "reg" ], [ "고도", "alt", "ft" ], [ "속도", "gs", "kt" ], [ "방향", "track", "°" ], [ "스쿼크", "squawk" ], [ "식별", "hex" ], [ "감시 목록", "sanc" ] ]
+  },
+  { "id": "mil", "name": "군용기 (전 세계)", "group": "실시간 이동", "kind": "points", "src": "live/mil", "every": 20, "icon": "plane", "rotate": "track", "color": "#ff4444", "size": 0.8, "title": "cs", "action": "flight", "note": "위치를 내보내는 군용기를 세 곳(adsb.lol·adsb.fi·OpenSky의 군용 번호 대역)에서 모아 합친다. 군용기 대부분은 위치를 내보내지 않아 전 세계를 합쳐도 수백 대이고, 동아시아는 특히 적다", "fields": [ [ "편명", "cs" ], [ "기종", "type" ], [ "등록", "reg" ], [ "고도", "alt", "ft" ], [ "속도", "gs", "kt" ], [ "식별", "hex" ] ]
+  },
+  { "id": "ships", "name": "선박", "group": "실시간 이동", "kind": "points", "src": "live/ships", "view": "bbox", "every": 15, "icon": "ship", "rotate": "cog", "size": 0.7, "need": "aisstream_key", "partial": "열쇠 없이는 핀란드 근해만", "colorBy": { "prop": "kind", "map": { "화물선": "#00bfff", "유조선": "#ff8c42", "여객선": "#22dd66", "어선": "#e6d35c", "예인·작업선": "#b388ff", "관공선·군함": "#ff4444", "요트·레저": "#ff69b4" }, "other": "#9aa4ad" }, "fields": [ [ "종류", "kind" ], [ "목적지", "dest" ], [ "속도", "sog", "kt" ], [ "침로", "cog", "°" ], [ "MMSI", "mmsi" ], [ "받은 시각", "ts", "time" ] ], "action": "ship", "note": "AISStream의 선박 정보와 핀란드 Digitraffic 위치 자료를 표시한다. 자홍 테두리는 감시 목록의 배"
+  },
+  { "id": "sanctioned", "name": "제재·감시 대상 (지금 보이는 것)", "group": "실시간 이동", "kind": "points", "src": "live/sanctioned", "every": 60, "icon": "tri", "color": "#ff00ff", "size": 1.1, "label": "name", "labelzoom": 3, "link": "link", "feed": true, "need": "aisstream_key", "partial": "열쇠 없이는 항공기만", "note": "OpenSanctions 목록(제재·그림자 선단·관심 대상)에 있는 배와 항공기 가운데 지금 위치를 내보내는 것. 배는 MMSI·IMO 번호, 항공기는 등록번호로 맞춘다", "fields": [ [ "구분", "what" ], [ "사유", "risk" ], [ "비고", "note" ], [ "본 시각", "ts", "time" ] ]
+  },
+  { "id": "dark", "name": "신호가 끊긴 선박", "group": "실시간 이동", "kind": "points", "src": "live/dark", "view": "bbox", "every": 120, "icon": "ship", "rotate": "cog", "color": "#8a8a8a", "size": 0.7, "opacity": 0.85, "action": "ship", "need": "aisstream_key", "note": "움직이던 배 가운데 1~12시간째 소식이 없는 것의 마지막 자리. 수신소 범위를 벗어난 배도 섞인다 (위성 탐지 자료가 아니다). 이 탭을 보는 동안 받아 둔 것으로만 가린다", "fields": [ [ "종류", "kind" ], [ "목적지", "dest" ], [ "속도", "sog", "kt" ], [ "침로", "cog", "°" ], [ "MMSI", "mmsi" ], [ "마지막 소식", "ts", "time" ] ]
+  },
+  { "id": "hot_airports", "name": "붐비는 공항", "group": "실시간 이동", "kind": "points", "src": "live/hot_airports", "every": 120, "color": "#00bfff", "opacity": 0.4, "size": { "prop": "n", "in": [ 4, 80 ], "out": [ 6, 28 ] }, "label": "iata", "labelzoom": 2, "note": "공항 둘레 25해리 안에서 1만 피트 아래로 떠 있는 항공기와 땅에 있는 항공기의 수 (전 세계 한 장으로 센다)", "fields": [ [ "둘레에 떠 있는 항공기", "air" ], [ "땅에 있는 항공기", "ground" ] ]
+  },
+  { "id": "hot_ports", "name": "붐비는 항구", "group": "실시간 이동", "kind": "points", "src": "live/hot_ports", "every": 120, "color": "#00ced1", "opacity": 0.4, "size": { "prop": "ships", "in": [ 5, 150 ], "out": [ 6, 28 ] }, "label": "name", "labelzoom": 4, "need": "aisstream_key", "partial": "열쇠 없이는 핀란드만", "fields": [ [ "나라", "country" ], [ "둘레의 배", "ships" ], [ "멈춰 있는 배", "stopped" ] ]
+  },
+  { "id": "sat_station", "name": "우주정거장", "group": "하늘·우주", "kind": "sats", "sats": [ "stations" ], "color": "#ffffff", "on": true, "note": "국제우주정거장·톈궁과 붙어 있는 우주선"
+  },
+  { "id": "sat_visual", "name": "밝은 위성", "group": "하늘·우주", "kind": "sats", "sats": [ "visual" ], "color": "#e6d35c"
+  },
+  { "id": "sat_nav", "name": "항법 위성 (GPS·갈릴레오·베이더우·글로나스)", "group": "하늘·우주", "kind": "sats", "sats": [ "gps-ops", "galileo", "beidou", "glo-ops" ], "color": "#22dd66"
+  },
+  { "id": "sat_earth", "name": "기상·지구관측 위성", "group": "하늘·우주", "kind": "sats", "sats": [ "weather", "resource" ], "color": "#00bfff"
+  },
+  { "id": "sat_mil", "name": "군사 위성", "group": "하늘·우주", "kind": "sats", "sats": [ "military" ], "color": "#ff4444"
+  },
+  { "id": "sat_geo", "name": "정지궤도 위성", "group": "하늘·우주", "kind": "sats", "sats": [ "geo" ], "color": "#b388ff"
+  },
+  { "id": "sat_starlink", "name": "스타링크", "group": "하늘·우주", "kind": "sats", "sats": [ "starlink" ], "color": "#8899aa", "size": 0.5, "note": "수천 기라 켜면 조금 무거워진다"
+  },
+  { "id": "launches", "name": "발사 예정", "group": "하늘·우주", "kind": "points", "src": "live/launches", "every": 3600, "icon": "tri", "color": "#ff8c42", "size": 1.1, "feed": true, "future": true, "fields": [ [ "상태", "status" ], [ "발사 시각", "ts", "time" ], [ "발사장", "place" ], [ "발사 주체", "who" ], [ "임무", "text" ] ]
+  },
+  { "id": "daynight", "name": "낮과 밤", "group": "하늘·우주", "kind": "daynight"
+  },
+  { "id": "cams", "name": "교통·도로 카메라", "group": "카메라", "kind": "points", "src": "set/cams", "cluster": true, "icon": "cam", "color": "#22dd66", "size": 0.8, "action": "cam", "note": "기관이 공개한 카메라만 (미국·캐나다 BC·스페인·런던·핀란드·아이슬란드·홍콩·뉴질랜드). 일본·유럽 대부분은 Windy 열쇠를 넣으면 '웹캠' 레이어로 보인다", "fields": [ [ "출처", "src" ] ]
+  },
+  { "id": "cams_kr", "tabs": ["world", "kr"], "name": "한국 고속도로·국도 CCTV", "group": "카메라", "kind": "points", "src": "live/cams_kr", "view": "bbox", "minzoom": 8, "every": 240, "icon": "cam", "color": "#ffb000", "size": 0.9, "action": "cam", "need": "its_kr_key", "note": "지도를 한국으로 옮겨 가까이(8단계 이상) 보면 그 범위만 받는다", "fields": [ [ "출처", "src" ] ]
+  },
+  { "id": "cams_windy", "name": "웹캠 (Windy)", "group": "카메라", "kind": "points", "src": "live/cams_windy", "view": "point", "minzoom": 7, "every": 600, "icon": "cam", "color": "#00bfff", "size": 0.9, "action": "cam", "need": "windy_webcams_key", "fields": [ [ "출처", "src" ] ]
+  },
+  
+  { "id": "incidents_kr", "tabs": ["world", "kr"], "name": "교통사고 (한국 도로, 실시간)", "group": "한국 도로", "kind": "points", "src": "live/incidents_kr", "every": 60, "color": "#ff3344", "size": 6, "feed": true, "on": true, "action": "incident", "need": "its_kr_key", "note": "국가교통정보센터의 돌발 정보 가운데 교통사고. 1분마다 다시 받는다. 사고로 분류돼 오는 도로 보수 신고(포트홀 등)는 뺀다. 사고 지점을 누르면 가장 가까운 CCTV를 바로 틀어 준다. 오른쪽 '사건' 목록에도 시각 순으로 나온다", "fields": [["도로", "road"], ["방향", "dir"], ["차로", "lanes"], ["유형", "detail"], ["발생", "ts", "time"]]
+  },
+  { "id": "seoul_acc", "tabs": ["world", "kr"], "name": "서울 돌발 정보 (TOPIS)", "group": "한국 도로", "kind": "points", "src": "live/seoul_acc", "every": 120, "size": 5, "feed": true, "on": true, "action": "incident", "need": "seoul_key", "colorBy": {"prop": "kind", "map": {"교통사고": "#ff3344", "공사": "#ffb000", "행사": "#b388ff", "집회·시위": "#ff7a00", "재난": "#ff0066", "기상": "#00bfff", "고장차량": "#e6d35c", "통제": "#ff7a00"}, "other": "#aaaaaa"}, "note": "서울 열린데이터광장(TOPIS)의 서울 시내 돌발 정보: 사고·공사·행사·집회 등. 2분마다. 지점을 누르면 가까운 CCTV를 튼다. 열쇠 seoul_key", "fields": [["종류", "kind"], ["내용", "detail"], ["도로", "road"], ["발생", "ts", "time"], ["예상 종료", "until", "time"]]
+  },
+  { "id": "roadworks_kr", "tabs": ["world", "kr"], "name": "공사·통제·기상 (한국 도로)", "group": "한국 도로", "kind": "points", "src": "live/roadworks_kr", "every": 120, "size": 3.5, "opacity": 0.8, "quiet": true, "action": "incident", "need": "its_kr_key", "colorBy": {"prop": "kind", "map": {"공사": "#ffb000", "작업": "#ffb000", "기상": "#00bfff", "재난": "#ff0066", "기타돌발": "#e6d35c", "통제": "#ff7a00", "차단": "#ff7a00", "행사": "#b388ff", "휴게소 안내": "#5fa98a"}, "other": "#aaaaaa"}, "note": "국가교통정보센터의 돌발 정보 가운데 사고 말고의 것 (도로 공사·작업, 차단·통제, 행사, 기상, 재난, 고장 차량, 휴게소 안내). 정체 알림은 넣지 않는다. 백 건이 넘어 기본으로는 꺼 둔다", "fields": [["종류", "kind"], ["도로", "road"], ["방향", "dir"], ["차로", "lanes"], ["유형", "detail"], ["시작", "ts", "time"]]
+  },
+  { "id": "disaster_kr", "tabs": ["world", "kr"], "name": "재난 (침수·하천범람·땅꺼짐·산불, 한국)", "group": "한국 도로", "kind": "points", "src": "live/disaster_kr", "every": 300, "size": 7, "feed": true, "on": true, "action": "incident", "need": "its_kr_key", "colorBy": {"prop": "kind", "map": {"침수": "#00bfff", "하천범람": "#2f7bff", "땅꺼짐": "#b388ff", "화재(산불)": "#ff5a00"}, "other": "#ff0066"}, "note": "국가교통정보센터의 재난상황정보(침수·하천범람·땅꺼짐·산불). 최근 7일 치를 물어 끝난 것(해제·진화 완료·복구 완료)과 시험 글은 뺀다. 화면이 켜져 있는 동안 5분마다 다시 받는다. 지점을 누르면 가까운 CCTV를 튼다. 오른쪽 '사건' 목록에도 시각 순으로 나온다 (2026-10-17)", "fields": [["종류", "kind"], ["상태", "dir"], ["내용", "name"], ["도로", "road"], ["통제", "lanes"], ["세부", "detail"], ["발생", "ts", "time"], ["종료 예정", "until", "time"]]
+  },
+  { "id": "hazmat_kr", "tabs": ["world", "kr"], "name": "위험물질 운송차량 사고 (한국)", "group": "한국 도로", "kind": "points", "src": "live/hazmat_kr", "every": 300, "color": "#ff00aa", "size": 8, "feed": true, "on": true, "action": "incident", "need": "its_kr_key", "note": "국가교통정보센터의 위험물질 운송차량 사고정보 가운데 끝나지 않은 것. 끝났다는 표시 없이 남은 옛 사고가 많아 이틀 안에 일어난 것만 보인다. 화면이 켜져 있는 동안 5분마다 다시 받는다. 지점을 누르면 가까운 CCTV를 튼다. 오른쪽 '사건' 목록에도 나온다 (2026-10-17)", "fields": [["상태", "dir"], ["발생", "ts", "time"], ["갱신", "until", "time"], ["연계", "detail"]]
+  },
+  
+  
+  
+  { "id": "kma_ta", "tabs": ["kr"], "name": "기온 (AWS, 매분)", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_aws", "every": 180, "need": "kma_key", "size": 4.5, "quiet": true, "colorScale": {"prop": "ta", "unit": "°C", "stops": [[-15, "#6a4cff"], [-5, "#2f7bff"], [5, "#33c4ff"], [12, "#3ddc84"], [20, "#e6d35c"], [27, "#ff8c42"], [33, "#ff3344"], [38, "#b3003b"]]}, "show": ["ta", "°C"], "label": "ta", "labelzoom": 8, "note": "기상청 방재기상관측(AWS) 약 730곳의 매분 자료. 전 지점을 한 번에 받는 호출 하나를 기온·습도·바람·강수·기압 레이어가 같이 쓴다 (3분마다 1건). 가까이(8단계) 보면 값이 글자로 나온다", "fields": [["기온", "ta", "°C"], ["습도", "hm", "%"], ["풍속 (10분 평균)", "ws", "m/s"], ["풍향", "wd", "°"], ["15분 강수", "rn15", "mm"], ["1시간 강수", "rn60", "mm"], ["오늘 강수", "rnday", "mm"], ["해면기압", "ps", "hPa"], ["이슬점", "td", "°C"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_wind", "tabs": ["kr"], "name": "바람 (AWS, 매분)", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_aws", "every": 180, "need": "kma_key", "icon": "arrow", "rotate": "to", "size": 0.85, "only": {"prop": "ws", "min": 0.3}, "colorScale": {"prop": "ws", "unit": "m/s", "stops": [[0, "#8a8a8a"], [2, "#9be7ff"], [5, "#3ddc84"], [9, "#e6d35c"], [14, "#ff8c42"], [20, "#ff3344"], [30, "#b3003b"]]}, "show": ["ws", "m/s"], "note": "기상청 방재기상관측(AWS) 약 730곳의 매분 자료. 전 지점을 한 번에 받는 호출 하나를 기온·습도·바람·강수·기압 레이어가 같이 쓴다 (3분마다 1건). 화살표는 바람이 불어 가는 쪽, 색은 풍속", "fields": [["기온", "ta", "°C"], ["습도", "hm", "%"], ["풍속 (10분 평균)", "ws", "m/s"], ["풍향", "wd", "°"], ["15분 강수", "rn15", "mm"], ["1시간 강수", "rn60", "mm"], ["오늘 강수", "rnday", "mm"], ["해면기압", "ps", "hPa"], ["이슬점", "td", "°C"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_rn", "tabs": ["kr"], "name": "강수 — 최근 1시간 (AWS)", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_aws", "every": 180, "need": "kma_key", "size": {"prop": "rn60", "in": [0.1, 50], "out": [4, 13]}, "only": {"prop": "rn60", "min": 0.1}, "colorScale": {"prop": "rn60", "unit": "mm", "stops": [[0.1, "#9be7ff"], [1, "#33c4ff"], [5, "#2f7bff"], [10, "#3ddc84"], [20, "#e6d35c"], [30, "#ff8c42"], [50, "#ff3344"], [80, "#b3003b"]]}, "show": ["rn60", "mm"], "label": "rn60", "labelzoom": 7, "note": "기상청 방재기상관측(AWS) 약 730곳의 매분 자료. 전 지점을 한 번에 받는 호출 하나를 기온·습도·바람·강수·기압 레이어가 같이 쓴다 (3분마다 1건). 지난 1시간에 비·눈이 0.1mm 이상 온 곳만 그린다", "fields": [["기온", "ta", "°C"], ["습도", "hm", "%"], ["풍속 (10분 평균)", "ws", "m/s"], ["풍향", "wd", "°"], ["15분 강수", "rn15", "mm"], ["1시간 강수", "rn60", "mm"], ["오늘 강수", "rnday", "mm"], ["해면기압", "ps", "hPa"], ["이슬점", "td", "°C"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_rnday", "tabs": ["kr"], "name": "강수 — 오늘 누적 (AWS)", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_aws", "every": 180, "need": "kma_key", "size": {"prop": "rnday", "in": [0.1, 150], "out": [3.5, 13]}, "only": {"prop": "rnday", "min": 0.1}, "colorScale": {"prop": "rnday", "unit": "mm", "stops": [[0.1, "#9be7ff"], [5, "#33c4ff"], [20, "#2f7bff"], [50, "#3ddc84"], [80, "#e6d35c"], [120, "#ff8c42"], [200, "#ff3344"], [300, "#b3003b"]]}, "show": ["rnday", "mm"], "label": "rnday", "labelzoom": 7, "note": "기상청 방재기상관측(AWS) 약 730곳의 매분 자료. 전 지점을 한 번에 받는 호출 하나를 기온·습도·바람·강수·기압 레이어가 같이 쓴다 (3분마다 1건). 오늘(0시부터) 0.1mm 이상 온 곳만 그린다", "fields": [["기온", "ta", "°C"], ["습도", "hm", "%"], ["풍속 (10분 평균)", "ws", "m/s"], ["풍향", "wd", "°"], ["15분 강수", "rn15", "mm"], ["1시간 강수", "rn60", "mm"], ["오늘 강수", "rnday", "mm"], ["해면기압", "ps", "hPa"], ["이슬점", "td", "°C"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_hm", "tabs": ["kr"], "name": "습도 (AWS, 매분)", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_aws", "every": 180, "need": "kma_key", "size": 4.5, "quiet": true, "colorScale": {"prop": "hm", "unit": "%", "stops": [[20, "#ff8c42"], [40, "#e6d35c"], [60, "#3ddc84"], [80, "#33c4ff"], [100, "#2f5bff"]]}, "show": ["hm", "%"], "label": "hm", "labelzoom": 8, "note": "기상청 방재기상관측(AWS) 약 730곳의 매분 자료. 전 지점을 한 번에 받는 호출 하나를 기온·습도·바람·강수·기압 레이어가 같이 쓴다 (3분마다 1건).", "fields": [["기온", "ta", "°C"], ["습도", "hm", "%"], ["풍속 (10분 평균)", "ws", "m/s"], ["풍향", "wd", "°"], ["15분 강수", "rn15", "mm"], ["1시간 강수", "rn60", "mm"], ["오늘 강수", "rnday", "mm"], ["해면기압", "ps", "hPa"], ["이슬점", "td", "°C"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_ps", "tabs": ["kr"], "name": "해면기압 (AWS, 매분)", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_aws", "every": 180, "need": "kma_key", "size": 4.5, "quiet": true, "colorScale": {"prop": "ps", "unit": "hPa", "stops": [[980, "#b388ff"], [1000, "#2f7bff"], [1010, "#3ddc84"], [1018, "#e6d35c"], [1026, "#ff8c42"], [1036, "#ff3344"]]}, "show": ["ps", "hPa"], "label": "ps", "labelzoom": 8, "note": "기상청 방재기상관측(AWS) 약 730곳의 매분 자료. 전 지점을 한 번에 받는 호출 하나를 기온·습도·바람·강수·기압 레이어가 같이 쓴다 (3분마다 1건).", "fields": [["기온", "ta", "°C"], ["습도", "hm", "%"], ["풍속 (10분 평균)", "ws", "m/s"], ["풍향", "wd", "°"], ["15분 강수", "rn15", "mm"], ["1시간 강수", "rn60", "mm"], ["오늘 강수", "rnday", "mm"], ["해면기압", "ps", "hPa"], ["이슬점", "td", "°C"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_asos", "tabs": ["kr"], "name": "종관 관측 ASOS (매시: 시정·구름·적설)", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_asos", "every": 1800, "need": "kma_key", "size": 5.5, "colorScale": {"prop": "vs", "unit": "km", "stops": [[0.2, "#ff3344"], [1, "#ff8c42"], [3, "#e6d35c"], [10, "#3ddc84"], [20, "#33c4ff"]]}, "show": ["vs", "km"], "label": "name", "labelzoom": 8, "note": "기상청 종관기상관측(ASOS) 약 96곳의 매시 자료. 사람이 보는 관측에 가까운 값들(시정·전운량·적설·지면온도)이 있다. 색은 시정. 30분마다 1건", "fields": [["기온", "ta", "°C"], ["이슬점", "td", "°C"], ["습도", "hm", "%"], ["풍속", "ws", "m/s"], ["풍향", "wd", "°"], ["해면기압", "ps", "hPa"], ["1시간 강수", "rn", "mm"], ["오늘 강수", "rnday", "mm"], ["적설", "sd", "cm"], ["시정", "vs", "km"], ["전운량 (10분위)", "ca"], ["지면온도", "tg", "°C"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_vis", "tabs": ["kr"], "name": "시정·현천 (매분)", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_vis", "every": 300, "need": "kma_key", "size": 4.5, "colorScale": {"prop": "vis", "unit": "km", "stops": [[0.2, "#ff3344"], [1, "#ff8c42"], [3, "#e6d35c"], [10, "#3ddc84"], [20, "#33c4ff"]]}, "show": ["vis", "km"], "label": "wx", "labelzoom": 9, "note": "기상청 시정계·현천계 약 280곳의 매분 자료: 얼마나 멀리 보이는지와 지금 날씨(맑음·박무·안개·비·눈). 색은 시정 — 붉을수록 안 보인다. 5분마다 1건", "fields": [["시정", "vis", "km"], ["현천", "wx"], ["현천 번호", "ww"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_cloud", "tabs": ["kr"], "name": "구름 — 운량·운고 (매분)", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_cloud", "every": 600, "need": "kma_key", "size": 4.5, "quiet": true, "colorScale": {"prop": "ca", "unit": "/10", "stops": [[0, "#33c4ff"], [5, "#cfd8dc"], [10, "#6b6b6b"]]}, "show": ["ca", "/10"], "note": "기상청 운고계 약 100곳: 전운량(10분위)과 낮은·중간·높은 구름 밑면 높이. 색은 운량. 10분마다 1건", "fields": [["전운량 (10분위)", "ca"], ["낮은 구름 높이", "ch", "m"], ["중간 구름 높이", "chm", "m"], ["높은 구름 높이", "cht", "m"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_road", "tabs": ["kr"], "name": "도로 기상 — 노면온도·시정", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_road", "every": 600, "need": "kma_key", "size": 5, "colorScale": {"prop": "tr", "unit": "°C", "stops": [[-5, "#6a4cff"], [0, "#2f7bff"], [5, "#33c4ff"], [15, "#3ddc84"], [25, "#e6d35c"], [35, "#ff8c42"], [45, "#ff3344"]]}, "show": ["tr", "°C"], "label": "tr", "labelzoom": 9, "note": "기상청 도로기상관측 약 110곳(고속도로 다리·터널 어귀 등): 노면 상태·노면온도·시정·적설. 색은 노면온도 — 파랄수록 얼기 쉽다. 노면 상태는 기상청이 주는 번호 그대로. 10분마다 1건", "fields": [["도로", "road"], ["노면 상태 (번호)", "sfs"], ["노면온도", "tr", "°C"], ["기온", "ta", "°C"], ["시정", "vs", "km"], ["습도", "hm", "%"], ["오늘 강수", "rn", "mm"], ["적설", "sd", "cm"], ["풍속", "ws", "m/s"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_pm10", "tabs": ["kr"], "name": "황사 PM10", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_pm10", "every": 600, "need": "kma_key", "size": 6, "colorScale": {"prop": "pm10", "unit": "㎍/㎥", "stops": [[0, "#33c4ff"], [30, "#3ddc84"], [80, "#e6d35c"], [150, "#ff8c42"], [300, "#ff3344"], [600, "#b3003b"]]}, "show": ["pm10", "㎍/㎥"], "label": "pm10", "labelzoom": 6, "note": "기상청 황사(PM10) 관측 약 30곳. 지점 좌표는 지상 관측 지점 표에서 맞춘다 (황사 지점 표 API는 활용신청이 따로 필요해 좌표를 모르는 몇 곳은 빠진다). 10분마다 1건", "fields": [["PM10", "pm10", "㎍/㎥"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_uv", "tabs": ["kr"], "name": "자외선 지수", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_uv", "every": 1800, "need": "kma_key", "size": 6, "colorScale": {"prop": "uv", "unit": "", "stops": [[0, "#3ddc84"], [3, "#e6d35c"], [6, "#ff8c42"], [8, "#ff3344"], [11, "#b388ff"]]}, "show": ["uv", ""], "label": "uv", "labelzoom": 6, "note": "기상청 자외선 관측 15곳의 매시 자료. 밤에는 값이 없다. 30분마다 1건", "fields": [["자외선 B 지수", "uv"], ["자외선 A 지수", "uva"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_nko", "tabs": ["kr"], "name": "북한 기상 관측 (3시간마다)", "group": "기상청 · 지상 관측", "kind": "points", "src": "live/kma_nko", "every": 3600, "need": "kma_key", "size": 5, "colorScale": {"prop": "ta", "unit": "°C", "stops": [[-15, "#6a4cff"], [-5, "#2f7bff"], [5, "#33c4ff"], [12, "#3ddc84"], [20, "#e6d35c"], [27, "#ff8c42"], [33, "#ff3344"], [38, "#b3003b"]]}, "show": ["ta", "°C"], "label": "name", "labelzoom": 6, "note": "세계기상통신망(GTS)으로 들어오는 북한 27곳의 관측. 색은 기온. 1시간마다 1건", "fields": [["기온", "ta", "°C"], ["습도", "hm", "%"], ["풍속", "ws", "m/s"], ["풍향", "wd", "°"], ["강수", "rn", "mm"], ["시정", "vv", "km"], ["전운량 (10분위)", "ca"], ["해면기압", "ps", "hPa"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_tw", "tabs": ["kr"], "name": "해수온 (부이·등표·관측선)", "group": "기상청 · 바다", "kind": "points", "src": "live/kma_sea", "every": 900, "need": "kma_key", "size": 6, "colorScale": {"prop": "tw", "unit": "°C", "stops": [[0, "#6a4cff"], [8, "#2f7bff"], [14, "#33c4ff"], [18, "#3ddc84"], [22, "#e6d35c"], [26, "#ff8c42"], [30, "#ff3344"]]}, "show": ["tw", "°C"], "label": "tw", "labelzoom": 6, "note": "기상청 해양 관측 약 135곳(해양기상부이·파고부이·표류부이·등표·연안방재관측·기상관측선)을 한 번에 받는다. 색은 바다 표면 수온. 해수온과 파고 레이어가 호출 하나를 같이 쓴다 (15분마다 1건)", "fields": [["종류", "kind"], ["수온", "tw", "°C"], ["유의파고", "wh", "m"], ["풍속", "ws", "m/s"], ["돌풍", "gst", "m/s"], ["풍향", "wd", "°"], ["기온", "ta", "°C"], ["기압", "pa", "hPa"], ["습도", "hm", "%"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_wh", "tabs": ["kr"], "name": "파고 (부이·파고부이)", "group": "기상청 · 바다", "kind": "points", "src": "live/kma_sea", "every": 900, "need": "kma_key", "size": {"prop": "wh", "in": [0, 6], "out": [4, 13]}, "colorScale": {"prop": "wh", "unit": "m", "stops": [[0, "#33c4ff"], [1, "#3ddc84"], [2, "#e6d35c"], [3, "#ff8c42"], [5, "#ff3344"], [8, "#b3003b"]]}, "show": ["wh", "m"], "label": "wh", "labelzoom": 6, "note": "기상청 해양 관측의 유의파고. 색과 크기는 파고 — 붉을수록 높다. 해수온 레이어와 호출 하나를 같이 쓴다", "fields": [["종류", "kind"], ["수온", "tw", "°C"], ["유의파고", "wh", "m"], ["풍속", "ws", "m/s"], ["돌풍", "gst", "m/s"], ["풍향", "wd", "°"], ["기온", "ta", "°C"], ["기압", "pa", "hPa"], ["습도", "hm", "%"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_seawind", "tabs": ["kr"], "name": "바다 바람 (부이·등표)", "group": "기상청 · 바다", "kind": "points", "src": "live/kma_sea", "every": 900, "need": "kma_key", "icon": "arrow", "rotate": "to", "size": 1.0, "only": {"prop": "ws", "min": 0.3}, "colorScale": {"prop": "ws", "unit": "m/s", "stops": [[0, "#8a8a8a"], [2, "#9be7ff"], [5, "#3ddc84"], [9, "#e6d35c"], [14, "#ff8c42"], [20, "#ff3344"], [30, "#b3003b"]]}, "show": ["ws", "m/s"], "note": "기상청 해양 관측의 바람. 화살표는 불어 가는 쪽, 색은 풍속. 해수온 레이어와 호출 하나를 같이 쓴다", "fields": [["종류", "kind"], ["수온", "tw", "°C"], ["유의파고", "wh", "m"], ["풍속", "ws", "m/s"], ["돌풍", "gst", "m/s"], ["풍향", "wd", "°"], ["기온", "ta", "°C"], ["기압", "pa", "hPa"], ["습도", "hm", "%"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_kship", "tabs": ["kr"], "name": "선박 기상 관측 (기상관측선·관측 장비를 단 배)", "group": "기상청 · 바다", "kind": "points", "src": "live/kma_kship", "every": 600, "need": "kma_key", "icon": "ship", "size": 1.0, "color": "#00e0c6", "show": ["ws", "m/s"], "label": "name", "labelzoom": 7, "note": "기상1호 같은 기상관측선과 관측 장비를 단 배 약 20척의 지금 위치와 그 자리의 날씨(바람·기온·기압·수온). 10분마다 1건", "fields": [["기온", "ta", "°C"], ["습도", "hm", "%"], ["풍속", "ws", "m/s"], ["최대순간풍속", "gst", "m/s"], ["풍향", "wd", "°"], ["기압", "pa", "hPa"], ["수온", "tw", "°C"], ["유의파고", "wh", "m"], ["강수", "rn", "mm"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_gts_ship", "tabs": ["kr"], "name": "세계 선박 관측 (GTS, 동아시아 바다)", "group": "기상청 · 바다", "kind": "points", "src": "live/kma_gts_ship", "every": 3600, "need": "kma_key", "icon": "ship", "size": 0.8, "color": "#9be7ff", "show": ["ta", "°C"], "label": "name", "labelzoom": 7, "note": "세계기상통신망(GTS)으로 들어오는 선박 기상 보고 가운데 동아시아 바다(동경 100~165도, 북위 0~60도)의 것. 배의 호출부호와 그 자리의 날씨. 한 번에 1.4MB라 1시간마다 1건만 받는다", "fields": [["기온", "ta", "°C"], ["이슬점", "td", "°C"], ["습도", "hm", "%"], ["풍속", "ws", "m/s"], ["풍향", "wd", "°"], ["해면기압", "ps", "hPa"], ["수온", "tw", "°C"], ["관측", "ts", "time"]]
+  },
+  { "id": "kma_gts_buoy", "tabs": ["kr"], "name": "세계 부이 관측 (GTS, 표류 부이 포함)", "group": "기상청 · 바다", "kind": "points", "src": "live/kma_gts_buoy", "every": 3600, "need": "kma_key", "size": 4.5, "quiet": true, "colorScale": {"prop": "tw", "unit": "°C", "stops": [[0, "#6a4cff"], [8, "#2f7bff"], [14, "#33c4ff"], [18, "#3ddc84"], [22, "#e6d35c"], [26, "#ff8c42"], [30, "#ff3344"]]}, "show": ["tw", "°C"], "note": "세계기상통신망(GTS)으로 들어오는 부이(먼바다의 표류 부이 포함) 가운데 동아시아 바다의 것. 색은 수온. 1시간마다 1건 (0.5MB)", "fields": [["수온", "tw", "°C"], ["기온", "ta", "°C"], ["풍속", "ws", "m/s"], ["풍향", "wd", "°"], ["기압", "pa", "hPa"], ["파고", "wh", "m"], ["관측", "ts", "time"], ["부이 번호", "stn"]]
+  },
+  { "id": "kma_amos", "tabs": ["kr"], "name": "공항 기상 (AMOS, 매분)", "group": "기상청 · 하늘", "kind": "points", "src": "live/kma_amos", "every": 300, "need": "kma_key", "icon": "star", "size": 1.1, "colorScale": {"prop": "vis", "unit": "m", "stops": [[400, "#ff3344"], [1600, "#ff8c42"], [5000, "#e6d35c"], [10000, "#3ddc84"]]}, "show": ["vis", "m"], "label": "name", "labelzoom": 6, "note": "공항기상관측(AMOS): 활주로 시정·활주로 가시거리(RVR)·구름 밑면 높이·바람. 색은 시정 — 붉을수록 나쁘다. 5분마다 1건", "fields": [["시정", "vis", "m"], ["활주로 가시거리", "rvr", "m"], ["구름 밑면 (최저)", "ch", "m"], ["기온", "ta", "°C"], ["이슬점", "td", "°C"], ["습도", "hm", "%"], ["해면기압", "ps", "hPa"], ["풍속 (10분)", "ws", "m/s"], ["최대", "gst", "m/s"], ["풍향", "wd", "°"], ["강수", "rn", "mm"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_amdar", "tabs": ["kr"], "name": "항공기 관측 (AMDAR, 12시간)", "group": "기상청 · 하늘", "kind": "points", "src": "live/kma_amdar", "every": 900, "need": "kma_key", "size": 3.2, "quiet": true, "colorScale": {"prop": "ht", "unit": "m", "stops": [[0, "#ff8c42"], [3000, "#e6d35c"], [7000, "#3ddc84"], [11000, "#33c4ff"]]}, "show": ["ht", "m"], "note": "국내 항공기가 뜨고 내리며 잰 고도별 기온·바람(AMDAR), 지난 12시간. 색은 고도. 편명은 기상청이 가려서 준다. 15분마다 1건", "fields": [["고도", "ht", "m"], ["기온", "ta", "°C"], ["풍속", "ws", "m/s"], ["풍향", "wd", "°"], ["비행 상태", "phase"], ["관측", "ts", "time"]]
+  },
+  { "id": "kma_upper", "tabs": ["kr"], "name": "고층 관측 (레윈존데, 하루 2번)", "group": "기상청 · 하늘", "kind": "points", "src": "live/kma_upper", "every": 21600, "need": "kma_key", "icon": "tri", "size": 1.1, "colorScale": {"prop": "t500", "unit": "°C", "stops": [[-40, "#6a4cff"], [-30, "#2f7bff"], [-20, "#33c4ff"], [-12, "#3ddc84"], [-6, "#e6d35c"], [0, "#ff8c42"]]}, "show": ["t500", "°C (500hPa)"], "label": "name", "labelzoom": 5, "note": "풍선에 단 관측기(레윈존데)로 잰 높은 하늘: 850·700·500·300·200·100hPa 기압면의 기온과 바람, 가장 높이 올라간 기압면. 00·12 UTC(한국 09·21시)에 띄운다. 색은 500hPa(약 5.5km) 기온. 6시간마다 1~2건", "fields": [["850hPa 기온", "t850", "°C"], ["700hPa 기온", "t700", "°C"], ["500hPa 기온", "t500", "°C"], ["300hPa 기온", "t300", "°C"], ["200hPa 기온", "t200", "°C"], ["100hPa 기온", "t100", "°C"], ["850hPa 풍속", "ws850", "m/s"], ["500hPa 풍속", "ws500", "m/s"], ["300hPa 풍속", "ws300", "m/s"], ["200hPa 풍속", "ws200", "m/s"], ["300hPa 풍향", "wd300", "°"], ["가장 높이 올라간 기압면", "top", "hPa"], ["띄운 시각", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_wpf", "tabs": ["kr"], "name": "연직 바람 (윈드프로파일러)", "group": "기상청 · 하늘", "kind": "points", "src": "live/kma_wpf", "every": 1800, "need": "kma_key", "icon": "arrow", "rotate": "to", "size": 1.3, "colorScale": {"prop": "ws15", "unit": "m/s", "stops": [[0, "#8a8a8a"], [5, "#9be7ff"], [10, "#3ddc84"], [20, "#e6d35c"], [30, "#ff8c42"], [45, "#ff3344"]]}, "show": ["ws15", "m/s (1.5km)"], "label": "name", "labelzoom": 7, "note": "땅에서 전파로 재는 높이별 바람(윈드프로파일러) 약 26곳: 0.5·1.5·3·5km. 화살표는 1.5km 바람이 불어 가는 쪽, 색은 1.5km 풍속. 30분마다 1건", "fields": [["0.5km 풍속", "ws05", "m/s"], ["0.5km 풍향", "wd05", "°"], ["1.5km 풍속", "ws15", "m/s"], ["1.5km 풍향", "wd15", "°"], ["3km 풍속", "ws30", "m/s"], ["3km 풍향", "wd30", "°"], ["5km 풍속", "ws50", "m/s"], ["5km 풍향", "wd50", "°"], ["관측", "ts", "time"], ["지점번호", "stn"]]
+  },
+  { "id": "kma_lgt", "tabs": ["kr"], "name": "낙뢰 (최근 1시간)", "group": "기상청 · 위험 기상", "kind": "points", "src": "live/kma_lgt", "every": 180, "need": "kma_key", "color": "#ffe600", "size": {"prop": "amp", "in": [5, 120], "out": [3, 9]}, "quiet": true, "opacity": 0.9, "show": ["ka", "kA"], "note": "기상청 낙뢰 관측망이 잡은 지난 1시간의 낙뢰. 크기는 세기(kA). 3분마다 1건", "fields": [["세기", "ka", "kA"], ["종류", "kind"], ["시각", "ts", "time"]]
+  },
+  { "id": "kma_tsunami", "tabs": ["kr"], "name": "지진해일 특보·정보 (한국 기상청)", "group": "지진·쓰나미", "kind": "points", "src": "live/kma_tsunami", "every": 60, "on": true, "need": "kma_key", "feed": true, "colorBy": {"prop": "kind", "map": {"지진해일경보": "#ff2800", "지진해일주의보": "#faf500", "지진해일정보": "#3fa9f5", "지진해일특보 해제": "#888888"}, "other": "#3fa9f5"}, "badge": {"text": "b", "overlap": true}, "note": "기상청이 발표한 지진해일 경보·주의보·정보 (공식 발표, API허브 — 1분마다). 발표 뒤 24시간 안의 마지막 발표만: 빨강 = 경보, 노랑 = 주의보, 파랑 = 정보, 회색 = 해제. 특보는 해안 구역 이름으로 대략의 자리에 찍는다(기상청이 경계를 주지 않는다) — 누르면 기상청 글 그대로. 해안 구역이 없는 정보는 진앙에. 지금 발표가 없으면 비어 있다. 한국 해안 조위의 쓰나미 근거로도 먼저 쓴다. 열쇠 kma_key", "fields": [["발표", "msg"], ["구분", "what"], ["해당 구역 (기상청 글)", "area"], ["지진", "loc"], ["규모", "mag"], ["지진 발생", "eq", "time"], ["발표 시각", "ts", "time"], ["통보문", "text"], ["상태", "state"]]
+  },
+  { "id": "kma_eqk", "tabs": ["kr"], "name": "지진 (기상청 통보, 30일)", "group": "지진·쓰나미", "kind": "points", "src": "live/kma_eqk", "every": 300, "need": "kma_key", "size": {"prop": "mag", "in": [2, 7.5], "out": [5, 16]}, "feed": true, "colorBy": {"prop": "kind", "map": {"국내": "#ff3344", "국외": "#ffb000"}, "other": "#aaaaaa"}, "show": ["mag", ""], "note": "기상청이 발표한 지난 30일의 지진: 국내 지진 통보와 국외 지진 정보. 진도와 참고사항이 같이 나온다. 5분마다 1건", "fields": [["규모", "mag"], ["진도", "int"], ["구분", "kind"], ["참고", "rem"], ["발생", "ts", "time"]]
+  },
+  { "id": "kma_typ", "tabs": ["kr"], "name": "태풍 — 중심 위치 (분석·예측)", "group": "기상청 · 위험 기상", "kind": "points", "src": "live/kma_typ", "every": 1800, "need": "kma_key", "size": {"prop": "ws", "in": [17, 55], "out": [5, 13]}, "colorBy": {"prop": "kind", "map": {"분석": "#ff0066", "예측": "#ffb000"}, "other": "#aaaaaa"}, "show": ["ps", "hPa"], "label": "name", "labelzoom": 5, "note": "기상청 태풍 정보: 지금 살아 있는 태풍의 지나온 중심 위치와 앞으로 72시간 예측 위치(중심기압·최대풍속·강풍 반경). 태풍이 없으면 비어 있다. 30분마다 1~2건", "fields": [["구분", "kind"], ["중심기압", "ps", "hPa"], ["최대풍속", "ws", "m/s"], ["강풍(15m/s) 반경", "rad15", "km"], ["폭풍(25m/s) 반경", "rad25", "km"], ["진행 방향", "dir"], ["이동 속도", "sp", "km/h"], ["위치", "loc"], ["시각", "ts", "time"]]
+  },
+  { "id": "kma_typ_track", "tabs": ["kr"], "name": "태풍 — 진로 (선)", "group": "기상청 · 위험 기상", "kind": "lines", "src": "live/kma_typ_track", "every": 1800, "need": "kma_key", "width": 2, "opacity": 0.9, "colorBy": {"prop": "kind", "map": {"분석": "#ff0066", "예측": "#ffb000"}, "other": "#aaaaaa"}, "note": "태풍이 지나온 길(붉은 선)과 예상 진로(주황 선). 중심 위치 레이어와 호출을 같이 쓴다", "fields": []
+  },
+  { "id": "conflict", "name": "충돌·시위 (세계 언론)", "group": "분쟁·사건", "kind": "points", "src": "live/conflict", "every": 300, "feed": true, "link": "link", "colorBy": { "prop": "kind", "map": { "교전": "#ff4444", "대량 폭력": "#ff0066", "폭력": "#ff8c42", "강압": "#e6d35c", "시위": "#00bfff" }, "other": "#aaaaaa" }, "size": { "prop": "mentions", "in": [ 1, 60 ], "out": [ 3, 9 ] }, "note": "GDELT가 15분마다 세계 기사에서 뽑아낸 사건. 기계가 분류한 것이라 틀린 것도 섞인다", "fields": [ [ "종류", "kind" ], [ "곳", "place" ], [ "주체", "who" ], [ "상대", "whom" ], [ "언급 수", "mentions" ], [ "시각", "ts", "time" ] ]
+  },
+  { "id": "ucdp", "name": "분쟁 사건 (UCDP)", "group": "분쟁·사건", "kind": "points", "src": "live/ucdp", "every": 21600, "color": "#ff0066", "need": "ucdp_token", "feed": true, "size": { "prop": "deaths", "in": [ 0, 50 ], "out": [ 3, 10 ] }, "fields": [ [ "나라", "country" ], [ "사망 추정", "deaths" ], [ "날짜", "ts", "time" ] ]
+  },
+  { "id": "outages", "name": "인터넷 장애 (나라별)", "group": "분쟁·사건", "kind": "points", "src": "live/outages", "every": 900, "color": "#b388ff", "size": { "prop": "events", "in": [ 1, 8 ], "out": [ 5, 13 ] }, "action": "country", "fields": [ [ "장애 건수 (24시간)", "events" ] ]
+  },
+  { "id": "advisories", "name": "여행경보 (미 국무부)", "group": "분쟁·사건", "kind": "countries", "src": "live/advisories", "value": "level", "title": "ko", "action": "country", "colors": { "2": "#e6d35c", "3": "#ff8c42", "4": "#ff4444" }, "opacity": 0.22, "note": "나라를 칠한다: 노랑 2단계, 주황 3단계, 빨강 4단계(여행 금지)"
+  },
+  {"id": "jp_jma", "tabs": ["jp", "kr"], "on": true, "name": "기상청 지진 정보 (일본, 7일)", "group": "지진·쓰나미", "kind": "points", "src": "live/jp_jma", "every": 60, "feed": true, "size": {"prop": "mag", "in": [2, 7.5], "out": [4, 16]}, "colorBy": {"prop": "maxi", "map": {"1": "#6a8193", "2": "#2f9fd8", "3": "#2ebd7a", "4": "#e2c43a", "5-": "#f5a623", "5+": "#ec7d12", "6-": "#e8473a", "6+": "#b8241b", "7": "#9b3fb5"}, "other": "#7d7d7d"}, "note": "일본 기상청(気象庁) 지진 정보: 지난 7일 진앙(크기 = 규모, 색 = 최대 진도). 누르면 현별 진도. 1분마다", "fields": [["규모", "mag"], ["깊이", "depth", "km"], ["최대 진도", "shindo"], ["현별 진도", "prefs"], ["발표", "title"], ["영문 지명", "en"], ["한국 기상청 (국내 영향)", "kr"], ["발생", "ts", "time"]]},
+  {"id": "jp_tsunami", "tabs": ["jp", "kr"], "name": "쓰나미 경보·주의보·예보 (기상청)", "group": "지진·쓰나미", "kind": "lines", "src": "live/jp_tsunami", "every": 30, "on": true, "width": 4, "colorBy": {"prop": "kcode", "map": {"52": "#c800ff", "53": "#c800ff", "51": "#ff2800", "62": "#faf500", "71": "#3fa9f5", "72": "#3fa9f5", "73": "#3fa9f5"}, "other": "#3fa9f5"}, "badge": {"text": "b"}, "note": "일본 기상청(気象庁) 쓰나미 발표: 발령 중인 예보구역 해안선(보라 = 대형 쓰나미 경보, 빨강 = 경보, 노랑 = 주의보, 파랑 = 예보·해수면 변동)과 구역마다 예상 최대 높이. 누르면 1파 도달 예상 시각. 30초마다. 구역 선은 일본 기상청(気象庁) 「津波予報区」 공식 GIS를 AISiLa Terminal에서 지도용으로 단순화했습니다.", "fields": [["종류", "kind"], ["예상 최대 높이", "height"], ["1파 도달 예상", "arrival", "time"], ["상태", "cond"], ["영문 구역", "en"], ["구역 코드", "code"]]},
+  {"id": "jp_dart", "tabs": ["jp"], "name": "DART 심해 쓰나미 부표 (NOAA)", "group": "지진·쓰나미", "kind": "points", "src": "live/jp_dart", "every": 60, "on": true, "colorBy": {"prop": "mode", "map": {"event": "#ff3b30", "normal": "#4a90b8", "stale": "#555555"}, "other": "#555555"}, "badge": {"text": "b", "overlap": true}, "note": "미국 해양대기청(NOAA) DART 부표 12곳(일본 둘레·알류샨·필리핀해). 평소 15분 값이 1시간마다 올라오고, 부표가 해수면 이상을 스스로 감지하면 '감지'(이벤트 모드, 1분·15초 값). 편차는 앞 3시간 값으로 조석을 어림해 뺀 우리 계산(공식 아님). 끊김 = 6시간 넘게 새 값 없음", "fields": [["부표", "id"], ["위치", "name"], ["상태", "state"], ["수심(수주 높이)", "h", "m"], ["편차 (어림)", "dev", "cm"], ["마지막 값", "ts", "time"], ["이벤트 시작", "since", "time"]]},
+  {"id": "kr_quake_jma", "tabs": ["kr"], "name": "일본 기상청 진원 비교 (한반도 주변, 7일)", "group": "지진·쓰나미", "kind": "lines", "src": "live/kr_quake_jma", "every": 60, "on": true, "width": 2, "color": "#ff8c42", "badge": {"text": "b"}, "note": "한반도 주변 지진 가운데 일본에서도 흔들려 일본 기상청이 발표한 것: 일본 기상청 진원(표지 'JMA M…')과 한국 기상청 진원을 잇는 선. 두 기관의 규모·진원 차이와 일본에서 관측된 진도. 한국 남동부 M4.5~5 이상쯤만 해당(2016 경주 M5.8 때 쓰시마 진도 3)", "fields": [["일본 기상청 지명", "jname"], ["일본 기상청 규모", "jmag"], ["일본 기상청 깊이", "jdepth", "km"], ["일본 관측 진도", "jshindo"], ["한국 기상청", "kname"], ["한국 기상청 규모", "kmag"], ["한국 진도", "kint"], ["진원 차이", "dist", "km"], ["발생", "ts", "time"]]},
+  {"id": "kr_tide", "tabs": ["kr"], "name": "한국 해안 조위 (국립해양조사원, 쓰나미 감시)", "group": "지진·쓰나미", "kind": "points", "src": "live/kr_tide", "every": 60, "on": true, "colorBy": {"prop": "state", "map": {"normal": "#4a90b8", "high": "#e2c43a", "over": "#ff3b30", "anom": "#ff9f0a", "show": "#666666", "nobase": "#888888", "nodata": "#444444"}, "other": "#666666"}, "badge": {"text": "b", "overlap": true}, "note": "국립해양조사원 동해안·남해안·제주 조위관측소 18곳의 1분 조위(약 6~10분 늦음, 5분마다). 표지의 숫자 = 지금 조석(앞 1시간 반으로 어림)에서 벗어난 cm. 노랑 = 평소보다 큼, 빨강 = 관측소 기준(평소 상위 0.1%의 1.5배)을 3분 넘게 넘고 쓰나미 근거(규모·거리 기준의 지진 또는 공식 쓰나미 정보)가 있음, 주황 = 기준은 넘었지만 근거 없음(풍랑·부진동 가능 — 알림 안 냄). 빨강이 2곳 이상(공식 쓰나미 정보가 있으면 1곳)이면 지진 알림. 풍랑·강풍 특보가 80km 안이면 상태 칸에 적는다. 우리 계산이라 공식 판정이 아니다. 가덕도·거문도는 자료 튐이 커서 표시만", "fields": [["관측소", "name"], ["상태", "how"], ["지금 조위", "tide", "cm"], ["조석에서 벗어남", "res", "cm"], ["15분 가운데 가장 큰 벗어남", "peak", "cm"], ["기준", "lim", "cm"], ["기준 넘은 채 이어짐", "run", "분"], ["마지막 값", "ts", "time"], ["코드", "code"]]},
+  {"id": "ioc_tide", "tabs": ["jp", "kr"], "name": "동아시아 해안 조위 (IOC 해수면 감시, 쓰나미 감시)", "group": "지진·쓰나미", "kind": "points", "src": "live/ioc_tide", "every": 60, "on": true, "need": "ioc_slsmf_key", "colorBy": {"prop": "state", "map": {"normal": "#4a90b8", "high": "#e2c43a", "over": "#ff3b30", "anom": "#ff9f0a", "late": "#555555", "gap": "#777777", "nobase": "#888888", "nodata": "#444444"}, "other": "#666666"}, "badge": {"text": "b", "overlap": true}, "note": "UNESCO/IOC 해수면 감시(SLSMF)의 1분 해수면 — 일본 22곳(기상청 자료)·러시아 15곳(사할린·쿠릴·연해주·캄차카)·부산·사이판, 약 7~15분 늦음, 5분마다. 표지의 숫자 = 지금 조석(앞 1시간 반으로 어림)에서 벗어난 cm. 노랑 = 평소보다 큼, 빨강 = 관측소 기준(평소 상위 0.1%의 1.5배)을 3분 넘게 넘고 쓰나미 근거(규모·거리 기준의 지진 또는 공식 쓰나미 정보)가 있음, 주황 = 기준은 넘었지만 근거 없음(풍랑·부진동 가능 — 알림 안 냄). 빨강이 2곳 이상(공식 쓰나미 정보가 있으면 1곳)이면 지진 알림. 풍랑·강풍 특보가 80km 안이면 상태 칸에 적는다. 우리 계산이라 공식 판정이 아니다. 회색 = 자료 늦음·빈칸", "fields": [["관측소", "name"], ["나라", "country"], ["영문 이름", "en"], ["상태", "how"], ["지금 해수면", "tide", "cm"], ["조석에서 벗어남", "res", "cm"], ["15분 가운데 가장 큰 벗어남", "peak", "cm"], ["기준", "lim", "cm"], ["기준 넘은 채 이어짐", "run", "분"], ["마지막 값", "ts", "time"], ["IOC 코드", "code"]]},
+  {"id": "jp_autozoom", "tabs": ["jp", "kr"], "name": "지진·쓰나미 자동 확대 (기상청 발표·쓰나미 경보)", "group": "지진·쓰나미", "kind": "switch", "on": true, "color": "#ffb000", "note": "켜 두면 일본 탭에 있는 동안 기상청 새 지진 정보·쓰나미 경보/주의보가 나올 때 그곳으로 지도를 옮겨 확대한다 (대한민국 탭은 한국 기상청 지진해일 경보·주의보와 일본 동해·대한해협 쪽 쓰나미 경보/주의보 때만) (지진 창을 안 열어도). 끄면 옮기지 않고 알림만"},
+  { "id": "quakes", "name": "지진 (규모 2.5 이상, 24시간)", "group": "재난·환경", "kind": "points", "src": "live/quakes", "every": 300, "color": "#ffb000", "feed": true, "link": "link", "on": true, "size": { "prop": "mag", "in": [ 2.5, 7.5 ], "out": [ 3, 16 ] }, "fields": [ [ "규모", "mag" ], [ "깊이", "depth", "km" ], [ "시각", "ts", "time" ] ]
+  },
+  { "id": "gdacs", "name": "재난 경보 (GDACS)", "group": "재난·환경", "kind": "points", "src": "live/gdacs", "every": 900, "feed": true, "link": "link", "icon": "tri", "size": 1, "colorBy": { "prop": "level", "map": { "Red": "#ff4444", "Orange": "#ff8c42" }, "other": "#22dd66" }, "fields": [ [ "종류", "kind" ], [ "경보", "level" ], [ "나라", "country" ], [ "시각", "ts", "time" ] ]
+  },
+  { "id": "eonet", "name": "자연재해 (NASA)", "group": "재난·환경", "kind": "points", "src": "live/eonet", "every": 1800, "feed": true, "link": "link", "color": "#ff8c42", "size": 5, "fields": [ [ "종류", "kind" ], [ "시각", "ts", "time" ] ]
+  },
+  { "id": "fires", "name": "불 탐지 (위성, 24시간)", "group": "재난·환경", "kind": "points", "src": "live/fires", "every": 3600, "color": "#ff5522", "size": { "prop": "frp", "in": [ 1, 150 ], "out": [ 1.5, 6 ] }, "opacity": 0.75, "quiet": true, "note": "NASA FIRMS. 산불뿐 아니라 농사 태우기, 가스 불꽃도 잡힌다", "fields": [ [ "세기", "frp", "MW" ], [ "탐지 수", "n" ] ]
+  },
+  { "id": "kma_warn", "tabs": ["world", "kr"], "name": "기상특보 (한국, 기상청)", "group": "재난·환경", "kind": "points", "src": "live/kma_warn", "every": 300, "size": 7, "opacity": 0.9, "feed": true, "on": true, "need": "kma_key", "colorBy": {"prop": "kind", "map": {"호우": "#00bfff", "대설": "#ffffff", "강풍": "#e6d35c", "풍랑": "#5ad1ff", "태풍": "#ff0066", "폭염": "#ff4444", "한파": "#b388ff", "건조": "#ff8c42", "황사": "#c8a26a", "폭풍해일": "#ff7a00", "지진해일": "#ff7a00", "안개": "#aaaaaa"}, "other": "#aaaaaa"}, "note": "기상청 API허브의 지금 발효 중인 특보(주의보·경보). 5분마다. 특보구역은 이름으로 대략의 자리에 찍는다 (경계는 주지 않는다). 열쇠 kma_key", "fields": [["특보", "kind"], ["단계", "level"], ["구역", "area"], ["발표", "ts", "time"], ["발효", "from", "time"], ["구분", "cmd"]]
+  },
+  { "id": "radar", "name": "비 레이더", "group": "재난·환경", "kind": "radar", "src": "live/radar", "every": 300, "opacity": 0.7
+  },
+  { "id": "clouds", "name": "구름 (적외선 위성)", "group": "재난·환경", "kind": "raster", "opacity": 0.6, "maxzoom": 7, "tiles": [ "https://view.eumetsat.int/geoserver/wms?service=WMS&version=1.3.0&request=GetMap&layers=mumi:worldcloudmap_ir108&styles=&format=image/png&transparent=true&crs=EPSG:3857&width=256&height=256&bbox={bbox-epsg-3857}" ]
+  },
+  { "id": "gibs", "name": "어제의 위성 사진 (NASA)", "group": "재난·환경", "kind": "raster", "opacity": 1, "maxzoom": 9, "tiles": [ "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/{yesterday}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg" ]
+  },
+  { "id": "news", "name": "뉴스가 가리키는 곳", "group": "뉴스·화제", "kind": "points", "src": "live/news", "every": 60, "cluster": true, "color": "#ffb000", "size": 5, "action": "news", "on": true, "link": "link", "note": "터미널이 모으는 뉴스 제목에서 나라·도시 이름을 찾아 그 자리에 올린다", "fields": [ [ "곳", "place" ], [ "언론", "src" ], [ "시각", "ts", "time" ] ]
+  },
+  { "id": "trends", "name": "나라별 인기 검색어", "group": "뉴스·화제", "kind": "points", "src": "live/trends", "every": 600, "color": "#00bfff", "size": 4, "label": "name", "labelzoom": 0, "action": "country", "note": "Google Trends의 나라별 1위. 누르면 그 나라의 화제와 뉴스", "fields": [ [ "나라", "country" ], [ "검색량", "traffic" ], [ "그다음", "more" ] ]
+  },
+  { "id": "airports", "name": "공항 (대형·중형)", "group": "기반 시설", "kind": "points", "src": "set/airports", "color": "#9aa4ad", "minzoom": 3, "size": { "prop": "size", "map": { "L": 4, "M": 2.2 } }, "label": "iata", "labelzoom": 6, "fields": [ [ "IATA", "iata" ], [ "ICAO", "icao" ], [ "도시", "city" ], [ "나라", "iso" ] ]
+  },
+  { "id": "ports", "name": "항구", "group": "기반 시설", "kind": "points", "src": "set/ports", "color": "#00ced1", "size": { "prop": "size", "map": { "L": 4.5, "M": 3.2, "S": 2.2, "V": 1.6 } }, "fields": [ [ "나라", "country" ], [ "크기", "size" ] ]
+  },
+  { "id": "plants", "name": "발전소", "group": "기반 시설", "kind": "points", "src": "set/plants", "size": { "prop": "mw", "in": [ 10, 4000 ], "out": [ 1.5, 9 ] }, "opacity": 0.8, "colorBy": { "prop": "fuel", "map": { "Nuclear": "#ff00ff", "Coal": "#8d8d8d", "Gas": "#ff8c42", "Oil": "#b5651d", "Hydro": "#00bfff", "Solar": "#e6d35c", "Wind": "#7fffd4", "Biomass": "#22dd66", "Geothermal": "#ff4444" }, "other": "#9aa4ad" }, "fields": [ [ "연료", "fuel" ], [ "용량", "mw", "MW" ], [ "나라", "country" ] ]
+  },
+  { "id": "nuclear", "name": "원자력 발전소", "group": "기반 시설", "kind": "points", "src": "set/plants", "only": { "prop": "fuel", "is": "Nuclear" }, "color": "#ff00ff", "size": { "prop": "mw", "in": [ 100, 8000 ], "out": [ 4, 11 ] }, "label": "name", "labelzoom": 6, "fields": [ [ "용량", "mw", "MW" ], [ "나라", "country" ] ]
+  },
+  { "id": "resources", "name": "전략 자원 (유전·정유·LNG·광산)", "group": "기반 시설", "kind": "points", "src": "set/resources", "size": 2.6, "minzoom": 2, "colorBy": { "prop": "kind", "map": { "유전": "#b5651d", "정유 시설": "#ff8c42", "LNG 터미널": "#00bfff", "광산": "#e6d35c" }, "other": "#9aa4ad" }, "note": "Wikidata에 좌표가 있는 유전·정유 시설·LNG 터미널과 널리 알려진 광산", "fields": [ [ "종류", "kind" ], [ "나라", "iso" ] ]
+  },
+  { "id": "people", "name": "나라별 주요 인물", "group": "정부·인물", "kind": "points", "src": "set/people", "icon": "star", "color": "#ffb000", "size": 0.9, "action": "person", "label": "name", "labelzoom": 4, "note": "국가원수·정부수반과 외무·국방·재무장관을 그 나라의 수도에 올린다 (Wikidata). 사람의 실제 위치가 아니고, 장관은 확인되는 나라만 실린다", "fields": [ [ "직책", "role" ], [ "나라", "country" ] ]
+  },
+  { "id": "gov", "name": "정부·군 시설", "group": "정부·인물", "kind": "points", "src": "set/gov", "size": 3, "minzoom": 2, "colorBy": { "prop": "kind", "map": { "군 기지": "#ff4444", "공군 기지": "#ff8c42", "해군 기지": "#00bfff", "정부 부처": "#e6d35c", "관저": "#ffb000", "중앙은행": "#22dd66", "정보기관": "#b388ff", "의회": "#ffffff", "우주 기지": "#00ced1", "증권거래소": "#7fffd4", "대사관": "#9aa4ad" }, "other": "#9aa4ad" }, "fields": [ [ "종류", "kind" ], [ "나라", "iso" ] ]
+  },
+  { "id": "embassies", "name": "대사관", "group": "정부·인물", "kind": "points", "src": "set/embassies", "cluster": true, "color": "#9aa4ad", "size": 3, "note": "OpenStreetMap의 대사관 11,000여 곳", "fields": [ [ "보낸 나라", "from" ], [ "있는 나라", "in" ] ]
+  },
+  { "id": "hillshade", "name": "지형 음영", "group": "배경 겹치기", "kind": "hillshade"
+  },
+  { "id": "rail", "name": "철도망", "group": "배경 겹치기", "kind": "raster", "opacity": 0.8, "maxzoom": 18, "tiles": [ "https://a.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png", "https://b.tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png" ]
+  },
+  { "id": "seamark", "name": "해도 표지", "group": "배경 겹치기", "kind": "raster", "opacity": 0.9, "maxzoom": 18, "minzoom": 7, "tiles": [ "https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png" ]
+  },
+  { "id": "wb_growth", "name": "성장률", "group": "나라 통계", "kind": "countries", "src": "live/wb?ind=NY.GDP.MKTP.KD.ZG", "value": "v", "scale": [ [ 0, "#ff4444" ], [ 2, "#e6d35c" ], [ 4, "#22dd66" ], [ null, "#00bfff" ] ], "opacity": 0.3, "title": "ko", "action": "country", "note": "World Bank의 가장 최근 값. 빨강 역성장 · 노랑 2% 미만 · 초록 4% 미만 · 파랑 4% 이상. 나라를 누르면 다른 통계도 나온다"
+  },
+  { "id": "wb_cpi", "name": "물가상승률", "group": "나라 통계", "kind": "countries", "src": "live/wb?ind=FP.CPI.TOTL.ZG", "value": "v", "scale": [ [ 2, "#22dd66" ], [ 5, "#e6d35c" ], [ 10, "#ff8c42" ], [ null, "#ff4444" ] ], "opacity": 0.3, "title": "ko", "action": "country", "note": "World Bank의 가장 최근 값. 초록 2% 미만 · 노랑 5% 미만 · 주황 10% 미만 · 빨강 10% 이상. 나라를 누르면 다른 통계도 나온다"
+  },
+  { "id": "wb_mil", "name": "군사비 (GDP 대비)", "group": "나라 통계", "kind": "countries", "src": "live/wb?ind=MS.MIL.XPND.GD.ZS", "value": "v", "scale": [ [ 1, "#22dd66" ], [ 2, "#e6d35c" ], [ 4, "#ff8c42" ], [ null, "#ff4444" ] ], "opacity": 0.3, "title": "ko", "action": "country", "note": "World Bank의 가장 최근 값. 초록 1% 미만 · 노랑 2% 미만 · 주황 4% 미만 · 빨강 4% 이상. 나라를 누르면 다른 통계도 나온다"
+  },
+  { "id": "wb_debt", "name": "정부부채 (GDP 대비)", "group": "나라 통계", "kind": "countries", "src": "live/wb?ind=GC.DOD.TOTL.GD.ZS", "value": "v", "scale": [ [ 40, "#22dd66" ], [ 80, "#e6d35c" ], [ 120, "#ff8c42" ], [ null, "#ff4444" ] ], "opacity": 0.3, "title": "ko", "action": "country", "note": "World Bank의 가장 최근 값. 초록 40% 미만 · 노랑 80% 미만 · 주황 120% 미만 · 빨강 120% 이상. 나라를 누르면 다른 통계도 나온다"
+  },
+  { "id": "g_himawari", "name": "동아시아 구름 (히마와리 적외선, 10분마다)", "group": "기상·바다 (위성)", "kind": "raster", "opacity": 0.65, "maxzoom": 6, "tiles": [ "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Himawari_AHI_Band13_Clean_Infrared/default/default/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png" ], "note": "NASA GIBS의 위성 관측 그림. 지도 위에 그대로 겹친다"
+  },
+  { "id": "g_goes", "name": "미주 위성 사진 (GOES, 10분마다)", "group": "기상·바다 (위성)", "kind": "raster", "opacity": 0.9, "maxzoom": 7, "tiles": [ "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_GeoColor/default/default/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png" ], "note": "NASA GIBS의 위성 관측 그림. 지도 위에 그대로 겹친다"
+  },
+  { "id": "g_rain", "name": "강수량 (위성 추정, 어제)", "group": "기상·바다 (위성)", "kind": "raster", "opacity": 0.75, "maxzoom": 6, "tiles": [ "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/IMERG_Precipitation_Rate/default/default/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png" ], "note": "NASA GIBS의 위성 관측 그림. 지도 위에 그대로 겹친다"
+  },
+  { "id": "g_sst", "name": "바다 수온", "group": "기상·바다 (위성)", "kind": "raster", "opacity": 0.8, "maxzoom": 7, "tiles": [ "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GHRSST_L4_MUR_Sea_Surface_Temperature/default/default/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png" ], "note": "NASA GIBS의 위성 관측 그림. 지도 위에 그대로 겹친다"
+  },
+  { "id": "g_sst_anom", "name": "바다 수온 이상 (평년 대비)", "group": "기상·바다 (위성)", "kind": "raster", "opacity": 0.8, "maxzoom": 7, "tiles": [ "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GHRSST_L4_MUR_Sea_Surface_Temperature_Anomalies/default/default/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png" ], "note": "NASA GIBS의 위성 관측 그림. 지도 위에 그대로 겹친다"
+  },
+  { "id": "g_aod", "name": "미세먼지·연무 (에어로졸)", "group": "기상·바다 (위성)", "kind": "raster", "opacity": 0.75, "maxzoom": 6, "tiles": [ "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Combined_Value_Added_AOD/default/default/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png" ], "note": "NASA GIBS의 위성 관측 그림. 지도 위에 그대로 겹친다"
+  },
+  { "id": "g_co", "name": "일산화탄소 (500hPa)", "group": "기상·바다 (위성)", "kind": "raster", "opacity": 0.7, "maxzoom": 6, "tiles": [ "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/AIRS_L2_Carbon_Monoxide_500hPa_Volume_Mixing_Ratio_Day/default/default/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png" ], "note": "NASA GIBS의 위성 관측 그림. 지도 위에 그대로 겹친다"
+  },
+  { "id": "g_night", "name": "밤의 불빛 (어젯밤)", "group": "기상·바다 (위성)", "kind": "raster", "opacity": 0.9, "maxzoom": 8, "tiles": [ "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_DayNightBand_At_Sensor_Radiance/default/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png" ], "note": "NASA GIBS의 위성 관측 그림. 지도 위에 그대로 겹친다"
+  },
+  { "id": "g_land_temp", "name": "지표 온도 (낮)", "group": "기상·바다 (위성)", "kind": "raster", "opacity": 0.75, "maxzoom": 7, "tiles": [ "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_Land_Surface_Temp_Day/default/default/GoogleMapsCompatible_Level7/{z}/{y}/{x}.png" ], "note": "NASA GIBS의 위성 관측 그림. 지도 위에 그대로 겹친다"
+  },
+  { "id": "g_snow", "name": "눈 덮임", "group": "기상·바다 (위성)", "kind": "raster", "opacity": 0.8, "maxzoom": 8, "tiles": [ "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_NDSI_Snow_Cover/default/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png" ], "note": "NASA GIBS의 위성 관측 그림. 지도 위에 그대로 겹친다"
+  }
+ ],
+ "bases": [
+  { "id": "dark", "name": "어두운 지도"
+  },
+  { "id": "sat", "name": "위성 사진", "maxzoom": 18, "tiles": [ "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}" ], "credit": "Esri, Maxar, Earthstar Geographics"
+  },
+  { "id": "topo", "name": "지형도", "maxzoom": 17, "tiles": [ "https://a.tile.opentopomap.org/{z}/{x}/{y}.png", "https://b.tile.opentopomap.org/{z}/{x}/{y}.png", "https://c.tile.opentopomap.org/{z}/{x}/{y}.png" ], "credit": "OpenTopoMap (CC-BY-SA), SRTM"
+  },
+  { "id": "cloudless", "name": "위성 (구름 없는 합성)", "maxzoom": 14, "tiles": [ "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg" ], "credit": "Sentinel-2 cloudless by EOX (2020)"
+  }
+ ],
+ "streams": [
+  { "name": "연합뉴스TV", "channel": "UCTHCOPwqNfZ0uiKOvFyhGwg"
+  },
+  { "name": "YTN", "channel": "UChlgI3UHCOnwUGzWzbJ3H5w"
+  },
+  { "name": "KBS 뉴스", "channel": "UCcQTRi69dsVYHN3exePtZ1A"
+  },
+  { "name": "MBC 뉴스", "channel": "UCF4Wxdo3inmxP-Y59wXDsFw"
+  },
+  { "name": "SBS 뉴스", "channel": "UCkinYTS9IHqOEwR1Sze2JTw"
+  },
+  { "name": "JTBC 뉴스", "channel": "UCsU-I-vHLiaMfV_ceaYz5rQ"
+  },
+  { "name": "Bloomberg TV", "channel": "UCIALMKvObZNtJ6AmdCLP7Lg"
+  },
+  { "name": "Al Jazeera", "channel": "UCNye-wNBqNL5ZzHSJj3l8Bg"
+  },
+  { "name": "Sky News", "channel": "UCoMdktPbSTixAyNGwb-UYkQ"
+  },
+  { "name": "DW News", "channel": "UCknLrEdhRCp1aegoMqRaCZg"
+  },
+  { "name": "France 24", "channel": "UCQfwfsi5VrQ8yKZ-UWmAEFg"
+  },
+  { "name": "euronews", "channel": "UCSrZ3UV4jOidv8ppoVuvW9Q"
+  },
+  { "name": "NHK World", "channel": "UCSPEjw8F2nQDtmUKPFNF7_A"
+  },
+  { "name": "ANN (일본)", "channel": "UCGCZAYq5Xxojl_tSXcVJhiQ"
+  },
+  { "name": "CNA (싱가포르)", "channel": "UC83jt4dlz1Gjl58fzQrrKZg"
+  },
+  { "name": "TRT World", "channel": "UC7fWeaHhqgM4Ry-RMpM2YYw"
+  },
+  { "name": "WION (인도)", "channel": "UC_gUM8rL-Lrg6O3adPW9K1g"
+  },
+  { "name": "ABC (호주)", "channel": "UCVgO39Bk5sMo66-6o6Spn6Q"
+  },
+  { "name": "NASA", "channel": "UCLA_DiR1FfKNvjuUpBHmylQ"
+  }
+ ],
+ "regions": {
+  "note": "지도 탭(대한민국·일본)이 쓰는 그 나라만의 바탕 지도. tiles가 /로 시작하면 우리 서버가 대신 받아 주는 것(열쇠를 브라우저에 내보내지 않으려고). need: 필요한 열쇠. paint: 그림의 색 손질(MapLibre raster paint). over: 위에 겹칠 그림. on: 그 탭을 고를 때마다 켤 레이어(이것만 켠다). 없으면 그 탭에서 마지막으로 켜 둔 것을 기억한다.",
+  "kr": {
+   "on": ["embassies", "gov", "resources", "incidents_kr", "seoul_acc", "roadworks_kr", "disaster_kr", "hazmat_kr", "cams", "cams_kr", "jp_tsunami", "kr_quake_jma", "kr_tide", "ioc_tide"],
+   "bases": [
+    {
+     "id": "kr_night",
+     "name": "야간",
+     "tiles": [
+      "/api/mkt/atlas/tile/vworld/midnight/{z}/{y}/{x}"
+     ],
+     "minzoom": 6,
+     "maxzoom": 18,
+     "need": "vworld_key",
+     "credit": "© 국토교통부 브이월드",
+     "note": "브이월드 야간 지도"
+    },
+    {
+     "id": "kr_base",
+     "name": "일반",
+     "tiles": [
+      "/api/mkt/atlas/tile/vworld/Base/{z}/{y}/{x}"
+     ],
+     "minzoom": 6,
+     "maxzoom": 19,
+     "need": "vworld_key",
+     "credit": "© 국토교통부 브이월드",
+     "note": "브이월드 기본 지도"
+    },
+    {
+     "id": "kr_white",
+     "name": "백지도",
+     "tiles": [
+      "/api/mkt/atlas/tile/vworld/white/{z}/{y}/{x}"
+     ],
+     "minzoom": 6,
+     "maxzoom": 18,
+     "need": "vworld_key",
+     "credit": "© 국토교통부 브이월드",
+     "note": "브이월드 백지도"
+    },
+    {
+     "id": "kr_sat",
+     "name": "위성 사진",
+     "tiles": [
+      "/api/mkt/atlas/tile/vworld/Satellite/{z}/{y}/{x}"
+     ],
+     "minzoom": 6,
+     "maxzoom": 19,
+     "need": "vworld_key",
+     "credit": "© 국토교통부 브이월드",
+     "note": "브이월드 위성 영상"
+    },
+    {
+     "id": "kr_hybrid",
+     "name": "위성 + 지명",
+     "tiles": [
+      "/api/mkt/atlas/tile/vworld/Satellite/{z}/{y}/{x}"
+     ],
+     "over": [
+      "/api/mkt/atlas/tile/vworld/Hybrid/{z}/{y}/{x}"
+     ],
+     "minzoom": 6,
+     "maxzoom": 19,
+     "need": "vworld_key",
+     "credit": "© 국토교통부 브이월드",
+     "note": "브이월드 위성 영상에 도로·지명을 겹친 것"
+    }
+   ]
+  },
+  "jp": {
+   "bases": [
+    {
+     "id": "jp_dark",
+     "name": "어두운 지도",
+     "tiles": [
+      "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png"
+     ],
+     "minzoom": 5,
+     "maxzoom": 18,
+     "paint": {
+      "raster-brightness-min": 1,
+      "raster-brightness-max": 0,
+      "raster-hue-rotate": 180,
+      "raster-saturation": -0.35,
+      "raster-contrast": 0.1
+     },
+     "credit": "<a href=\"https://maps.gsi.go.jp/development/ichiran.html\" target=\"_blank\" rel=\"noopener\">地理院タイル</a> (담색 지도의 색을 뒤집어 어둡게 가공)",
+     "note": "국토지리원 담색 지도(淡色地図)의 색을 뒤집은 것"
+    },
+    {
+     "id": "jp_std",
+     "name": "표준 지도",
+     "tiles": [
+      "https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png"
+     ],
+     "minzoom": 2,
+     "maxzoom": 18,
+     "credit": "<a href=\"https://maps.gsi.go.jp/development/ichiran.html\" target=\"_blank\" rel=\"noopener\">地理院タイル</a>",
+     "note": "국토지리원 표준 지도(標準地図)"
+    },
+    {
+     "id": "jp_pale",
+     "name": "담색 지도",
+     "tiles": [
+      "https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png"
+     ],
+     "minzoom": 5,
+     "maxzoom": 18,
+     "credit": "<a href=\"https://maps.gsi.go.jp/development/ichiran.html\" target=\"_blank\" rel=\"noopener\">地理院タイル</a>",
+     "note": "국토지리원 담색 지도(淡色地図)"
+    },
+    {
+     "id": "jp_photo",
+     "name": "항공 사진",
+     "tiles": [
+      "https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg"
+     ],
+     "minzoom": 2,
+     "maxzoom": 18,
+     "credit": "<a href=\"https://maps.gsi.go.jp/development/ichiran.html\" target=\"_blank\" rel=\"noopener\">地理院タイル</a>",
+     "note": "국토지리원 최신 사진(シームレス空中写真)"
+    },
+    {
+     "id": "jp_relief",
+     "name": "색별 표고",
+     "tiles": [
+      "https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png"
+     ],
+     "minzoom": 5,
+     "maxzoom": 15,
+     "credit": "<a href=\"https://maps.gsi.go.jp/development/ichiran.html\" target=\"_blank\" rel=\"noopener\">地理院タイル</a>",
+     "note": "국토지리원 색별 표고도(色別標高図)"
+    },
+    {
+     "id": "jp_en",
+     "name": "영문 표기",
+     "tiles": [
+      "https://cyberjapandata.gsi.go.jp/xyz/english/{z}/{x}/{y}.png"
+     ],
+     "minzoom": 5,
+     "maxzoom": 11,
+     "credit": "<a href=\"https://maps.gsi.go.jp/development/ichiran.html\" target=\"_blank\" rel=\"noopener\">地理院タイル</a>",
+     "note": "국토지리원 영문 지도 (멀리서 볼 때만: 11단계까지)"
+    }
+   ]
+  }
+ }
+}

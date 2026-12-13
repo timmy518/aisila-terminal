@@ -1,0 +1,64 @@
+/* 랩 탭. 색과 글꼴은 terminal.html의 변수를 그대로 쓴다 */
+#page-lab.active { display: grid; grid-template-columns: 300px minmax(0, 1fr) 330px; gap: 6px; padding: 6px; }
+#page-lab .panel { min-width: 0; }
+.lab-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px 6px; border-bottom: 1px solid var(--border-dim); min-height: 24px; }
+.lab-bar .sp { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.lab-bar label, .lab-form label { color: var(--text-dim); font-size: 11px; }
+#page-lab input[type="text"], #page-lab input[type="number"], #page-lab input[type="date"], #page-lab select, #page-lab textarea {
+    background: #0a0a0a; border: 1px solid var(--border-dim); color: var(--text-bright); font: inherit; font-size: 11px; padding: 1px 4px; outline: none; min-width: 0; }
+#page-lab input:focus, #page-lab select:focus, #page-lab textarea:focus { border-color: var(--text-accent); }
+#page-lab select { padding: 0 2px; } #page-lab textarea { width: 100%; resize: vertical; min-height: 44px; }
+#page-lab button.act { background: var(--text-accent); color: #000; border: 0; font-size: 11px; padding: 2px 10px; cursor: pointer; }
+#page-lab button.act:disabled { opacity: .4; cursor: default; }
+#page-lab .empty { padding: 14px 10px; color: var(--text-dim); font-size: 12px; line-height: 1.6; }
+
+/* 왼쪽: 자료와 공식 결과 */
+.lab-item { padding: 5px 8px; border-bottom: 1px solid var(--line); }
+.lab-item .top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.lab-item .dot { flex: none; width: 10px; height: 10px; border: 0; padding: 0; cursor: pointer; }
+.lab-item .var { flex: none; color: var(--text-accent); font-weight: bold; min-width: 14px; }
+.lab-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-bright); }
+.lab-item .val { flex: none; color: var(--text-bright); }
+.lab-item .x { flex: none; background: none; border: 0; color: var(--text-dim); cursor: pointer; padding: 0 2px; } .lab-item .x:hover { color: var(--text-down); }
+.lab-item .ctl { display: flex; align-items: center; gap: 4px; margin-top: 3px; padding-left: 16px; color: var(--text-dim); font-size: 11px; }
+.lab-item .expr { margin-top: 2px; padding-left: 16px; color: var(--text-dim); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.lab-item .expr:hover { color: var(--text-bright); } .lab-item .err { margin-top: 2px; padding-left: 16px; color: var(--text-down); font-size: 11px; }
+.lab-item.off .name { color: var(--text-dim); }
+.lab-item .ctl { flex-wrap: wrap; } .lab-item .note { margin-top: 2px; padding-left: 16px; color: var(--text-dim); font-size: 10px; line-height: 1.4; }
+/* 자료 판: 위는 내 자료 목록, 아래는 자료 고르기 — 둘 다 늘 보인다 (10-28). 목록이 길면 판의 45%까지만 쓰고 그 안에서 스크롤 */
+#lab-items { flex: 0 1 auto; max-height: 45%; }
+.lab-subhead { flex: none; padding: 5px 8px; color: var(--text-accent); font-size: 11px; background: #0f0f0f; border-top: 1px solid var(--border-dim); border-bottom: 1px solid var(--border-dim); }
+.lab-subhead small { color: var(--text-dim); margin-left: 4px; }
+#lab-cat { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #666 #141414; }
+#lab-cat h4 { margin: 0; padding: 4px 8px; font-size: 11px; font-weight: normal; color: var(--text-accent); background: #0e0e0e; border-bottom: 1px solid var(--line); position: sticky; top: 0; }
+.lab-pick { display: flex; gap: 8px; align-items: baseline; padding: 3px 8px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text-bright); font: inherit; font-size: 12px; width: 100%; text-align: left; cursor: pointer; }
+.lab-pick:hover { background: #141414; } .lab-pick small { margin-left: auto; color: var(--text-dim); font-size: 10px; white-space: nowrap; }
+.lab-pick .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* 가운데: 차트와 결과 */
+#lab-chart { flex: 1; min-height: 160px; }
+#lab-results { flex: none; max-height: 34%; overflow: auto; border-top: 1px solid var(--border-dim); scrollbar-width: thin; scrollbar-color: #666 #141414; }
+#lab-results table { border-collapse: collapse; font-size: 12px; margin: 6px 8px; }
+#lab-results th, #lab-results td { padding: 2px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+#lab-results th { color: var(--text-dim); font-weight: normal; } #lab-results td:first-child, #lab-results th:first-child { text-align: left; color: var(--text-accent); }
+#lab-results .cap { padding: 5px 8px 0; color: var(--text-dim); font-size: 11px; }
+
+/* 오른쪽: 공식 · 구간 대조 · 내 공식 · 저장 */
+.lab-side { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #666 #141414; }
+.lab-form { padding: 6px 8px; border-bottom: 1px solid var(--border-dim); display: flex; flex-direction: column; gap: 5px; }
+.lab-form .row { display: flex; align-items: center; gap: 6px; } .lab-form .row label { flex: none; width: 76px; } .lab-form .row > input, .lab-form .row > select { flex: 1; }
+.lab-form .desc { color: var(--text-dim); font-size: 11px; line-height: 1.5; } .lab-form b { color: var(--text-accent); font-weight: normal; }
+.lab-form .msg { color: var(--text-down); font-size: 11px; } .lab-form .row.wrap { flex-wrap: wrap; } #page-lab .chip, #page-lab button.act { white-space: nowrap; flex: none; }
+#page-lab .lab-form .chip { border-color: var(--border-dim); }
+.lab-fn { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 3px 8px; color: var(--text-bright); font: inherit; font-size: 12px; cursor: pointer; }
+.lab-side .lab-fcats { position: sticky; top: 0; z-index: 2; background: var(--bg-panel); }  /* 공식 분류 바로가기 — 스크롤해도 위에 (10-28) */
+.lab-fcat { padding: 7px 8px 3px; color: var(--text-accent); font-size: 11px; border-bottom: 1px solid var(--border-dim); background: #0f0f0f; }
+.lab-fcat small { color: var(--text-dim); margin-left: 4px; }
+.lab-fn:hover { background: #141414; } .lab-fn.on { background: #1b1b1b; color: var(--text-accent); } .lab-fn small { color: var(--text-dim); margin-left: 6px; font-size: 11px; }
+.lab-win { border: 1px solid var(--border-dim); padding: 5px 6px; display: flex; flex-direction: column; gap: 4px; }
+.lab-win input[type="range"] { flex: 1; accent-color: var(--text-accent); }
+
+@media (max-width: 900px) {
+    #page-lab.active { grid-template-columns: minmax(0, 1fr); }
+    #lab-chart { flex: none; height: 380px; } #lab-results { max-height: none; }
+}

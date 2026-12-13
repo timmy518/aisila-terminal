@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AISiLa Terminal · 현금흐름</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* 색·글꼴·패널 모양은 terminal.html과 같은 값이다. 한쪽을 바꾸면 다른 쪽도 맞출 것 */
+        :root {
+            --bg-base: #000000; --bg-panel: #0a0a0a; --border-dim: #2a2a2a; --line: #151515;
+            --border-highlight: #ffb000; --text-main: #cccccc; --text-bright: #ffffff; --text-dim: #777777;
+            --text-accent: #ffb000; --text-up: #22dd66; --text-down: #ff4444; --text-blue: #00bfff; --btn-bg: #111111;
+            --text-warn: var(--text-down);
+        }
+        :root[data-theme="ice"] { --border-highlight: #5ad1ff; --text-accent: #5ad1ff; --text-blue: #ffb000; }
+
+        * { box-sizing: border-box; }
+        html { scrollbar-width: thin; scrollbar-color: #333 transparent; }
+        body { font-family: 'Consolas', 'Malgun Gothic', monospace; background: var(--bg-base); color: var(--text-main); margin: 0; font-size: 13px; }
+        button, input, select { font: inherit; }
+
+        /* 머리줄: 이 화면만 따로 열었을 때 쓴다. 터미널 탭 안에서는 터미널의 머리줄이 있으므로 숨긴다 */
+        .header { display: flex; align-items: center; gap: 14px; padding: 4px 10px; background: var(--text-accent); color: #000; }
+        .header h1 { font-size: 13px; margin: 0; letter-spacing: 2px; white-space: nowrap; }
+        .header p { margin: 0; font-size: 11px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .header a { margin-left: auto; flex: none; background: #000; color: var(--text-accent); padding: 2px 8px; font-size: 11px; text-decoration: none; }
+        .embedded .header { display: none; }
+
+        .terminal-container { display: grid; gap: 6px; padding: 6px; grid-template-columns: minmax(0, 1fr); }
+        .panel { background: var(--bg-panel); border: 1px solid var(--border-dim); min-width: 0; }
+        .panel-title { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--border-dim); color: var(--text-accent); font-size: 12px; white-space: nowrap; }
+        .panel-title .sub { color: var(--text-dim); font-size: 11px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .panel-title .btn { margin-left: auto; }
+        .panel-body { padding: 8px; }
+        
+        /* 입력 줄: 칸을 왼쪽부터 일정한 폭으로 채우고, 좁으면 다음 줄로 넘긴다 (행마다 칸 폭이 달라지지 않게) */
+        .input-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; align-items: center; }
+        .input-row > * { flex: 1 1 150px; max-width: 260px; min-width: 0; }
+        .input-row > .tax-container { flex: 0 0 130px; } .input-row > .btn-remove { flex: 0 0 60px; } .input-row > .formula-info { flex: 0 0 100%; max-width: none; }
+        .input-row:last-child { margin-bottom: 0; }
+        input[type="text"], input[type="number"], select { width: 100%; height: 26px; padding: 0 6px; background: var(--bg-base); color: var(--text-bright); border: 1px solid var(--border-dim); border-radius: 0; }
+        input::placeholder { color: var(--text-dim); }
+        input:focus, select:focus { outline: none; border-color: var(--border-highlight); }
+        input[type="checkbox"] { accent-color: var(--text-accent); }
+
+        .tax-container { display: flex; align-items: center; justify-content: center; gap: 10px; height: 26px; font-size: 11px; color: var(--text-dim); background: var(--bg-base); border: 1px solid var(--border-dim); user-select: none; white-space: nowrap; }
+        .tax-container label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+        .tax-container label:hover { color: var(--text-main); }
+        .tax-container input[type="checkbox"] { margin: 0; cursor: pointer; }
+
+        .btn { padding: 1px 8px; border: 1px solid var(--border-dim); background: var(--btn-bg); color: var(--text-main); cursor: pointer; font-size: 11px; }
+        .btn-add { color: var(--text-accent); }
+        .btn-add:hover { border-color: var(--text-accent); color: var(--text-bright); }
+        .btn-remove { height: 26px; color: var(--text-down); }
+        .btn-remove:hover { border-color: var(--text-down); background: #1a0808; }
+        .btn-submit { justify-self: start; padding: 5px 18px; border: 0; background: var(--text-accent); color: #000; font-size: 13px; font-weight: bold; letter-spacing: 1px; }
+        .btn-submit:hover { background: var(--text-bright); }
+
+        .formula-info { color: var(--text-dim); font-size: 11px; }
+        #tax-info-container { padding: 6px 8px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-main); display: grid; gap: 4px; }
+        #tax-info-container:empty { display: none; }
+        #tax-info-container strong { font-weight: normal; color: var(--text-bright) !important; }
+        #tax-info-container div > span:first-child { border-radius: 0 !important; width: 8px !important; height: 8px !important; }
+
+        .result-container { display: grid; grid-template-columns: 320px minmax(0, 1fr) 320px; gap: 6px; }
+        @media (max-width: 1200px) { .result-container { grid-template-columns: 280px minmax(0, 1fr); } .table-panel { grid-column: 1 / -1; } }
+        @media (max-width: 900px) { .result-container { grid-template-columns: minmax(0, 1fr); } }
+
+        /* 요약 칸: 터미널의 지표 카드와 같은 모양 (작은 이름 + 큰 숫자) */
+        .summary-item { display: flex; flex-direction: column; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+        .summary-item .label { font-size: 11px; color: var(--text-accent); }
+        .summary-item .value { font-size: 18px; color: var(--text-bright); word-break: break-all; }
+        .summary-item.total .value { font-size: 20px; color: var(--text-up); }
+        .breakdown { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.5; }
+        .breakdown div { margin-top: 0 !important; }
+        .breakdown span { font-weight: normal !important; }
+        .breakdown span:first-child { color: var(--text-dim) !important; }
+        .breakdown span:last-child { color: var(--text-bright) !important; }
+
+        .pie-placeholder { margin: 8px; height: 110px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--text-dim); border: 1px dashed var(--border-dim); font-size: 11px; line-height: 1.6; }
+        .chart-box { padding: 8px; position: relative; height: clamp(260px, 44vh, 440px); }  /* 차트가 화면 폭에 비례해 한없이 커지지 않게 높이를 정한다 */
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+        th { color: var(--text-dim); font-size: 11px; font-weight: normal; border-bottom-color: var(--border-dim); }
+        th:first-child, td:first-child { text-align: left !important; color: var(--text-main); }
+        .val-flow { color: var(--text-bright); }
+        #table-body td { font-weight: normal !important; }
+        #table-body tr:last-child { background: none !important; border-top: 1px solid var(--border-dim) !important; }
+        .total-row td { color: var(--text-accent); border-top: 1px solid var(--border-dim); border-bottom: 0; }
+
+        .expense-container { grid-column: 1 / -1; }
+        .expense-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
+        @media (max-width: 900px) { .expense-grid { grid-template-columns: minmax(0, 1fr); } }
+        .expense-box { background: var(--bg-base); border: 1px solid var(--border-dim); min-width: 0; }
+        .expense-box h3 { margin: 0; padding: 4px 8px; color: var(--text-accent); font-size: 12px; font-weight: normal; border-bottom: 1px solid var(--border-dim); }
+        .expense-box > :not(h3) { margin: 6px 8px; }
+        .meta-info { color: var(--text-dim); font-size: 11px; }
+        .data-row { display: flex; justify-content: space-between; align-items: center; color: var(--text-main); }
+        .data-row strong { font-weight: normal; }
+        .dots { flex-grow: 1; }
+        .status-panel { border: 1px solid var(--border-dim); color: var(--text-bright); padding: 5px 8px; line-height: 1.5; }
+        .status-panel.ok { border-color: var(--text-up); color: var(--text-up); } .status-panel.alert { border-color: var(--text-down); color: var(--text-down); }
+        .meta-info.ok { color: var(--text-up); } .meta-info.alert { color: var(--text-down); }
+        .status-panel span { font-size: 11px !important; margin-top: 2px !important; color: var(--text-dim) !important; }
+        .status-panel div span { font-size: inherit !important; color: inherit !important; margin: 0 !important; }
+    </style>
+    <script>
+        // 터미널과 같은 테마를 쓴다 (터미널이 localStorage의 theme에 저장). 그리기 전에 적용해 깜빡임을 막는다
+        (function () {
+            var root = document.documentElement;
+            if (window.self !== window.top) root.classList.add('embedded');
+            var apply = function () { try { root.dataset.theme = localStorage.getItem('theme') || 'amber'; } catch (e) {} };
+            apply();
+            window.addEventListener('storage', function (ev) { if (ev.key === 'theme') apply(); });  // 터미널에서 테마를 바꾸면 따라간다
+        })();
+    </script>
+</head>
+<body>
+
+<div class="header">
+    <h1>AISiLa Terminal</h1>
+    <p>현금흐름 계산기 v2.7 · 예금·채권·배당 흐름과 세금·건보료 추정</p>
+    <a href="/">터미널로</a>
+</div>
+
+<div class="terminal-container">
+    <!-- 아래 입력 칸의 기본값(종목·수량·예금 이름·원금·이율·소득 이름)은 화면 예시 값이다 — 실제 보유분이 아님 (2026-11-06 사용자 확인) -->
+
+    <div class="panel">
+        <div class="panel-title">
+            <span>주식</span><span class="sub">시세·배당 자동 조회 · 배당은 미국 3·6·9·12월, 한국 4·12월 지급으로 계산</span>
+            <button class="btn btn-add" onclick="addRow('stock-container', 'stock')">종목 추가</button>
+        </div>
+        <div id="stock-container" class="panel-body">
+            <div class="input-row stock-row">
+                <select class="market"><option value="US">미국 시장</option><option value="KR">한국 시장</option></select>
+                <input type="text" class="ticker" placeholder="티커 (예: SCHD, 005930)" value="SCHD">
+                <input type="text" class="shares" placeholder="보유 수량" value="1,000" oninput="formatNumberOnInput(this)">
+                <div class="tax-container">
+                    <label><input type="checkbox" class="apply-tax" checked>세금 반영</label>
+                </div>
+                <button class="btn btn-remove" onclick="this.parentElement.remove()">삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">
+            <span>채권 · 정기예금</span><span class="sub">예금 이자는 만기에 한 번 받는 것으로 계산</span>
+            <button class="btn btn-add" onclick="addRow('bond-container', 'bond')">자산 추가</button>
+        </div>
+        <div id="bond-container" class="panel-body">
+            <div class="input-row bond-row">
+                <select class="asset-sub-type" onchange="toggleBondInput(this)">
+                    <option value="bond">채권</option>
+                    <option value="deposit" selected>정기예금</option>
+                </select>
+                <input type="text" class="name" placeholder="예금명" value="신한은행예금">
+                <input type="text" class="principal" placeholder="예치 원금 (원)" value="50,000,000" oninput="formatNumberOnInput(this)">
+                <input type="number" class="rate" placeholder="연이율 (%)" step="0.1" value="2.8">
+                <select class="freq-or-compound" onchange="updateFormulaText(this)">
+                    <option value="simple" selected>단리</option>
+                    <option value="compound">월복리</option>
+                </select>
+                <div class="tax-container">
+                    <label><input type="checkbox" class="apply-tax" checked>세금 반영</label>
+                </div>
+                <button class="btn btn-remove" onclick="this.parentElement.remove()">삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <div class="panel-title">
+            <span>기타 자산</span><span class="sub">임대수익 · 연금 등 월 수입 · 이름에 '연금'이 들어가면 연금소득으로 계산</span>
+            <button class="btn btn-add" onclick="addRow('other-container', 'other')">자산 추가</button>
+        </div>
+        <div id="other-container" class="panel-body">
+            <div class="input-row other-row">
+                <input type="text" class="name" placeholder="자산명" value="임대소득">
+                <input type="text" class="val1" placeholder="월 수입 (원)" oninput="formatNumberOnInput(this)">
+                <div class="tax-container">
+                    <label><input type="checkbox" class="apply-tax">세금</label>
+                    <label><input type="checkbox" class="apply-health" checked>건보료</label>
+                </div>
+                <button class="btn btn-remove" onclick="this.parentElement.remove()">삭제</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="btn btn-submit" onclick="runSimulation()">시뮬레이션 실행</button>
+
+    <div class="result-container" id="result-section" style="display: none;">
+        
+        <div class="panel">
+            <div class="panel-title">자산 요약 <span class="sub">현재 시세 · 환율 기준</span></div>
+            <div class="summary-item total">
+                <span class="label">총자산</span>
+                <span class="value" id="val-total">0원</span>
+            </div>
+            <div class="summary-item foreign">
+                <span class="label">해외 주식 (달러)</span>
+                <span class="value" id="val-foreign">$0</span>
+                <div id="breakdown-foreign" class="breakdown" style="display:none;"></div>
+            </div>
+            <div class="summary-item">
+                <span class="label">국내 자산</span>
+                <span class="value" id="val-domestic">0원</span>
+                <div id="breakdown-domestic" class="breakdown" style="display:none;"></div>
+            </div>
+            <div class="pie-placeholder">
+                자산 비중 차트는 준비 중입니다
+            </div>
+        </div>
+
+        <div class="panel chart-panel">
+            <div class="panel-title">월별 현금흐름 <span class="sub">자산별 누적 · 예금 이자는 '연 1회' 칸</span></div>
+            <div class="chart-box"><canvas id="cashflowChart"></canvas></div>
+            <div id="tax-info-container"></div>
+        </div>
+
+        <div class="panel table-panel">
+            <div class="panel-title">월별 합계 <span class="sub">원</span></div>
+            <table>
+                <thead><tr><th>월</th><th>유입액</th></tr></thead>
+                <tbody id="table-body"></tbody>
+                <tfoot><tr class="total-row"><td style="text-align: center;">연간 합계</td><td id="total-annual-text">0원</td></tr></tfoot>
+            </table>
+        </div>
+
+        <div class="panel expense-container">
+            <div class="panel-title">세금 · 건강보험료 추정 <span class="sub">세전 소득 기준 추정치 · 실제 부과액은 공제 항목에 따라 다릅니다</span></div>
+            
+            <div class="expense-grid">
+                <div class="expense-box">
+                    <h3>금융소득종합과세</h3>
+                    <p class="meta-info">이자·배당 합계가 연 2,000만 원을 넘으면 종합과세 대상</p>
+                    <p class="data-row">금융소득 (세전) <span class="dots"></span> <strong id="val-fin-income" style="color:var(--text-bright);">0원</strong></p>
+                    <div class="status-panel" id="status-comp-tax">계산 전</div>
+                </div>
+
+                <div class="expense-box">
+                    <h3>건강보험료</h3>
+                    <p class="meta-info">피부양자 자격: 합산소득이 연 2,000만 원을 넘으면 상실 (연금은 100% 반영)</p>
+                    <p class="data-row">자격 판단용 합산소득 <span class="dots"></span> <strong id="val-qual-income" style="color:var(--text-bright);">0원</strong></p>
+                    <p class="meta-info" id="status-qual-text"></p>
+                    
+                    <p class="data-row">보험료 산정용 소득 <span class="dots"></span> <strong id="val-prem-income" style="color:var(--text-bright);">0원</strong></p>
+                    <p class="meta-info">연금소득은 50%만 반영 · 보험료율 8%로 추정</p>
+                    <div class="status-panel" id="status-health-ins">계산 전</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    Chart.defaults.color = '#cccccc';
+    Chart.defaults.borderColor = '#333333';
+    Chart.defaults.font.family = "'Consolas', 'Malgun Gothic', monospace";
+
+    let mixChart = null;
+    const palette = ['#00bfff', '#ffb000', '#39ff14', '#ff007f', '#b026ff', '#ffff00', '#00ced1', '#ff4500'];
+
+    function formatNumberOnInput(el) {
+        let val = el.value.replace(/[^0-9.]/g, '');
+        if (!val) { el.value = ''; return; }
+        let parts = val.split('.');
+        parts[0] = Number(parts[0]).toLocaleString('ko-KR');
+        if (parts.length > 1) { parts[1] = parts.slice(1).join(''); el.value = parts[0] + '.' + parts[1]; } 
+        else { el.value = parts[0]; }
+    }
+
+    function updateFormulaText(selectElem) {
+        const row = selectElem.parentElement;
+        let infoSpan = row.querySelector('.formula-info');
+        if (!infoSpan) { infoSpan = document.createElement('span'); infoSpan.className = 'formula-info'; row.appendChild(infoSpan); }
+        const subType = row.querySelector('.asset-sub-type').value;
+        if (subType === 'deposit') {
+            if (selectElem.value === 'simple') { infoSpan.innerText = "단리 · 세전 이자 = 원금 × 연이율 · 만기에 한 번에 받는 것으로 계산"; } 
+            else { infoSpan.innerText = "월복리 · 매월 이자를 원금에 더해 12개월 굴림 · 만기에 한 번에 받는 것으로 계산"; }
+        } else { infoSpan.innerText = ""; }
+    }
+
+    function toggleBondInput(select) {
+        const row = select.parentElement;
+        const nameInput = row.querySelector('.name');
+        const principalInput = row.querySelector('.principal');
+        const rateInput = row.querySelector('.rate');
+        const freqSelect = row.querySelector('.freq-or-compound');
+
+        if(select.value === 'bond') {
+            nameInput.placeholder = "채권명"; principalInput.placeholder = "매수 원금 (원)"; rateInput.placeholder = "표면 이율 (%)";
+            freqSelect.innerHTML = `<option value="12">매월 지급</option><option value="4">분기 지급</option><option value="2" selected>반기 지급</option><option value="1">연 1회 지급</option>`;
+        } else {
+            nameInput.placeholder = "예금명"; principalInput.placeholder = "예치 원금 (원)"; rateInput.placeholder = "연이율 (%)";
+            freqSelect.innerHTML = `<option value="simple" selected>단리</option><option value="compound">월복리</option>`;
+        }
+        updateFormulaText(freqSelect);
+    }
+
+    function addRow(containerId, type) {
+        const container = document.getElementById(containerId);
+        const div = document.createElement('div');
+        div.className = `input-row ${type}-row`;
+        if(type === 'stock') {
+            div.innerHTML = `<select class="market"><option value="US">미국 시장</option><option value="KR">한국 시장</option></select><input type="text" class="ticker" placeholder="티커 (예: SCHD, 005930)"><input type="text" class="shares" placeholder="보유 수량" oninput="formatNumberOnInput(this)"><div class="tax-container"><label><input type="checkbox" class="apply-tax" checked>세금 반영</label></div><button class="btn btn-remove" onclick="this.parentElement.remove()">삭제</button>`;
+        } else if(type === 'bond') {
+            // 🚀 [디버깅 핵심] 동적으로 추가되는 정기예금 자산이 처음부터 '단리' 수식 문구를 출력하여 칸 크기가 다른 행들과 100% 일치하도록 보정
+            div.innerHTML = `<select class="asset-sub-type" onchange="toggleBondInput(this)"><option value="bond">채권</option><option value="deposit" selected>정기예금</option></select><input type="text" class="name" placeholder="예금명"><input type="text" class="principal" placeholder="예치 원금 (원)" oninput="formatNumberOnInput(this)"><input type="number" class="rate" placeholder="연이율 (%)" step="0.1"><select class="freq-or-compound" onchange="updateFormulaText(this)"><option value="simple" selected>단리</option><option value="compound">월복리</option></select><div class="tax-container"><label><input type="checkbox" class="apply-tax" checked>세금 반영</label></div><button class="btn btn-remove" onclick="this.parentElement.remove()">삭제</button><span class="formula-info">단리 · 세전 이자 = 원금 × 연이율 · 만기에 한 번에 받는 것으로 계산</span>`;
+        } else if(type === 'other') {
+            div.innerHTML = `<input type="text" class="name" placeholder="자산명"><input type="text" class="val1" placeholder="월 수입 (원)" oninput="formatNumberOnInput(this)"><div class="tax-container"><label><input type="checkbox" class="apply-tax">세금</label><label><input type="checkbox" class="apply-health" checked>건보료</label></div><button class="btn btn-remove" onclick="this.parentElement.remove()">삭제</button>`;
+        }
+        container.appendChild(div);
+    }
+
+    const formatKRW = (num) => new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 }).format(num);
+    const formatUSD = (num) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(num);
+
+    async function runSimulation() {
+        const payload = { manual_assets: [], stocks: [] };
+
+        document.querySelectorAll('.stock-row').forEach(row => {
+            const ticker = row.querySelector('.ticker').value;
+            const sharesRaw = row.querySelector('.shares').value.replace(/,/g, '');
+            const shares = parseFloat(sharesRaw);
+            const applyTax = row.querySelector('.apply-tax').checked;
+            if(ticker && shares) payload.stocks.push({ ticker: ticker.toUpperCase(), shares, market: row.querySelector('.market').value, apply_tax: applyTax, apply_health: true });
+        });
+
+        document.querySelectorAll('.bond-row').forEach(row => {
+            const subType = row.querySelector('.asset-sub-type').value;
+            const name = row.querySelector('.name').value;
+            const principalRaw = row.querySelector('.principal').value.replace(/,/g, '');
+            const principal = parseFloat(principalRaw);
+            const rate = parseFloat(row.querySelector('.rate').value);
+            const freqVal = row.querySelector('.freq-or-compound').value;
+            const applyTax = row.querySelector('.apply-tax').checked;
+            if(name && principal && rate) {
+                if(subType === 'bond') { payload.manual_assets.push({ asset_type: 'bond', name: name, principal: principal, annual_rate: rate / 100, payment_frequency: parseInt(freqVal), interest_type: 'simple', apply_tax: applyTax, apply_health: true }); } 
+                else { payload.manual_assets.push({ asset_type: 'deposit', name: name, principal: principal, annual_rate: rate / 100, payment_frequency: 12, interest_type: freqVal, apply_tax: applyTax, apply_health: true }); }
+            }
+        });
+
+        document.querySelectorAll('.other-row').forEach(row => {
+            const name = row.querySelector('.name').value;
+            const val1Raw = row.querySelector('.val1').value.replace(/,/g, '');
+            const val1 = parseFloat(val1Raw);
+            const applyTax = row.querySelector('.apply-tax').checked;
+            const applyHealth = row.querySelector('.apply-health').checked;
+            if(name && val1) { payload.manual_assets.push({ asset_type: 'other', name: name, principal: val1, annual_rate: 12.0, payment_frequency: 12, interest_type: 'simple', apply_tax: applyTax, apply_health: applyHealth }); }
+        });
+
+        try {
+            const btn = document.querySelector('.btn-submit');
+            btn.innerHTML = "계산 중...";
+            const apiUrl = '/api/simulate';  // 화면과 API가 같은 서버라 상대 주소면 된다 — NAS 주소를 코드에 두지 않는다 (11-06)
+            const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const data = await response.json();
+            
+            document.getElementById('result-section').style.display = 'grid';
+            
+            const totalKrw = data.asset_summary.total_krw || 0;
+            const foreignUsd = data.asset_summary.foreign_usd || 0;
+            const domesticKrw = data.asset_summary.domestic_krw || 0;
+            const foreignKrw = data.asset_summary.foreign_breakdown.reduce((sum, item) => sum + item.value_krw, 0);
+            const pctForeign = totalKrw > 0 ? ((foreignKrw / totalKrw) * 100).toFixed(1) : "0.0";
+            const pctDomestic = totalKrw > 0 ? ((domesticKrw / totalKrw) * 100).toFixed(1) : "0.0";
+
+            document.getElementById('val-total').innerText = formatKRW(totalKrw) + "원";
+            document.getElementById('val-foreign').innerText = formatUSD(foreignUsd) + ` · ${pctForeign}%`;
+            document.getElementById('val-domestic').innerText = formatKRW(domesticKrw) + "원" + ` · ${pctDomestic}%`;
+
+            const foreignDiv = document.getElementById('breakdown-foreign');
+            foreignDiv.innerHTML = '';
+            if (data.asset_summary.foreign_breakdown && data.asset_summary.foreign_breakdown.length > 0) {
+                foreignDiv.style.display = 'block';
+                data.asset_summary.foreign_breakdown.forEach(item => {
+                    const itemPct = totalKrw > 0 ? ((item.value_krw / totalKrw) * 100).toFixed(1) : "0.0";
+                    const row = document.createElement('div');
+                    row.style.display = 'flex'; row.style.justifyContent = 'space-between'; row.style.marginTop = '5px';
+                    row.innerHTML = `<span style="color:#888;">${item.name}</span><span style="color:var(--text-accent); font-weight:bold;">${formatUSD(item.value_usd)} · ${itemPct}%</span>`;
+                    foreignDiv.appendChild(row);
+                });
+            } else { foreignDiv.style.display = 'none'; }
+
+            const domesticDiv = document.getElementById('breakdown-domestic');
+            domesticDiv.innerHTML = '';
+            if (data.asset_summary.domestic_breakdown && data.asset_summary.domestic_breakdown.length > 0) {
+                domesticDiv.style.display = 'block';
+                data.asset_summary.domestic_breakdown.forEach(item => {
+                    const itemPct = totalKrw > 0 ? ((item.value_krw / totalKrw) * 100).toFixed(1) : "0.0";
+                    const row = document.createElement('div');
+                    row.style.display = 'flex'; row.style.justifyContent = 'space-between'; row.style.marginTop = '5px';
+                    row.innerHTML = `<span style="color:#888;">${item.name}</span><span style="color:var(--text-blue); font-weight:bold;">${formatKRW(item.value_krw)}원 · ${itemPct}%</span>`;
+                    domesticDiv.appendChild(row);
+                });
+            } else { domesticDiv.style.display = 'none'; }
+
+            const taxData = data.tax_tracking;
+            const finIncome = taxData.financial_income_pre_tax;
+            const qualIncome = taxData.health_qual_income; 
+            const premIncome = taxData.health_prem_income; 
+
+            document.getElementById('val-fin-income').innerText = formatKRW(finIncome) + "원";
+            document.getElementById('val-qual-income').innerText = formatKRW(qualIncome) + "원";
+            document.getElementById('val-prem-income').innerText = formatKRW(premIncome) + "원";
+
+            const compTaxEl = document.getElementById('status-comp-tax');
+            if(finIncome > 20000000) {
+                const excess = finIncome - 20000000;
+                compTaxEl.innerHTML = `종합과세 대상<br><span style="font-size:0.85rem; color:#888; font-weight:normal; margin-top:8px; display:inline-block;">2,000만 원 초과분 ${formatKRW(excess)}원은 다른 소득과 합쳐 종합소득세율로 과세</span>`;
+            } else {
+                compTaxEl.innerHTML = `분리과세(15.4%)로 종결`;
+            }
+            compTaxEl.className = 'status-panel ' + (finIncome > 20000000 ? 'alert' : 'ok');  // 색만 바꾼다 (기준은 위 판정과 같다)
+
+            const qualTextEl = document.getElementById('status-qual-text');
+            if(qualIncome > 20000000) {
+                qualTextEl.innerHTML = `피부양자 자격 상실 · 지역가입자 전환 대상`;
+            } else {
+                qualTextEl.innerHTML = `피부양자 자격 유지`;
+            }
+            qualTextEl.className = 'meta-info ' + (qualIncome > 20000000 ? 'alert' : 'ok');
+
+            const estPremium = (premIncome * 0.08) / 12;
+            const healthInsEl = document.getElementById('status-health-ins');
+            healthInsEl.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><span>추정 월 보험료</span> <span>${formatKRW(estPremium)}원</span></div>`;
+
+            renderChart(data.detailed_monthly); 
+            renderTaxInfo(data.detailed_monthly); 
+            renderTable(data.monthly_cashflow, data.total_annual_cashflow);
+            btn.innerHTML = "시뮬레이션 실행";
+        } catch (error) {
+            alert('시뮬레이션 결과를 받지 못했습니다. 잠시 뒤 다시 실행해 주세요.');
+            document.querySelector('.btn-submit').innerHTML = "시뮬레이션 실행";
+        }
+    }
+
+    function renderChart(detailedData) {
+        const ctx = document.getElementById('cashflowChart').getContext('2d');
+        const labels = [
+            "1월", "2월", "3월", "4월", "5월", "6월", 
+            "7월", "8월", "9월", "10월", "11월", "12월", 
+            "", "연 1회"
+        ];
+        
+        const datasets = detailedData.map((asset, index) => {
+            return { type: 'bar', label: asset.name, data: asset.data, backgroundColor: palette[index % palette.length], borderWidth: 1, borderColor: '#111' };
+        });
+
+        if (mixChart) mixChart.destroy();
+        mixChart = new Chart(ctx, {
+            type: 'bar', data: { labels: labels, datasets: datasets },
+            options: {
+                responsive: true, interaction: { mode: 'index', intersect: false },
+                scales: { x: { stacked: true, grid: { color: '#222222' } }, y: { stacked: true, beginAtZero: true, grid: { color: '#222222' } } },
+                plugins: {
+                    legend: { labels: { font: { size: 12 }, color: '#eee' } },
+                    tooltip: { 
+                        callbacks: { 
+                            label: function(context) { 
+                                if(context.label === "") return null;
+                                let label = context.dataset.label || ''; if (label) { label += ': '; } if (context.parsed.y !== null) { label += formatKRW(context.parsed.y) + '원'; } return label; 
+                            } 
+                        } 
+                    }
+                }
+            }
+        });
+    }
+
+    function renderTaxInfo(detailedData) {
+        const container = document.getElementById('tax-info-container');
+        container.innerHTML = '';
+        detailedData.forEach((asset, index) => {
+            const color = palette[index % palette.length];
+            const div = document.createElement('div');
+            div.innerHTML = `<span style="display:inline-block; width:12px; height:12px; background-color:${color}; margin-right:8px; border-radius:2px; vertical-align:middle;"></span><strong style="color:#ddd; margin-right:10px;">${asset.name}</strong> <span style="color:var(--text-blue);">${asset.tax_info}</span>`;
+            container.appendChild(div);
+        });
+    }
+
+    document.querySelectorAll('.freq-or-compound').forEach(el => updateFormulaText(el));
+
+    function renderTable(monthlyData, totalAnnual) {
+        const tbody = document.getElementById('table-body');
+        tbody.innerHTML = '';
+        
+        for (let m = 1; m <= 12; m++) {
+            const tr = document.createElement('tr');
+            const val = monthlyData[m] || 0;
+            tr.innerHTML = `<td style="text-align:center;">${m}월</td><td class="val-flow">${formatKRW(val)}</td>`;
+            tbody.appendChild(tr);
+        }
+        
+        const trSpecial = document.createElement('tr');
+        trSpecial.style.borderTop = "1px dashed var(--border-highlight)";
+        trSpecial.style.background = "#0f0d05";
+        const specialVal = monthlyData[14] || 0;
+        trSpecial.innerHTML = `<td style="text-align:center; color:var(--text-accent); font-weight:bold;">연 1회 소득</td><td class="val-flow" style="color:var(--text-accent);">${formatKRW(specialVal)}</td>`;
+        tbody.appendChild(trSpecial);
+        
+        document.getElementById('total-annual-text').innerText = formatKRW(totalAnnual) + '원';
+    }
+</script>
+<script>
+    // 터미널과 화면을 맞추는 부분. 계산은 위 스크립트가 하고, 여기서는 차트 색과 글자 크기만 바꾼다
+    if (window.Chart) { Chart.defaults.borderColor = '#2a2a2a'; Chart.defaults.font.size = 11; Chart.defaults.maintainAspectRatio = false; }  // 높이는 .chart-box가 정한다
+    // 차트 풍선 도움말은 마우스 포인터 위쪽에 띄운다 (터미널과 같은 규칙). 포인터 그림은 가리키는 점에서 오른쪽 아래로 뻗으므로 큰 포인터를 써도 가려지지 않는다.
+    // 위에 자리가 없을 때만 포인터 그림 아래로 충분히 내린다
+    if (window.Chart && Chart.Tooltip) {
+        Chart.Tooltip.positioners.clearOfPointer = function (items, at) {
+            if (!items.length) return false;
+            return at.y - (this.height || 90) - 16 >= 0 ? { x: at.x, y: at.y - 16, xAlign: 'center', yAlign: 'bottom' } : { x: at.x, y: at.y + 76, xAlign: 'center', yAlign: 'top' };
+        };
+        Chart.defaults.plugins.tooltip.position = 'clearOfPointer';
+    }
+    if (typeof palette !== 'undefined') palette.splice(0, palette.length, '#ffb000', '#00bfff', '#22dd66', '#b388ff', '#ff4444', '#00ced1', '#e6d35c', '#ff8c42');
+</script>
+</body>
+</html>

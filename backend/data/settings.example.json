@@ -1,0 +1,11 @@
+{
+  "_안내": "이 파일은 비비밀 일반 설정의 견본이다(settings.json 으로 복사해 사용). 모든 API 키·토큰·메일 비밀번호·인증 비밀값은 AES-256-GCM 암호화 볼트(data/secrets.enc.json + 별도 마스터키)에 보관한다. 키 등록·관리는 tools/vault_cli.py 또는 화면의 열쇠 넣기 칸을 쓴다.",
+  "gemini_model": "gemini-3.5-flash-lite",
+  "claude_mode": "haiku_only",
+  "claude_month_usd": 0,
+  "translate_always": false,
+  "naver_poll_sec": 2,
+  "its_month_seed": {},
+  "mail_smtp_host": "",
+  "mail_smtp_port": ""
+}

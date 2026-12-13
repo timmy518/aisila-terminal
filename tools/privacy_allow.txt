@@ -1,0 +1,6 @@
+# privacy_check.py 가 꼴로 잡지만 공개해도 되는 글자 — 한 줄에 하나, 글자 그대로 (예: 업체가 공개한 문의 메일, 남의 서비스 주소)
+# 개인 값(실명·내 메일·내 NAS 주소·열쇠)은 절대 여기에 적지 않는다.
+webservices@paylocity.com
+api@ntropy.network
+siteintel.duckdns.org
+opensky-network.org

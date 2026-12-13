@@ -1,0 +1,35 @@
+# 런타임 볼륨 마운트(./backend:/app)로 연결되는 대용량 데이터·설정·캐시 제외
+# 이미지 빌드 전송 속도 개선 및 평문 설정·캐시 파일의 이미지 유입 방지
+atlas_data/
+data/
+__pycache__/
+*.py[cod]
+*.bak*
+.DS_Store
+Thumbs.db
+
+# 이전 통합 컨테이너의 로컬 파일은 새 이미지에 넣지 않는다.
+/atlas.css
+/atlas.js
+/atlas_alert.js
+/atlas_kma.js
+/atlas_layers.json
+/atlas_nav.css
+/atlas_quake.js
+/ev_kr.py
+/ex_kr.py
+/nav.html
+/nav_kr.py
+/navcore.c
+/private_check.py
+/roads_kr.py
+/signal_kr.py
+/speedcam_extra.py
+/speedcam_fetch.py
+/speedcam_kr.py
+/utic_kr.py
+/voice_fish.py
+/navcore.dll
+/navcore.so
+!atlas_assets/
+!atlas_assets/**

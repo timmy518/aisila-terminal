@@ -1,0 +1,9 @@
+# Changelog
+
+[한국어](CHANGELOG.ko.md)
+
+## 0.1.0 — 2026-12-13
+
+### Added
+
+- Documented KMA attribution and verified 66 official JMA tsunami areas. Licensed the project’s original code under the [Apache License 2.0](LICENSE).

@@ -1,0 +1,18 @@
+# docker-compose.yaml 견본 — 복사해서 「…」 자리를 실제 NAS 폴더 경로로 바꾼다 (docker-compose.yaml 은 저장소에 올리지 않는다)
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: aisila-terminal
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - "「NAS 마스터키 파일 경로」:/run/secrets/aisila_master.key:ro"  # AES-256 마스터키 (읽기 전용 분리 마운트, 2026-12-07)
+    env_file:
+      - .env
+    restart: always
+    environment:
+      - TZ=Asia/Seoul
+      - AISILA_MASTER_KEY_FILE=/run/secrets/aisila_master.key
