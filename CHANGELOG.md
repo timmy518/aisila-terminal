@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.540 — 2026-12-13
+
+### Changed
+
+- Moved atlas configuration to ui/atlas/config.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.539 — 2026-12-13
 
 ### Changed

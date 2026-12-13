@@ -284,5 +284,9 @@
     "atlas/details.css",
     "atlas/mobile.css",
     "atlas/credentials.css"
+  ],
+  "atlas_assets/atlas.js": [
+    "atlas/entry.js",
+    "atlas/config.js"
   ]
 }

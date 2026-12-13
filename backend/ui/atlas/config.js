@@ -1,0 +1,4 @@
+    const API = '/api/mkt/atlas/';
+    const LIB = { map: 'https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl', sat: 'https://unpkg.com/satellite.js@5.0.0/dist/satellite.min.js', h3: 'https://unpkg.com/h3-js@4.5.0/dist/h3-js.umd.js', hls: 'https://unpkg.com/hls.js@1.7.3/dist/hls.min.js' };
+    const EMPTY = { type: 'FeatureCollection', features: [] }, FONT = ['Noto Sans Regular'], TABS = [['detail', '상세'], ['feed', '사건'], ['buzz', '화제'], ['tv', '생방송']];
+    const KEY_HELP = { vworld_key: 'vworld.kr', aisstream_key: 'aisstream.io', opensky_client_id: 'opensky-network.org', opensky_client_secret: 'opensky-network.org', its_kr_key: 'its.go.kr', windy_webcams_key: 'api.windy.com', ucdp_token: 'ucdp.uu.se', kma_key: 'apihub.kma.go.kr', seoul_key: 'data.seoul.go.kr', ioc_slsmf_key: 'ioc-sealevelmonitoring.org (가입 → 계정에서 gauges_API 그룹 요청 → API 페이지에서 열쇠)' };
