@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.259 — 2026-12-13
+
+### Changed
+
+- Moved symbol search styles to ui/terminal/search/symbols.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.258 — 2026-12-13
 
 ### Changed

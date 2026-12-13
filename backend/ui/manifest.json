@@ -17,6 +17,7 @@
     "terminal/sentiment/groups.css",
     "terminal/macro/indicators.css",
     "terminal/perpetual/symbols.css",
-    "terminal/perpetual/orderbook.css"
+    "terminal/perpetual/orderbook.css",
+    "terminal/search/symbols.css"
   ]
 }

@@ -22,22 +22,7 @@
 /* @include terminal/macro/indicators.css */
 /* @include terminal/perpetual/symbols.css */
 /* @include terminal/perpetual/orderbook.css */
-        /* 종목 검색 (리서치·옵션 공통) */
-        .sym-search { position: relative; flex: none; width: 250px; }
-        .sym-search input { width: 100%; height: 24px; padding: 0 8px; background: var(--bg-base); color: var(--text-bright); border: 1px solid var(--border-dim); font: inherit; }
-        .sym-search input:focus { outline: none; border-color: var(--text-accent); }
-        .sym-suggest { position: absolute; z-index: 40; left: 0; top: 25px; width: 380px; max-width: 92vw; background: #000; border: 1px solid var(--text-accent); max-height: 300px; overflow-y: auto; scrollbar-width: thin; }
-        .sym-suggest div { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 8px; padding: 4px 8px; cursor: pointer; white-space: nowrap; }
-        .sym-suggest div:hover, .sym-suggest div.on { background: #1b1b1b; }
-        .sym-suggest b { color: var(--text-accent); font-weight: normal; } .sym-suggest span { overflow: hidden; text-overflow: ellipsis; color: var(--text-bright); } .sym-suggest i { color: var(--text-dim); font-style: normal; font-size: 11px; }
-        .plot { position: relative; min-height: 0; scrollbar-width: thin; scrollbar-color: #666 #141414; } .plot svg { display: block; } .plot text { font-size: 10px; fill: var(--text-dim); font-family: inherit; }
-        .op-plot text { font-size: 11px; fill: #a6a6a6; }  /* 파생 탭의 그림은 크게 보는 것이라 글자를 키운다 */
-        .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 2px 8px; color: var(--text-dim); font-size: 11px; } .legend i { display: inline-block; width: 12px; height: 3px; margin-right: 4px; vertical-align: middle; }
-        .kv b.accent { color: var(--text-accent); }
-        .kv { display: flex; flex-wrap: wrap; } .kv > div { flex: 1 1 auto; padding: 5px 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: -1px; white-space: nowrap; min-width: 0; }
-        .kv small { display: block; color: var(--text-dim); font-size: 11px; } .kv b { color: var(--text-bright); font-weight: normal; font-size: 14px; } .kv b.up { color: var(--text-up); } .kv b.down { color: var(--text-down); } .kv em { font-style: normal; font-size: 11px; margin-left: 5px; }
-        .tag { display: inline-block; padding: 0 5px; font-size: 11px; border: 1px solid currentColor; line-height: 15px; }
-
+/* @include terminal/search/symbols.css */
         /* 리서치 페이지: 종목 하나를 한 화면에서 본다. 내용이 길어 페이지째로 스크롤한다 */
         #page-research.active { display: flex; flex-direction: column; gap: 6px; padding: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333 transparent; }
         .rs-top { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
