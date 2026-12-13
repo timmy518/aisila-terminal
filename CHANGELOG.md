@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.799 — 2026-12-13
+
+### Added
+
+- Detect duplicate test classes and methods. Check that the test loader can discover every declared test method.
+
 ## 0.1.798 — 2026-12-13
 
 ### Changed
