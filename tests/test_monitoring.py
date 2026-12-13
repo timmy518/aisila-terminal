@@ -871,3 +871,12 @@ class MonitoringLocationsMatchTests(unittest.TestCase):
         index = {"en": {"A": (1, 1), "B": (1, 1), "C": (2, 2), "D": (3, 3)}, "re_en": re.compile("([A-D])")}
         self.assertEqual(locate("ABCD", "en", index), [(1, 1), (2, 2)])
         self.assertEqual(locate("", "en", index), [])
+
+
+class MonitoringTopicsLocalTests(unittest.TestCase):
+    def test_local(self):
+        from monitoring.topics.local import news_items
+        from news.service import NEWS
+        from unittest.mock import patch
+        with patch.object(NEWS, "get", side_effect=[[1], None, RuntimeError()]):
+            self.assertEqual([news_items(), news_items(), news_items()], [[1], [], []])

@@ -70,6 +70,7 @@ from monitoring.space.schedule import live_launches
 from monitoring.locations.travel import live_advisories
 from monitoring.locations.gazetteer import gazetteer
 from monitoring.locations.match import locate
+from monitoring.topics.local import news_items
 router = APIRouter(prefix="/atlas")
 register_datasets()
 # ================================================================ 항공
@@ -625,13 +626,6 @@ def live_frontline(q):
     #                       "geometry": {"type": f["geometry"]["type"], "coordinates": trim(f["geometry"]["coordinates"])}})
     #     return {"type": "FeatureCollection", "features": feats, "ts": body.get("id")}
     # return cached("frontline", 3600, make)
-
-
-def news_items():
-    try:
-        from news.service import NEWS
-        return NEWS.get() or []
-    except Exception: return []
 
 
 def live_news(q):

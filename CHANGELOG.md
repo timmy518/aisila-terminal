@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.758 — 2026-12-13
+
+### Changed
+
+- Moved the atlas news adapter to `monitoring.topics.local`. Tested an empty or temporarily unavailable news cache.
+
 ## 0.1.757 — 2026-12-13
 
 ### Changed
