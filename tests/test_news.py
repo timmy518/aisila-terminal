@@ -267,3 +267,18 @@ class NewsStatusTests(unittest.TestCase):
             self.assertEqual(data["news_tab_only"], 1)
             self.assertEqual(data["market_tab"], 1)
             self.assertEqual(list(data["failing"].values()), ["HTTP 429"])
+
+
+class NewsPrivacyTests(unittest.TestCase):
+    def test_privacy(self):
+        from news.status import failing_feeds
+        from json import dumps
+        base = "https" + "://feeds.example.test/"
+        errors = failing_feeds({
+            base + "private?filter=private": {"error": "ConnectionError: private"},
+            base + "?id=private": {"error": "HTTP 403 (private)"},
+            base + "ok": {"error": None},
+            "//[bad/": {"error": "private"},
+        })
+        self.assertEqual(errors, {"feeds.example.test #1": "수집 실패", "feeds.example.test #2": "HTTP 403", "feed #4": "수집 실패"})
+        self.assertNotIn("private", dumps(errors))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.214 — 2026-12-13
+
+### Fixed
+
+- Report only a host, feed number and HTTP status for failures. Tested that private query strings and exception text never reach diagnostics.
+
 ## 0.1.213 — 2026-12-13
 
 ### Changed

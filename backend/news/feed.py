@@ -20,7 +20,7 @@ def _fetch_feed(feed):
         res.raise_for_status()
         root = ET.fromstring(res.content)
     except Exception as e:
-        state["next"], state["error"] = now + 300, f"{type(e).__name__}: {e}"[:200]  # 막히거나 죽은 피드는 5분 쉰다
+        state["next"], state["error"] = now + 300, type(e).__name__  # 막히거나 죽은 피드는 5분 쉰다
         return
     cond = {"If-None-Match": res.headers.get("ETag"), "If-Modified-Since": res.headers.get("Last-Modified")}
 
