@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.557 — 2026-12-13
+
+### Changed
+
+- Moved map position updates to ui/atlas/movement.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.556 — 2026-12-13
 
 ### Changed
