@@ -149,3 +149,12 @@ class EventsSupplementTests(unittest.TestCase):
             s._refresh_extra(None, None)
             watched.assert_not_called()
             self.assertEqual(s.CAL_EXTRA["calls"], 0)
+
+
+class EventsMergeTests(unittest.TestCase):
+    def test_merge(self):
+        from events.merge import _with_extra
+        original = [{"date": "2026-01-02", "sym": "BRK-B"}]
+        extra = [{"date": "2026-01-02", "sym": "BRK.B"}, {"date": "2026-01-01", "sym": "OTHER"}]
+        self.assertEqual(_with_extra(original, extra), [extra[1], original[0]])
+        self.assertEqual(len(original), 1)

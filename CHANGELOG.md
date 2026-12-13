@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.89 — 2026-12-13
+
+### Changed
+
+- Moved calendar row merging to `events.merge`. Checked symbol aliases and priority of the primary calendar.
+
 ## 0.1.88 — 2026-12-13
 
 ### Changed

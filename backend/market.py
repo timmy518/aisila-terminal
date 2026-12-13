@@ -61,6 +61,7 @@ from events.earnings import EARNINGS_MIN_CAP, _earn_day
 from events.nasdaq_actions import _div_day, _splits
 from events.massive import CAL_EXTRA
 from events.supplement import _extra_status, _refresh_extra
+from events.merge import _with_extra
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -81,12 +82,6 @@ router = APIRouter(prefix="/api/mkt")
 # 날짜별로 받아 쌓는 저장소. 지난 날짜는 한 번만 받고 앞으로의 날짜만 주기적으로 다시 받는다.
 # 처음 채울 때 요청이 100번 넘게 나가므로 뒤에서 받고, 화면에는 그때까지 받은 것을 먼저 준다
 CAL = {"econ": {}, "earn": {}, "div": {}, "splits": [], "ts": 0.0, "busy": False}
-def _with_extra(rows, extra):
-    """나스닥 줄에 Massive 줄을 보탠다 — 같은 날·같은 종목이 나스닥에 있으면 나스닥 줄을 그대로 두고 Massive 줄은 버린다. 날짜 순(같은 날은 나스닥 줄 먼저)."""
-    have = {(r["date"], ticker_key(r["sym"])) for r in rows}
-    return sorted(rows + [r for r in extra if (r["date"], ticker_key(r["sym"])) not in have], key=lambda r: r["date"])
-
-
 def _refresh_calendar():
     """이번 달 1일부터 5주 뒤까지 채운다. 오늘에 가까운 날짜부터 받는다."""
     try:
