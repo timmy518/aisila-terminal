@@ -68,6 +68,7 @@ from news.times import _parse_date
 from news.flash import is_flash
 from translation.claude import claude_tr
 from translation.links import TR_LINK_KO, _link_only
+from translation.batches import TR_BATCH, TR_PER_PASS, _tr_chunks
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -97,8 +98,6 @@ GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.1-f
 TR_FILE = os.path.join(DATA_DIR, "translations.json")
 TR = {"cache": None, "busy": False, "engine": None, "errors": {}, "skip": {}, "model": {}, "model_skip": {}}  # skip: 엔진 -> 이 시각까지 쉰다, model: 설정한 모델 -> 실제로 된 모델
 TR_ENGINES = ((("claude", "claude_api_key"),) if claude_tr else ()) + (("gemini", "gemini_api_key"), ("apps-script", "translate_gas_url"))  # 앞의 것부터 시도 (claude_api_key 를 비우면 Claude 는 빠진다)
-TR_BATCH, TR_PER_PASS = 40, 400  # 한 번 호출에 제목 40개, 한 회차에 400개까지(10-28 120→400: 상시 번역이 뉴스 하루치·소셜 전부를 본다). 나머지는 다음 회차에
-TR_BATCH_CHARS = 4000  # 한 묶음 글자 수 합 상한 (뉴스 제목 40개는 약 3천 자라 그대로 40개, 긴 소셜 글은 10~20개씩)
 TR_CLAUDE_PAR = 2  # Claude(Haiku) 묶음은 2개씩 같이 부른다 (빨라서 밀리지 않게 — 10-27 밤 붐빌 때 최신 3,000건 밖으로 밀려난 기사 11~20%가 번역되지 않았다)
 TR_CACHE_MAX = 200000  # 번역 캐시 상한 (10-28 25,000→200,000: 뉴스 하루치 외국어 약 7만 + 소셜 48시간을 다 담아야 밀려난 것을 다시 번역하는 일이 없다. 메모리 약 60MB)
 TR_LOG = TR_FILE + "l"  # translations.jsonl — 새 번역은 한 줄씩 덧붙이고, TR_COMPACT_SEC 마다 한 번 translations.json 을 통째로 다시 쓴다 (수십 MB를 매번 다시 쓰지 않게)
@@ -239,17 +238,6 @@ def _tr_fail(name, e):
     if label in ("응답 깨짐", "번역 개수가 원문과 다름"): return  # 그 묶음만의 문제 — 엔진은 쉬지 않는다 (10-28: 이것 때문에 제미나이가 5분씩 쉬고 느린 Apps Script 가 다 맡았다)
     TR["skip"][name] = time.time() + (1800 if label in ("HTTP 429", "HTTP 402") else 300)  # 한도 초과·결제 필요면 30분, 그 밖엔 5분 쉰다
     print(f"[market] 번역 실패 ({name}): {label}")
-
-
-def _tr_chunks(titles):
-    """묶음 나누기: 40개, 그리고 글자 수 합 TR_BATCH_CHARS 까지 (10-28: 소셜 글은 평균 222자·최대 400자라 40개씩이면 Haiku 순서가 밀리고 제미나이 응답이 잘렸다)"""
-    out, cur, n = [], [], 0
-    for t in titles:
-        if cur and (len(cur) >= TR_BATCH or n + len(t) > TR_BATCH_CHARS):
-            out.append(cur); cur, n = [], 0
-        cur.append(t); n += len(t)
-    if cur: out.append(cur)
-    return out
 
 
 def _tr_ok(name, n):

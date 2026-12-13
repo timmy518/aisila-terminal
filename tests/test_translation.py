@@ -16,3 +16,12 @@ class TranslationLinksTests(unittest.TestCase):
         self.assertTrue(_link_only("RT: " + url))
         self.assertFalse(_link_only("report " + url))
         self.assertFalse(_link_only(""))
+
+
+class TranslationBatchesTests(unittest.TestCase):
+    def test_batches(self):
+        from translation.batches import TR_BATCH, TR_BATCH_CHARS, _tr_chunks
+        self.assertEqual(_tr_chunks([]), [])
+        self.assertEqual(list(map(len, _tr_chunks(["a"] * (TR_BATCH + 1)))), [TR_BATCH, 1])
+        texts = ["a" * TR_BATCH_CHARS, "b", "c" * (TR_BATCH_CHARS + 1)]
+        self.assertEqual(_tr_chunks(texts), [[s] for s in texts])

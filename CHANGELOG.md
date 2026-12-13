@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.105 — 2026-12-13
+
+### Changed
+
+- Moved translation batch limits to `translation.batches`. Verified title count and character limits while preserving order.
+
 ## 0.1.104 — 2026-12-13
 
 ### Changed
