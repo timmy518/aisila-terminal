@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.660 — 2026-12-13
+
+### Changed
+
+- Moved Japanese macro indicators to `regional.japan.indicators`. Checked that official and FRED indicators remain available on their own.
+
 ## 0.1.659 — 2026-12-13
 
 ### Changed

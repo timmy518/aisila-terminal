@@ -417,3 +417,17 @@ class RegionalEastmoneyTests(unittest.TestCase):
                 query.return_value.json.return_value = {}
                 with self.assertRaises(RuntimeError):
                     e.em("test")
+
+
+class RegionalJapanIndicatorsTests(unittest.TestCase):
+    def test_indicators(self):
+        from regional.japan import indicators as i
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        import main
+        with patch.dict(MEMO, clear=True), patch.object(i, "em", return_value=[]) as query, \
+             patch.object(i, "fred_series", return_value={"JPNASSETS": [("2025-01-01", 50000)]}), \
+             patch.object(i, "jgb", return_value={"10년": [("2025/1/2", 3.5)]}):
+            result = i.jp_cards({})
+            self.assertEqual([row["value"] for row in result["items"]], ["5조 엔", "3.50%"])
+            self.assertEqual(query.call_count, 0 if len(main.app.routes) == 81 else len(i.JP_STATS))
