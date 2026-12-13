@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.18 — 2026-12-13
+
+### Changed
+
+- Check for missing patch numbers since the first release and matching dates and order across languages.
+
 ## 0.1.17 — 2026-12-13
 
 ### Changed

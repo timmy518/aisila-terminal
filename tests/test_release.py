@@ -17,6 +17,8 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(versions[0], __version__)
             self.assertEqual(len(versions), len(set(versions)))
             numbers = [tuple(map(int, v.split("."))) for v in versions]
+            initial = [patch for major, minor, patch in numbers if (major, minor) == (0, 1)]
+            self.assertEqual(initial, list(reversed(range(max(initial) + 1))))
             self.assertEqual(numbers, sorted(numbers, reverse=True))
             histories.append(entries)
         self.assertEqual(*histories)
