@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1191 — 2026-12-14
+
+### Changed
+
+- Moved account mail updates to access_control.mail_settings. Checked session requirements and separate stores for preferences and private values.
+
 ## 0.1.1190 — 2026-12-14
 
 ### Changed

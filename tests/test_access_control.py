@@ -283,3 +283,24 @@ class AccessControlSessionInfoTests(unittest.TestCase):
             member=asyncio.run(m.auth_state(request))
             self.assertTrue(member["mail_form"]["has_pass"])
             self.assertNotIn("temporary",str(member))
+
+
+class AccessControlMailSettingsTests(unittest.TestCase):
+    def test_mail_settings(self):
+        from access_control import mail_settings as m
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from secrets import token_hex
+        request=SimpleNamespace(cookies={})
+        value=token_hex(16)
+        record={"user":{"salt":"00","hash":"temporary"}}
+        with patch.object(m,"state",return_value=record),patch.object(m,"session_of",side_effect=[None,{}]),patch.object(m,"who",return_value="test"), \
+             patch.object(m,"blocked",return_value=0),patch.object(m,"digest",return_value="temporary"),patch.object(m,"save") as save, \
+             patch.object(m.secret_vault,"set_secret") as store:
+            self.assertEqual(m.auth_mail(request,{}).status_code,401)
+            store.assert_not_called()
+            result=m.auth_mail(request,{"user":"sample@example.com","host":"example.com","pass":value})
+            self.assertEqual(result.status_code,200)
+            self.assertTrue(store.call_args.args==("auth.mail_pass",value))
+            self.assertFalse(value in str(save.call_args.args))
+            self.assertFalse(value in result.body.decode())
