@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.322 — 2026-12-13
+
+### Changed
+
+- Moved regional indicator panels to ui/terminal/macro/region_panel.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.321 — 2026-12-13
 
 ### Changed
