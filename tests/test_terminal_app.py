@@ -82,3 +82,22 @@ class TerminalAppRelayTests(unittest.TestCase):
             register_relay(app)
             app.include_router.assert_not_called()
             notice.assert_called_once()
+
+
+class TerminalAppBrokerTests(unittest.TestCase):
+    def test_broker(self):
+        from terminal_app.broker import register_broker
+        from unittest.mock import Mock, patch
+        import sys
+        import toss
+        app = Mock()
+        workers = Mock()
+        with patch("toss.register_workers") as register:
+            register_broker(app, workers)
+            register.assert_called_once_with(workers)
+        app.include_router.assert_called_once_with(toss.router)
+        app.reset_mock()
+        with patch.dict(sys.modules, {"toss": None}), patch("builtins.print") as notice:
+            register_broker(app, workers)
+            app.include_router.assert_not_called()
+            notice.assert_called_once()
