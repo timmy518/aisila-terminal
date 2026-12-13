@@ -259,3 +259,13 @@ class TrafficKrReadTests(unittest.TestCase):
             fetch.assert_called_once()
             clock.return_value=160
             self.assertEqual(m.get("sample","map",{"a":1,"b":2},60),[2])
+
+
+class TrafficKrCoordinatesTests(unittest.TestCase):
+    def test_coordinates(self):
+        from traffic_kr import coordinates as m
+        self.assertEqual(m.lonlat("35","128"),(128,35))
+        for a,b in ((0,0),(None,37),(140,33)):
+            self.assertIsNone(m.lonlat(a,b))
+        self.assertEqual(m.where("LINESTRING (126 36, 128 38)"),(127,37))
+        self.assertIsNone(m.where("missing"))

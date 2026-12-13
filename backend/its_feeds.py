@@ -17,21 +17,9 @@ from datetime import datetime, timedelta, timezone
 from traffic_kr.feed_errors import FeedError
 from traffic_kr.feed_state import ERRORS
 from traffic_kr.read import get
+from traffic_kr.coordinates import lonlat, where
 
 KST = timezone(timedelta(hours=9))
-def _num(v):
-    try: return float(v)
-    except (TypeError, ValueError): return None
-
-
-def lonlat(x, y):
-    """좌표 두 칸 → (경도, 위도). 칸이 뒤바뀌어 오는 것(VSL)을 바로잡는다. 대한민국 밖이면 None"""
-    a, b = _num(x), _num(y)
-    if a is None or b is None: return None
-    if 33 <= a <= 39 and 124 <= b <= 132: a, b = b, a
-    return (round(a, 5), round(b, 5)) if 124 <= a <= 132 and 33 <= b <= 39 else None
-
-
 def stamp(text):
     """'YYYYMMDDHHMMSS'(또는 앞 12자리) 한국 시각 → 초. 못 읽으면 0"""
     t = re.sub(r"\D", "", str(text or ""))
@@ -56,18 +44,6 @@ DIS_DONE = {"해제", "대치해제", "변경해제", "복구 완료", "진화 �
 DIS_DETAIL = {"D03": {"1": "지하차도 침수 위험"}, "D04": {"1": "하천 홍수경보"}}
 LANES_KO = {"1": "통제 없음", "2": "부분 통제", "3": "차로 부분 통제", "4": "전면 통제", "5": "우회 통행", "6": "양방향 교차 통행"}
 RE_TEST = re.compile(r"테\W*스\W*트|test", re.I)
-RE_NUM = re.compile(r"-?\d+(?:\.\d+)?")
-
-
-def where(text):
-    """위치 글('X Y', 'X Y,X Y,…', 'POLYGON((X Y, …))', 'LINESTRING(…)') → 가운데 점 (경도, 위도)"""
-    nums = [float(v) for v in RE_NUM.findall(str(text or ""))]
-    pts = [lonlat(nums[i], nums[i + 1]) for i in range(0, len(nums) - 1, 2)]
-    pts = [p for p in pts if p]
-    if not pts: return None
-    return round(sum(p[0] for p in pts) / len(pts), 5), round(sum(p[1] for p in pts) / len(pts), 5)
-
-
 def disaster_rows(now=None):
     """지금 이어지는 재난 (최근 7일 치를 물어 끝난 것·시험 글을 뺀다, 5분 붙잡음)"""
     now = now or time.time()

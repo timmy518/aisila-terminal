@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1306 — 2026-12-14
+
+### Changed
+
+- Moved traffic feature locations to `traffic_kr.coordinates`. Verified reversed coordinates, approximate centers and rejection of invalid positions.
+
 ## 0.1.1305 — 2026-12-14
 
 ### Changed
