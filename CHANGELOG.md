@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.992 — 2026-12-13
+
+### Changed
+
+- Moved optional batch quote requests to `relay.batch`. Tested exchange labels, extended hours and disabled requests in the public build.
+
 ## 0.1.991 — 2026-12-13
 
 ### Changed
