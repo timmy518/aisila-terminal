@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.289 — 2026-12-13
+
+### Changed
+
+- Moved service credential controls to ui/terminal/settings/services.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.288 — 2026-12-13
 
 ### Changed
