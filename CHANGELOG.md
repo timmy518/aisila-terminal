@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.434 — 2026-12-13
+
+### Changed
+
+- Moved asset entry styles to ui/cashflow/fields.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.433 — 2026-12-13
 
 ### Changed
