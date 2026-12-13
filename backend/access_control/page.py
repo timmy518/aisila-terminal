@@ -5,6 +5,7 @@ DIRECTORY = Path(__file__).with_name("forms")
 PARTS = (
     "theme.css",
     "login.html",
+    "setup.html",
 )
 
 
