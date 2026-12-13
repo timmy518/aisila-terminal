@@ -95,6 +95,7 @@
     "terminal/macro/markets.js",
     "terminal/macro/request.js",
     "terminal/charts/config.js",
+    "terminal/charts/perpetuals.js",
     "terminal/charts/aliases.js",
     "terminal/charts/exchanges.js",
     "terminal/charts/sources.js",
