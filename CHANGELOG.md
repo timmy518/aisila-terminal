@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.995 — 2026-12-13
+
+### Changed
+
+- Moved the quote relay status endpoint to `relay.diagnostics`. Checked connection filtering and source age with a simulated clock.
+
 ## 0.1.994 — 2026-12-13
 
 ### Changed

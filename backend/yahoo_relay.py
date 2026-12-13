@@ -16,21 +16,16 @@ NAS가 대신 Yahoo 스트림에 붙어 받은 값을 넘긴다. 직접 되는 �
   - 토스 (10-27 사용자 "그렇게 해서 진행해" · "로직상 아낄수있는부분은 아낄수있게"): toss.py 가 inject() 로 같은 자리에 넣는다. toss.py 는 WANTED(화면이 부른 종목)를 보고 정한다.
     데이마켓(한국 낮 — Yahoo·구글에 값이 없음)에는 늘(답의 src 'toss-day', 장 구분 4), 프리·정규·애프터에는 Yahoo가 끊겼을 때만(src 'toss-fb').
     토스가 대신 받는 동안엔 구글 예비를 돌리지 않는다(겹쳐 부르지 않게). 토스가 못 하면(열쇠 없음·한도 여유 없음) 구글이 그대로 맡는다."""
+from relay.diagnostics import router as relay_diagnostics
 from relay.quotes import router as relay_quotes
-import time
 
 from fastapi import APIRouter
-from relay.state import EXTRA, GOOGLE, LAST, LOCK, STATE, WANTED
+from relay.state import LOCK, WANTED
 from relay.supplement import inject
 from relay.availability import yahoo_down
 
 router = APIRouter(prefix="/api/mkt")
 router.include_router(relay_quotes)
 
-@router.get("/yrelay/status")
-def yrelay_status():
-    with LOCK:
-        conns = [{"syms": len(c.syms), "state": c.state, "idle_s": round(time.time() - c.used)} for c in STATE["conns"] if c.alive]
-        return {"conns": conns, "msgs": STATE["msgs"], "errors": STATE["errors"], "error": STATE["error"], "symbols_seen": len(LAST),
-                "google": {"on": GOOGLE["thread"] is not None, "polls": GOOGLE["polls"], "rows": GOOGLE["rows"], "error": GOOGLE["error"], "exchanges": len(GOOGLE["exch"] or {})},
-                "extra": {name: {"last_sec": round(time.time() - v[0]), "rows": v[1]} for name, v in EXTRA.items()}}
+router.include_router(relay_diagnostics)
+

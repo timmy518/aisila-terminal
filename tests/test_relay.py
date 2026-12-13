@@ -147,3 +147,15 @@ class RelayQuotesTests(unittest.TestCase):
             self.assertEqual((result["seq"], result["rows"]), (7, [["A", 2, 3, 4]]))
             self.assertEqual(q.yrelay(after=7, syms="a", wait=12)["rows"], [])
             wait.assert_called_once_with(timeout=3.0)
+
+
+class RelayDiagnosticsTests(unittest.TestCase):
+    def test_diagnostics(self):
+        from relay import diagnostics as d
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        conns = [SimpleNamespace(alive=False), SimpleNamespace(alive=True, syms=["A"], used=100, state="test")]
+        with patch.dict(d.STATE, conns=conns), patch.object(d, "EXTRA", {"other": [101, 2]}), patch.object(d.time, "time", return_value=105):
+            report = d.yrelay_status()
+            self.assertEqual(report["conns"], [{"syms": 1, "state": "test", "idle_s": 5}])
+            self.assertEqual(report["extra"], {"other": {"last_sec": 4, "rows": 2}})
