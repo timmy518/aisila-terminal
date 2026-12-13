@@ -322,6 +322,7 @@
     "atlas/cameras.js",
     "atlas/flights.js",
     "atlas/history.js",
-    "atlas/profile.js"
+    "atlas/profile.js",
+    "atlas/country.js"
   ]
 }

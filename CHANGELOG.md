@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.576 — 2026-12-13
+
+### Changed
+
+- Moved country and location details to ui/atlas/country.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.575 — 2026-12-13
 
 ### Changed
