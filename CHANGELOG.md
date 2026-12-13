@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.546 — 2026-12-13
+
+### Changed
+
+- Moved the atlas earthquake panel integration to ui/atlas/quake.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.545 — 2026-12-13
 
 ### Changed
