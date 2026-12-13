@@ -156,6 +156,7 @@
     "terminal/charts/plots/markers.js",
     "terminal/charts/plots/layout.js",
     "terminal/charts/plots/surface.js",
+    "terminal/charts/plots/zoom.js",
     "terminal/charts/plot.js",
     "terminal/search/symbols.js",
     "terminal/base/values.js",

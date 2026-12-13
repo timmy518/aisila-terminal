@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.834 — 2026-12-13
+
+### Changed
+
+- Extract zoom and scroll gestures. Injected the redraw callback and checked wheel direction and double-click reset.
+
 ## 0.1.833 — 2026-12-13
 
 ### Changed
