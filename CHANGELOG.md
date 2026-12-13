@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.203 — 2026-12-13
+
+### Added
+
+- Added a group for background jobs tied to the ASGI lifespan. Tested duplicate protection and repeated startup and shutdown.
+
 ## 0.1.202 — 2026-12-13
 
 ### Changed

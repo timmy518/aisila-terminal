@@ -15,8 +15,10 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 import secret_vault
 from version import __version__
+from worker_lifecycle import WorkerGroup
 
-app = FastAPI(title="Portfolio Cashflow Terminal API", version=__version__)
+workers = WorkerGroup()
+app = FastAPI(title="Portfolio Cashflow Terminal API", version=__version__, lifespan=workers.lifespan)
 
 app.add_middleware(
     CORSMiddleware,
