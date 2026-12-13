@@ -49,6 +49,7 @@ const Atlas = (() => {
 /* @include atlas/tour.js */
 /* @include atlas/actions.js */
 /* @include atlas/cameras.js */
+/* @include atlas/airports.js */
 /* @include atlas/flights.js */
 /* @include atlas/history.js */
 /* @include atlas/profile.js */

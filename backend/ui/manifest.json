@@ -474,6 +474,7 @@
     "atlas/tour.js",
     "atlas/actions.js",
     "atlas/cameras.js",
+    "atlas/airports.js",
     "atlas/flights.js",
     "atlas/history.js",
     "atlas/profile.js",
