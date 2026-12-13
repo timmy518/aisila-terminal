@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.713 — 2026-12-13
+
+### Changed
+
+- Moved officeholder metadata to `monitoring.datasets.people`. Checked missing country records and the empty output schema.
+
 ## 0.1.712 — 2026-12-13
 
 ### Changed

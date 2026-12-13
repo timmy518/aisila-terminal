@@ -264,3 +264,13 @@ class MonitoringDatasetsEmbassiesTests(unittest.TestCase):
                                                    "center": {"lon": 1, "lat": 2}}, {}]}
         with patch.object(e.requests, "post", side_effect=[OSError(), response]):
             self.assertEqual(e.build_embassies()["rows"], [[1, 2, "견본", "ZZ", "YY"]])
+
+
+class MonitoringDatasetsPeopleTests(unittest.TestCase):
+    def test_people(self):
+        from monitoring.datasets import people as p
+        from unittest.mock import patch
+        with patch.object(p, "read_set", return_value={"rows": []}), patch.object(p, "sparql", return_value=[]), patch("time.sleep"):
+            result = p.build_people()
+            self.assertEqual(len(result["cols"]), 9)
+            self.assertEqual(result["rows"], [])
