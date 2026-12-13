@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.192 — 2026-12-13
+
+### Changed
+
+- Moved Finnhub trade filtering to `streaming.finnhub_filter`. Checked warmup, outlier rejection and the 15-trade window.
+
 ## 0.1.191 — 2026-12-13
 
 ### Changed
