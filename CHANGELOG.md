@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1628 — 2026-12-14
+
+### Changed
+
+- Move 12 atlas camera sources test classes into a dedicated suite. Verified the original test bodies and discovery count.
+
 ## 0.1.1627 — 2026-12-14
 
 ### Changed
