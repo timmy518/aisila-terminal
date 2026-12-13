@@ -78,3 +78,21 @@ class SocialHostsTests(unittest.TestCase):
         table = {"example.test": 2}
         self.assertEqual(_host_val(table, _social_host("https" + "://A.Example.Test/"), 1), 2)
         self.assertEqual(_host_val(table, "notexample.test", 1), 1)
+
+
+class SocialThrottleTests(unittest.TestCase):
+    def test_throttle(self):
+        from social import throttle as t
+        from social.platforms import BSKY
+        from contextlib import ExitStack
+        from unittest.mock import patch
+        with ExitStack() as ctx:
+            for mapping in (t.SOCIAL_429, t.SOCIAL_GAP_NOW, t.SOCIAL_NEXT_AT, t.SOCIAL_PAUSE):
+                ctx.enter_context(patch.dict(mapping, clear=True))
+            ctx.enter_context(patch("builtins.print"))
+            now = ctx.enter_context(patch.object(t.time, "time", return_value=1200))
+            self.assertEqual(t._social_throttle(BSKY), 1260)
+            self.assertEqual(t._social_throttle(BSKY), 1260)
+            self.assertEqual(t.SOCIAL_429["bsky.app"][0], 1)
+            now.return_value = 1261
+            self.assertEqual(t._social_throttle(BSKY, "5400"), 4861)

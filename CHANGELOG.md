@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.119 — 2026-12-13
+
+### Changed
+
+- Moved social rate limiting to `social.throttle`. Checked concurrent throttling, backoff and maximum delay.
+
 ## 0.1.118 — 2026-12-13
 
 ### Changed
