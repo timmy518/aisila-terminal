@@ -222,3 +222,21 @@ class StreamingFinnhubSubscriptionsTests(unittest.TestCase):
             self.assertEqual(on,{"A","B-C"})
             m.update_symbols(ws,on)
             self.assertEqual([json.loads(i.args[0]) for i in ws.send.call_args_list],[{"type":"subscribe","symbol":"B.C"},{"type":"unsubscribe","symbol":"D.E"}])
+
+
+class StreamingFinnhubHeartbeatTests(unittest.TestCase):
+    def test_finnhub_heartbeat(self):
+        from streaming import finnhub_heartbeat as m
+        from unittest.mock import Mock,patch
+        ws=Mock(at=10)
+        with patch.object(m.time,"time",return_value=40) as clock:
+            self.assertEqual(m.check_idle(ws,0),0)
+            ws.send.assert_not_called()
+            clock.return_value=41
+            self.assertEqual(m.check_idle(ws,0),41)
+            clock.return_value=60
+            self.assertEqual(m.check_idle(ws,41),41)
+            ws.send.assert_called_once_with(b"",9)
+            clock.return_value=101
+            with self.assertRaises(ConnectionError):
+                m.check_idle(ws,41)

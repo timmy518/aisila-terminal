@@ -1,4 +1,5 @@
 """Finnhub 체결 수신."""
+from streaming.finnhub_heartbeat import check_idle
 from streaming.finnhub_subscriptions import update_symbols
 import hashlib
 import json
@@ -30,8 +31,7 @@ def _fh_run(key):
                 on = update_symbols(ws, on)
                 try: text = ws.recv()
                 except TimeoutError:  # 조용한 것일 뿐. 다만 90초 동안 아무것도 안 오면 죽은 연결로 보고 다시 붙는다
-                    if time.time() - ws.at > 90: raise ConnectionError("응답 없음")
-                    if time.time() - max(ws.at, pinged) > 30: ws.send(b"", 9); pinged = time.time()
+                    pinged = check_idle(ws, pinged)
                     continue
                 if text is None: break
                 m = json.loads(text)

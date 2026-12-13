@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.457 — 2026-12-13
+
+### Changed
+
+- Moved Finnhub idle checks to streaming.finnhub_heartbeat. Checked the ping threshold, suppression of duplicate pings and the idle reconnect timeout.
+
 ## 0.1.456 — 2026-12-13
 
 ### Changed
