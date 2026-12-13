@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.842 — 2026-12-13
+
+### Changed
+
+- Extract cash-flow simulation requests. Verified the relative API path, payload and offline error handling.
+
 ## 0.1.841 — 2026-12-13
 
 ### Changed
