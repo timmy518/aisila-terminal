@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.300 — 2026-12-13
+
+### Changed
+
+- Moved relay quote polling to ui/terminal/streams/relay.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.299 — 2026-12-13
 
 ### Changed
