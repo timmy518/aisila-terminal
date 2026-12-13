@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1443 — 2026-12-14
+
+### Changed
+
+- Moved JMA observed earthquake notifications to seismic.alerts.jma_quakes. Checked observed intensity, age limits and retention of previous items on failure.
+
 ## 0.1.1442 — 2026-12-14
 
 ### Changed

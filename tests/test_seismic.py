@@ -649,3 +649,19 @@ class SeismicAlertsKoreanQuakesTests(unittest.TestCase):
             self.assertIn("바다",items[1]["title"])
             self.assertIn("진도 2",items[2]["body"])
             self.assertEqual(m.kr_items(1901),[])
+
+
+class SeismicAlertsJmaQuakesTests(unittest.TestCase):
+    def test_jma_quakes(self):
+        from seismic.alerts import jma_quakes as m
+        from unittest.mock import patch
+        a=[137,35,5,"sample",100,8,"5-","5약","area","",""]
+        rows=[a,a[:4]+[99]+a[5:],a[:6]+["4"]+a[7:]]
+        out=[]
+        with patch.object(m.jp_quake,"layer_jma",return_value={"rows":rows}) as get:
+            m.append_quakes(out,1900)
+            self.assertEqual(len(out),1)
+            self.assertEqual((out[0]["kind"],out[0]["id"]),("jp_quake","jpq:100:sample"))
+            get.side_effect=ValueError()
+            m.append_quakes(out,1900)
+            self.assertEqual(len(out),1)
