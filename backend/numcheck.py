@@ -10,20 +10,13 @@ from translation_numbers.decimal import alts, num
 from translation_numbers.combine import merge
 from translation_numbers.korean import ko_values
 from translation_numbers.scales import COMMA_DECIMAL, HUNDRED, PHRASES, SCALE_ALL, SCALE_LANG, UNIT_EXTRA
+from translation_numbers.patterns import CONJ, LINKS, NUM, RANGE, SYM, WORD
 
 CJK_BIG = {"兆": 1e12, "亿": 1e8, "億": 1e8, "万": 1e4, "萬": 1e4}
 CJK_SMALL = {"千": 1e3, "百": 1e2, "十": 10}
-LINKS = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/\S*|@[\w.\-]+|#\w+", re.I)  # 링크·@아이디·#태그 안의 숫자는 보지 않는다 (소셜 글)
-NUM = r"\d+(?:[.,]\d+|[   ]\d{3}(?!\d))*"  # 빈칸 구분은 뒤가 정확히 세 자리일 때만 ('1 234' 는 하나, 'Q1 2026'·'2027 4-star' 는 따로)
 IMPERIAL = {"feet", "foot", "ft", "mile", "miles", "mph", "pound", "pounds", "lb", "lbs", "ounce", "ounces", "oz", "gallon", "gallons", "inch", "inches", "yard", "yards",
             "fahrenheit", "°f"}  # 번역이 미터법으로 바꿔 쓰는 단위 — 이 수는 견주지 않는다 ('mi'는 포르투갈어 백만이라 뺐다)
-SYM = "$€£¥₩₹₽₺₱₦₴₫₪฿₵₸₼₾₡₲"
-WORD = r"[^\s\d.,;:!?()\[\]{}\"'«»“”‘’/\|+=<>%" + SYM + r"\-–—]+"  # 빈칸·숫자·문장부호가 아닌 글자 덩어리 (모음 부호 포함)
 LATIN_SCALE = {"thousand": 1e3, "million": 1e6, "mn": 1e6, "billion": 1e9, "bn": 1e9, "trillion": 1e12, "tn": 1e12}  # 중·일 기사에 섞인 영어 단위
-CONJ = {"و", "and", "y", "e", "и", "ve", "und", "et", "és", "i", "và", "a"}  # '271 هزار و 500' · '2 milyon 500 bin' 처럼 이어 쓴 수
-RANGE = r"\s*(?:[-–~]|to|and|or|y|e|o|ou|und|oder|et|bis|à|a|al|hasta|até|до|и|или)\s*[" + re.escape(SYM) + r"]?\s*"  # '$4-6B' · '4 to 6 billion'
-
-
 def src_values(src, lang):
     """원문의 수 → [(읽을 수 있는 값들, 큰 단위가 붙었나, 원래 글자)]"""
     s = digits(src)

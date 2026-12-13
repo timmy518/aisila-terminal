@@ -51,3 +51,14 @@ class TranslationNumbersScalesTests(unittest.TestCase):
         self.assertIn("de",s.COMMA_DECIMAL)
         self.assertNotIn("en",s.COMMA_DECIMAL)
         self.assertIn(("mil millones",1e9),s.PHRASES)
+
+
+class TranslationNumbersPatternsTests(unittest.TestCase):
+    def test_patterns(self):
+        from translation_numbers import patterns as p
+        import re
+        self.assertTrue(re.fullmatch(p.RANGE," to "))
+        self.assertTrue(re.fullmatch(p.NUM,"1,234.56"))
+        self.assertFalse(re.match(p.WORD,"$"))
+        self.assertIn("and",p.CONJ)
+        self.assertNotIn("9876",p.LINKS.sub(" ", "x "+"https"+"://example.invalid/9876"))

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1087 — 2026-12-14
+
+### Changed
+
+- Moved number and range patterns to `translation_numbers.patterns`. Checked range separators, currency markers and link filtering.
+
 ## 0.1.1086 — 2026-12-14
 
 ### Changed
