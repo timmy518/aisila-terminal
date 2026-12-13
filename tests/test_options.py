@@ -456,3 +456,20 @@ class OptionsProvidersMarketdataRowsTests(unittest.TestCase):
         self.assertEqual((a[1],b[1],a[5],b[5]),(1,0,0,None))
         self.assertIsNone(a[4])
         self.assertEqual(_md_parse({},("X",))["chain"],{})
+
+
+class OptionsProvidersMarketdataCostTests(unittest.TestCase):
+    def test_marketdata_cost(self):
+        from options.providers import marketdata_cost as m
+        from unittest.mock import patch
+        st=dict(pause=0,reset=200,error="")
+        body={"optionSymbol":["test"]*4000}
+        with patch.object(m.time,"time",return_value=100):
+            m.check_cost(body,15,st,300)
+            self.assertEqual(st["pause"],0)
+            m.check_cost(body,16,st,300)
+            self.assertEqual(st["pause"],200)
+            self.assertIn("4000",st["error"])
+            st["reset"]=75
+            m.check_cost({},11,st,300)
+            self.assertEqual(st["pause"],300)

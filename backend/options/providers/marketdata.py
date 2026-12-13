@@ -1,4 +1,5 @@
 """MarketData.app 옵션 조회."""
+from options.providers.marketdata_cost import check_cost
 import re
 import time
 from datetime import datetime
@@ -33,10 +34,7 @@ def _opt_marketdata(code, roots):
         msg = str(body.get("errmsg") or "")[:160]
         if res.status_code in (200, 203) and body.get("s") == "ok":  # 203 = 그쪽 캐시가 준 것(200 과 같다)
             got = _md_parse(body, roots)
-            n = len(body.get("optionSymbol") or [])
-            if used and used > max(10, 3 * (n // 1000 + 1)):  # 문서(계약 1,000개당 1크레딧)보다 훨씬 많이 들면 초기화까지 쉰다 — 몇 번 만에 하루치를 다 쓰지 않게
-                st["pause"] = (st.get("reset") or nxt) if (st.get("reset") or 0) > time.time() else nxt
-                st["error"] = "크레딧이 문서보다 많이 듦 (계약 " + str(n) + "개에 " + str(used) + ") — 초기화까지 쉼"
+            check_cost(body, used, st, nxt)
             got.update(session=session, live=False, next=nxt, note="직전 장 마감 · 미결제약정은 그 전 거래일 정산")
             return got
         if res.status_code == 402 and "latest available is" in msg:  # 아직 안 열린 날 — 그쪽이 알려 준 가장 새 날로 (오류 응답은 크레딧을 안 쓴다)

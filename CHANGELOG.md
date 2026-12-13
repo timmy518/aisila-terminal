@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1507 — 2026-12-14
+
+### Changed
+
+- Moved MarketData credit overrun handling to options.providers.marketdata_cost. Checked cost boundaries and fallback to the next available session when reset data is stale.
+
 ## 0.1.1506 — 2026-12-14
 
 ### Changed
