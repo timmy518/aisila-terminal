@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.610 — 2026-12-13
+
+### Changed
+
+- Moved tsunami viewport and epicenter selection to ui/atlas_quake/selection.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.609 — 2026-12-13
 
 ### Changed

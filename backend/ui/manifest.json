@@ -365,6 +365,7 @@
     "atlas_quake/overlay.js",
     "atlas_quake/jma.js",
     "atlas_quake/list.js",
-    "atlas_quake/tsunami.js"
+    "atlas_quake/tsunami.js",
+    "atlas_quake/selection.js"
   ]
 }
