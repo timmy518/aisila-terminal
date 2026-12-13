@@ -18,7 +18,6 @@ from macro.routes import router as macro_routes
 from markets.routes import router as markets_routes
 import threading
 import time
-from datetime import datetime, timezone
 
 from fastapi import APIRouter
 
@@ -41,7 +40,6 @@ from macro.liquidity import LIQUIDITY
 from macro.sentiment import FEARGREED
 from macro.recession import RECESSION
 from macro.history import SCORE_FILE, score_history
-from macro.routes import get_macro
 from events.weekly import CALENDAR
 from events.supplement import _extra_status
 from events.refresh import CAL
@@ -111,17 +109,7 @@ router.include_router(events_routes)
 
 router.include_router(macro_routes)
 
-def _record_daily():
-    """화면을 보는 사람이 없는 날에도 진단 점수가 남게 한다. 미국 장이 끝난 뒤(UTC 21~22시대, 평일)에만 30분 간격으로 계산한다."""
-    while True:
-        time.sleep(1800)
-        utc = datetime.now(timezone.utc)
-        if utc.weekday() < 5 and utc.hour in (21, 22):
-            try: get_macro()
-            except Exception as e: print(f"[market] 진단 점수 자동 기록 실패: {e}")
 
-
-threading.Thread(target=_record_daily, daemon=True).start()
 
 
 threading.Thread(target=_translate_always, daemon=True).start()

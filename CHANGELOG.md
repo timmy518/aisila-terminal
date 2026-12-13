@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.205 — 2026-12-13
+
+### Changed
+
+- Moved daily market score scheduling to `macro.daily`. Checked the weekday close window and interruptible waits.
+
 ## 0.1.204 — 2026-12-13
 
 ### Changed

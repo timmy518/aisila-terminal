@@ -219,3 +219,21 @@ class MacroRoutesTests(unittest.TestCase):
             self.assertIsNone(data["score"]["d1"])
             self.assertEqual(data["stale"]["curve"]["error"], "example")
             self.assertEqual(r.get_feargreed(), {"stock": None, "crypto": None})
+
+
+class MacroDailyTests(unittest.TestCase):
+    def test_daily(self):
+        from macro import daily as d
+        from unittest.mock import Mock, patch
+        stop = Mock()
+        with patch.object(d, "get_macro") as record, patch.object(d, "datetime") as dt:
+            dt.now.return_value.hour = 22
+            dt.now.return_value.weekday.return_value = 4
+            stop.wait.side_effect = [False, True]
+            d._record_daily(stop)
+            record.assert_called_once_with()
+            stop.wait.assert_called_with(1800)
+            dt.now.return_value.weekday.return_value = 5
+            stop.wait.side_effect = [False, True]
+            d._record_daily(stop)
+            self.assertEqual(record.call_count, 1)
