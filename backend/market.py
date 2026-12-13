@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from translation.status import translation_status
 from events.status import calendar_status
 from streaming.candles import router as streaming_candles
 from streaming.routes import router as streaming_routes
@@ -43,17 +44,14 @@ from macro.recession import RECESSION
 from macro.history import SCORE_FILE, score_history
 from events.weekly import CALENDAR
 from events.service import calendar_data
-from translation.claude import claude_tr
 from translation.engines import TR, _tr_configured
-from translation.cache import TR_CACHE_MAX, _tr_cache
 from social.service import SOCIAL
 from news.sources.schedule import FAST, NORMAL, SLOW
 from news.sources.search import GN_AR, GN_JA, GN_KO, GN_Q_CRYPTO, GN_Q_KO_CRYPTO, GN_Q_KO_FLASH, GN_Q_KO_MARKET, GN_Q_MARKET, GN_Q_WORLD, GN_RU, GN_ZH_CN, GN_ZH_TW, gn_search
 from news.catalog import FEEDS, include_local_sources
 from news.feed import FEED_STATE
 from news.service import NEWS, NEWS_SCOPE
-from translation.dispatch import TR_CLAUDE_NO_SEC
-from translation.continuous import TR_ALWAYS, _translate_always
+from translation.continuous import _translate_always
 from research.tipranks import TIPRANKS, tipranks_key
 from research.tipranks_site import TR_SITE
 from research.sec import SEC
@@ -125,19 +123,9 @@ def get_status():
     """소스별 마지막 갱신 시각과 오류. NAS에서 외부 접속이 되는지 확인할 때 쓴다."""
     now = time.time()
     caches = [QUOTES, *SERIES.values(), SECTOR, CONSTITUENTS, MAP, TAPE, TAPE_KR, INDICATOR, FOMC_DATES, FOMC, GAUGES, CURVE, LIQUIDITY, RECESSION, FEARGREED, ASSETS, NAMES, CALENDAR, NEWS]
-    conf = settings()
-    engines = [name + (" (쉬는 중)" if TR["skip"].get(name, 0) > now else "") for name in _tr_configured(conf)]
     status ={c.name: {"age_sec": round(now - c.ts) if c.ts else None, "ttl_sec": c.ttl(), "error": c.error, **({"saved_age_sec": round(now - c.saved)} if c.saved else {})} for c in caches}
     status.update(calendar_status(now))
-    status["번역"] = {"engines": engines or "번역 꺼짐 (선택한 모드에서 사용할 엔진 키 없음)", "last_engine": TR["engine"],
-                    "calls": {name: {"calls": v["calls"], "titles": v["titles"], "last_ok_sec": round(now - v["last_ok"]), "counting_for_min": round((now - v["since"]) / 60)} for name, v in TR.get("stats", {}).items()}, "gemini_model": next(iter(TR["model"].values()), None), "cached": len(_tr_cache()), "error": dict(TR["errors"]) or None}
-    status["번역"].update({"busy": TR["busy"], "gave_up_1h": sum(1 for until in TR.get("giveup", {}).values() if until > now),  # 엔진을 다 거쳐도 안 돼 한 시간 쉬는 제목 (10-28)
-                          "gemini_numbers_off": TR.get("gemini_num_off", 0), "cache_max": TR_CACHE_MAX, "full_save_age_min": round((now - TR.get("saved_at", now)) / 60)})
-    if claude_tr:
-        status["번역"]["claude"] = claude_tr.status(conf)  # Claude 엔진 이달 사용량·어림 비용 (claude_tr.py, 10-27)
-        status["번역"]["claude"]["skip_48h"] = sum(1 for at in list(TR.get("claude_no", {}).values()) if at > now - TR_CLAUDE_NO_SEC)  # Claude 가 못 해 48시간 건너뛰는 제목 (12-03)
-    status["상시번역"] = {"enabled": bool(conf.get("translate_always")), "last_run_sec": round(now - TR_ALWAYS["last"]) if TR_ALWAYS["last"] else None,
-                      "waiting": TR_ALWAYS["waiting"], "batches_sent": TR_ALWAYS["sent"]}  # 켜고 끄기: data/settings.json의 translate_always
+    status.update(translation_status(now, settings()))
     status["점수기록"] = {"file": SCORE_FILE, "rows": len(score_history())}
     from market_jobs import backup
     status["뉴스백업"] = {k: (round(v, 1) if isinstance(v, float) else v) for k, v in backup.STATE.items()} if backup else "게시본에서 원문 수집 중지"  # 국내 뉴스 백업 (news_backup.py). today 뒤의 수는 오늘 치

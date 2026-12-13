@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.210 — 2026-12-13
+
+### Changed
+
+- Moved translation diagnostics to translation.status. Checked engine cooldown, deferred titles and continuous translation state.
+
 ## 0.1.209 — 2026-12-13
 
 ### Changed

@@ -167,3 +167,16 @@ class TranslationRoutesTests(unittest.TestCase):
              patch.object(r, "settings", return_value={}), patch.object(r, "_tr_configured", return_value=[]):
             self.assertEqual(r.translation_progress()["pending"], 1)
             self.assertFalse(r.request_translation()["ok"])
+
+
+class TranslationStatusTests(unittest.TestCase):
+    def test_status(self):
+        from translation import status as s
+        from unittest.mock import patch
+        with patch.object(s, "_tr_configured", return_value=["engine"]), patch.object(s, "_tr_cache", return_value={"a": "b"}), \
+             patch.object(s, "claude_tr", None), patch.dict(s.TR, giveup={"a": 1010, "b": 900}, skip={"engine": 1100}), \
+             patch.dict(s.TR_ALWAYS, last=930, waiting=7, sent=2):
+            data = s.translation_status(1000, {"translate_always": True})
+            self.assertEqual(data["번역"]["gave_up_1h"], 1)
+            self.assertEqual(data["번역"]["engines"], ["engine (쉬는 중)"])
+            self.assertEqual(data["상시번역"], {"enabled": True, "last_run_sec": 70, "waiting": 7, "batches_sent": 2})
