@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1037 — 2026-12-14
+
+### Changed
+
+- Moved broker streaming channels to `broker.channels`. Checked market isolation and channel identifiers.
+
 ## 0.1.1036 — 2026-12-14
 
 ### Changed

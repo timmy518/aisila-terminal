@@ -164,3 +164,13 @@ class BrokerClientTests(unittest.TestCase):
             with self.assertRaises(c.TossError):
                 c.get("/api/v1/prices")
             self.assertEqual(call.call_count,4)
+
+
+class BrokerChannelsTests(unittest.TestCase):
+    def test_channels(self):
+        from broker import channels as c
+        self.assertEqual(c.CHANNEL, {"kr":"trade:kr","us":"trade:us"})
+        self.assertIs(c.STREAM,c.STREAMS["kr"])
+        for store in (c.SUBS,c.DECL,c.STREAMS):
+            self.assertIsNot(store["kr"],store["us"])
+        self.assertEqual(c.WS_MAX,100)
