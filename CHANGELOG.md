@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.735 — 2026-12-13
+
+### Changed
+
+- Moved Seoul traffic coordinates to `monitoring.traffic.coordinates`. Tested the projected origin, geographic rounding, out-of-bounds points and missing coordinates.
+
 ## 0.1.734 — 2026-12-13
 
 ### Changed

@@ -546,3 +546,15 @@ class MonitoringTrafficSeoulDataTests(unittest.TestCase):
                 d.seoul("example", "items")
             with self.assertRaises(RuntimeError):
                 d.seoul("example", "items")
+
+
+class MonitoringTrafficCoordinatesTests(unittest.TestCase):
+    def test_coordinates(self):
+        from monitoring.traffic.coordinates import seoul_point, tm_to_wgs84
+        lon, lat = tm_to_wgs84(200000, 500000)
+        self.assertAlmostEqual(lon, 127)
+        self.assertAlmostEqual(lat, 38)
+        self.assertEqual(seoul_point("127.000001", 37.5), (127, 37.5))
+        self.assertIsNone(seoul_point(0, 0))
+        self.assertIsNone(seoul_point("bad", None))
+        self.assertAlmostEqual(seoul_point(200000, 450000)[0], 127)
