@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.475 — 2026-12-13
+
+### Changed
+
+- Moved lab axis assignment to ui/lab/axes.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.474 — 2026-12-13
 
 ### Changed

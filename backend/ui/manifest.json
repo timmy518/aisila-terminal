@@ -206,6 +206,7 @@
   "lab.js": [
     "lab/entry.js",
     "lab/workspace.js",
-    "lab/data.js"
+    "lab/data.js",
+    "lab/axes.js"
   ]
 }
