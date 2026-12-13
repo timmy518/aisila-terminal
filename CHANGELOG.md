@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.62 — 2026-12-13
+
+### Changed
+
+- Moved economic indicator cards to `macro.indicators`. Checked scaling, quarterly frequency and policy target bounds.
+
 ## 0.1.61 — 2026-12-13
 
 ### Changed

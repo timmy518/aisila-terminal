@@ -31,3 +31,20 @@ class MacroObservationsTests(unittest.TestCase):
         self.assertEqual(_transform(obs, "mom")[-1][1], 20)
         self.assertEqual(_transform(obs, "diff")[0][1], 25)
         self.assertEqual(_transform([], "mom"), [])
+
+
+class MacroIndicatorsTests(unittest.TestCase):
+    def test_indicators(self):
+        from macro import indicators as i
+        from unittest.mock import patch
+        g = [("g", "group", [("A", "example", "raw", "X", 1, 10)])]
+        data = {"A": [("2026-01-01", 10), ("2026-04-01", 25)], "DFEDTARL": [("t", 3)],
+                "DFEDTARU": [("t", 3.25)], "DFF": [], "BAMLH0A0HYM2": []}
+        with patch.object(i, "INDICATOR_GROUPS", g), patch.object(i, "fred_series", return_value=data):
+            result = i.load_indicators()
+            self.assertEqual(result["target"], [3, 3.25])
+            card = result["groups"][0]["cards"][0]
+            self.assertEqual((card["freq"], card["spark"]), ("q", [1, 2.5]))
+            data["A"] = []
+            with self.assertRaises(RuntimeError):
+                i.load_indicators()
