@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.372 — 2026-12-13
+
+### Changed
+
+- Moved option expiration loading to ui/terminal/options/request.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.371 — 2026-12-13
 
 ### Changed

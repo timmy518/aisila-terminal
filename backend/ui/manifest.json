@@ -130,6 +130,7 @@
     "terminal/perpetual/events.js",
     "terminal/charts/plot.js",
     "terminal/search/symbols.js",
-    "terminal/base/values.js"
+    "terminal/base/values.js",
+    "terminal/options/request.js"
   ]
 }
