@@ -30,19 +30,7 @@ const AtlasQuake = (() => {
 /* @include atlas_quake/locations.js */
 /* @include atlas_quake/pins.js */
 /* @include atlas_quake/placement.js */
-    // 자동 확대로 꽂을 때: 목록에서 고른 줄은 풀고(기상청 정보면 그 줄을 편다)
-    function autoPin(s, eid) {
-        if (!s) return;
-        const was = openEid; openEid = eid || '';
-        showPin(s);
-        if (on && was !== openEid) renderList();
-    }
-    // 1초마다: 자동으로 꽂은 속보·흔들림 표지를 새 값으로 (자리·카드만)
-//     function updatePin() {
-//         if (!pin) return;
-//         if (pin.kind === 'eew' && eew && pin.group === 'eew:' + eew.report_id) showPin(specEew(eew));
-//         else if (pin.kind === 'shake' && shake && shake.event && pin.group === 'shake:' + shake.event.id) showPin(specShake(shake.event));
-//     }
+/* @include atlas_quake/updates.js */
     // 지도 맞추기 여백: 지진 창이 덮는 쪽만큼 더 (지도가 너무 좁아지면 그냥 60)
     function fitPad() {
         if (!box || box.offsetParent === null) return 60;

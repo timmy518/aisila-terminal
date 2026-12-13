@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.614 — 2026-12-13
+
+### Changed
+
+- Moved earthquake card updates to ui/atlas_quake/updates.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.613 — 2026-12-13
 
 ### Changed
