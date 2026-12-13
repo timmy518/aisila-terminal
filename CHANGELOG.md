@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1109 — 2026-12-14
+
+### Changed
+
+- Moved translation mode routing to `claude_translation.modes`. Checked mode normalization, fallback, unknown languages and stable routing order.
+
 ## 0.1.1108 — 2026-12-14
 
 ### Changed

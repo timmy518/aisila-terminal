@@ -97,3 +97,16 @@ class ClaudeTranslationHistoryTests(unittest.TestCase):
                 h.note(str(i),"x"*121,"y"*122,"z"*130)
             self.assertEqual((len(h.RECENT),h.RECENT[0]["kind"]),(30,"2"))
             self.assertEqual([len(h.RECENT[-1][k]) for k in ("title","out","why")],[120,120,100])
+
+
+class ClaudeTranslationModesTests(unittest.TestCase):
+    def test_modes(self):
+        from claude_translation import modes as m
+        from unittest.mock import patch
+        with patch.dict(m.MODE_NOW):
+            self.assertEqual(m.mode({"claude_mode":"bad"}),"haiku")
+            conf = {"claude_mode":" Haiku_Gemini ","claude_haiku_langs":["en"]}
+            titles = ["a","b","c","a"]
+            self.assertEqual(m.route(titles,conf,{"a":"en","b":"fr"}),(["a","c","a"],["b"]))
+            self.assertEqual(m.route(titles,{},{"a":"en","b":"fr"}),(titles,[]))
+            self.assertEqual(m._haiku_langs({"claude_haiku_langs":[]}),set())
