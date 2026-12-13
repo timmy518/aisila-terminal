@@ -239,3 +239,13 @@ class SeriesLabDatasetApiTests(unittest.TestCase):
             call.return_value.json.return_value={"series":{"docs":[{"series_code":"A","@frequency":"M"}]}}
             self.assertEqual(d.dataset("X/Y","x"*80), {"rows":[{"key":"dbn:X/Y/A","name":"A","note":"M"}]})
             self.assertEqual(call.call_args.kwargs["params"]["q"], "x"*60)
+
+
+class SeriesLabFilesTests(unittest.TestCase):
+    def test_files(self):
+        from series_lab.files import lab_file
+        from fastapi import HTTPException
+        self.assertTrue(lab_file("lab.css").headers["content-type"].startswith("text/css"))
+        with self.assertRaises(HTTPException) as err:
+            lab_file("atlas.js")
+        self.assertEqual(err.exception.status_code,404)

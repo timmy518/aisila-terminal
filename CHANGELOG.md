@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1079 — 2026-12-14
+
+### Changed
+
+- Moved the lab asset endpoint to `series_lab.files`. Verified CSS responses and rejection of unrelated assets.
+
 ## 0.1.1078 — 2026-12-14
 
 ### Changed
