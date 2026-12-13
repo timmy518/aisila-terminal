@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.746 — 2026-12-13
+
+### Changed
+
+- Moved the VWorld tile endpoint to `monitoring.access.tiles`. Verified zoom and coordinate bounds, cache reuse and eviction order.
+
 ## 0.1.745 — 2026-12-13
 
 ### Changed

@@ -715,3 +715,25 @@ class MonitoringCamerasRoutesTests(unittest.TestCase):
             with self.assertRaises(HTTPException) as bad:
                 r.get_cam(base)
             self.assertEqual(bad.exception.status_code, 502)
+
+
+class MonitoringAccessTilesTests(unittest.TestCase):
+    def test_tiles(self):
+        from monitoring.access import tiles as t
+        from fastapi import HTTPException
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        request = SimpleNamespace(headers={})
+        with patch.object(t, "conf", return_value="dummy"), patch.object(t.TILE_HTTP, "get") as get, \
+             patch.object(t, "TILE_MEM", {}), patch.object(t, "TILE_MAX", 1), patch.dict(t.ERRORS):
+            for zoom, y, x in [(5, 0, 0), (6, 64, 0), (6, 0, -1)]:
+                with self.assertRaises(HTTPException):
+                    t.tile_vworld("Base", zoom, y, x, request)
+            get.assert_not_called()
+            get.return_value.status_code = 200
+            get.return_value.headers = {"Content-Type": "image/png"}
+            get.return_value.content = b"test"
+            for x in [1, 1, 2, 1]:
+                self.assertEqual(t.tile_vworld("Base", 6, 1, x, request).body, b"test")
+            self.assertEqual(get.call_count, 3)
+            self.assertEqual(len(t.TILE_MEM), 1)
