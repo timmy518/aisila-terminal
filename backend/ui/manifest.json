@@ -186,6 +186,7 @@
     "cashflow/monthly.html",
     "cashflow/expenses.html",
     "cashflow/palette.js",
-    "cashflow/amounts.js"
+    "cashflow/amounts.js",
+    "cashflow/fields.js"
   ]
 }
