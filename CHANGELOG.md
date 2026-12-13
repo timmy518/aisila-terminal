@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1074 — 2026-12-14
+
+### Changed
+
+- Moved lab dataset search to series_lab.dataset_search. Checked dataset identifiers, series counts and empty results on failure.
+
 ## 0.1.1073 — 2026-12-14
 
 ### Changed

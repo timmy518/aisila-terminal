@@ -3,6 +3,7 @@
 자료 하나의 이름은 "소스:코드"다. 예) yahoo:^KS11, fred:GS10, dbn:BIS/WS_CBPOL/M.KR, wb:KR/NY.GDP.MKTP.KD.ZG
 새 소스를 추가하려면 src_○○(code) 함수를 만들어 SOURCES에 넣는다. 함수는 series(...)가 만든 dict를 돌려주면 된다.
 자주 쓰는 자료의 목록은 lab_catalog.json에 있고 요청마다 다시 읽으므로, 목록에 항목을 더하는 것은 서버를 다시 켜지 않아도 된다."""
+from series_lab.dataset_search import dataset_rows
 from series_lab.symbol_search import symbol_rows
 from ui.static import asset_response
 import re
@@ -36,11 +37,7 @@ def search(q: str = ""):
     if len(q) < 2: return {"rows": []}
     rows = []
     rows.extend(symbol_rows(q))
-    try:
-        res = requests.get("https://api.db.nomics.world/v22/search", params={"q": q, "limit": 8}, timeout=10)
-        for doc in (res.json().get("results") or {}).get("docs") or []:
-            rows.append({"dataset": f"{doc.get('provider_code')}/{doc.get('code')}", "name": doc.get("name") or "", "note": f"DBnomics 자료집 · 계열 {doc.get('nb_series')}개"})
-    except Exception: pass
+    rows.extend(dataset_rows(q))
     return {"rows": rows}
 
 

@@ -180,3 +180,16 @@ class SeriesLabSymbolSearchTests(unittest.TestCase):
             self.assertEqual(s.symbol_rows("ABC"),[{"key":"yahoo:ABC","name":"X","note":"Y"}])
             get.side_effect=OSError()
             self.assertEqual(s.symbol_rows("ABC"),[])
+
+
+class SeriesLabDatasetSearchTests(unittest.TestCase):
+    def test_dataset_search(self):
+        from series_lab import dataset_search as s
+        from unittest.mock import patch
+        with patch.object(s.requests,"get") as get:
+            get.return_value.json.return_value = {"results":{"docs":[{"provider_code":"P","code":"X","nb_series":23}]}}
+            row, = s.dataset_rows("abc")
+            self.assertEqual(row["dataset"],"P/X")
+            self.assertIn("23",row["note"])
+            get.side_effect=OSError()
+            self.assertEqual(s.dataset_rows("abc"),[])
