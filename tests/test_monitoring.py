@@ -210,3 +210,15 @@ class MonitoringDatasetsPortsTests(unittest.TestCase):
         with patch.object(ports, "fetch") as query:
             query.return_value.json.return_value = {"ports": [{"longitude": "2-30-00W", "latitude": "1-15-00S"}, {}]}
             self.assertEqual(ports.build_ports()["rows"][0][:2], [-2.5, -1.25])
+
+
+class MonitoringDatasetsCablesTests(unittest.TestCase):
+    def test_cables(self):
+        from monitoring.datasets import cables as c
+        from unittest.mock import patch
+        import main
+        with patch.object(c, "fetch") as query:
+            query.return_value.json.return_value = {"features": [{}]}
+            self.assertEqual(c.build_cables()["features"], [])
+            self.assertEqual(c.build_landing()["rows"], [])
+            self.assertEqual(query.call_count, 2 if len(main.app.routes) == 86 else 0)

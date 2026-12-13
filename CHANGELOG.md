@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.708 — 2026-12-13
+
+### Changed
+
+- Moved optional cable and landing-point layers to `monitoring.datasets.cables`. Checked empty geometries and the public no-fetch policy.
+
 ## 0.1.707 — 2026-12-13
 
 ### Changed

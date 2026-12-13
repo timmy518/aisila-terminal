@@ -55,6 +55,7 @@ from monitoring.datasets.places import build_places
 from monitoring.datasets.airports import build_airports
 from monitoring.datasets.plants import build_plants
 from monitoring.datasets.ports import build_ports
+from monitoring.datasets.cables import build_cables, build_landing
 router = APIRouter(prefix="/atlas")
 from monitoring.paths import ASSET_DIR, SET_DIR
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
@@ -62,22 +63,6 @@ KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 �
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
         "kma_key": "한국 기상특보 (기상청 API허브)", "seoul_key": "서울 돌발 정보 (서울 열린데이터광장 TOPIS)", "vworld_key": "대한민국 지도 (브이월드)",
         "ioc_slsmf_key": "쓰나미 감시 — 동아시아 해안 조위계 (IOC 해수면 감시 · 2026-10-27 연결, ioc_tide.py)"}
-def build_cables():
-    # 게시용에서는 웹 지도 내부 자료를 수집하지 않습니다.
-    return {"type": "FeatureCollection", "features": []}
-    # def trim(c): return [round(c[0], 2), round(c[1], 2)] if isinstance(c[0], (int, float)) else [trim(x) for x in c]
-    # body = fetch("https://www.submarinecablemap.com/api/v3/cable/cable-geo.json", timeout=120).json()
-    # return {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"name": f["properties"].get("name") or "", "id": f["properties"].get("id") or "", "color": f["properties"].get("color") or "#00bfff"},
-    #                                                    "geometry": {"type": f["geometry"]["type"], "coordinates": trim(f["geometry"]["coordinates"])}} for f in body["features"] if f.get("geometry")]}
-
-
-def build_landing():
-    # 게시용에서는 웹 지도 내부 자료를 수집하지 않습니다.
-    return table(["lon", "lat", "name"], [])
-    # body = fetch("https://www.submarinecablemap.com/api/v3/landing-point/landing-point-geo.json", timeout=120).json()
-    # return table(["lon", "lat", "name"], [[round(f["geometry"]["coordinates"][0], 3), round(f["geometry"]["coordinates"][1], 3), f["properties"].get("name") or ""] for f in body["features"] if f.get("geometry")])
-
-
 def sparql(query):
     res = requests.get("https://query.wikidata.org/sparql", params={"format": "json", "query": query}, headers=POLITE, timeout=120)
     res.raise_for_status()
