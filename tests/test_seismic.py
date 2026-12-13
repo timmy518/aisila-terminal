@@ -221,3 +221,24 @@ class SeismicMonitorNeighborsTests(unittest.TestCase):
         lst=[[0]*4+[lat,lon] for lat,lon in ((35.39,139.19),(35.41,139.21),(36.8,140.6))]
         self.assertEqual(neighbors(lst),[[1],[0],[]])
         self.assertEqual(neighbors([]),[])
+
+
+class SeismicMonitorStationsTests(unittest.TestCase):
+    def test_stations(self):
+        if not _monitor_code(self, "stations"):
+            return
+        from seismic.monitor import stations as m
+        from unittest.mock import patch,mock_open
+        from pathlib import Path
+        import jp_quake
+        self.assertEqual(Path(m.POINTS_FILE),Path(jp_quake.__file__).parent/"atlas_data/jp_quake/points.json")
+        with patch.dict(m.PTS,list=None,error="",near=None),patch("builtins.open",mock_open(read_data='{"source":"sample","points":[[1,2,3,4,35,139]]}')) as file:
+            self.assertEqual(len(m.points()),1)
+            self.assertIs(m.PTS["list"],m.points())
+            self.assertEqual(m.PTS["near"],[[]])
+            self.assertEqual(m.PTS["about"],"sample")
+            file.assert_called_once()
+        with patch.dict(m.PTS,list=None,error=""),patch("builtins.open",side_effect=OSError("sample")):
+            self.assertIsNone(m.points())
+            self.assertIn("OSError",m.PTS["error"])
+            self.assertNotIn("sample",m.PTS["error"])

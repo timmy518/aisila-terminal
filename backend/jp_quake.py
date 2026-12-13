@@ -7,12 +7,9 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
-# from seismic.monitor.neighbors import neighbors
 # import colorsys
 # import io
-# import json
 # import math
-# import os
 # import re
 # import time
 # from collections import deque
@@ -30,33 +27,18 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.pictures import IMG, picture
 # from seismic.monitor.distance import km
 # from seismic.monitor.thresholds import APART_KM, EVENT_HOLD, FLOOR, MIN_PTS, RISE, SHOW_FROM
+# from seismic.monitor.stations import PTS, points
 
 # router = APIRouter(prefix="/jp/quake")
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
 # RE_T = re.compile(r"^\d{14}$")
 
-# # ---- 실시간 진도 (2026-10-26)
-# POINTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "atlas_data", "jp_quake", "points.json")
-# PTS = {"list": None, "near": None, "error": "", "about": None}
 # HIST = deque(maxlen=12)  # (t, [관측점마다 실시간 진도 | None]) — 이어지는 초만
 # SHAKE = {}  # t -> 결과
 # EVENT = {"cur": None}
 
 
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
-# def points():
-#     """관측점 목록과 NEAR_KM 안 이웃 (처음 한 번 읽는다)"""
-#     if PTS["list"] is None and not PTS["error"]:
-#         try:
-#             d = json.load(open(POINTS_FILE, encoding="utf-8"))
-#             lst = d["points"]  # [코드, 이름, 현 번호, 지역, 위도, 경도, x, y]
-#             near = neighbors(lst)
-#             PTS.update(list=lst, near=near, about=d.get("source", ""))
-#         except Exception as e:
-#             PTS["error"] = f"관측점 목록을 읽지 못했습니다 ({type(e).__name__})"
-#     return PTS["list"]
-
-
 # def scale(r, g, b):
 #     """색 → 0~1 눈금 (KyoshinMonitorLib ColorConverter.ConvertToScaleAtPolynomialInterpolation 과 같은 식). 실시간 진도 = 눈금 × 10 − 3"""
 #     h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1414 — 2026-12-14
+
+### Changed
+
+- Moved strong motion station loading to `seismic.monitor.stations`. Checked asset resolution, one-time initialization and unavailable data.
+
 ## 0.1.1413 — 2026-12-14
 
 ### Changed
