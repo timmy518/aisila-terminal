@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.900 — 2026-12-13
+
+### Changed
+
+- Extract broker settings requests. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.899 — 2026-12-13
 
 ### Changed
