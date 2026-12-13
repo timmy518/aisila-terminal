@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1088 — 2026-12-14
+
+### Changed
+
+- Moved East Asian and mixed number scales to `translation_numbers.east_asian`. Checked simplified, traditional and abbreviated scales.
+
 ## 0.1.1087 — 2026-12-14
 
 ### Changed

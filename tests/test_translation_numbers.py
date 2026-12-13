@@ -62,3 +62,12 @@ class TranslationNumbersPatternsTests(unittest.TestCase):
         self.assertFalse(re.match(p.WORD,"$"))
         self.assertIn("and",p.CONJ)
         self.assertNotIn("9876",p.LINKS.sub(" ", "x "+"https"+"://example.invalid/9876"))
+
+
+class TranslationNumbersEastAsianTests(unittest.TestCase):
+    def test_east_asian(self):
+        from translation_numbers.east_asian import CJK_BIG, CJK_SMALL, LATIN_SCALE
+        self.assertEqual(CJK_BIG["亿"],CJK_BIG["億"])
+        self.assertEqual(CJK_BIG["万"],CJK_BIG["萬"])
+        self.assertEqual(CJK_SMALL["千"],1000)
+        self.assertEqual(LATIN_SCALE["bn"],1e9)

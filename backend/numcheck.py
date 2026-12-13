@@ -11,12 +11,10 @@ from translation_numbers.combine import merge
 from translation_numbers.korean import ko_values
 from translation_numbers.scales import COMMA_DECIMAL, HUNDRED, PHRASES, SCALE_ALL, SCALE_LANG, UNIT_EXTRA
 from translation_numbers.patterns import CONJ, LINKS, NUM, RANGE, SYM, WORD
+from translation_numbers.east_asian import CJK_BIG, CJK_SMALL, LATIN_SCALE
 
-CJK_BIG = {"兆": 1e12, "亿": 1e8, "億": 1e8, "万": 1e4, "萬": 1e4}
-CJK_SMALL = {"千": 1e3, "百": 1e2, "十": 10}
 IMPERIAL = {"feet", "foot", "ft", "mile", "miles", "mph", "pound", "pounds", "lb", "lbs", "ounce", "ounces", "oz", "gallon", "gallons", "inch", "inches", "yard", "yards",
             "fahrenheit", "°f"}  # 번역이 미터법으로 바꿔 쓰는 단위 — 이 수는 견주지 않는다 ('mi'는 포르투갈어 백만이라 뺐다)
-LATIN_SCALE = {"thousand": 1e3, "million": 1e6, "mn": 1e6, "billion": 1e9, "bn": 1e9, "trillion": 1e12, "tn": 1e12}  # 중·일 기사에 섞인 영어 단위
 def src_values(src, lang):
     """원문의 수 → [(읽을 수 있는 값들, 큰 단위가 붙었나, 원래 글자)]"""
     s = digits(src)
