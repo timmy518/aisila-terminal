@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.512 — 2026-12-13
+
+### Changed
+
+- Moved least squares regression to ui/lab_formula/regression.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.511 — 2026-12-13
 
 ### Changed
