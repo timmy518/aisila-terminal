@@ -68,3 +68,12 @@ class MarketsSparkTests(unittest.TestCase):
         with patch.object(spark.SESSION, "get", side_effect=respond):
             self.assertEqual(set(spark.yahoo_spark(symbols, "1d", "5m")), set(symbols))
         self.assertEqual(sorted(chunks), [1, 20, 20])
+
+
+class MarketsSeriesTests(unittest.TestCase):
+    def test_series(self):
+        from markets.series import _closes, _thin
+        self.assertEqual(_closes({"close": [None, 0, 5]}), [0, 5])
+        self.assertEqual(_closes({}), [])
+        self.assertEqual(_thin(list(range(10)), 3), [0, 3, 6, 9])
+        self.assertEqual(_thin([1, 2], 2), [1, 2])

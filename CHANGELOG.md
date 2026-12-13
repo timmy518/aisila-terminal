@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.44 — 2026-12-13
+
+### Changed
+
+- Moved close series normalization to `markets.series`. Checked missing and zero prices and retention of the latest close.
+
 ## 0.1.43 — 2026-12-13
 
 ### Changed

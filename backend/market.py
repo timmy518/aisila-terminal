@@ -35,6 +35,7 @@ from research.cache import STOCK_CACHE, stock_cached
 from options.values import _f
 from markets.hours import KST, _kr_hours, _us_hours, _us_regular
 from markets.spark import yahoo_spark
+from markets.series import _closes, _thin
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -66,17 +67,6 @@ def quote_ttl():
     utc = datetime.now(timezone.utc)
     weekend = utc.weekday() == 5 or (utc.weekday() == 6 and utc.hour < 21)  # 금요일 마감 ~ 일요일 선물 개장 (UTC 근사)
     return 60 if weekend else 10
-
-
-def _closes(v):
-    return [c for c in (v.get("close") or []) if c is not None]
-
-
-def _thin(vals, n=60):
-    """스파크라인용으로 점 개수를 줄인다 (마지막 값은 유지)."""
-    if len(vals) <= n: return vals
-    step = len(vals) / n
-    return [vals[int(i * step)] for i in range(n)] + [vals[-1]]
 
 
 def load_quotes():
