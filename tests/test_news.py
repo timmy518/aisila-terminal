@@ -185,3 +185,14 @@ class NewsResponseTests(unittest.TestCase):
         self.assertTrue(defer_response(Mock(status_code=429, headers={}), state, 0, 60))
         self.assertEqual(state["next"], 900)
         self.assertFalse(defer_response(Mock(status_code=200), state, 0, 60))
+
+
+class NewsDeduplicateTests(unittest.TestCase):
+    def test_deduplicate(self):
+        from news.deduplicate import GN, NEWS_MAX_AGE, merge_stories
+        direct = {"link": "direct", "id": 1, "ts": 900, "title": "ABC"}
+        relay = dict(direct, link=GN + "/other", ts=990, id=2, title="ＡＢＣ!")
+        stale = dict(direct, ts=900 - NEWS_MAX_AGE, title="old", id=3)
+        self.assertEqual(merge_stories({"x": {"items": [relay, stale, direct]}}, 1000), [direct])
+        with self.assertRaises(RuntimeError):
+            merge_stories({}, 1000)

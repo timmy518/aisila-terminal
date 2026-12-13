@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from news.deduplicate import merge_stories
 from events.routes import router as events_routes
 from macro.routes import router as macro_routes
 from markets.routes import router as markets_routes
@@ -13,7 +14,6 @@ import random
 import re
 import threading
 import time
-import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, wait
@@ -91,7 +91,7 @@ from news.sources.search import (
     GN_ZH_TW,
     gn_search,
 )
-from news.sources.exceptions import GN_BLOCK, NEWS_MAX_AGE
+from news.sources.exceptions import GN_BLOCK
 from news.catalog import FEEDS, STAGGER_FEEDS, include_local_sources
 from news.feed import FEED_STATE, _fetch_feed
 
@@ -257,16 +257,7 @@ def load_news():
     # 느린 피드는 기다리지 않는다. 뒤에서 마저 받고 다음 회차에 합쳐진다
     wait([FEED_POOL.submit(_fetch_feed, feed) for feed in due], timeout=12 if cold else 4)
 
-    # 같은 제목은 하나만 남긴다. 구글 뉴스(중계 링크)보다 매체 직접 피드가 우선
-    merged = [it for s in list(FEED_STATE.values()) for it in s["items"]]
-    cutoff, seen, items = now - NEWS_MAX_AGE, set(), []
-    for it in sorted(merged, key=lambda i: (i["link"].startswith(GN), -i["ts"])):
-        key = re.sub(r"\W+", "", unicodedata.normalize("NFKC", it["title"])).lower()  # 호환 한자(李 등)까지 맞춰서 비교
-        if it["ts"] < cutoff or it["id"] in seen or key in seen: continue
-        seen.update((it["id"], key))
-        items.append(it)
-    if not items: raise RuntimeError("수집된 뉴스 없음")
-    items.sort(key=lambda i: -i["ts"])
+    items = merge_stories(FEED_STATE, now)
     # ---- 시장 탭에 나가는 목록 (연예·스포츠와 국내 일반 기사는 뺀 것)
     # 최신 400건이 기본. 해외 기사가 훨씬 많아 그것만으로는 국내·분류별 보기가 얇아지므로, 국내 기사와 분류마다 최신 것을 일정 수만큼 더 얹는다
     core = [i for i in items if not i.get("wide")]
