@@ -386,3 +386,15 @@ class SocialTurnsTests(unittest.TestCase):
         urls=["//A.Example.test/1","//other.test/2","//a.example.test/3","//example.test/4","//other.test/5"]
         self.assertEqual([turn_delay(u,turn,{"example.test":2}) for u in urls],[0,0,2,0,0])
         self.assertEqual(turn,{"a.example.test":2,"other.test":2,"example.test":1})
+
+
+class SocialInitialQueueTests(unittest.TestCase):
+    def test_initial_queue(self):
+        from social import initial_queue as m
+        from unittest.mock import patch
+        feeds=[("X","//source.test/x","","other"),("Y","//source.test/y","","opener"),("Z","//source.test/z","","opener")]
+        states={feeds[-1][1]:{"next":999}}
+        with patch.object(m,"SOCIAL_FIRST_GRPS",("opener",)),patch.object(m,"SOCIAL_FIRST_GAP",{"source.test":3}):
+            m.initialize_feeds(feeds,states,10)
+            self.assertEqual([states[row[1]]["next"] for row in feeds],[13,10,999])
+            self.assertEqual(states[feeds[-1][1]],{"next":999})

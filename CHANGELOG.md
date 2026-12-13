@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1618 — 2026-12-14
+
+### Changed
+
+- Moved the initial social feed queue to social.initial_queue. Checked group priority, per-host gaps and existing account state.
+
 ## 0.1.1617 — 2026-12-14
 
 ### Changed
