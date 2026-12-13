@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1352 — 2026-12-14
+
+### Changed
+
+- Moved IOC data locations to `coastal.ioc.directory`. Verified the station and baseline directory against the backend installation.
+
 ## 0.1.1351 — 2026-12-14
 
 ### Changed

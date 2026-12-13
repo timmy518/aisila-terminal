@@ -431,3 +431,11 @@ class CoastalKrTideTests(unittest.TestCase):
         self.assertIs(m.suspect,selection.suspect)
         self.assertIs(m.state,snapshot.state)
         self.assertIs(m.LAYERS,layer.LAYERS)
+
+
+class CoastalIocDirectoryTests(unittest.TestCase):
+    def test_directory(self):
+        from coastal.ioc.directory import DIR
+        from app_paths import BASE
+        from pathlib import Path
+        self.assertEqual(Path(DIR),Path(BASE)/"atlas_data"/"ioc_tide")

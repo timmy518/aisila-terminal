@@ -33,9 +33,8 @@ from coastal.residuals import residual as observations_residual
 from coastal.smoothing import med3
 import secret_vault
 import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
+from coastal.ioc.directory import DIR
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DIR = os.path.join(HERE, "atlas_data", "ioc_tide")
 API = "https://api.ioc-sealevelmonitoring.org/v2"
 HTTP = requests.Session()
 HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)", "Accept": "application/json"})
