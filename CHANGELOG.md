@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.814 — 2026-12-13
+
+### Changed
+
+- Extract crypto candle history. Preserved exchange timestamp conversion and the ordering of fallback hosts.
+
 ## 0.1.813 — 2026-12-13
 
 ### Changed

@@ -102,6 +102,7 @@
     "terminal/charts/realtime/recent.js",
     "terminal/charts/realtime/series.js",
     "terminal/charts/realtime/macro.js",
+    "terminal/charts/realtime/history.js",
     "terminal/charts/live.js",
     "terminal/charts/indicators.js",
     "terminal/charts/widgets.js",
