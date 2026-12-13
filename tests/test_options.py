@@ -113,3 +113,29 @@ class OptionsProvidersMarketdataTests(unittest.TestCase):
             self.assertEqual(result["spot"], 99)
             self.assertEqual(len(result["chain"]), 1)
             self.assertEqual(next(iter(result["chain"].values()))[:3], [100, 3, 0])
+
+
+class OptionsProvidersAlpacaTests(unittest.TestCase):
+    def test_alpaca(self):
+        from unittest.mock import Mock, patch
+        from options.providers import alpaca as ap
+
+        symbol = "X271217C00100000"
+        pages = [
+            {"next_page_token": "second"},
+            {"snapshots": {symbol: {"latestQuote": {"bp": 2, "ap": 4}}}},
+            {"option_contracts": [{"symbol": symbol, "open_interest": "8"}]},
+            {"latestTrade": {"p": 102}},
+        ]
+        with patch.object(ap.secret_vault, "get_secret", return_value="mock"), \
+             patch.object(ap, "_alpaca_get", side_effect=pages) as get:
+            result = ap._opt_alpaca("X", ("X",))
+            self.assertEqual(get.call_count, 4)
+            self.assertEqual(get.call_args_list[1].args[1]["page_token"], "second")
+            self.assertEqual(result["spot"], 102)
+            self.assertEqual(next(iter(result["chain"].values()))[5], 8)
+        with patch.object(ap.SESSION, "get", return_value=Mock(status_code=429)), \
+             patch.object(ap.time, "time", return_value=120), patch.dict(ap.OPT_SRC["alpaca"]):
+            with self.assertRaises(RuntimeError):
+                ap._alpaca_get("unused", {}, {})
+            self.assertEqual(ap.OPT_SRC["alpaca"]["pause"], 180)

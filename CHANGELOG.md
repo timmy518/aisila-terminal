@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.22 — 2026-12-13
+
+### Changed
+
+- Moved the Alpaca option provider to `options.providers.alpaca`. Verified snapshot pagination, open interest joins and HTTP 429 backoff.
+
 ## 0.1.21 — 2026-12-13
 
 ### Changed
