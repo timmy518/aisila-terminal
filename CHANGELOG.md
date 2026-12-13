@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.112 — 2026-12-13
+
+### Changed
+
+- Moved social platform bases to `social.platforms`. Checked platform identity and URL forms.
+
 ## 0.1.111 — 2026-12-13
 
 ### Changed
