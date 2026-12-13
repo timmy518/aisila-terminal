@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.862 — 2026-12-13
+
+### Changed
+
+- Extract series changes and accumulation. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.861 — 2026-12-13
 
 ### Fixed

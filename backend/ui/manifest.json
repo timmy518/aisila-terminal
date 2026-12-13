@@ -306,6 +306,7 @@
     "lab_formula/resampling.js",
     "lab_formula/registry.js",
     "lab_formula/descriptive.js",
+    "lab_formula/changes.js",
     "lab_formula/transforms.js",
     "lab_formula/rolling.js",
     "lab_formula/correlation.js",
