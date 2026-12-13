@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1021 — 2026-12-13
+
+### Changed
+
+- Moved the Korean map connection report to `kmap.diagnostics`. Checked visible symbol totals and the current-day quote count.
+
 ## 0.1.1020 — 2026-12-13
 
 ### Changed

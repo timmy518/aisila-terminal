@@ -18,18 +18,16 @@
 토스 호출은 toss.get 위에서만(허용 주소·묶음 빠르기·토큰 한 개). 하루 약 (대·중분류 섹터 수 + 2 + 몇)번.
 market.py 를 불러오지 않는다(PC 시험 때 market 을 불러오면 바깥 수집이 실제로 돈다 — 10-28 번역 창 사고).
 """
+from kmap.diagnostics import router as kmap_diagnostics
 from kmap.updates import router as kmap_updates
 from kmap.snapshot import router as kmap_snapshot
 
 from fastapi import APIRouter
 
-from kmap.clock import _kr_open, _ms_day, _today
 from kmap.sector_source import SECT
 from kmap.sector_cache import ensure_sectors
-from kmap.state import LIVE, TICKS, TOSS_LAST
-from kmap.viewers import _viewing, live_syms
+from kmap.viewers import live_syms
 from kmap.ticks import push
-from kmap.coverage import _live_info
 
 router = APIRouter(prefix="/api/mkt")
 # ---------------------------------------------------------------- 업종 (토스 섹터, 하루 한 번)
@@ -42,15 +40,7 @@ router.include_router(kmap_snapshot)
 
 router.include_router(kmap_updates)
 
-@router.get("/kmap/live")
-def get_kmap_live():
-    """실시간 점검용 (11-06): 보는 지도 · 장 시간 · 지도 종목 가운데 토스 실시간 연결로 받는 수 · 현재가 조회 상태 · 지도 전용 줄 (토스를 부르지 않는다)"""
-    views = _viewing()
-    stocks = [{"sym": sym[:6]} for idx in views for _, sym in LIVE["syms"].get(idx) or []]
-    return {"viewing": list(views), "open": _kr_open(), "map_syms": len(stocks), "rows_sent": LIVE["rows"],
-            "ticks": {"seq": TICKS["seq"], "kept": len(TICKS["rows"]), "waiting": TICKS["waiting"], "toss_today": sum(1 for p, ms in list(TOSS_LAST.values()) if _ms_day(ms) == _today())},
-            **_live_info(stocks)}
-
+router.include_router(kmap_diagnostics)
 
 @router.get("/kmap/sectors")
 def get_kmap_sectors():

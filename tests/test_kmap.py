@@ -326,3 +326,15 @@ class KmapUpdatesTests(unittest.TestCase):
             self.assertEqual(result, {"seq":3,"rows":[["B.KQ",20,12,"b"]]})
             self.assertEqual(set(m.LIVE["views"]), {"q150"})
             self.assertEqual(m.TICKS["waiting"],0)
+
+
+class KmapDiagnosticsTests(unittest.TestCase):
+    def test_diagnostics(self):
+        from kmap import diagnostics as d
+        from unittest.mock import patch
+        with patch.object(d, "_viewing",return_value=["k200"]), patch.dict(d.LIVE,syms={"k200":[(1,"000001.KS")]}), \
+             patch.object(d, "TOSS_LAST",{"A":(1,1),"B":(2,2)}), patch.object(d,"_ms_day",side_effect=str), \
+             patch.object(d,"_today",return_value="1"), patch.object(d,"_live_info",return_value={}) as report:
+            out = d.get_kmap_live()
+            self.assertEqual((out["map_syms"],out["ticks"]["toss_today"]), (1,1))
+            report.assert_called_once_with([{"sym":"000001"}])
