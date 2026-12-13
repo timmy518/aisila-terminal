@@ -31,6 +31,7 @@
 /* @include lab_formula/correlation.js */
 /* @include lab_formula/linear.js */
 /* @include lab_formula/polynomial.js */
+/* @include lab_formula/local_trend.js */
 /* @include lab_formula/trend.js */
 /* @include lab_formula/operators.js */
 /* @include lab_formula/evaluator.js */

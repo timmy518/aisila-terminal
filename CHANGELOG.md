@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.870 — 2026-12-13
+
+### Changed
+
+- Extract rolling slope and robust trend estimates. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.869 — 2026-12-13
 
 ### Changed

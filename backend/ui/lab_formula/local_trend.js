@@ -1,0 +1,4 @@
+    def('accel', '가속도', C5, '2차 곡선을 맞췄을 때 기울기가 한 칸마다 늘어나는 양 (2c)', ['s:자료'], 'num', (s) => { const a = vals(s); return 2 * ols(a, polyX(a.length, 2)).beta[2]; });
+    def('wslope', '가중기울기', C5, '가중치를 준 직선 기울기 (한 칸당 변화)', ['s:자료', 's:가중치'], 'num', (s, w) => { const [y, ws] = pairs(s, w); return slopeOf(y, null, ws); });
+    def('wcorr', '가중상관', C5, '가중치를 준 피어슨 상관계수', ['s:자료1', 's:자료2', 's:가중치'], 'num', (a, b, w) => { const bv = alignTo(a, b), wv = alignTo(a, w), x = [], y = [], ws = []; a.v.forEach((v, i) => { if (ok(v) && ok(bv[i]) && ok(wv[i])) { x.push(v); y.push(bv[i]); ws.push(wv[i]); } }); return pearson(x, y, ws); });
+    def('theilsen', '강건기울기', C5, '이상값에 덜 흔들리는 기울기 (모든 두 점 기울기의 중앙값)', ['s:자료'], 'num', (s) => { const a = vals(s); if (a.length > 1500) throw new Error('강건기울기는 1,500칸까지만 계산합니다'); const sl = []; for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) sl.push((a[j] - a[i]) / (j - i)); return quantile(sl, 0.5); });
