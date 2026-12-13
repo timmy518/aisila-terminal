@@ -7,7 +7,6 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
-# import colorsys
 # import io
 # import math
 # import re
@@ -28,6 +27,7 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.distance import km
 # from seismic.monitor.thresholds import APART_KM, EVENT_HOLD, FLOOR, MIN_PTS, RISE, SHOW_FROM
 # from seismic.monitor.stations import PTS, points
+# from seismic.monitor.colors import scale
 
 # router = APIRouter(prefix="/jp/quake")
 # STATIC = {"base": "/data/map_img/CommonImg/base_map_w.gif", "scale": "/data/map_img/ScaleImg/nied_jma_s_w_scale.gif"}
@@ -39,16 +39,6 @@ LAYERS = {"jp_jma": layer_jma}
 
 
 # # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
-# def scale(r, g, b):
-#     """색 → 0~1 눈금 (KyoshinMonitorLib ColorConverter.ConvertToScaleAtPolynomialInterpolation 과 같은 식). 실시간 진도 = 눈금 × 10 − 3"""
-#     h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-#     if v <= 0.1 or s <= 0.75: return 0.0
-#     if h > 0.1476: x = ((((((280.31 * h - 916.05) * h + 1142.6) * h - 709.95) * h + 234.65) * h - 40.27) * h) + 3.2217
-#     elif h > 0.001: x = ((((151.4 * h - 49.32) * h + 6.753) * h - 2.481) * h) + 0.9033
-#     else: x = ((-0.005171 * v - 0.3282) * v) + 1.2236
-#     return max(0.0, x)
-
-
 # def read_image(body, lst):
 #     from PIL import Image  # 실시간 진도를 쓸 때만
 #     im = Image.open(io.BytesIO(body)).convert("RGBA")

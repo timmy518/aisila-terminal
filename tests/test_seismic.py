@@ -242,3 +242,15 @@ class SeismicMonitorStationsTests(unittest.TestCase):
             self.assertIsNone(m.points())
             self.assertIn("OSError",m.PTS["error"])
             self.assertNotIn("sample",m.PTS["error"])
+
+
+class SeismicMonitorColorsTests(unittest.TestCase):
+    def test_colors(self):
+        if not _monitor_code(self, "colors"):
+            return
+        from seismic.monitor.colors import scale
+        self.assertEqual(scale(0,0,0),0)
+        self.assertEqual(scale(250,250,250),0)
+        self.assertEqual(scale(10,0,0),0)
+        self.assertAlmostEqual(scale(255,0,0),0.890229)
+        self.assertGreater(scale(255,255,0),scale(0,0,255))

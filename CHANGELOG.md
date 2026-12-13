@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1415 — 2026-12-14
+
+### Changed
+
+- Moved strong motion color scale to `seismic.monitor.colors`. Checked dark and desaturated colors and the value at red.
+
 ## 0.1.1414 — 2026-12-14
 
 ### Changed
