@@ -160,3 +160,16 @@ class NewsXmlEntriesTests(unittest.TestCase):
         self.assertEqual([r["link"] for r, _ in rows], ["X", "Y", "Z"])
         self.assertEqual(rows[1][1], ["atom"])
         self.assertEqual(rows[2][0]["pubDate"], "d")
+
+
+class NewsParseTests(unittest.TestCase):
+    def test_parse(self):
+        from news.parse import parse_entries
+        from xml.etree import ElementTree as ET
+        link = "https" + "://sample.org/"
+        root = ET.fromstring("<rss>" + "".join(
+            f"<item><title>경제 - v.daum.net</title><link>{link}{i}</link><source>v.daum.net</source><pubDate>{day}</pubDate></item>"
+            for i, day in enumerate(["2026-01-01T00:00:00Z", "2030-01-01T00:00:00Z", ""])) + "</rss>")
+        items, _, _ = parse_entries(root, (None, "sample", "en", "general", 60), {}, 1767225600)
+        item, = items
+        self.assertEqual((item["lang"], item["title"], item["src"]), ("ko", "경제", "다음뉴스"))

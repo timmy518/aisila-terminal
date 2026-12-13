@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.142 — 2026-12-13
+
+### Changed
+
+- Moved story normalization and freshness checks to news.parse. Checked missing and future dates and restored publisher names.
+
 ## 0.1.141 — 2026-12-13
 
 ### Changed

@@ -1,0 +1,62 @@
+"""기사 정규화와 유효 시간."""
+import hashlib
+import html
+
+from news.catalog import WIDE_FEEDS
+from news.categories import RE_PHOTO, item_cat
+from news.headlines import clean_title
+from news.notices import _is_junk
+from news.scripts import RE_HANGUL
+from news.sources.exceptions import (
+    FEED_CLOCK_FIX,
+    FLASH_FEEDS,
+    GN_BLOCK,
+    GN_RENAME,
+    MIXED_FEEDS,
+    NEWS_MAX_AGE,
+    NO_DATE_FEEDS,
+)
+from news.times import _parse_date
+from news.xml_entries import xml_entries
+
+
+def parse_entries(root, feed, state, now):
+    src, url, lang, default_cat, _ = feed
+    items, dropped = [], 0
+    known, seen = state.get("seen"), {}  # 날짜만 주는 목록에서 기사를 처음 본 때. 서버가 켜지고 첫 수집이면 known은 None
+    for f, sections in xml_entries(root):
+        title = clean_title(f.get("title", ""))
+        link, name, item_lang = html.unescape(f.get("link", "")), src, lang  # 주소의 '&'를 두 번 감싸 보내는 피드가 있다
+        if link.startswith("null/"): link = "https://" + url.split("/")[2] + link[4:]  # 사이트 주소 없이 'null/article/…'로 보내는 피드 (산케이, 10-26)
+        if src is None:  # 구글 뉴스: 매체 이름이 항목에 있고 제목 끝에도 붙어 있다
+            raw_name = f.get("source", "")
+            name = GN_RENAME.get(raw_name, raw_name)
+            if not name or name in GN_BLOCK: continue
+            if title.endswith(" - " + raw_name): title = title[:-len(raw_name) - 3]
+            if RE_HANGUL.search(title): item_lang = "ko"
+        elif title.startswith(src + ": "):  # 제목 앞에 매체 이름을 붙여 보내는 피드 (FinancialJuice)
+            title = title[len(src) + 2:]
+        when = f.get("pubDate") or f.get("date") or f.get("published") or f.get("updated") or ""
+        ts = _parse_date(when, lang)
+        if not when and url in NO_DATE_FEEDS: ts = seen[link] = (known or {}).get(link) or (now if known is not None else 0)
+        if not title or not ts or not link.startswith(("http://", "https://")): continue
+        ts += FEED_CLOCK_FIX.get(url, 0)
+        if len(when.strip()) == 10:
+            # 시각 없이 날짜만 주는 목록(KBC광주방송, 이코노미스트): 서버가 켜진 뒤 새로 나타난 오늘 기사는 처음 본 때를 게시 시각으로 삼는다. 켜질 때 이미 있던 기사는 시각을 알 수 없어 0시로 둔다
+            ts = seen[link] = (known or {}).get(link) or (now if known is not None and now - ts < 86400 else ts)
+        if ts < now - NEWS_MAX_AGE or ts > now + 600: continue  # 시각이 미래로 찍히는 피드는 목록 맨 위를 차지하므로 버린다
+        # 전체기사 피드는 기본 분류(증시)를 믿지 않는다: 기사 주소나 이름표가 경제 구역이라고 알려 주거나 제목에 관련 낱말이 있을 때만 증시로 친다
+        if default_cat == "soft":  # 연예·스포츠 구역 피드: 기사를 통째로 그 분류로 친다 (안내·홍보와 사진 설명은 다른 피드와 같이 뺀다)
+            cat, core = (None, False) if _is_junk(title, link, item_lang) or RE_PHOTO.search(title) else ("soft", False)
+        else:
+            cat, core = item_cat(title, link, sections, item_lang, "general" if url in MIXED_FEEDS and default_cat == "market" else default_cat)
+            if core and cat == "general" and url in WIDE_FEEDS: core = False  # 세계 매체 묶음(10-26)의 일반 기사는 '뉴스' 탭에만
+        if not cat:
+            dropped += 1
+            continue
+        item = {"id": hashlib.md5(link.encode()).hexdigest()[:10], "title": title, "link": link, "src": name,
+                "lang": item_lang, "cat": cat, "ts": int(min(ts, now))}
+        if not core: item["wide"] = 1  # 시장 탭에는 안 나가고 '뉴스' 탭에만 나가는 기사 (연예·스포츠, 국내 일반)
+        elif url in FLASH_FEEDS: item["flash"] = 1  # 속보 전용 피드라도 연예·생활 기사까지 속보로 치지는 않는다
+        items.append(item)
+    return items, dropped, seen
