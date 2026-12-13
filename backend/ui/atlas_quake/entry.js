@@ -8,6 +8,7 @@
 const AtlasQuake = (() => {
     'use strict';
 /* @include atlas_quake/endpoints.js */
+/* @include atlas_quake/intensity.js */
 /* @include atlas_quake/config.js */
 /* @include atlas_quake/state.js */
 /* @include atlas_quake/style.js */
