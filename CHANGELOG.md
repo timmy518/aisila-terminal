@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1268 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami publication times to `weather_kr.tsunami.times`. Checked Korean time parsing at minute and second resolution and recency boundaries.
+
 ## 0.1.1267 — 2026-12-14
 
 ### Changed

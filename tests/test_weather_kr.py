@@ -813,3 +813,14 @@ class WeatherKrTsunamiCleanTests(unittest.TestCase):
             self.assertEqual(m.tsu_clean(value),"")
         self.assertNotIn("private",m.tsu_fail(ValueError("private")))
         self.assertIn("sample",m.tsu_fail(m.KmaError("sample")))
+
+
+class WeatherKrTsunamiTimesTests(unittest.TestCase):
+    def test_times(self):
+        from weather_kr.tsunami import times as m
+        at=m.tsu_epoch("2025-01-01 04:15:33")
+        self.assertEqual(at,m.tsu_epoch("202501010415")+33)
+        self.assertEqual(m.tsu_epoch("invalid"),0)
+        self.assertEqual(m.tsu_when(at,at+1800),"04:15")
+        for gap,expected in [(-601,False),(-600,True),(86400,True),(86401,False)]:
+            self.assertEqual(m.tsu_current({"issued":at},at+gap),expected)
