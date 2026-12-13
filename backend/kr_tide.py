@@ -19,17 +19,14 @@
 from coastal.candidates import candidates
 from coastal.duration import trailing_minutes
 from coastal.calibration import calibrate
-from coastal.failures import TideError, problem
+from coastal.failures import problem
 import json
 import os
 import threading
 import time
-import urllib.parse
 from datetime import datetime
 
-import requests
 
-import secret_vault
 import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
 from coastal.paths import BASE_FILE, SETTINGS_FILE
 from coastal.policy import EVERY_S, FACTOR, RUN_MIN
@@ -39,27 +36,7 @@ from coastal.description import how
 from coastal.korea.stations import SHOW_ONLY, STATIONS
 from coastal.korea.clock import KST, kday
 from coastal.korea.state import LOCK, STATE
-
-URL = "https://apis.data.go.kr/1192136/dtRecent/GetDTRecentApiService"
-HTTP = requests.Session()
-HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)"})
-def key():
-    return secret_vault.get_secret("data_go_kr_key")
-
-
-def fetch(code, day, rows=120, page=1):
-    """→ [(시각 'YYYY-MM-DD HH:MM', 조위 cm)] 오래된 것부터"""
-    k = key()
-    if not k: raise TideError("열쇠 없음 (data_go_kr_key)")
-    q = {"serviceKey": k, "type": "json", "pageNo": str(page), "numOfRows": str(rows), "obsCode": code, "reqDate": day, "min": "1"}
-    res = HTTP.get(URL + "?" + urllib.parse.urlencode(q), timeout=30)
-    if res.status_code != 200:
-        raise TideError(f"HTTP {res.status_code}" + (" · 열쇠가 이 API에 등록되지 않음(활용신청 확인)" if "NOT_REGISTERED" in res.text else ""))
-    d = res.json(); head = d.get("header") or {}
-    if head.get("resultCode") not in ("00", None): raise TideError("조위 관측 자료 응답 오류")
-    it = (((d.get("body") or {}).get("items") or {}).get("item")) or []
-    return sorted((x["obsrvnDt"], float(x["bscTdlvHgt"])) for x in it if x.get("bscTdlvHgt") is not None)
-
+from coastal.korea.provider import fetch
 
 def series(code):
     """최근 120분 이상 (자정 바로 뒤면 어제 끝을 이어 붙인다)"""

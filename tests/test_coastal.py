@@ -293,3 +293,23 @@ class CoastalKoreaStateTests(unittest.TestCase):
         from coastal.korea.state import LOCK,STATE
         with LOCK:
             self.assertTrue({"rows","base","base_at","busy","at","error"}.issubset(STATE))
+
+
+class CoastalKoreaProviderTests(unittest.TestCase):
+    def test_provider(self):
+        from coastal.korea import provider as m
+        from secrets import token_hex
+        from unittest.mock import patch
+        value=token_hex(16)
+        sample=[{"obsrvnDt":"b","bscTdlvHgt":"3.5"},{"obsrvnDt":"a","bscTdlvHgt":0},{"obsrvnDt":"c","bscTdlvHgt":None}]
+        with patch.object(m,"HTTP") as client,patch.object(m,"key",side_effect=["",value,value]):
+            with self.assertRaises(m.TideError):
+                m.fetch("sample","20250101")
+            client.get.assert_not_called()
+            response=client.get.return_value
+            response.status_code=200
+            response.json.side_effect=[{"body":{"items":{"item":sample}}},{"header":{"resultCode":"1","resultMsg":value}}]
+            self.assertEqual(m.fetch("sample","20250101"),[("a",0),("b",3.5)])
+            with self.assertRaises(m.TideError) as err:
+                m.fetch("sample","20250101")
+            self.assertFalse(value in str(err.exception))

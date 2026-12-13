@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1342 — 2026-12-14
+
+### Changed
+
+- Moved Korean tide observation requests to `coastal.korea.provider`. Verified ordered records, omitted missing values and suppressed provider errors with a mock response.
+
 ## 0.1.1341 — 2026-12-14
 
 ### Changed
