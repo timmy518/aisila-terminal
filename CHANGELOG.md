@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.246 — 2026-12-13
+
+### Changed
+
+- Moved news row styles to ui/terminal/news/rows.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.245 — 2026-12-13
 
 ### Changed

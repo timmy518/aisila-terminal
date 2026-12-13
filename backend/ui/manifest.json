@@ -4,6 +4,7 @@
     "terminal/base/theme.css",
     "terminal/layout/navigation.css",
     "terminal/layout/panels.css",
-    "terminal/layout/tabs.css"
+    "terminal/layout/tabs.css",
+    "terminal/news/rows.css"
   ]
 }

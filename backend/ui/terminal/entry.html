@@ -9,18 +9,7 @@
 /* @include terminal/layout/navigation.css */
 /* @include terminal/layout/panels.css */
 /* @include terminal/layout/tabs.css */
-        /* 국내/해외 표시: 작은 가로 배지. 국내는 강조색, 해외는 밝은 회색 (테마와 다른 계통의 색을 쓰지 않는다) */
-        .brk-row .tag, .news-row .tag { padding: 0; font-size: 10px; line-height: 14px; text-align: center; white-space: nowrap; border: 1px solid currentColor; color: #9a9a9a; }
-        .brk-row .tag.ko, .news-row .tag.ko { color: var(--text-accent); } .news-row .tag { align-self: center; }  /* 뉴스 탭 실시간 뉴스도 같은 배지 — 국내·해외를 골라 봐도 늘 (12-08) */
-        .news-row { grid-template-columns: 62px 112px minmax(0, 1fr); }
-        .brk-row:hover, .news-row:hover { background: #141414; }
-        .news-row .ago, .brk-row .ago { color: var(--text-dim); text-align: right; }
-        .news-row .src { color: var(--text-accent); }  /* 매체명은 테마 강조색 (다른 칸의 종목·상품 이름과 같다) */
-        .news-row.fresh .ago, .brk-row.fresh .ago { color: var(--text-accent); }
-        #breaking { height: 145px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333 transparent; }  /* 다섯 줄. 넘치면 스크롤하거나 저절로 돌아간다 */
-        .news-row .src, .news-row .ttl, .brk-row .ttl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .news-filters { flex: none; display: flex; flex-wrap: wrap; gap: 2px; padding: 3px 6px; border-bottom: 1px solid var(--border-dim); }
-        .news-filters .sep { margin-left: auto; display: flex; align-items: center; gap: 2px; } .news-filters .sub { color: var(--text-dim); font-size: 11px; margin-right: 4px; }
+/* @include terminal/news/rows.css */
         /* 뉴스 탭: 왼쪽 속보, 오른쪽 실시간 뉴스. 줄마다 주제 표시가 하나 더 붙는다 */
         #page-news.active { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto minmax(0, 1fr); gap: 6px; padding: 6px; }
         /* 뉴스 탭 하위 탭 줄([뉴스 | 소셜·OSINT], 10-27) — '소셜·OSINT'를 고르면 두 칸 대신 소셜 칸만 */
