@@ -8,7 +8,6 @@
 - 오류 메시지와 상태 응답에는 비밀값·암호문·마스터키 내용을 절대 포함하지 않는다.
 """
 import base64
-import json
 import os
 import threading
 
@@ -28,29 +27,7 @@ from vault_store.keys import _key_fingerprint
 from vault_store.entries import _decrypt_entry, _encrypt_entry
 from vault_store.master import _load_master_key
 from vault_store.document import _load_vault_doc
-
-def _atomic_write_json(path, doc):
-    parent = os.path.dirname(os.path.abspath(path))
-    os.makedirs(parent, exist_ok=True)
-    tmp = f"{path}.tmp.{os.getpid()}.{threading.get_ident()}"
-    data = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
-    try:
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
-        try:
-            os.chmod(tmp, 0o600)
-        except OSError:
-            pass
-        os.replace(tmp, path)
-    finally:
-        if os.path.exists(tmp):
-            try:
-                os.remove(tmp)
-            except OSError:
-                pass
-
+from vault_store.atomic import _atomic_write_json
 
 def init_master_key(path=None, overwrite=False):
     """새 AES-256(32바이트) 마스터키 파일을 생성한다. 키 원문은 반환하지 않고 지문(key_id)만 돌려준다."""

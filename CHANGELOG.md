@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.421 — 2026-12-13
+
+### Changed
+
+- Moved atomic vault document writes to `vault_store.atomic`. Checked preservation of the previous file and temporary cleanup on replacement failure.
+
 ## 0.1.420 — 2026-12-13
 
 ### Changed
