@@ -58,15 +58,12 @@ from weather_kr.sources.events import make_eqk, make_lgt
 from weather_kr.sources.aviation import make_amdar, make_amos
 from weather_kr.sources.upper import make_upper, make_wpf
 from weather_kr.typhoon_layers import live_typ, live_typ_track
-from weather_kr.tsunami.policy import TSU_EVERY, TSU_LATEST, TSU_MSG_EVERY, TSU_MSG_GAP, TSU_WINDOW_S
+from weather_kr.tsunami.policy import TSU_EVERY, TSU_MSG_GAP, TSU_WINDOW_S
 from weather_kr.tsunami.state import TSU, TSU_LOCK
-from weather_kr.tsunami.clean import tsu_fail
 from weather_kr.tsunami.times import tsu_current, tsu_when
-from weather_kr.tsunami.bulletins import parse_tsunami
 from weather_kr.tsunami.levels import TSU_CAT, TSU_KO, tsu_level
 from weather_kr.tsunami.coast import tsu_places
-from weather_kr.tsunami.delivery import tsunami_messages
-from weather_kr.tsunami.hold import tsu_hold
+from weather_kr.tsunami.refresh import tsu_run
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -96,22 +93,6 @@ TSU_COAST = (128.3, 34.4, 131.0, 38.7)  # 경보·주의보인데 해안 구역�
 TSU_COLS = ["lon", "lat", "name", "b", "kind", "what", "area", "msg", "loc", "mag", "eq", "ts", "text", "state"]
 
 
-def tsunami_refresh():
-    """최근 발표 한 건을 받아 TSU 를 고친다. 24시간 안의 발표면 통보문도(5분마다). 예외를 내지 않는다 — 못 받으면 받아 둔 것을 그대로 두고 오류만 적는다"""
-    try:
-        recs, said = parse_tsunami(hub_text(*TSU_LATEST, tag="tsunami", cap=500_000))
-        if recs or "등록된" in said:
-            TSU.update(ok_at=time.time(), recs=recs, said=said, error="")
-            tsu_hold(recs)
-        else: TSU["error"] = time.strftime("%H:%M") + " " + said  # 꼴이 바뀌었거나 엉뚱한 응답 — 받아 둔 것을 그대로 둔다
-    except Exception as e: TSU["error"] = tsu_fail(e)
-    r, now = (TSU["recs"] or [None])[0], time.time()
-    if tsu_current(r, now) and (TSU["msg_for"] != r["issued"] or now - TSU["msg_at"] >= TSU_MSG_EVERY):
-        TSU.update(msg_at=now, msg_for=r["issued"])
-        try: TSU.update(msgs=tsunami_messages(), msg_error="")
-        except Exception as e: TSU["msg_error"] = tsu_fail(e)
-
-
 def tsunami_state():
     """기상청 지진해일 특보·정보의 지금 상태 (60초 보관). 새로 받는 일은 뒤에서(스레드 하나) 하고 부른 쪽은 기다리지 않는다 — 기상청 호출은 다른 레이어와 한 줄로 서고
     한 번에 40초까지 걸릴 수 있어, 지진 알림(/quake/alerts)·알림 띠(/kma/tsunami)가 그동안 같이 멈추지 않게. 처음 받기 전에는 loading. 열쇠가 없거나 못 받아도 꼴을 갖춘 dict (예외 없음)"""
@@ -124,11 +105,6 @@ def tsunami_state():
         try: threading.Thread(target=tsu_run, daemon=True, name="kma_tsunami").start()
         except RuntimeError: tsu_run()  # 스레드를 못 만들면 여기서 받는다
     return tsu_view()
-
-
-def tsu_run():
-    try: tsunami_refresh()
-    finally: TSU["busy"] = False
 
 
 def tsu_view(need=""):

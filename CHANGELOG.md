@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1275 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami refresh processing to `weather_kr.tsunami.refresh`. Verified last known data after a failed refresh, message reuse and busy flag release.
+
 ## 0.1.1274 — 2026-12-14
 
 ### Changed

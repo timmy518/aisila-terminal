@@ -894,3 +894,23 @@ class WeatherKrTsunamiHoldTests(unittest.TestCase):
             self.assertEqual(m.TSU["hold"],bulletin)
             m.tsu_hold([{"issued":120,"msg":"해제"}])
             self.assertIsNone(m.TSU["hold"])
+
+
+class WeatherKrTsunamiRefreshTests(unittest.TestCase):
+    def test_refresh(self):
+        from weather_kr.tsunami import refresh as m
+        from unittest.mock import patch
+        from weather_kr.tsunami.state import TSU
+        sample="<info><tmIssue>202501011234</tmIssue><msgKo>시험</msgKo></info>"
+        from weather_kr.tsunami.times import tsu_epoch
+        now=tsu_epoch("202501011234")
+        with patch.dict(TSU,busy=True,recs=None,hold=None,msg_at=0,msg_for=0),patch.object(m.time,"time",return_value=now), \
+             patch.object(m,"hub_text",side_effect=[sample,ValueError("private")]),patch.object(m,"tsunami_messages",return_value=[]) as msg:
+            m.tsu_run()
+            self.assertFalse(TSU["busy"])
+            self.assertEqual(TSU["recs"][0]["issued"],now)
+            m.tsu_run()
+            self.assertEqual(TSU["recs"][0]["issued"],now)
+            self.assertIn("ValueError",TSU["error"])
+            self.assertNotIn("private",TSU["error"])
+            msg.assert_called_once()
