@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.977 — 2026-12-13
+
+### Changed
+
+- Extract atlas notification content. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.976 — 2026-12-13
 
 ### Changed

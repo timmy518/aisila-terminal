@@ -22,6 +22,7 @@ const AtlasQuake = (() => {
 /* @include atlas_quake/events.js */
 /* @include atlas_quake/zoom.js */
 /* @include atlas_quake/jma_zoom.js */
+/* @include atlas_quake/notice_content.js */
 /* @include atlas_quake/notices.js */
 /* @include atlas_quake/layers.js */
 /* @include atlas_quake/overlay.js */

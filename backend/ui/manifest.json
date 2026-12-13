@@ -517,6 +517,7 @@
     "atlas_quake/events.js",
     "atlas_quake/zoom.js",
     "atlas_quake/jma_zoom.js",
+    "atlas_quake/notice_content.js",
     "atlas_quake/notices.js",
     "atlas_quake/layers.js",
     "atlas_quake/overlay.js",
