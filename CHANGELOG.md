@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1047 — 2026-12-14
+
+### Changed
+
+- Moved Korean subscription priorities to `broker.kr_order`. Tested viewer priority, overlap and subscription capacity.
+
 ## 0.1.1046 — 2026-12-14
 
 ### Changed

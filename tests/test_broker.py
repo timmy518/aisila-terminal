@@ -277,3 +277,17 @@ class BrokerUsIdleTests(unittest.TestCase):
             m.us_idle("idle")
             self.assertEqual([m.US[k] for k in ("mode","src","ws_syms","rest_syms")],["idle","",0,0])
             self.assertEqual(m.US_WANT, {"codes":{}, "at":0})
+
+
+class BrokerKrOrderTests(unittest.TestCase):
+    def test_kr_order(self):
+        import kr_map
+        from broker import kr_order as m
+        from streaming import trades
+        from unittest.mock import patch
+        with patch.object(m, "WS_MAX", 2), patch.dict(m.KR_ROUTE), patch.dict(m.STREAM,rejected={"000002":"declined"}), \
+             patch.object(m.time,"time",return_value=100), patch.dict(trades.FH,seen=99), patch("markets.hours._kr_hours",return_value=True), \
+             patch.object(trades,"_watched",return_value=["000001.KS","000002.KS","A"]), patch("kmap.viewers.live_syms",return_value=["000001.KS","000003.KQ","000004.KQ"]):
+            self.assertTrue(kr_map.router)
+            self.assertEqual(m.kr_wanted(),{"000001":"000001.KS","000003":"000003.KQ"})
+            self.assertEqual(m.KR_ROUTE,{"watch":{"000001"},"map":{"000001","000003"}})
