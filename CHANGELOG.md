@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.860 — 2026-12-13
+
+### Changed
+
+- Extract lab crosshairs and cursor labels. Verified hover and exit behavior after zooming.
+
 ## 0.1.859 — 2026-12-13
 
 ### Changed

@@ -287,6 +287,7 @@
     "lab_chart/drawing/grid.js",
     "lab_chart/drawing/marks.js",
     "lab_chart/drawing/legend.js",
+    "lab_chart/drawing/crosshair.js",
     "lab_chart/draw.js",
     "lab_chart/labels.js",
     "lab_chart/hover.js"
