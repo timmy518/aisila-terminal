@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.361 — 2026-12-13
+
+### Changed
+
+- Moved perpetual instrument streams to ui/terminal/perpetual/streams.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.360 — 2026-12-13
 
 ### Changed
