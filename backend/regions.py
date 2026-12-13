@@ -25,7 +25,6 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from urllib.parse import quote
 
 from bs4 import BeautifulSoup
 from fastapi import APIRouter, HTTPException
@@ -55,6 +54,7 @@ from regional.intraday.performance import live_perf, live_sectors
 from regional.intraday.overview import region_live
 from regional.japan.yields import jgb
 from regional.japan.rates import jp_curve, jp_rate_rows
+from regional.eastmoney import em, em_points
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -68,25 +68,6 @@ router = APIRouter(prefix="/region")
 # (실시간이라고 써 놓고 늦은 값을 보여 주지 않으려고). 이스트머니의 시세 창구(push2)는 몇 번 부르면 502로 막아서 쓰지 않는다 (2026-10-10 확인)
 
 # ---------------------------------------------------------------- 일본: 재무성(국채 금리) + 이스트머니(물가·실업률) + FRED(일본은행 자산) + Yahoo
-
-def em(report, sort="REPORT_DATE", size=36, flt=""):
-    # 게시용에서 웹 자동 수집 중지
-    # """이스트머니(중국의 금융 자료 사이트)의 자료 창구. 열쇠 없이 열려 있다. 최신 것부터 size줄"""
-    # url = f"https://datacenter-web.eastmoney.com/api/data/v1/get?reportName={report}&columns=ALL&pageSize={size}&pageNumber=1&sortColumns={sort}&sortTypes=-1" + (f"&filter={quote(flt)}" if flt else "")
-    # d = get(url, timeout=15).json()
-    # rows = (d.get("result") or {}).get("data")
-    # if not rows: raise RuntimeError("이스트머니: " + str(d.get("message"))[:60])
-    # return rows
-    return []
-
-
-def em_points(rows, field, date="REPORT_DATE"):
-    out = []
-    for r in reversed(rows):
-        try: out.append((str(r[date])[:7], float(r[field])))
-        except (TypeError, ValueError, KeyError): pass
-    return out
-
 
 JP_STATS = [("EMG00342252", "정책금리", "일본은행 금융정책결정회의의 결정", 2), ("EMG00005004", "소비자물가 상승률", "전국 CPI, 전년 같은 달 대비", 1), ("EMG00158099", "근원 물가 상승률", "신선식품을 뺀 CPI, 전년 같은 달 대비", 1),
             ("EMG00005047", "실업률", "계절조정", 1), ("EMG00005117", "경기선행지수", "경기동향지수 선행 종합지수", 1)]

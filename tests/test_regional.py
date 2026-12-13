@@ -398,3 +398,22 @@ class RegionalJapanRatesTests(unittest.TestCase):
             self.assertEqual(rates.jp_curve({})["asof"], "1/2")
             self.assertEqual(len(rates.jp_curve({})["points"]), 7)
             self.assertEqual(rates.jp_rate_rows({})["rows"][-1]["value"], "+8.00%p")
+
+
+class RegionalEastmoneyTests(unittest.TestCase):
+    def test_eastmoney(self):
+        from regional import eastmoney as e
+        from unittest.mock import patch
+        import main
+        rows = [{"REPORT_DATE": "2025-02-01", "v": "4"}, {"REPORT_DATE": "2025-01-01", "v": "3"}, {}]
+        self.assertEqual(e.em_points(rows, "v"), [("2025-01", 3), ("2025-02", 4)])
+        with patch.object(e, "get") as query:
+            query.return_value.json.return_value = {"result": {"data": rows}}
+            if len(main.app.routes) == 81:
+                self.assertEqual(e.em("test"), [])
+                query.assert_not_called()
+            else:
+                self.assertEqual(e.em("test"), rows)
+                query.return_value.json.return_value = {}
+                with self.assertRaises(RuntimeError):
+                    e.em("test")

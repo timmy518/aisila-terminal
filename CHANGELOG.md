@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.659 — 2026-12-13
+
+### Changed
+
+- Moved the supplemental East Asian source to `regional.eastmoney`. Checked chronological conversion, invalid values and the public no-fetch policy.
+
 ## 0.1.658 — 2026-12-13
 
 ### Changed
