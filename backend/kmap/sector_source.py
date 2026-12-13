@@ -1,4 +1,5 @@
 """국내 지도 업종 구성."""
+from kmap.members import sector_members
 import time
 
 import toss
@@ -12,21 +13,7 @@ def build_sectors():
     secs = (toss.get("/api/v1/sectors") or {}).get("sectors") or []
     by_id = {str(s.get("sectorId")): s for s in secs if s.get("sectorId") is not None}
     want = [s for s in secs if s.get("depth") in (0, 1)]
-    members, sizes = {}, {}
-    for i, s in enumerate(want):
-        sid = str(s["sectorId"])
-        SECT["progress"] = f"토스 섹터 {i + 1}/{len(want)}"
-        stocks = (toss.get("/api/v1/sectors/" + sid + "/stocks", {"marketCountry": "KR"}) or {}).get("stocks") or []
-        cap_sum = 0.0
-        for st in stocks:
-            sym = str(st.get("symbol") or "")
-            if not sym: continue
-            cap = _num(st.get("marketCapitalization"))
-            m = members.setdefault(sym, {"name": st.get("name") or sym, "cap": cap, "d0": [], "d1": []})
-            if cap and not m["cap"]: m["cap"] = cap
-            m["d" + str(s["depth"])].append(sid)
-            cap_sum += cap
-        sizes[sid] = [len(stocks), cap_sum]
+    members, sizes = sector_members(want, SECT)
     universe = {}
     for mkt in ("KOSPI", "KOSDAQ"):
         SECT["progress"] = f"토스 {mkt} 종목 목록"

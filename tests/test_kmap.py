@@ -359,3 +359,16 @@ class KmapMountTests(unittest.TestCase):
         self.assertIs(m.push, ticks.push)
         self.assertIs(m.live_syms, viewers.live_syms)
         self.assertEqual([r.path for r in m.router.routes], ["/api/mkt/kmap"+s for s in ["","/ticks","/live","/sectors"]])
+
+
+class KmapMembersTests(unittest.TestCase):
+    def test_members(self):
+        from kmap import members as m
+        from unittest.mock import patch
+        items=[{"sectorId":5,"depth":0},{"sectorId":7,"depth":1}]
+        progress={}
+        with patch.object(m.toss,"get",side_effect=[{"stocks":[{"symbol":"A"},{"symbol":"B","marketCapitalization":"4"}]},{"stocks":[{"symbol":"A","marketCapitalization":"7"},{}]}]):
+            members, sizes=m.sector_members(items,progress)
+            self.assertEqual(members["A"],{"name":"A","cap":7,"d0":["5"],"d1":["7"]})
+            self.assertEqual(sizes,{"5":[2,4],"7":[2,7]})
+            self.assertIn("2/2",progress["progress"])

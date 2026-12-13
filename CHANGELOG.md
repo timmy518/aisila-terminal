@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1567 — 2026-12-14
+
+### Changed
+
+- Moved Korean sector membership totals to kmap.members. Checked multi-sector membership, empty rows, fallback capitalization and sector totals.
+
 ## 0.1.1566 — 2026-12-14
 
 ### Changed
