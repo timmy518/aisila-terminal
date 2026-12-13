@@ -57,3 +57,27 @@ class NewsArchiveStateTests(unittest.TestCase):
         self.assertIs(s.STATE,market_jobs.backup.STATE)
         self.assertTrue({"saved","failed","total_saved","in_mb","out_mb"}<=s.STATE.keys())
         self.assertEqual(len({id(v) for v in (s.HOST_NEXT,s.HOST_REST,s.HOST_FAILS,s.HOST_BLOCKS)}),4)
+
+
+class NewsArchiveHostsTests(unittest.TestCase):
+    def test_hosts(self):
+        import ast
+        import main
+        import market_jobs
+        from pathlib import Path
+        import news_archive
+        if len(main.app.routes) == 81:
+            self.assertIsNone(market_jobs.backup)
+            path = Path(news_archive.__file__).parent / "hosts.py"
+            self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
+            return
+        self.assertIsNotNone(market_jobs.backup)
+        from news_archive import hosts as h
+        from unittest.mock import patch
+        addresses=[(0,0,0,0,("192.0.2.10",443)),(0,0,0,0,("192.0.2.11",443))]
+        with patch.object(h,"SERVER_OF",{}), patch.object(h.socket,"getaddrinfo",side_effect=[addresses,OSError()]) as lookup,patch.object(h.time,"time",return_value=20) as clock:
+            self.assertEqual(h.server_of("example.invalid"),"192.0.2.10")
+            self.assertEqual(h.server_of("example.invalid"),"192.0.2.10")
+            lookup.assert_called_once()
+            clock.return_value += 3600
+            self.assertEqual(h.server_of("example.invalid"),"example.invalid")

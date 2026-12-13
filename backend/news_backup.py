@@ -36,7 +36,6 @@ def start(get_items, settings):
 # import os
 # import re
 # import shutil
-# import socket
 # import tarfile
 # import time
 # from urllib.parse import urljoin, urlparse
@@ -46,6 +45,7 @@ def start(get_items, settings):
 # from news_archive.clock import KST, clock_of, day_of, folder_of
 # from news_archive.filenames import file_name
 # from news_archive.state import HOST_BLOCKS, HOST_FAILS, HOST_NEXT, HOST_REST, STATE
+# from news_archive.hosts import server_of
 
 # # 사진을 줄여 담는 데 Pillow를 쓴다. 컨테이너 이미지에 없으면 이 폴더의 vendor에 받아 둔 것을 쓰고, 그것도 없으면 서버가 한 번 받아 둔다
 # # (PyPI의 Pillow 10.4.0, 약 5MB. 이미지를 다시 빌드하지 않아도 재시작만으로 켜지게 하려는 것). 끝내 못 구하면 사진을 받은 그대로 담는다
@@ -82,20 +82,6 @@ def start(get_items, settings):
 # UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36", "Accept-Language": "ko-KR,ko;q=0.9"}
 # SESSION = requests.Session()
 # SESSION.headers.update(UA)
-# SERVER_OF = {}  # 사이트 -> (그 사이트가 올라가 있는 서버의 주소, 알아본 때)
-
-
-# def server_of(host):
-#     """받는 간격(3초에 한 번)을 사이트 이름이 아니라 서버를 기준으로 두려고, 사이트가 올라가 있는 서버의 주소(IP)를 알아본다. 못 알아내면 사이트 이름 그대로.
-#     여러 언론사가 한 서버를 같이 쓰는 호스팅이 있다: 사이트마다 3초씩 따로 세면 그 서버에는 요청이 몰려, 서버가 우리 쪽 주소를 통째로 막는다 (2026-10-10에 실제로 있었던 일)"""
-#     hit = SERVER_OF.get(host)
-#     if hit and time.time() - hit[1] < 3600: return hit[0]
-#     try: server = sorted({a[4][0] for a in socket.getaddrinfo(host, 443, proto=socket.IPPROTO_TCP)})[0]
-#     except Exception: server = host
-#     SERVER_OF[host] = (server, time.time())
-#     return server
-
-
 # def fetch(url, referer=None, limit=3_000_000):
 #     """한 번 받는다. 돌려주는 것: (내용, 종류, 마지막 주소). 받은 양은 STATE에 더한다"""
 #     res = SESSION.get(url, headers={"Referer": referer} if referer else {}, timeout=15, stream=True)

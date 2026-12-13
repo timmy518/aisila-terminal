@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1125 — 2026-12-14
+
+### Changed
+
+- Moved archive host grouping to `news_archive.hosts`. Checked shared server selection, DNS caching and resolution failure. Verified the published module remains inactive.
+
 ## 0.1.1124 — 2026-12-14
 
 ### Changed
