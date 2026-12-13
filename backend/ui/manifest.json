@@ -349,6 +349,7 @@
     "atlas_quake/entry.js",
     "atlas_quake/config.js",
     "atlas_quake/state.js",
-    "atlas_quake/style.js"
+    "atlas_quake/style.js",
+    "atlas_quake/watch.js"
   ]
 }

@@ -10,24 +10,7 @@ const AtlasQuake = (() => {
 /* @include atlas_quake/config.js */
 /* @include atlas_quake/state.js */
 /* @include atlas_quake/style.js */
-
-    // ---------------------------------------------------------------- 지켜보기 (일본 탭) · 창
-    function watch(flag, opts) {
-        if (flag) {
-            map = opts.map; root = opts.root; openWin = opts.openWindow || null; if (opts.ready) ready = opts.ready; if (opts.auto) autoOn = opts.auto;
-            if (opts.region === 'kr') {  // 대한민국 탭 (2026-10-27): 강진 모니터는 받지 않고 일본 동해·대한해협 쪽 쓰나미만
-                if (mode === 'jp') { watching = false; if (!on) detach(); }
-                mode = 'kr'; krAttach();
-            } else {
-                if (mode === 'kr') krDetach();
-                mode = 'jp'; watching = true; attach();
-            }
-        } else {
-            if (mode === 'kr') krDetach();
-            mode = ''; watching = false;
-            if (!on) detach(); else { hideToast(); }
-        }
-    }
+/* @include atlas_quake/watch.js */
     // ---------------------------------------------------------------- 대한민국 탭: 한국 기상청 지진해일 특보·정보(공식 발표 — 맨 앞) + 일본 동해·대한해협 쪽 쓰나미 경보/주의보 (30초마다)
     // 1983·1993년 동해 지진해일은 일본 쪽에서 일어나 1시간 20분~1시간 40분 뒤 울릉도·동해안에 닿았다 → 일본 기상청 발표를 한국 탭에서도 먼저 본다
     function krAttach() { style(); if (!krTimer) krTick(); }
