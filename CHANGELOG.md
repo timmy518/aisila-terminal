@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.898 — 2026-12-13
+
+### Changed
+
+- Extract broker status and form rendering. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.897 — 2026-12-13
 
 ### Changed
