@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.826 — 2026-12-13
+
+### Changed
+
+- Extract visible chart ranges. Checked missing values, zero baselines and zoom changes.
+
 ## 0.1.825 — 2026-12-13
 
 ### Fixed

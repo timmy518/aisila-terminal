@@ -18,16 +18,7 @@
         const step = w / n;
         // 확대해서 일부만 보일 때는 세로축을 지금 보이는 구간의 값에 맞춘다 (끝쪽 행사가를 확대하면 작은 값도 크게 보이게)
         const seen = zs && wide ? [Math.max(0, Math.min(n - 1, Math.floor(zs.left / step))), Math.max(0, Math.min(n - 1, Math.ceil((zs.left + W0 - padL - padR) / step) - 1))] : [0, n - 1];
-        const span = (axis, from, to) => {
-            let lo = Infinity, hi = -Infinity;
-            o.series.forEach((s) => { if ((s.axis || 'l') === axis) for (let i = from; i <= to; i++) { const v = s.ys[i]; if (v != null && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } } });
-            if (lo === Infinity) return from > 0 || to < n - 1 ? span(axis, 0, n - 1) : null;  // 보이는 구간에 값이 없으면 전체 기준
-            if (o.zero && axis === 'l') { lo = Math.min(lo, 0); hi = Math.max(hi, 0); }
-            if (hi === lo) { hi += Math.abs(hi) * 0.01 || 1; lo -= Math.abs(lo) * 0.01 || 1; }
-            const pad = (hi - lo) * 0.06;
-            return [o.zero && axis === 'l' && lo === 0 ? 0 : lo - pad, o.zero && axis === 'l' && hi === 0 ? 0 : hi + pad];
-        };
-        const ranges = { l: span('l', seen[0], seen[1]), r: span('r', seen[0], seen[1]) };
+        const ranges = plotRanges(o, n, seen);
         const xAt = (i) => padL + step * (i + 0.5), yAt = (v, axis) => padT + h - (v - ranges[axis][0]) / (ranges[axis][1] - ranges[axis][0]) * h;
         const xOf = (value) => {  // 값이 xs 사이에 있을 때의 위치 (현재가 표시용)
             if (value <= o.xs[0]) return xAt(0);
