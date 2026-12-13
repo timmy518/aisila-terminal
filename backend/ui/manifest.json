@@ -202,6 +202,7 @@
     "terminal/options/labels.js",
     "terminal/options/state.js",
     "terminal/options/controller.js",
+    "terminal/options/overview.js",
     "terminal/options/summary.js",
     "terminal/options/strikes.js",
     "terminal/options/volatility.js",
