@@ -3,6 +3,7 @@
 from terminal_app.market import register_market
 from terminal_app.lab import register_lab
 from terminal_app.regions import register_regions
+from terminal_app.atlas import register_atlas
 
 
 def install(app, workers):
@@ -12,12 +13,7 @@ def install(app, workers):
 
     register_regions(app)
 
-    # 관제 탭(실시간 모니터링 지도)은 atlas.py에 따로 있다
-    try:
-        from atlas import router as atlas_router
-        app.include_router(atlas_router, prefix="/api/mkt")
-    except Exception as e:
-        print(f"[atlas] 관제 탭을 붙이지 못함: {type(e).__name__}: {e}")
+    register_atlas(app)
 
     # Yahoo 실시간 시세 대신 받기: 브라우저가 Yahoo 스트림에 직접 못 붙을 때만 화면이 부른다 (yahoo_relay.py, 2026-10-27). 못 불러와도 다른 기능은 그대로
     try:

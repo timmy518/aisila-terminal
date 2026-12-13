@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1460 — 2026-12-14
+
+### Changed
+
+- Isolated monitoring map registration in terminal_app.atlas. Checked both normal setup and a missing optional module.
+
 ## 0.1.1459 — 2026-12-14
 
 ### Changed

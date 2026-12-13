@@ -50,3 +50,19 @@ class TerminalAppRegionsTests(unittest.TestCase):
             register_regions(app)
             app.include_router.assert_not_called()
             notice.assert_called_once()
+
+
+class TerminalAppAtlasTests(unittest.TestCase):
+    def test_atlas(self):
+        from terminal_app.atlas import register_atlas
+        from unittest.mock import Mock, patch
+        import sys
+        import atlas
+        app = Mock()
+        register_atlas(app)
+        app.include_router.assert_called_once_with(atlas.router, prefix="/api/mkt")
+        app.reset_mock()
+        with patch.dict(sys.modules, {"atlas": None}), patch("builtins.print") as notice:
+            register_atlas(app)
+            app.include_router.assert_not_called()
+            notice.assert_called_once()
