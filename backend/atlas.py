@@ -48,6 +48,7 @@ from monitoring.records import inside, num, rfc_time, stamp, table
 from monitoring.usgs import live_quakes
 from monitoring.warning_records import stamp_kst
 from monitoring.warnings import live_kma_warn
+from monitoring.bounds import bbox
 router = APIRouter(prefix="/atlas")
 from monitoring.paths import ASSET_DIR, SET_DIR
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
@@ -55,9 +56,6 @@ KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 �
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
         "kma_key": "한국 기상특보 (기상청 API허브)", "seoul_key": "서울 돌발 정보 (서울 열린데이터광장 TOPIS)", "vworld_key": "대한민국 지도 (브이월드)",
         "ioc_slsmf_key": "쓰나미 감시 — 동아시아 해안 조위계 (IOC 해수면 감시 · 2026-10-27 연결, ioc_tide.py)"}
-def bbox(q):
-    try: return [float(q[k]) for k in ("w", "s", "e", "n")]
-    except (KeyError, ValueError): return None
 # ================================================================ 거의 안 바뀌는 자료 (SETS)
 NE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
 def _iso(p): return next((p.get(k) for k in ("ISO_A2", "ISO_A2_EH", "WB_A2") if p.get(k) and p.get(k) != "-99"), "")

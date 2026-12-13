@@ -122,3 +122,11 @@ class MonitoringPathsTests(unittest.TestCase):
         self.assertEqual(Path(SET_DIR), root / "atlas_data")
         self.assertEqual(Path(ASSET_DIR), root / "atlas_assets")
         self.assertTrue((Path(ASSET_DIR) / "atlas_layers.json").is_file())
+
+
+class MonitoringBoundsTests(unittest.TestCase):
+    def test_bounds(self):
+        from monitoring.bounds import bbox
+        self.assertEqual(bbox(dict(w="170", s="-12", e="-160", n="20")), [170, -12, -160, 20])
+        self.assertIsNone(bbox(dict(w="0")))
+        self.assertIsNone(bbox(dict(w="bad", s=0, e=0, n=0)))

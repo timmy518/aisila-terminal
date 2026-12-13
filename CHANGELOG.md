@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.701 — 2026-12-13
+
+### Changed
+
+- Moved map bounds parsing to `monitoring.bounds`. Checked incomplete coordinates and antimeridian bounds.
+
 ## 0.1.700 — 2026-12-13
 
 ### Changed
