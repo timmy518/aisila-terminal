@@ -61,3 +61,25 @@ class UiStaticTests(unittest.TestCase):
                 with self.assertRaises(HTTPException) as error:
                     asset_response(name, atlas=atlas)
                 self.assertEqual(error.exception.status_code, 404)
+
+
+class UiExportTests(unittest.TestCase):
+    def test_export(self):
+        from ui.assets import ENTRIES, content
+        from ui.export import export
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        import shutil
+        import subprocess
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'build'
+            export(out)
+            self.assertEqual({p.relative_to(out).as_posix() for p in out.rglob('*') if p.is_file()}, set(ENTRIES))
+            for key in ENTRIES:
+                self.assertEqual((out / key).read_bytes(), content(key))
+            with self.assertRaises(FileExistsError):
+                export(out)
+            if shutil.which("node"):
+                test = ("const f = require('./lab_formula.js'); require('./lab_formula2.js');"
+                        "if (f.FUNCS.length !== 171 || f.run('1+2', {}) !== 3) process.exit(1);")
+                subprocess.run([shutil.which("node"), "-e", test], cwd=out, timeout=10, check=True)

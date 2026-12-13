@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.616 — 2026-12-13
+
+### Added
+
+- Added a command to export the 12 browser assets into a new directory. Verified identical bytes and the CommonJS interface of both lab formula modules.
+
 ## 0.1.615 — 2026-12-13
 
 ### Changed
