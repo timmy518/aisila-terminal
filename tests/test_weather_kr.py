@@ -313,3 +313,12 @@ class WeatherKrObservationsVisibilityTests(unittest.TestCase):
         self.assertEqual(m.ww_ko(75),"눈")
         self.assertEqual(m.ww_ko(None),"")
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsCloudsTests(unittest.TestCase):
+    def test_clouds(self):
+        from weather_kr.observations import clouds as m
+        result=m.parse_cloud("202501011200,12,126,36,200,800,-9,7",{},{"12":[126,36,"sample"]})
+        row,=result["rows"]
+        self.assertEqual(row[2:7],["sample",7,200,800,None])
+        self.assertEqual(len(row),len(result["cols"]))

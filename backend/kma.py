@@ -40,6 +40,7 @@ from weather_kr.layers import guarded, layer
 from weather_kr.observations.aws import AWS_COLS, parse_aws
 from weather_kr.observations.asos import ASOS_COLS, parse_asos
 from weather_kr.observations.visibility import VIS_COLS, parse_vis
+from weather_kr.observations.clouds import CLOUD_COLS, parse_cloud
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -109,18 +110,6 @@ def parse_gts_buoy(text, box=EAST_ASIA):
         last[t[1]] = (t[0], [lon, lat, "부이 " + t[1], temp(t[17]), temp(t[9]), f(t[8]), wd, turn(wd), f(t[12]), wh or None, epoch(t[0], timezone.utc), t[1]])
     rows = [v[1] for v in last.values()]
     return table(GBUOY_COLS, rows, note=odd(text, rows))
-
-
-CLOUD_COLS = ["lon", "lat", "name", "ca", "ch", "chm", "cht", "ts", "stn"]
-def parse_cloud(text, *names):
-    """운고·운량(매분, 전 지점): TM, STN, LON, LAT, CH_LOW, CH_MID, CH_TOP, CA_TOT"""
-    rows = []
-    for c in by_comma(text):
-        if len(c) < 8: continue
-        lon, lat = f(c[2], -181), f(c[3], -91)
-        if lon is None or lat is None: continue
-        rows.append([round(lon, 4), round(lat, 4), (place(c[1], *names) or [0, 0, "지점 " + c[1]])[2], f(c[7]), f(c[4]), f(c[5]), f(c[6]), epoch(c[0]), c[1]])
-    return table(CLOUD_COLS, rows, note=odd(text, rows))
 
 
 ROAD_COLS = ["lon", "lat", "name", "road", "sfs", "tr", "ta", "vs", "hm", "rn", "sd", "ws", "wd", "ts", "stn"]

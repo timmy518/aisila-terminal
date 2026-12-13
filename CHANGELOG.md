@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1224 — 2026-12-14
+
+### Changed
+
+- Moved KMA cloud cover parsing to `weather_kr.observations.clouds`. Checked station labels and ordering of cloud levels.
+
 ## 0.1.1223 — 2026-12-14
 
 ### Changed
