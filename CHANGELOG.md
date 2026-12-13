@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1049 — 2026-12-14
+
+### Changed
+
+- Moved the Korean tick buffer to `broker.kr_buffer`. Tested per-symbol flush timing and forced delivery.
+
 ## 0.1.1048 — 2026-12-14
 
 ### Changed

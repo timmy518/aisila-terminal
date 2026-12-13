@@ -304,3 +304,17 @@ class BrokerKrDeliveryTests(unittest.TestCase):
             d._send_kr(rows)
             push.assert_called_once_with(rows[:2])
             emit.assert_called_once_with(rows[1:])
+
+
+class BrokerKrBufferTests(unittest.TestCase):
+    def test_kr_buffer(self):
+        from broker import kr_buffer as b
+        from unittest.mock import patch
+        with patch.object(b.time,"time",return_value=100), patch.dict(b.KR_PEND,A=(1,2,3),B=(4,5,6),clear=True), \
+             patch.dict(b.KR_SENT,A=99.5,B=99), patch.object(b,"_send_kr") as send:
+            b.kr_flush()
+            send.assert_called_once_with([("B",4,5,6,"t")])
+            self.assertEqual(set(b.KR_PEND), {"A"})
+            b.kr_flush(force=True)
+            self.assertEqual(send.call_args.args[0], [("A",1,2,3,"t")])
+            self.assertFalse(b.KR_PEND)
