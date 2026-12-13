@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.273 — 2026-12-13
+
+### Changed
+
+- Moved extension page containers to ui/terminal/layout/extensions.html. Checked byte-for-byte output in both editions.
+
 ## 0.1.272 — 2026-12-13
 
 ### Changed
