@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1361 — 2026-12-14
+
+### Changed
+
+- Moved IOC observation series to `coastal.ioc.series`. Verified optional sensor selection and end-to-end conversion of synthetic records.
+
 ## 0.1.1360 — 2026-12-14
 
 ### Changed

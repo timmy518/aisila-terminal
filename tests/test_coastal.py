@@ -534,3 +534,15 @@ class CoastalIocInterpolationTests(unittest.TestCase):
         self.assertEqual(interpolate({}),([],None))
         self.assertEqual(interpolate({1:0,7:60}),([0,10,20,30,40,50,60],420))
         self.assertEqual(interpolate({1:0,8:70}),([0]+[None]*6+[70],480))
+
+
+class CoastalIocSeriesTests(unittest.TestCase):
+    def test_series(self):
+        from coastal.ioc import series as m
+        from unittest.mock import patch
+        sample=[{"slevel":1,"stime":"1970-01-01 00:05"},{"slevel":2,"stime":"1970-01-01 00:07"}]
+        with patch.object(m,"get",return_value=sample) as source:
+            self.assertEqual(m.series({"code":"sample","sensor":"rad"},60),([100,150,200],420))
+            self.assertEqual(source.call_args.args[1]["includesensors[]"],"rad")
+            m.series({"code":"sample"},60)
+            self.assertNotIn("includesensors[]",source.call_args.args[1])
