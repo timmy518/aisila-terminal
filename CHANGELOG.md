@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.254 — 2026-12-13
+
+### Changed
+
+- Moved macro panel and yield curve styles to ui/terminal/macro/panels.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.253 — 2026-12-13
 
 ### Changed
