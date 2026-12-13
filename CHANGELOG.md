@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.993 — 2026-12-13
+
+### Changed
+
+- Moved relay fallback polling to `relay.fallback`. Checked shutdown after primary source recovery and the data directory.
+
 ## 0.1.992 — 2026-12-13
 
 ### Changed

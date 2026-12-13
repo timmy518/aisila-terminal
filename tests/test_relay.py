@@ -117,3 +117,16 @@ class RelayBatchTests(unittest.TestCase):
             enabled = len(main.app.routes) == 86
             self.assertEqual(b.google_ask([["A.B", "XX"]]), [("A-B", "XX", 12, 15)] if enabled else [])
             self.assertEqual(send.call_count, int(enabled))
+
+
+class RelayFallbackTests(unittest.TestCase):
+    def test_fallback(self):
+        from relay import fallback as f
+        from unittest.mock import patch
+        from pathlib import Path
+        import secret_vault
+        self.assertEqual(Path(f.EXCH_FILE).parent, Path(secret_vault.data_dir()))
+        with patch.object(f, "yahoo_down", return_value=False), patch.object(f, "google_ask") as send, \
+             patch.dict(f.GOOGLE, exch={}, thread=None):
+            f.google_loop()
+            send.assert_not_called()
