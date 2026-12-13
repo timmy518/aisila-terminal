@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.199 — 2026-12-13
+
+### Changed
+
+- Moved chart quote delay calculation to `streaming.delay`. Checked regular trading, closed markets, domestic indexes and futures.
+
 ## 0.1.198 — 2026-12-13
 
 ### Changed

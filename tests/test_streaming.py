@@ -120,3 +120,14 @@ class StreamingRoutesTests(unittest.TestCase):
             self.assertEqual(out["seq"], 2)
             self.assertEqual(set(r.FH["want"]), {"A", "123456.KS"})
             self.assertEqual(r.FH["waiting"], 0)
+
+
+class StreamingDelayTests(unittest.TestCase):
+    def test_delay(self):
+        from streaming.delay import _yahoo_delay
+        meta = {"instrumentType": "FUTURE", "regularMarketTime": 700,
+                "currentTradingPeriod": {"pre": {"start": 1}, "post": {"end": 1100}}}
+        self.assertEqual(_yahoo_delay(meta, 1000), (5, True))
+        self.assertEqual(_yahoo_delay(meta, 1200), (10, False))
+        self.assertEqual(_yahoo_delay(dict(meta, symbol="^KS11"), 1000), (0, True))
+        self.assertEqual(_yahoo_delay({}, 1000), (15, False))
