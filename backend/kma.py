@@ -12,6 +12,7 @@
                  · 한국 탭 쓰나미 알림 띠(/kma/tsunami) · 지진 알림(quake_alerts) · 조위계 쓰나미 근거(tsunami_gate — 공식 발표가 먼저). 자료·주기의 까닭은 그 칸 머리말.
 
 atlas.py가 끝에서 attach()로 설정 읽기·붙잡기 함수를 넘겨주고 LIVE와 router를 가져간다. 응답 꼴은 2026-10-12에 실제 응답을 받아 확인했다."""
+from weather_kr.download import download
 from weather_kr.preview import preview
 from weather_kr.query import query
 from weather_kr.item_route import router as weather_kr_item_route
@@ -26,7 +27,6 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import Response
 
 from weather_kr.errors import KmaError
 from weather_kr.hooks import attach, conf
@@ -118,13 +118,8 @@ def get_call(item_id: str, request: Request):
                 while len(LAB_MEM) > 6: LAB_MEM.pop(next(iter(LAB_MEM)))
     base = ctype.split(";")[0].strip().lower()
     is_image = base.startswith("image/")
-    if raw_as == "img":
-        if not is_image: raise HTTPException(status_code=502, detail="그림이 아닙니다")
-        return Response(body, media_type=base, headers={"Cache-Control": "private, max-age=60"})
-    if raw_as == "file":
-        if cut: raise HTTPException(status_code=502, detail="파일이 40MB보다 큽니다. 인자를 좁혀 주세요")
-        name = re.sub(r"[^\w.-]", "_", item["path"].rsplit("/", 1)[-1])[:40] or "kma"
-        return Response(body, media_type=base or "application/octet-stream", headers={"Content-Disposition": f'attachment; filename="{item_id}_{name}"', "Cache-Control": "no-store"})
+    if raw_as in ("img", "file"):
+        return download(item_id, item, raw_as, body, base, cut, is_image)
     return preview(body, base, cut, skipped, is_image)
 
 

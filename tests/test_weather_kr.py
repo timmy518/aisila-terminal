@@ -725,3 +725,18 @@ class WeatherKrPreviewTests(unittest.TestCase):
             self.assertEqual(m.preview(b'a b\n1 2',"text/plain",False,[],False)["kind"],"text")
             self.assertEqual(m.preview(b'a\0b',"",False,[],False)["kind"],"file")
             self.assertEqual(m.preview(b'xyz',"image/png",False,[],True)["kind"],"image")
+
+
+class WeatherKrDownloadTests(unittest.TestCase):
+    def test_download(self):
+        from weather_kr import download as m
+        item={"path":"/sample/data file.bin"}
+        response=m.download("1",item,"file",b"data","",False,False)
+        self.assertEqual(response.body,b"data")
+        self.assertEqual(response.headers["cache-control"],"no-store")
+        self.assertIn("1_data_file.bin",response.headers["content-disposition"])
+        for mode,cut in [("file",True),("img",False)]:
+            with self.assertRaises(m.HTTPException) as err:
+                m.download("1",item,mode,b"test","",cut,False)
+            self.assertEqual(err.exception.status_code,502)
+        self.assertEqual(m.download("1",item,"img",b"data","image/png",False,True).media_type,"image/png")

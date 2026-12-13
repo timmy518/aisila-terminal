@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1261 — 2026-12-14
+
+### Changed
+
+- Moved KMA catalog downloads to weather_kr.download. Checked filenames, cache headers, truncated payloads and invalid image responses.
+
 ## 0.1.1260 — 2026-12-14
 
 ### Changed
