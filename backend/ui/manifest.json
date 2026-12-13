@@ -144,6 +144,7 @@
     "terminal/options/greeks.js",
     "terminal/options/chain.js",
     "terminal/options/strategies.js",
-    "terminal/options/simulation.js"
+    "terminal/options/simulation.js",
+    "terminal/options/events.js"
   ]
 }
