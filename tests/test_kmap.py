@@ -77,3 +77,22 @@ class KmapSectorCacheTests(unittest.TestCase):
             m.ensure_sectors()
             m.ensure_sectors()
             thread.return_value.start.assert_called_once()
+
+
+class KmapConstituentsTests(unittest.TestCase):
+    def test_constituents(self):
+        from kmap import constituents as c
+        from unittest.mock import patch
+        import main
+        with patch.object(c.HTTP, "get") as send:
+            sample = {"pdf": {"gijunYMD": "2026.01.02", "list": [{"itmNo": f"{n:06d}"} for n in range(200)] + [{"itmNo": "CASH"}]}}
+            send.return_value.json.return_value = sample
+            value = c.fetch_cons("k200")
+            if len(main.app.routes) == 86:
+                self.assertEqual((value["date"], len(value["codes"])), ("2026-01-02", 200))
+                sample["pdf"]["list"] = []
+                with self.assertRaises(ValueError):
+                    c.fetch_cons("k200")
+            else:
+                self.assertIsNone(value)
+                send.assert_not_called()

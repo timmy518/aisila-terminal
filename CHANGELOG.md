@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1003 — 2026-12-13
+
+### Changed
+
+- Moved Korean index membership requests to `kmap.constituents`. Tested fund size validation and disabled external access in the public edition.
+
 ## 0.1.1002 — 2026-12-13
 
 ### Changed
