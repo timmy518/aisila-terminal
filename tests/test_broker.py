@@ -401,3 +401,15 @@ class BrokerUsLoopTests(unittest.TestCase):
             self.assertEqual(u.US_WANT, {"codes":{"ABC.A":"ABC-A"},"at":100})
             query.assert_called_once_with(["B"])
             inject.assert_called_once_with(rows, "toss-day")
+
+
+class BrokerWorkersTests(unittest.TestCase):
+    def test_workers(self):
+        from broker import workers as w
+        from unittest.mock import Mock,patch,call
+        group = Mock()
+        with patch.dict(w.os.environ,TOSS_THREADS="1"),patch.object(w,"us_loop") as us, patch.object(w,"stream_loop") as stream:
+            w.register_workers(group)
+            self.assertEqual(group.add.call_args_list,[call("toss-kr",stream,"kr"),call("toss-us",stream,"us"),call("toss-us-rest",us)])
+            stream.assert_not_called()
+            us.assert_not_called()

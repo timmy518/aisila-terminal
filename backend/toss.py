@@ -30,7 +30,6 @@
   - 미국 종목 이름은 토스가 점을 쓴다(BRK.B — Yahoo는 BRK-B). 없는 종목은 오류 없이 빠진다 (10-27 실측).
   - 이 모듈은 시세·종목·장 운영 시간 같은 조회(GET)만 부른다. 계좌·주문·조건주문은 부르지 않는다(ALLOWED 밖은 막는다).
   - 데이터 이용 정책(faq): 투자자 본인의 매매 목적에 한해 이용, 비상업이어도 제3자 배포 금지 → 사이트 전체 로그인 뒤에서만 보인다(혼자 쓰는 터미널)."""
-import os
 import time
 
 from fastapi import APIRouter, Body, HTTPException
@@ -52,18 +51,11 @@ from broker.us_state import SESS, SESSION_KO, US, US_REST_EVERY
 from broker.hours import session_of
 from broker.us_order import us_priority
 from broker.stream import stream_loop
-from broker.us_loop import us_loop
+from broker.workers import register_workers
 
 router = APIRouter(prefix="/api/mkt/toss")
 # ---------------------------------------------------------------- 실시간 체결 (웹소켓 — 호출 한도 밖) · 국내 trade:kr 1연결 · 미국 trade:us 1연결 (계정당 2개가 끝)
 # ---------------------------------------------------------------- ② 미국 — 데이마켓엔 늘, 프리·정규·애프터엔 Yahoo가 끊겼을 때만
-def register_workers(workers):
-    if os.getenv("TOSS_THREADS", "1") != "0":
-        workers.add("toss-kr", stream_loop, "kr")
-        workers.add("toss-us", stream_loop, "us")
-        workers.add("toss-us-rest", us_loop)
-
-
 @router.post("/keys")
 def put_key(body: dict = Body(default={})):
     """설정 창의 '토스증권 Open API' 칸. KEYS 의 이름만 data/settings.json 에 쓴다 (사이트 전체 로그인 뒤에만 닿는다). 넣은 값은 되돌려 주지 않는다. 빈 값 = 지우기"""

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1055 — 2026-12-14
+
+### Changed
+
+- Moved broker worker registration to `broker.workers`. Checked registration order and deferred start of all three workers.
+
 ## 0.1.1054 — 2026-12-14
 
 ### Changed
