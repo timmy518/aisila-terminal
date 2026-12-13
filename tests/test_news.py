@@ -327,3 +327,18 @@ class NewsPlacementTests(unittest.TestCase):
             self.assertEqual(classify.call_args.args[-1],"market")
         with patch.object(m,"_is_junk",return_value=True):
             self.assertEqual(m.place_article(*args,"soft","normal"),(None,False))
+
+
+class NewsRecordTests(unittest.TestCase):
+    def test_record(self):
+        from news import record as m
+        from unittest.mock import patch
+        with patch.object(m,"FLASH_FEEDS",{"source"}):
+            args=("Title","link","Name","en","general",120,100)
+            one=m.article_record(*args,True,"source")
+            two=m.article_record(*args,False,"source")
+            self.assertEqual(one["id"],two["id"])
+            self.assertEqual(one["ts"],100)
+            self.assertEqual(one["flash"],1)
+            self.assertEqual(two["wide"],1)
+            self.assertNotIn("flash",two)

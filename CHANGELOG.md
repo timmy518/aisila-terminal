@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1543 — 2026-12-14
+
+### Changed
+
+- Moved article identifiers and flash markers to news.record. Checked link identifiers, future timestamp capping and mutually exclusive wide and flash flags.
+
 ## 0.1.1542 — 2026-12-14
 
 ### Changed
