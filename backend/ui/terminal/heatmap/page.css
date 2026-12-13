@@ -1,0 +1,7 @@
+        /* 지도 페이지 */
+        #page-map.active { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 6px; padding: 6px; }
+        #pmap { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+        .er-row { display: grid; grid-template-columns: 28px 50px minmax(0, 1fr) auto; gap: 6px; padding: 3px 8px; border-bottom: 1px solid var(--line); align-items: center; }
+        .er-row .when, .er-row .eps { color: var(--text-dim); font-size: 11px; white-space: nowrap; }
+        .er-row .sym { color: var(--text-accent); } .er-row .nm { color: var(--text-bright); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+

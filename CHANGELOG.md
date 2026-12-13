@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.252 — 2026-12-13
+
+### Changed
+
+- Moved map page styles to ui/terminal/heatmap/page.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.251 — 2026-12-13
 
 ### Changed

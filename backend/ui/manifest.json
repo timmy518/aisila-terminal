@@ -10,6 +10,7 @@
     "terminal/heatmap/tiles.css",
     "terminal/sentiment/rows.css",
     "terminal/calendar/grid.css",
-    "terminal/quotes/rows.css"
+    "terminal/quotes/rows.css",
+    "terminal/heatmap/page.css"
   ]
 }
