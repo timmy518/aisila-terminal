@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1603 — 2026-12-14
+
+### Changed
+
+- Moved current flight path responses to monitoring.aviation.current_path. Tested missing coordinates, point limits and empty responses on errors.
+
 ## 0.1.1602 — 2026-12-14
 
 ### Changed

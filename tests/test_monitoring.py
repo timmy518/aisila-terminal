@@ -1595,3 +1595,16 @@ class MonitoringAviationRouteDataTests(unittest.TestCase):
             self.assertNotIn("excluded",str(data))
             self.assertEqual(m.route_data("","X"),{})
             self.assertEqual(get.call_count,3)
+
+
+class MonitoringAviationCurrentPathTests(unittest.TestCase):
+    def test_current_path(self):
+        from monitoring.aviation import current_path as m
+        from unittest.mock import patch,Mock
+        reply=Mock(status_code=200)
+        reply.json.return_value={"path":[[1,2.123456,3.123456]]*601+[[2,None,2]]}
+        with patch.object(m,"_token",return_value=""),patch.object(m.requests,"get",return_value=reply) as get:
+            self.assertEqual(m.current_path("123abc"),[[3.1235,2.1235]]*600)
+            self.assertNotIn("Authorization",get.call_args.kwargs["headers"])
+            reply.status_code=503
+            self.assertEqual(m.current_path("123abc"),[])
