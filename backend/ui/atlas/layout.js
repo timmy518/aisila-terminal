@@ -12,10 +12,6 @@
         bindAtlasWeather();
         bindAtlasSearch();
         setInterval(() => tick(false), 1000);
-        el('at-tour').onclick = () => setTour(!state.tour); el('at-tour').classList.toggle('on', !!state.tour);
-        el('at-kma').onclick = () => kmaLab(el('at-kma-box').hidden);
-        el('at-quake').onclick = () => quakeView(!el('at-quake').classList.contains('on'));
-        ['mousedown', 'touchstart', 'wheel'].forEach((name) => map.on(name, () => { tour.hold = Date.now() + 60000; }));  // 지도를 직접 만지면 순회를 1분 멈춘다 (순회가 지도를 옮기는 것은 이 사건들을 내지 않는다)
-        setInterval(tourTick, 1000);
+        bindAtlasTour();
         renderLayers(); renderSide();
     }

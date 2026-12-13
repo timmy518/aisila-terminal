@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.923 — 2026-12-13
+
+### Changed
+
+- Extract atlas tour and specialty controls. Verified initialization in both regional and world views.
+
 ## 0.1.922 — 2026-12-13
 
 ### Changed

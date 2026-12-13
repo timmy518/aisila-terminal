@@ -400,6 +400,7 @@
     "atlas/setup/navigation.js",
     "atlas/setup/weather.js",
     "atlas/setup/search.js",
+    "atlas/setup/tour.js",
     "atlas/layout.js",
     "atlas/region_controls.js",
     "atlas/quake.js",
