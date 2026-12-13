@@ -115,3 +115,12 @@ class SourceCatalogTests(unittest.TestCase):
         self.check_rows([
             *feeds.POLICY_NEWS,
         ])
+
+    def test_specialties(self):
+        from news.sources import specialties as feeds
+        self.check_rows([
+            *feeds.ECONOMY,
+            *feeds.TECH_SCIENCE,
+            *feeds.ENVIRONMENT_HEALTH,
+            *feeds.SOCIETY_CULTURE,
+        ])
