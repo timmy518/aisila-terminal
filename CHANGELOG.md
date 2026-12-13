@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.168 — 2026-12-13
+
+### Changed
+
+- Moved SEC submission summaries to `research.sec_filings`. Checked sparse columns, exhibit exclusion and document links.
+
 ## 0.1.167 — 2026-12-13
 
 ### Changed

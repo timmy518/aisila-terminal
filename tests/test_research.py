@@ -203,3 +203,16 @@ class ResearchSecTickersTests(unittest.TestCase):
             self.assertEqual(s.sec_cik("AAA-B"), 1)
             self.assertIsNone(s.sec_cik("MISSING"))
             send.assert_called_once()
+
+
+class ResearchSecFilingsTests(unittest.TestCase):
+    def test_sec_filings(self):
+        from research import sec_filings as s
+        from unittest.mock import patch
+        recent = {"form": ["8-K", "10-K"], "items": ["9.01, 2.02"], "accessionNumber": ["01-02", "03-04"], "primaryDocument": ["sample.htm"]}
+        with patch.dict(s.SEC), patch.object(s, "sec_cik", return_value=1), patch.object(s, "sec_get", return_value={"filings": {"recent": recent}}):
+            a, b = s.load_sec_filings("ABC")
+            self.assertNotIn("9.01", a["note"])
+            self.assertTrue(a["link"].endswith("/1/0102/sample.htm"))
+            self.assertTrue(b["link"].endswith("/03-04-index.htm"))
+            self.assertIsNone(b["period"])
