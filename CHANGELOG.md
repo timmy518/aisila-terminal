@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.429 — 2026-12-13
+
+### Changed
+
+- Consolidated imports used by the server, key management CLI and publishing checks. Verified exported identities and a disposable write-read cycle.
+
 ## 0.1.428 — 2026-12-13
 
 ### Fixed

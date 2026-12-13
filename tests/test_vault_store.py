@@ -378,3 +378,28 @@ class VaultStoreRotationIoTests(unittest.TestCase):
                 self.assertTrue(backup.read_bytes()==saved)
                 self.assertNotIn(b"temporary test value",backup.read_bytes())
                 self.assertEqual(set(store.parent.iterdir()),{master,store,backup})
+
+
+class VaultStoreInterfaceTests(unittest.TestCase):
+    def test_interface(self):
+        import secret_vault as v
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import os
+        with TemporaryDirectory() as tmp:
+            master = Path(tmp)/"scratch.key"
+            store = Path(tmp)/"scratch.json"
+            with patch.dict(os.environ,AISILA_MASTER_KEY_FILE=str(master),AISILA_VAULT_FILE=str(store)):
+                self.assertEqual(Path(v.master_key_path()),master)
+                self.assertEqual(Path(v.vault_path()),store)
+                v.clear_cache()
+                self.addCleanup(v.clear_cache)
+                from vault_store import names,paths,read,write,rotate
+                for m,n in [(names,"is_secret_key"),(paths,"master_key_path"),(read,"get_secret"),(write,"set_secret"),(rotate,"rotate_master_key")]:
+                    self.assertIs(getattr(v,n),getattr(m,n))
+                self.assertEqual(len(v.__all__),len(set(v.__all__)))
+                self.assertTrue(all(hasattr(v,name) for name in v.__all__))
+                v.init_master_key()
+                v.set_secret("sample","local test")
+                self.assertTrue(v.has_secret("sample",strict=True))
