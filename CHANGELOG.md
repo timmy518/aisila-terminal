@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.253 — 2026-12-13
+
+### Changed
+
+- Moved macro region picker styles to ui/terminal/macro/regions.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.252 — 2026-12-13
 
 ### Changed
