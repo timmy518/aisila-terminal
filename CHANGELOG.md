@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.293 — 2026-12-13
+
+### Changed
+
+- Moved ticker and sparkline rendering to ui/terminal/quotes/ticker.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.292 — 2026-12-13
 
 ### Changed
