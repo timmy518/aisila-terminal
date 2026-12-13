@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from streaming.aggregate import four_hour_bars
 from streaming.ohlc import candle_rows
 from streaming.routes import router as streaming_routes
 from research.headlines import router as research_headlines
@@ -219,12 +220,7 @@ def get_candles(sym: str, tf: str = "D"):
     if not rows and tf not in ("D", "W"): return get_candles(sym, "D")  # 분·시간봉이 없는 종목(거래가 뜸한 옵션, 펀드 등)은 일봉을 준다. 화면은 돌아온 tf를 보고 안다
     if not rows: raise HTTPException(status_code=404, detail="Yahoo에 봉 자료가 없는 종목입니다")
     if tf == "240":
-        merged = []
-        for t, o, h, l, c, v in rows:
-            start = t - t % 14400
-            if merged and merged[-1][0] == start: merged[-1][2:] = [max(merged[-1][2], h), min(merged[-1][3], l), c, merged[-1][5] + v]
-            else: merged.append([start, o, h, l, c, v])
-        rows = merged
+        rows = four_hour_bars(rows)
     meta = r["meta"]
     delay, is_open = _yahoo_delay(meta, now)
     out = {"sym": sym, "tf": tf, "rows": rows, "name": " ".join(str(meta.get("shortName") or meta.get("longName") or sym).split()), "gmtoffset": meta.get("gmtoffset") or 0, "prev": meta.get("chartPreviousClose") or meta.get("previousClose"),

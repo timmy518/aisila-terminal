@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.201 — 2026-12-13
+
+### Changed
+
+- Moved four-hour candle aggregation to streaming.aggregate. Checked bucket boundaries, price extrema, closing value and volume.
+
 ## 0.1.200 — 2026-12-13
 
 ### Changed

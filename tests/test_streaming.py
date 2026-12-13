@@ -139,3 +139,11 @@ class StreamingOhlcTests(unittest.TestCase):
         q = {"open": [1, 2], "high": [2, None], "low": [1, 1], "close": [2, 2]}
         self.assertEqual(candle_rows({"timestamp": [1, 2], "indicators": {"quote": [q]}}), [[1, 1, 2, 1, 2, 0]])
         self.assertEqual(candle_rows({}), [])
+
+
+class StreamingAggregateTests(unittest.TestCase):
+    def test_aggregate(self):
+        from streaming.aggregate import four_hour_bars
+        rows = [[120, 3, 4, 2, 3, 10], [14399, 3, 6, 1, 5, 12], [14400, 5, 7, 4, 6, 2]]
+        self.assertEqual(four_hour_bars(rows), [[0, 3, 6, 1, 5, 22], [14400, 5, 7, 4, 6, 2]])
+        self.assertEqual(rows[0][0], 120)
