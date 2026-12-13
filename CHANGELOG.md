@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.597 — 2026-12-13
+
+### Changed
+
+- Moved earthquake panel controls to ui/atlas_quake/dialog.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.596 — 2026-12-13
 
 ### Changed
