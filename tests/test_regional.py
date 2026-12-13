@@ -311,3 +311,13 @@ class RegionalEuropeSymbolsTests(unittest.TestCase):
         self.assertIn("EURUSD=X", dict(EU_PERF))
         self.assertGreater(len(EU_SECTORS), 0)
         self.assertEqual(len(dict(EU_SECTORS)), len(EU_SECTORS))
+
+
+class RegionalIntradaySymbolsTests(unittest.TestCase):
+    def test_symbols(self):
+        from regional.intraday.symbols import G_LIVE
+        self.assertEqual(set(G_LIVE), {"jp", "cn", "eu"})
+        self.assertEqual(len(G_LIVE["jp"]["sectors"]), 17)
+        for spec in G_LIVE.values():
+            self.assertTrue(any(r[3] == "fx" for r in spec["rows"]))
+            self.assertTrue(all(len(row) == 5 for row in spec["rows"]))

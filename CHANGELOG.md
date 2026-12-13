@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.652 — 2026-12-13
+
+### Changed
+
+- Moved regional live symbol mappings to `regional.intraday.symbols`. Checked intraday index and currency mappings and all 17 Japanese sectors.
+
 ## 0.1.651 — 2026-12-13
 
 ### Changed

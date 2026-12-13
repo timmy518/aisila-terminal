@@ -53,6 +53,7 @@ from regional.google import g_quotes
 from regional.japan.symbols import JP_IDX, JP_PERF, JP_SECTORS
 from regional.china.symbols import CN_IDX, CN_PERF, CN_SECTORS
 from regional.europe.symbols import EU_IDX, EU_PERF, EU_SECTORS
+from regional.intraday.symbols import G_LIVE
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -64,24 +65,6 @@ router = APIRouter(prefix="/region")
 # ---- 일본·중국·유럽의 장중 값. 지수·종목은 구글 파이낸스의 일괄 조회(서버가 미국 지수 실시간에 이미 쓰는 곳, market.py의 _g_quotes), 환율은 서버의 Yahoo 시세(10초 갱신).
 # 구글이 시장마다 얼마나 늦게 주는지는 일정하지 않다. 그래서 값마다 그 값의 시각을 같이 받아, 장중인데 2분 넘게 묵은 값이면 이름 옆에 '지연 n분'을 붙인다
 # (실시간이라고 써 놓고 늦은 값을 보여 주지 않으려고). 이스트머니의 시세 창구(push2)는 몇 번 부르면 502로 막아서 쓰지 않는다 (2026-10-10 확인)
-
-# 지역별: rows (출처의 이름표, 이름, 소수 자리, 시장, 60일 흐름을 그릴 Yahoo 종목) · static (장중 값의 출처가 없어 Yahoo 일별 종가로 두는 줄) · vol (실현 변동성을 셈할 지수)
-# · perf (자산 성적의 Yahoo 종목 → 출처의 이름표) · sectors (업종 ETF의 Yahoo 종목 → 출처의 이름표). 이름표가 (종목, 거래소)면 구글, 글이면 서버의 Yahoo 시세(환율)
-G_LIVE = {
-    "jp": {"rows": [(("NI225", "INDEXNIKKEI"), "닛케이 225", 2, "jp", "^N225"), (("TOPIX", "INDEXTOPIX"), "TOPIX", 2, "jp", "1306.T"), ("JPY=X", "엔/달러", 2, "fx", "JPY=X")], "static": [], "vol": ("^N225", "닛케이 225"),
-           "perf": {"^N225": ("NI225", "INDEXNIKKEI"), "1306.T": ("1306", "TYO"), "JPY=X": "JPY=X", "7203.T": ("7203", "TYO"), "6758.T": ("6758", "TYO"), "8306.T": ("8306", "TYO"), "9984.T": ("9984", "TYO"), "8035.T": ("8035", "TYO")},
-           "sectors": {f"{n}.T": (str(n), "TYO") for n in range(1617, 1634)}},
-    "cn": {"rows": [(("000001", "SHA"), "상하이종합", 2, "cn", "000001.SS"), (("000300", "SHA"), "CSI 300", 2, "cn", "510300.SS"), (("399001", "SHE"), "선전성분", 2, "cn", "399001.SZ"), (("399006", "SHE"), "창업판 (차이넥스트)", 2, "cn", None),
-                    (("HSI", "INDEXHANGSENG"), "항셍", 2, "hk", "^HSI"), ("CNH=X", "위안/달러 (역외 CNH)", 4, "fx", "CNH=X")], "static": [("3033.HK", "항셍테크 (ETF)", 3), ("^VXFXI", "변동성 지수 (VXFXI)", 2)], "vol": None,
-           "perf": {"000001.SS": ("000001", "SHA"), "^HSI": ("HSI", "INDEXHANGSENG"), "3033.HK": ("3033", "HKG"), "0700.HK": ("0700", "HKG"), "9988.HK": ("9988", "HKG"), "600519.SS": ("600519", "SHA"), "300750.SZ": ("300750", "SHE")},
-           "sectors": {}},
-    "eu": {"rows": [(("SXXP", "INDEXSTOXX"), "STOXX 유럽 600", 2, "eu", "^STOXX"), (("SX5E", "INDEXSTOXX"), "유로스톡스 50", 2, "eu", "^STOXX50E"), (("DAX", "INDEXDB"), "독일 DAX", 2, "eu", "^GDAXI"), (("PX1", "INDEXEURO"), "프랑스 CAC 40", 2, "eu", "^FCHI"),
-                    (("UKX", "INDEXFTSE"), "영국 FTSE 100", 2, "uk", "^FTSE"), ("EURUSD=X", "달러/유로", 4, "fx", "EURUSD=X")], "static": [], "vol": ("^STOXX50E", "유로스톡스 50"),
-           "perf": {"^STOXX": ("SXXP", "INDEXSTOXX"), "^STOXX50E": ("SX5E", "INDEXSTOXX"), "^GDAXI": ("DAX", "INDEXDB"), "^FCHI": ("PX1", "INDEXEURO"), "^FTSE": ("UKX", "INDEXFTSE"), "EURUSD=X": "EURUSD=X",
-                    "ASML.AS": ("ASML", "AMS"), "SAP.DE": ("SAP", "ETR"), "MC.PA": ("MC", "EPA"), "NOVO-B.CO": ("NOVO-B", "CPH")},
-           "sectors": {}},
-}
-
 
 def live_now(region):
     """그 지역 화면이 쓰는 종목의 장중 값을 한 번에: {이름표: {price, pct, at}}. 구글은 한 번의 요청으로, 환율은 서버의 Yahoo 시세에서 (4초 붙잡음)"""
