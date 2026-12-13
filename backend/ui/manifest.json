@@ -145,6 +145,7 @@
     "terminal/calendar/display.js",
     "terminal/news/state.js",
     "terminal/news/headlines.js",
+    "terminal/news/cleanup.js",
     "terminal/news/tokens.js",
     "terminal/news/grouping.js",
     "terminal/news/folding.js",
