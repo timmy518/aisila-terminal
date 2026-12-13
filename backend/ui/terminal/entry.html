@@ -39,48 +39,7 @@
 /* @include terminal/news/page.html */
 /* @include terminal/heatmap/page.html */
 /* @include terminal/research/page.html */
-    <section class="page" id="page-macro">
-        <div class="macro-bar"><span id="macro-regions" title="지역을 고르면 그 지역의 지표·금리·시세로 바뀝니다"></span><span class="sub" id="macro-note"></span></div>
-        <div class="col">
-            <div class="panel">
-                <div class="panel-title">미국 시장 종합 진단 <span class="right" id="score-tf"></span></div>
-                <div id="score"><div class="empty">불러오는 중...</div></div>
-            </div>
-            <div class="panel fill">
-                <div class="panel-title as-grid"><span class="lead">자산군 성적표 <span class="sub">수익률 %</span></span><span>1일</span><span>1주</span><span>1달</span><span>연초 이후</span></div>
-                <div class="gauge spread" id="assets"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-title">진단 점수 추이 <span class="sub" id="history-sub"></span></div>
-                <div class="gauge" id="history"></div>
-            </div>
-            <div class="panel">
-                <div class="panel-title">미 국채 경매 <span class="sub" id="auc-sub">TreasuryDirect</span></div>
-                <div class="gauge" id="auctions"><div class="empty">불러오는 중...</div></div>
-            </div>
-        </div>
-        <div class="col">
-            <div class="panel">
-                <div class="panel-title">경제지표 <span class="sub" id="ind-sub">미국 · 최근 발표치 · FRED</span><span class="right" id="ind-tabs"></span></div>
-                <div class="ind-grid" id="indicators"></div>
-            </div>
-            <div class="macro-row three">
-                <div class="panel"><div class="panel-title">금리 전망 <span class="sub">FOMC · 막대를 눌러 회의 선택</span><span class="right" id="fomc-mode"></span></div><div class="gauge" id="fomc"></div></div>
-                <div class="panel"><div class="panel-title">수익률 곡선 <span class="sub" id="curve-sub">미 국채</span></div><div class="gauge" id="curve"></div></div>
-                <div class="panel"><div class="panel-title">유동성 <span class="sub" id="liq-sub">연준</span></div><div class="gauge" id="liquidity"></div></div>
-            </div>
-            <div class="macro-row two">
-                <div class="panel"><div class="panel-title">침체 신호판 <span class="sub" id="rec-sub"></span></div><div class="gauge spread" id="recession"></div></div>
-                <div class="panel"><div class="panel-title">공포 · 탐욕 지수 <span class="sub">0에 가까울수록 공포 · 100에 가까울수록 탐욕</span></div><div class="gauge" id="fg"></div></div>
-            </div>
-            <div class="macro-row two">
-                <div class="panel"><div class="panel-title">섹터 성적 <span class="sub">미국 섹터 ETF · 막대는 1일</span><span class="cols sec-cols"><span>1일</span><span>5일</span><span>20일</span></span></div><div class="gauge spread" id="sector-table"></div></div>
-                <div class="panel"><div class="panel-title">변동성 <span class="sub" id="vol-sub"></span><span class="cols vol-cols"><span>현재</span><span>전일 대비</span><span>60일</span></span></div><div class="gauge spread" id="vol"></div></div>
-            </div>
-        </div>
-        <div id="macro-region"></div>
-    </section>
-
+/* @include terminal/macro/page.html */
     <section class="page" id="page-charts">
         <div class="charts-bar">
             <span>차트</span><span class="sub" id="ch-sub"></span>
