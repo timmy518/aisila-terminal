@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1168 — 2026-12-14
+
+### Changed
+
+- Moved account response serialization to `access_control.responses`. Verified status codes, Korean messages and extra response fields.
+
 ## 0.1.1167 — 2026-12-14
 
 ### Changed

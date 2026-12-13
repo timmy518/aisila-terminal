@@ -33,9 +33,7 @@ from access_control.user import set_user
 from access_control.session import session_of, sign
 from access_control.identity import logged
 from access_control.request import secure, who
-
-def say(ok, note="", code=200, **more): return JSONResponse({"ok": ok, "note": note, **more}, status_code=code)
-
+from access_control.responses import say
 
 def blocked(ip):
     now = time.time()

@@ -151,3 +151,12 @@ class AccessControlRequestTests(unittest.TestCase):
         req.headers={"x-forwarded-for":"first, last ","x-forwarded-proto":"https"}
         self.assertEqual(r.who(req),"last")
         self.assertTrue(r.secure(req))
+
+
+class AccessControlResponsesTests(unittest.TestCase):
+    def test_responses(self):
+        from access_control.responses import say
+        import json
+        r=say(False,"안내",409,field="sample")
+        self.assertEqual(r.status_code,409)
+        self.assertEqual(json.loads(r.body),{"ok":False,"note":"안내","field":"sample"})
