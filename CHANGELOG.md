@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.319 — 2026-12-13
+
+### Changed
+
+- Moved the rate meeting display to ui/terminal/macro/meetings.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.318 — 2026-12-13
 
 ### Changed
