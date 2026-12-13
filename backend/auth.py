@@ -10,6 +10,7 @@ main.py가 `auth.install(app)` 한 줄로 붙인다. 그 뒤로는 로그인하�
 메일: 계정 관리 화면에서 넣는다 → data/auth.json 의 mail (user 보내는 주소 · pass 그 계정의 앱 비밀번호 · to 받을 주소, 비우면 보내는 주소 · host · port, 비우면 주소에 맞춰 고른다).
       화면에서 넣은 것이 없으면 data/settings.json 의 mail_user · mail_pass · mail_to · mail_smtp_host · mail_smtp_port (손으로 적은 것)를 쓴다.
 오류 글에는 비밀번호·코드·열쇠를 싣지 않는다."""
+from access_control.page import PAGE
 import hashlib
 import os
 import re
@@ -235,57 +236,3 @@ def install(app):
 
     @app.get("/account", response_class=HTMLResponse)
     async def account_page(): return HTMLResponse(PAGE, headers={"Cache-Control": "no-store"})
-
-
-PAGE = """<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AISiLa Terminal — 로그인</title>
-<style>
-:root{color-scheme:dark}body{margin:0;min-height:100vh;display:flex;padding:16px 0;box-sizing:border-box;background:#0a0a0a;color:#ddd;font:14px/1.6 'Consolas','Malgun Gothic',monospace}
-main{width:min(380px,92vw);margin:auto;border:1px solid #333;background:#111;padding:18px}a{color:#ffb000}details{margin-top:10px;font-size:12px;color:#aaa}summary{cursor:pointer}h2{margin:0;font-size:13px;font-weight:normal;color:#ffb000}h1{margin:0 0 2px;font-size:16px;font-weight:normal;color:#ffb000}p{margin:6px 0;color:#999;font-size:12px}
-label{display:block;margin-top:10px;font-size:12px;color:#aaa}input{width:100%;box-sizing:border-box;margin-top:3px;padding:7px 8px;background:#000;border:1px solid #444;color:#fff;font:inherit;outline:none}input:focus{border-color:#ffb000}
-button{margin-top:12px;padding:7px 12px;background:#ffb000;border:0;color:#000;font:inherit;cursor:pointer}button.sub{background:none;border:1px solid #444;color:#ccc}button:disabled{opacity:.5;cursor:default}
-#msg{min-height:20px;margin-top:10px;font-size:12px;color:#ff6b6b}#msg.ok{color:#7CFC00}section[hidden]{display:none}.row{display:flex;gap:8px;flex-wrap:wrap}hr{border:0;border-top:1px solid #2a2a2a;margin:16px 0 4px}
-</style></head><body><main>
-<h1>AISiLa Terminal</h1><p id="lead"></p>
-<section id="s-login" hidden><form id="f-login"><label>아이디<input name="id" autocomplete="username" required></label><label>비밀번호<input name="pw" type="password" autocomplete="current-password" required></label>
-<div class="row"><button>로그인</button><button type="button" class="sub" data-go="forgot">비밀번호를 잊었을 때</button></div></form></section>
-<section id="s-setup" hidden><form id="f-setup"><p>처음 쓰는 것이라 관리자 계정을 만듭니다. 설정 코드는 서버(NAS)의 <b>data/auth_setup_code.txt</b> 파일에 적혀 있습니다 — 그 폴더를 볼 수 있는 사람만 계정을 만들 수 있게 하려는 것입니다.</p>
-<label>설정 코드<input name="code" autocomplete="off" required></label><label>아이디 (영문·숫자 3~32자)<input name="id" autocomplete="username" required></label><label>비밀번호 (8자 이상)<input name="pw" type="password" autocomplete="new-password" required></label><label>비밀번호 한 번 더<input name="pw2" type="password" autocomplete="new-password" required></label>
-<button>계정 만들기</button></form></section>
-<section id="s-forgot" hidden><p id="forgot-note"></p><div class="row"><button type="button" id="b-mail">아이디와 1회용 코드를 메일로 받기</button><button type="button" class="sub" data-go="login">돌아가기</button></div>
-<form id="f-reset"><hr><label>메일로 받은 1회용 코드<input name="code" inputmode="numeric" autocomplete="one-time-code" required></label><label>새 비밀번호 (8자 이상)<input name="pw" type="password" autocomplete="new-password" required></label><label>새 비밀번호 한 번 더<input name="pw2" type="password" autocomplete="new-password" required></label><button>새 비밀번호로 바꾸기</button></form></section>
-<section id="s-account" hidden><form id="f-change"><p>아이디나 비밀번호를 바꿉니다. 바꾸면 다른 기기에서는 다시 로그인해야 합니다. 비밀번호 칸을 비우면 아이디만 바뀝니다.</p>
-<label>지금 비밀번호<input name="pw_now" type="password" autocomplete="current-password" required></label><label>아이디<input name="id" autocomplete="username" required></label><label>새 비밀번호 (바꿀 때만, 8자 이상)<input name="pw" type="password" autocomplete="new-password"></label><label>새 비밀번호 한 번 더<input name="pw2" type="password" autocomplete="new-password"></label>
-<div class="row"><button>바꾸기</button><button type="button" class="sub" id="b-out">로그아웃</button><button type="button" class="sub" id="b-home">터미널로</button></div></form>
-<hr><form id="f-mail"><h2>메일 설정 (비밀번호를 잊었을 때 쓰는 것)</h2><p id="mail-note"></p>
-<label>보내는 메일 주소 (지메일·네이버 등 본인 계정)<input name="user" type="email" autocomplete="off"></label><label>그 메일 계정의 앱 비밀번호 (지메일: 영문 16자)<input name="pass" type="password" autocomplete="new-password"></label><label>받을 주소 (비우면 보내는 주소로 받습니다)<input name="to" type="email" autocomplete="off"></label>
-<details><summary>메일 서버를 직접 정하기 (보통은 비워 둡니다)</summary><label>서버 (비우면 보내는 주소에 맞춰 고릅니다)<input name="host" autocomplete="off"></label><label>포트 (비우면 587, 다음·카카오는 465)<input name="port" inputmode="numeric" autocomplete="off"></label></details>
-<label>이 사이트(AISiLa Terminal) 로그인 비밀번호 — 본인 확인용, 메일 비밀번호가 아닙니다<input name="pw_now" type="password" autocomplete="current-password" required></label>
-<div class="row"><button>메일 설정 저장</button><button type="button" class="sub" id="b-test">메일 시험 보내기</button></div>
-<p>지메일: 구글 계정에서 2단계 인증을 켠 뒤 <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">앱 비밀번호</a>를 만들어 그 16자리를 넣습니다 (평소 비밀번호로는 보낼 수 없습니다).<br>네이버: 메일 환경설정에서 'POP3/SMTP 사용'을 켜고, 2단계 인증을 쓰면 '애플리케이션 비밀번호'를 넣습니다.</p></form></section>
-<div id="msg"></div></main>
-<script>
-const $=(s)=>document.querySelector(s),msg=(t,ok)=>{const m=$('#msg');m.textContent=t||'';m.className=ok?'ok':'';if(t)m.scrollIntoView({block:'nearest'});};
-const post=async(u,b)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});let j={};try{j=await r.json();}catch(e){}return j;};
-const vals=(f)=>Object.fromEntries(new FormData(f).entries());
-let st={};
-function show(name){['login','setup','forgot','account'].forEach((n)=>{$('#s-'+n).hidden=n!==name;});msg('');
- $('#lead').textContent=name==='setup'?'관리자 계정 만들기':name==='forgot'?'비밀번호를 잊었을 때':name==='account'?'계정 관리':'로그인해야 볼 수 있습니다';
- if(name==='forgot')$('#forgot-note').textContent=st.mail?'정해 둔 주소로 아이디와 1회용 코드를 보냅니다. 비밀번호는 서버에 저장돼 있지 않아 보낼 수 없고, 받은 코드로 새 비밀번호를 정합니다.':'메일 설정이 아직 없습니다. 로그인한 뒤 계정 관리에서 메일 설정을 해 두어야 메일을 받을 수 있습니다.';
- if(name==='account'){if(st.id)$('#f-change').elements.id.value=st.id;mailForm();}}
-function mailForm(){const f=$('#f-mail').elements,m=st.mail_form||{};f.user.value=m.user||'';f.to.value=m.to||'';f.host.value=m.host||'';f.port.value=m.port||'';$('#f-mail details').open=!!(m.host||m.port);f.pass.value='';f.pass.placeholder=m.has_pass?'넣어 둔 것이 있습니다 — 바꿀 때만 적으세요':'';
- $('#mail-note').textContent=st.mail?`지금 받을 주소: ${st.mail_to} · 보내는 서버: ${m.server||''}. 잊기 전에 메일이 실제로 오는지 한 번 시험해 두세요.`:'아직 메일 설정이 없습니다. 아래 칸을 채우고 저장하면, 로그인 화면의 "비밀번호를 잊었을 때"에서 아이디와 1회용 코드를 메일로 받을 수 있습니다.';$('#b-test').disabled=!st.mail;}
-async function start(){st=await (await fetch('/auth/state',{cache:'no-store'})).json();
- if(location.pathname==='/account'&&st.logged)return show('account');
- if(st.logged&&location.pathname==='/login'){location.replace('/');return;}
- show(st.account?'login':'setup');}
-document.addEventListener('click',(e)=>{const g=e.target.dataset.go;if(g)show(g);});
-$('#f-login').onsubmit=async(e)=>{e.preventDefault();const r=await post('/auth/login',vals(e.target));if(r.ok)location.replace('/');else msg(r.note||'로그인하지 못했습니다');};
-$('#f-setup').onsubmit=async(e)=>{e.preventDefault();const v=vals(e.target);if(v.pw!==v.pw2)return msg('비밀번호 두 칸이 다릅니다');const r=await post('/auth/setup',v);if(r.ok)location.replace('/');else msg(r.note||'만들지 못했습니다');};
-$('#b-mail').onclick=async(e)=>{e.target.disabled=true;const r=await post('/auth/recover');msg(r.note||(r.ok?'보냈습니다':'보내지 못했습니다'),r.ok);setTimeout(()=>{e.target.disabled=false;},5000);};
-$('#f-reset').onsubmit=async(e)=>{e.preventDefault();const v=vals(e.target);if(v.pw!==v.pw2)return msg('비밀번호 두 칸이 다릅니다');const r=await post('/auth/reset',v);if(r.ok)location.replace('/');else msg(r.note||'바꾸지 못했습니다');};
-$('#f-change').onsubmit=async(e)=>{e.preventDefault();const v=vals(e.target);if(v.pw!==v.pw2)return msg('새 비밀번호 두 칸이 다릅니다');const r=await post('/auth/change',v);msg(r.note||(r.ok?'바꿨습니다':'바꾸지 못했습니다'),r.ok);if(r.ok){e.target.elements.pw_now.value=e.target.elements.pw.value=e.target.elements.pw2.value='';st.id=v.id;}};
-$('#f-mail').onsubmit=async(e)=>{e.preventDefault();const r=await post('/auth/mail',vals(e.target));if(r.ok){st=await (await fetch('/auth/state',{cache:'no-store'})).json();mailForm();e.target.elements.pw_now.value='';}msg(r.note||(r.ok?'저장했습니다':'저장하지 못했습니다'),r.ok);};
-$('#b-test').onclick=async(e)=>{e.target.disabled=true;msg('보내는 중…',true);const r=await post('/auth/mailtest');msg(r.note||(r.ok?'보냈습니다':'보내지 못했습니다'),r.ok);setTimeout(()=>{e.target.disabled=false;},5000);};
-$('#b-out').onclick=async()=>{await post('/auth/logout');location.replace('/login');};$('#b-home').onclick=()=>{location.href='/';};
-start();
-</script></body></html>"""

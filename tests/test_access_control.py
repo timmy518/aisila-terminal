@@ -223,3 +223,16 @@ class AccessControlMailDeliveryTests(unittest.TestCase):
             cfg["user"]=""
             self.assertTrue(m.send_mail("sample","test"))
             self.assertEqual((relay.call_count,ssl.call_count),(1,1))
+
+
+class AccessControlPageTests(unittest.TestCase):
+    def test_page(self):
+        import hashlib, shutil, subprocess
+        from access_control.page import DIRECTORY, PARTS, PAGE
+        self.assertEqual(hashlib.sha256(PAGE.encode()).hexdigest(),"e5a1e8b867a5754c91f44cbd2282098818a53d443caaf1e63852ae8dcc60ffb9")
+        self.assertEqual({p.name for p in DIRECTORY.iterdir() if p.is_file() and p.suffix in (".css",".js",".html")},set(PARTS)|{"page.html"})
+        self.assertEqual(len(PARTS),len(set(PARTS)))
+        if shutil.which("node"):
+            script=PAGE.split("<script>")[1].split("</script>")[0]
+            checked=subprocess.run([shutil.which("node"),"--check"],input=script.encode(),timeout=20,capture_output=True)
+            self.assertEqual(checked.returncode,0,checked.stderr.decode("utf-8","replace"))

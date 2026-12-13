@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1174 — 2026-12-14
+
+### Changed
+
+- Extracted the account page from Python and checked the rendered response hash, script syntax and packaged files.
+
 ## 0.1.1173 — 2026-12-14
 
 ### Changed
