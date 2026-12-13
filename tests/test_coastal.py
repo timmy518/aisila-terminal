@@ -517,3 +517,12 @@ class CoastalIocStationsTests(unittest.TestCase):
             m.STATE["list"]["at"]=0
             self.assertEqual(m.stations(),items)
             self.assertEqual(source.call_count,2)
+
+
+class CoastalIocReadingsTests(unittest.TestCase):
+    def test_readings(self):
+        from coastal.ioc.readings import minute_readings
+        rows=[{"slevel":2,"stime":"1970-01-01 00:05"},{"slevel":2.5,"stime":"1970-01-01 00:05:50"},
+              {"slevel":-999,"stime":"1970-01-01 00:06"},{"slevel":1,"stime":"bad"}]
+        self.assertEqual(minute_readings(rows),{5:250.0})
+        self.assertEqual(minute_readings({}),{})

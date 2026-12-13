@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1359 — 2026-12-14
+
+### Changed
+
+- Moved IOC minute normalization to coastal.ioc.readings. Checked unit conversion, missing values, malformed times and duplicate minutes.
+
 ## 0.1.1358 — 2026-12-14
 
 ### Changed

@@ -14,6 +14,7 @@
   2026-10-27 잰 p999: 일본 3.6(이시가키지마)~37.7(하코다테) · 부산 29 · 러시아 3.9(페트로파블롭스크)~24.1 · 사이판 39 cm. 노토·미나미토리시마는 그날 자료가 비어 있었다.
 빈 분: 6분 안쪽 빈칸은 앞뒤를 선으로 이어 채운다. 마지막 106분 안에 더 긴 빈칸이 있으면 그 회는 어긋남을 재지 않는다. 마지막 값이 30분 넘게 묵었으면 '늦음'(세지 않는다).
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다). 5분마다 39곳 = 하루 약 11,000건 + 기준 다시 재기 하루 39건."""
+from coastal.ioc.readings import minute_readings
 from coastal.candidates import candidates
 from coastal.duration import trailing_minutes
 from coastal.calibration import calibrate
@@ -43,13 +44,7 @@ def series(st, minutes):
     q = {"timestart": (now - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M"), "timestop": now.strftime("%Y-%m-%dT%H:%M"), "limit": 150000}
     if st.get("sensor"): q["includesensors[]"] = st["sensor"]
     rows = get(f"/stations/{st['code']}/data", q)
-    m = {}
-    for r in rows if isinstance(rows, list) else []:
-        v = r.get("slevel")
-        if not isinstance(v, (int, float)) or v <= -900: continue
-        try: t = int(datetime.strptime(str(r.get("stime"))[:16], "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).timestamp() // 60)
-        except ValueError: continue
-        m[t] = v * 100.0
+    m = minute_readings(rows)
     if not m: return [], None
     t0, t1 = min(m), max(m)
     out, last = [], None
