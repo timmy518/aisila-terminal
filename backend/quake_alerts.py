@@ -15,19 +15,14 @@
   레이어 live/jp_jma 덮어쓰기 — 일본 지진마다 한국 기상청 국외 지진 정보(국내 영향)를 'kr' 칸에 붙인다"""
 from seismic.alerts.impact import router as alerts_impact
 from seismic.alerts.feed import router as alerts_feed
-import math
 
 from fastapi import APIRouter
 
 import jp_quake
 from monitoring.kr_quakes import kma_quakes
+from seismic.alerts.distance import km
 
 router = APIRouter(prefix="/quake")
-def km(a, b):  # (위도, 경도)
-    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
-    return 6371 * 2 * math.asin(math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2))
-
-
 router.include_router(alerts_feed)
 
 # ---------------------------------------------------------------- 한반도 주변: 일본 기상청 진원 ↔ 한국 기상청 진원

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1450 — 2026-12-14
+
+### Changed
+
+- Moved great-circle hypocenter distances to `seismic.alerts.distance`. Checked identical locations and one degree at the equator and across the date line.
+
 ## 0.1.1449 — 2026-12-14
 
 ### Changed

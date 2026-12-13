@@ -753,3 +753,11 @@ class SeismicAlertsImpactTests(unittest.TestCase):
         rows=[[139,35,"sample",5.1,"1",kind,"test",100] for kind in ("국내","국외")]
         with patch.object(m,"kma_quakes",return_value=(rows,"sample")):
             self.assertEqual(m.kr_impact(),dict(error="sample",rows=[dict(lon=139,lat=35,name="sample",mag=5.1,int="1",rem="test",ts=100)]))
+
+
+class SeismicAlertsDistanceTests(unittest.TestCase):
+    def test_distance(self):
+        from seismic.alerts.distance import km
+        self.assertEqual(km((37,129),(37,129)),0)
+        self.assertAlmostEqual(km((0,0),(0,1)),111.194927,places=5)
+        self.assertAlmostEqual(km((0,179.5),(0,-179.5)),111.194927,places=5)
