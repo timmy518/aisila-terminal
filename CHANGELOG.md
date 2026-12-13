@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1200 — 2026-12-14
+
+### Changed
+
+- Kept authentication wiring in auth.py. Verified the order of all eleven routes and the existing token lookup interface.
+
 ## 0.1.1199 — 2026-12-14
 
 ### Changed

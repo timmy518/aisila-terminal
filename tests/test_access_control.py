@@ -436,3 +436,21 @@ class AccessControlAccountPageTests(unittest.TestCase):
         result=asyncio.run(account_page())
         self.assertEqual(result.body,PAGE.encode())
         self.assertEqual(result.headers["cache-control"],"no-store")
+
+
+class AccessControlRegistrationTests(unittest.TestCase):
+    def test_registration(self):
+        import auth
+        from access_control.secrets import _api_token
+        from fastapi import FastAPI
+        from unittest.mock import patch
+        app=FastAPI(openapi_url=None)
+        with patch.object(auth,"state") as init:
+            auth.install(app)
+            init.assert_called_once()
+        self.assertIs(auth._api_token,_api_token)
+        self.assertEqual(len(app.user_middleware),1)
+        self.assertEqual([r.path for r in app.routes],[
+            "/login","/auth/state","/auth/mail","/auth/setup","/auth/login","/auth/logout",
+            "/auth/change","/auth/recover","/auth/mailtest","/auth/reset","/account",
+        ])
