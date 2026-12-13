@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1523 — 2026-12-14
+
+### Changed
+
+- Moved symbol search types and exchanges to `research.search_types`. Checked default venues, supported chart instruments and the accepted character and length ranges.
+
 ## 0.1.1522 — 2026-12-14
 
 ### Changed

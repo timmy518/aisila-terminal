@@ -513,3 +513,14 @@ class ResearchStatusTests(unittest.TestCase):
             self.assertNotIn("sample", str(data))
             self.assertEqual(data["SEC"]["resting_min"], 2)
             self.assertIsNone(data["SEC"]["last_ok_sec"])
+
+
+class ResearchSearchTypesTests(unittest.TestCase):
+    def test_search_types(self):
+        from research.search_types import US_EXCHANGES,RE_ANY_SYMBOL,SEARCH_TYPES
+        self.assertIn("NMS",US_EXCHANGES)
+        self.assertIn("CRYPTOCURRENCY",SEARCH_TYPES)
+        for symbol in ("^NDX","X=F","BRK.B","BTC-USD","000001.KS"):
+            self.assertTrue(RE_ANY_SYMBOL.fullmatch(symbol))
+        for symbol in ("x","../file","A"*25,""):
+            self.assertFalse(RE_ANY_SYMBOL.fullmatch(symbol))

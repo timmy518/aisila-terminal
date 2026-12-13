@@ -10,15 +10,11 @@ from markets.names import NAMES
 from markets.tickers import ticker_key
 from news.scripts import RE_HANGUL
 from research.symbols import RE_SYMBOL
+from research.search_types import RE_ANY_SYMBOL, SEARCH_TYPES, US_EXCHANGES
 
 router = APIRouter()
 
-US_EXCHANGES = {"NMS", "NYQ", "NGM", "NCM", "ASE", "PCX", "BTS", "NAS", "NYS"}
 SEARCH_CACHE = {}
-RE_ANY_SYMBOL = re.compile(r"^[A-Z0-9^=.\-]{1,24}$")
-SEARCH_TYPES = ("EQUITY", "ETF", "INDEX", "FUTURE", "CURRENCY", "CRYPTOCURRENCY", "MUTUALFUND")
-
-
 @router.get("/search")
 def search_symbols(q: str = "", scope: str = ""):
     """티커나 이름(영어·한국어)으로 종목을 찾는다. 기본은 미국 상장 종목, research는 국내 상장 종목도 포함한다.
