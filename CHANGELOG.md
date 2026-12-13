@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.665 — 2026-12-13
+
+### Changed
+
+- Moved Eurostat time series to `regional.europe.eurostat`. Tested sparse observations against their period index.
+
 ## 0.1.664 — 2026-12-13
 
 ### Changed

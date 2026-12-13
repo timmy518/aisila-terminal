@@ -491,3 +491,13 @@ class RegionalEuropeEcbTests(unittest.TestCase):
             query.return_value.text = ""
             with self.assertRaises(RuntimeError):
                 ecb.ecb("test", 5)
+
+
+class RegionalEuropeEurostatTests(unittest.TestCase):
+    def test_eurostat(self):
+        from regional.europe import eurostat as e
+        from unittest.mock import patch
+        data = {"dimension": {"time": {"category": {"index": {"2024": 0, "2025": 1, "2026": 2}}}}, "value": {"2": 3, "0": 1}}
+        with patch.object(e, "get") as query:
+            query.return_value.json.return_value = data
+            self.assertEqual(e.eurostat("test", ""), [("2024", 1), ("2026", 3)])

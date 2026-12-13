@@ -55,6 +55,7 @@ from regional.japan.indicators import jp_cards
 from regional.china.indicators import cn_cards
 from regional.china.rates import cn_curve, cn_rate_rows
 from regional.europe.ecb import ecb
+from regional.europe.eurostat import eurostat
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -72,12 +73,6 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 중국: 이스트머니(지표·국채 금리) + Yahoo
 
 # ---------------------------------------------------------------- 유럽: 유럽중앙은행(금리 곡선·정책금리·자산·스트레스) + Eurostat(실업률·성장률) + FRED(물가) + Yahoo
-
-def eurostat(code, query):
-    d = get(f"https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/{code}?format=JSON&lang=EN&{query}", timeout=20).json()
-    times = list(d["dimension"]["time"]["category"]["index"])
-    return sorted((times[int(i)], float(v)) for i, v in (d.get("value") or {}).items())
-
 
 EU_CURVE = {"1년": "SR_1Y", "2년": "SR_2Y", "5년": "SR_5Y", "10년": "SR_10Y", "20년": "SR_20Y", "30년": "SR_30Y"}
 
