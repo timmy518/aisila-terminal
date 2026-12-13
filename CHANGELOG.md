@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.810 — 2026-12-13
+
+### Changed
+
+- Extract crypto trade and candle handlers. Tested bar replacement, new candles and out-of-order exchange data.
+
 ## 0.1.809 — 2026-12-13
 
 ### Changed
