@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1419 — 2026-12-14
+
+### Changed
+
+- Moved connected station groups to seismic.monitor.clusters. Checked group size, connectivity and the intensity tie break.
+
 ## 0.1.1418 — 2026-12-14
 
 ### Changed

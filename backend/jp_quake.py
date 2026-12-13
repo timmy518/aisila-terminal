@@ -7,6 +7,7 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
+# from seismic.monitor.clusters import largest_cluster
 # from seismic.monitor.rising import rising_stations
 # import math
 # import re
@@ -24,7 +25,7 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.monitor.early import eew_at
 # from seismic.monitor.pictures import IMG, picture
 # from seismic.monitor.distance import km
-# from seismic.monitor.thresholds import APART_KM, EVENT_HOLD, MIN_PTS, SHOW_FROM
+# from seismic.monitor.thresholds import APART_KM, EVENT_HOLD, SHOW_FROM
 # from seismic.monitor.stations import PTS, points
 # from seismic.monitor.pixels import read_image
 # from seismic.monitor.history import EVENT, HIST, SHAKE
@@ -38,16 +39,7 @@ LAYERS = {"jp_jma": layer_jma}
 #     """흔들리는 관측점과 흔들림 감지 (머리말의 규칙). → (흔들림 | None, 흔들리는 관측점 번호들)"""
 #     lst, near = PTS["list"], PTS["near"]
 #     active = rising_stations(HIST, vals)
-#     on, seen, best = set(active), set(), None
-#     for i in active:  # 이어진 무리 (NEAR_KM 안에서 이어짐)
-#         if i in seen: continue
-#         group, todo = [], [i]
-#         seen.add(i)
-#         while todo:
-#             j = todo.pop(); group.append(j)
-#             for k in near[j]:
-#                 if k in on and k not in seen: seen.add(k); todo.append(k)
-#         if len(group) >= MIN_PTS and (best is None or (len(group), max(vals[j] for j in group)) > (len(best), max(vals[j] for j in best))): best = group
+#     best = largest_cluster(active, near, vals)
 #     now, cur = parse(t), EVENT["cur"]
 #     if best:
 #         top = sorted(best, key=lambda j: -vals[j])

@@ -290,3 +290,15 @@ class SeismicMonitorRisingTests(unittest.TestCase):
         self.assertEqual(rising_stations(hist[:5],vals),[])
         self.assertEqual(rising_stations(hist,vals),[0,1])
         self.assertEqual(rising_stations([(0,[0]*6)]*3+hist,vals),[0,1,2])
+
+
+class SeismicMonitorClustersTests(unittest.TestCase):
+    def test_clusters(self):
+        if not _monitor_code(self, "clusters"):
+            return
+        from seismic.monitor.clusters import largest_cluster
+        near=[[1],[0,2],[1],[4],[3,5],[4]]
+        values=[1,3,2,6,4,2]
+        self.assertIsNone(largest_cluster([0,1],near,values))
+        self.assertEqual(sorted(largest_cluster([0,1,2],near,values)),[0,1,2])
+        self.assertEqual(sorted(largest_cluster(list(range(6)),near,values)),[3,4,5])
