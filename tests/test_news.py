@@ -127,3 +127,23 @@ class NewsCatalogTests(unittest.TestCase):
             self.assertEqual(len(c.FEEDS), count + 1)
             self.assertEqual(c.FEEDS[c._LOCAL_POS], entry)
             self.assertIn("feed", c.WIDE_FEEDS)
+
+
+class NewsFeedTests(unittest.TestCase):
+    def test_feed(self):
+        from news import feed as f
+        from unittest.mock import patch
+        entry = ("sample", "feed", "en", "general", 60)
+        state = {"items": ["old"], "error": "previous", "cond": {}, "blocked": 1}
+        with patch.dict(f.FEED_STATE, {"feed": state}, clear=True), patch.object(f.SESSION, "get") as send, \
+             patch.object(f.time, "time", return_value=1000):
+            response = send.return_value
+            response.headers = {"Retry-After": "7200"}
+            for code, wait in [(304, 60), (401, 1800), (403, 3600), (429, 3600)]:
+                response.status_code = code
+                f._fetch_feed(entry)
+                self.assertEqual(state["next"], 1000 + wait)
+                self.assertEqual(state["items"], ["old"])
+                if code == 304:
+                    self.assertIsNone(state["error"])
+                    self.assertEqual(state["blocked"], 0)

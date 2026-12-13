@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.140 — 2026-12-13
+
+### Changed
+
+- Moved individual news feed ingestion to `news.feed`. Checked HTTP 304, rate limits and repeated access denials.
+
 ## 0.1.139 — 2026-12-13
 
 ### Changed
