@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1163 — 2026-12-14
+
+### Changed
+
+- Moved account input validation to `access_control.passwords`. Checked field limits, equality and use of separate temporary salts.
+
 ## 0.1.1162 — 2026-12-14
 
 ### Changed

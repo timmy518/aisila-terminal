@@ -77,3 +77,16 @@ class AccessControlBootstrapTests(unittest.TestCase):
             read.return_value={"user":{"id":"sample"}}
             self.assertEqual(b.state(),read.return_value)
             save.assert_not_called()
+
+
+class AccessControlPasswordsTests(unittest.TestCase):
+    def test_passwords(self):
+        from access_control import passwords as p
+        from secrets import token_hex
+        self.assertTrue(p.same("값","값"))
+        self.assertFalse(p.same("값","다름"))
+        value=token_hex(12)
+        self.assertEqual(p.check_new("sample",value),"")
+        self.assertTrue(p.check_new("sample","short"))
+        self.assertTrue(p.check_new("invalid space",value))
+        self.assertFalse(p.same(p.digest(value,token_hex(16)),p.digest(value,token_hex(16))))

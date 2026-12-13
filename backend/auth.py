@@ -26,14 +26,13 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 import secret_vault
 from access_control.paths import CODE_FILE
-from access_control.policy import COOKIE, DAYS, ITER, RE_HOST, RE_ID, RE_MAIL, SMTP_OF
+from access_control.policy import COOKIE, DAYS, ITER, RE_HOST, RE_MAIL, SMTP_OF
 from access_control.state import FAILS, LOCK, MAILS, RESET, TESTS
 from access_control.account_file import load, save
 from access_control.secrets import _api_token, _session_secret, setting
 from access_control.bootstrap import state
+from access_control.passwords import check_new, digest, same
 
-def same(a, b): return hmac.compare_digest(str(a).encode("utf-8"), str(b).encode("utf-8"))  # 글자 그대로 견주면 한글이 섞인 값에서 오류가 난다
-def digest(password, salt): return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), bytes.fromhex(salt), ITER).hex()
 def sign(s, payload):
     raw = base64.urlsafe_b64encode(json.dumps(payload, separators=(",", ":")).encode()).decode().rstrip("=")
     return raw + "." + hmac.new(bytes.fromhex(_session_secret()), raw.encode(), hashlib.sha256).hexdigest()
@@ -85,12 +84,6 @@ def give_cookie(response, request, s):
     user = s["user"]
     response.set_cookie(COOKIE, sign(s, {"id": user["id"], "ver": user["ver"], "exp": int(time.time()) + DAYS * 86400}), max_age=DAYS * 86400, httponly=True, secure=secure(request), samesite="lax", path="/")
     return response
-
-
-def check_new(uid, pw):
-    if not RE_ID.match(uid or ""): return "아이디는 영문·숫자와 _ . - @ 로 3~32자"
-    if len(pw or "") < 8 or len(pw) > 128: return "비밀번호는 8자 이상"
-    return ""
 
 
 def set_user(s, uid, pw):
