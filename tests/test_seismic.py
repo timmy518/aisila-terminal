@@ -96,3 +96,16 @@ def _monitor_code(case, name):
         return False
     case.assertEqual(len(main.app.routes), 86)
     return True
+
+
+class SeismicMonitorStateTests(unittest.TestCase):
+    def test_state(self):
+        if not _monitor_code(self, "state"):
+            return
+        from seismic.monitor import state as m
+        self.assertEqual(len({id(v) for v in (m.LOCK,m.LINE,m.SLOCK)}),3)
+        self.assertEqual(len({id(v) for v in (m.EEW,m.PICS,m.KEEP)}),3)
+        with m.LINE:
+            self.assertTrue(m.LINE.locked())
+            self.assertFalse(m.LOCK.locked())
+            self.assertFalse(m.SLOCK.locked())

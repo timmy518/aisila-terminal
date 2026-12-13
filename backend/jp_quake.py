@@ -13,7 +13,6 @@ LAYERS = {"jp_jma": layer_jma}
 # import math
 # import os
 # import re
-# import threading
 # import time
 # from collections import deque
 # from datetime import datetime, timedelta
@@ -24,6 +23,7 @@ LAYERS = {"jp_jma": layer_jma}
 # from seismic.labels import PREF_KO, SHINDO_KO
 # from seismic.reports import layer_jma
 # from seismic.monitor.times import JST, parse, stamp
+# from seismic.monitor.state import EEW, KEEP, LINE, LOCK, PICS, SLOCK
 
 # router = APIRouter(prefix="/jp/quake")
 # KMONI = "http://www.kmoni.bosai.go.jp"
@@ -34,9 +34,7 @@ LAYERS = {"jp_jma": layer_jma}
 # SYNC_EVERY, LAG = 15, 1  # 초. 강진 모니터 시각을 다시 맞추는 간격 · 그림이 올라오기를 기다리는 몫
 # GAP = 0.12  # 초. 강진 모니터로 나가는 요청 사이의 최소 간격 (여러 화면이 열려 있어도 한 줄로)
 # CLOCK = {"offset": None, "at": 0.0, "error": ""}  # offset = 강진 모니터 시각 - 이 서버 시각 (초)
-# LOCK, LINE, SLOCK = threading.Lock(), threading.Lock(), threading.Lock()
 # LAST = {"at": 0.0}
-# EEW, PICS, KEEP = {}, {}, {}  # t -> 속보 · (종류, t) -> 그림 · 이름 -> 바탕 그림
 # EEW_FIELDS = ("report_time", "origin_time", "region_code", "region_name", "latitude", "longitude", "depth", "magunitude", "calcintensity",
 #               "report_num", "report_id", "is_final", "is_cancel", "is_training", "alertflg")
 # RE_T = re.compile(r"^\d{14}$")
