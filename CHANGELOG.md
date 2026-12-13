@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.347 — 2026-12-13
+
+### Changed
+
+- Moved the all-news cache to ui/terminal/news/archive.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.346 — 2026-12-13
 
 ### Changed
