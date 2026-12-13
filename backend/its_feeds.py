@@ -9,7 +9,6 @@
   교통예측은 본선 구간(sectionId)마다 그 구간과 우회도로 링크들의 시간대별 예측 속도 (구간 1·10·30은 있고 60은 없음)."""
 import json
 import os
-import re
 import time
 
 
@@ -19,17 +18,9 @@ from traffic_kr.read import get
 from traffic_kr.coordinates import lonlat, where
 from traffic_kr.timestamps import stamp
 from traffic_kr.tables import INCIDENT_COLS, VMS_COLS
+from traffic_kr.incident_codes import DIS_DETAIL, DIS_DONE, DIS_KIND, DIS_STATE, LANES_KO, RE_TEST
 
 # ---------------------------------------------------------------- 도로전광표지(VMS)
-DIS_KIND = {"D03": "침수", "D04": "하천범람", "D06": "땅꺼짐", "D07": "화재(산불)"}
-# 상태 값: 안내문의 차례대로 번호를 붙인 것으로 본다 (내 추정 — 2026-10-17에 받은 D03 침수 한 건이 '6'이었다). 끝난 상태는 지도에서 뺀다
-DIS_STATE = {"D03": {"1": "발표", "2": "대치", "3": "해제", "4": "대치해제", "5": "연장", "6": "변경", "7": "변경해제"},
-             "D06": {"1": "복구 중", "2": "임시 복구", "3": "복구 완료"}, "D07": {"1": "진화 중", "2": "진화 완료", "3": "산불 외 종료"}}
-DIS_STATE["D04"] = DIS_STATE["D03"]
-DIS_DONE = {"해제", "대치해제", "변경해제", "복구 완료", "진화 완료", "산불 외 종료"}
-DIS_DETAIL = {"D03": {"1": "지하차도 침수 위험"}, "D04": {"1": "하천 홍수경보"}}
-LANES_KO = {"1": "통제 없음", "2": "부분 통제", "3": "차로 부분 통제", "4": "전면 통제", "5": "우회 통행", "6": "양방향 교차 통행"}
-RE_TEST = re.compile(r"테\W*스\W*트|test", re.I)
 def disaster_rows(now=None):
     """지금 이어지는 재난 (최근 7일 치를 물어 끝난 것·시험 글을 뺀다, 5분 붙잡음)"""
     now = now or time.time()

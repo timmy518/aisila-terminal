@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1309 — 2026-12-14
+
+### Changed
+
+- Moved traffic incident classifications to `traffic_kr.incident_codes`. Verified completion states, test notices and lane restriction labels.
+
 ## 0.1.1308 — 2026-12-14
 
 ### Changed

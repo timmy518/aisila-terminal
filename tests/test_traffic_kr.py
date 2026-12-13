@@ -288,3 +288,13 @@ class TrafficKrTablesTests(unittest.TestCase):
         for fields in (m.VMS_COLS,m.INCIDENT_COLS):
             self.assertEqual(fields[:3],["lon","lat","name"])
             self.assertEqual(len(fields),len(set(fields)))
+
+
+class TrafficKrIncidentCodesTests(unittest.TestCase):
+    def test_incident_codes(self):
+        from traffic_kr import incident_codes as m
+        self.assertEqual(m.DIS_STATE["D03"],m.DIS_STATE["D04"])
+        self.assertIn(m.DIS_STATE["D06"]["3"],m.DIS_DONE)
+        self.assertTrue(m.RE_TEST.search("테 스 트"))
+        self.assertTrue(m.RE_TEST.search("TEST"))
+        self.assertEqual(m.LANES_KO["4"],"전면 통제")
