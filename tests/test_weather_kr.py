@@ -787,3 +787,11 @@ class WeatherKrCallRouteTests(unittest.TestCase):
             fetch.assert_not_called()
             self.assertEqual(m.get_call("1",SimpleNamespace(query_params={"_as":"file"})).body,b"data")
             fetch.assert_called_once()
+
+
+class WeatherKrTsunamiPolicyTests(unittest.TestCase):
+    def test_policy(self):
+        from weather_kr.tsunami import policy as m
+        self.assertEqual((m.TSU_EVERY,m.TSU_MSG_EVERY,m.TSU_MSG_GAP,m.TSU_WINDOW_S),(60,300,180,86400))
+        self.assertEqual(m.TSU_LATEST[1]["orderCm"],"L")
+        self.assertTrue(m.TSU_MSG.startswith("/api/"))

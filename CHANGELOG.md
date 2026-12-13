@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1265 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami query settings to `weather_kr.tsunami.policy`. Checked existing refresh intervals, message tolerance and recency window.
+
 ## 0.1.1264 — 2026-12-14
 
 ### Changed
