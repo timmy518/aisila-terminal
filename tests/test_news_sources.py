@@ -20,3 +20,11 @@ class SourceCatalogTests(unittest.TestCase):
             *feeds.KOREAN_SPECIALTIES,
             *feeds.KOREAN_SECTIONS,
         ])
+
+    def test_markets(self):
+        from news.sources import markets as feeds
+        self.check_rows([
+            *feeds.BUSINESS,
+            *feeds.DIGITAL_ASSETS,
+            *feeds.FINANCE,
+        ])
