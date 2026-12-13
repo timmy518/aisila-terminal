@@ -49,3 +49,16 @@ class WeatherKrHooksTests(unittest.TestCase):
             m.attach(cached=lambda key,ttl,make:(key,ttl,make()))
             self.assertEqual(m.cached("sample",42,lambda:5),("sample",42,5))
             self.assertEqual(kma.conf("test"),"TEST")
+
+
+class WeatherKrClockTests(unittest.TestCase):
+    def test_clock(self):
+        from weather_kr import clock as c
+        from datetime import timezone
+        self.assertEqual(c.epoch("197001010900"),0)
+        self.assertEqual(c.epoch("197001010900",timezone.utc),32400)
+        self.assertEqual(c.epoch("202302290900"),0)
+        self.assertEqual(c.kst_now(7,10).minute%10,0)
+        self.assertEqual(c.utc_now(0,60).minute,0)
+        self.assertEqual(len(c.ymd(c.kst_now())),12)
+        self.assertRegex(c.today(),r"^\d{4}-\d{2}-\d{2}$")

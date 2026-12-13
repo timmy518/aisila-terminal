@@ -30,11 +30,11 @@ from fastapi.responses import Response
 from weather_kr.paths import CATALOG_FILE, STN_FILE, USAGE_FILE
 from weather_kr.errors import KmaError
 from weather_kr.hooks import attach, cached, conf
+from weather_kr.clock import KST, epoch, kst_now, today, utc_now, ymd
 
 router = APIRouter(prefix="/kma")
 HUB = "https://apihub.kma.go.kr"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"}
-KST = timezone(timedelta(hours=9))
 HTTP = requests.Session()
 
 
@@ -46,9 +46,6 @@ LAB = {"calls": 4000, "bytes": int(1.5 * 1024 ** 3), "minute": 20}  # 자료실 
 PER_MINUTE = 90                                             # 전체 분당 상한 (잘못 짠 화면이 몰아 부르는 것을 막는다)
 USE = {"day": "", "calls": 0, "bytes": 0, "lab_calls": 0, "lab_bytes": 0, "by": {}, "refused": 0, "last_error": ""}
 USE_LOCK, RECENT, RECENT_LAB, SAVED = threading.Lock(), deque(), deque(), {"at": 0.0}
-
-
-def today(): return datetime.now(KST).strftime("%Y-%m-%d")
 
 
 def _roll():
@@ -182,16 +179,6 @@ def f(x, low=-0.5):
 
 def temp(x): return f(x, -90.0)
 def turn(wd): return None if wd is None else round((wd + 180) % 360, 1)  # 바람이 불어 가는 쪽 (화살표를 돌릴 각도)
-def epoch(text, zone=KST, pattern="%Y%m%d%H%M"):
-    try: return int(datetime.strptime(str(text).strip()[:12], pattern).replace(tzinfo=zone).timestamp())
-    except (TypeError, ValueError): return 0
-def kst_now(back_min=0, step=1):
-    t = datetime.now(KST) - timedelta(minutes=back_min)
-    return t.replace(minute=t.minute - t.minute % step, second=0, microsecond=0)
-def utc_now(back_min=0, step=1):
-    t = datetime.now(timezone.utc) - timedelta(minutes=back_min)
-    return t.replace(minute=t.minute - t.minute % step, second=0, microsecond=0)
-def ymd(t): return t.strftime("%Y%m%d%H%M")
 def table(cols, rows, **extra): return {"cols": cols, "rows": rows, **{k: v for k, v in extra.items() if v not in ("", None)}}
 def odd(text, rows):
     """자료 줄을 하나도 못 읽었을 때 응답 앞머리를 알림으로 (꼴이 바뀌었거나 그 시각의 자료가 아직 없을 때 원인을 볼 수 있게)"""

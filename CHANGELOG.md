@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1205 — 2026-12-14
+
+### Changed
+
+- Moved KMA observation times to `weather_kr.clock`. Checked Korean and UTC timestamps, interval rounding and malformed dates.
+
 ## 0.1.1204 — 2026-12-14
 
 ### Changed
