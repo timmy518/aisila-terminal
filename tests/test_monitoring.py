@@ -513,3 +513,21 @@ class MonitoringTrafficCategoriesTests(unittest.TestCase):
         self.assertEqual(acc_kind("", "추돌 사고"), "교통사고")
         self.assertEqual(acc_kind("OTHER", ""), "OTHER")
         self.assertEqual(acc_kind("", ""), "돌발")
+
+
+class MonitoringTrafficSeoulHttpTests(unittest.TestCase):
+    def test_seoul_http(self):
+        from monitoring.traffic import seoul_http as h
+        from unittest.mock import patch
+        with patch.object(h.requests, "get") as send:
+            send.return_value.status_code = 200
+            send.return_value.content = b"data-for-example"
+            self.assertEqual(h.seoul_raw("example", "service"), "data-for-…")
+            send.return_value.status_code = 404
+            with self.assertRaises(RuntimeError) as error:
+                h.seoul_raw("example", "service")
+            self.assertNotIn("example", str(error.exception))
+            send.side_effect = ValueError("example")
+            with self.assertRaises(RuntimeError) as error:
+                h.seoul_raw("example", "service")
+            self.assertNotIn("example", str(error.exception))

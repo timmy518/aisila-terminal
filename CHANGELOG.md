@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.733 — 2026-12-13
+
+### Changed
+
+- Moved Seoul Open Data requests to `monitoring.traffic.seoul_http`. Verified masking on success and failure with a synthetic credential.
+
 ## 0.1.732 — 2026-12-13
 
 ### Changed
