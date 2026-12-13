@@ -7,54 +7,25 @@ from seismic.reports import layer_jma
 router = APIRouter(prefix="/jp/quake")
 LAYERS = {"jp_jma": layer_jma}
 
-# from seismic.monitor.features import wave_features
-# from seismic.monitor.attributes import attributes
-# from seismic.monitor.status_route import router as monitor_status_route
-# from seismic.monitor.static_route import router as monitor_static_route
+# from fastapi import APIRouter
+
+# from seismic.monitor.clock import now_t
+# from seismic.monitor.current_route import router as monitor_current_route
+# from seismic.monitor.early import eew_at
+# from seismic.monitor.early_layer import layer_eew
 # from seismic.monitor.image_route import router as monitor_image_route
 # from seismic.monitor.points_route import router as monitor_points_route
-# from seismic.monitor.current_route import router as monitor_current_route
-# import re
-
-# from fastapi import APIRouter
-# from seismic.reports import layer_jma
-# from seismic.monitor.times import parse
-# from seismic.monitor.clock import now_t
-# from seismic.monitor.early import eew_at
+# from seismic.monitor.static_route import router as monitor_static_route
 # from seismic.monitor.stations_layer import layer_shake
+# from seismic.monitor.status_route import router as monitor_status_route
+# from seismic.monitor.times import parse
+# from seismic.reports import layer_jma
 
 # router = APIRouter(prefix="/jp/quake")
-# # ---------------------------------------------------------------- 실시간 진도 (그림의 색 → 관측점마다의 값)
 # router.include_router(monitor_current_route)
-
 # router.include_router(monitor_points_route)
-
 # router.include_router(monitor_image_route)
-
 # router.include_router(monitor_static_route)
-
-# # ---------------------------------------------------------------- 관제 탭 일본 레이어 '지진' 묶음 (2026-10-26 사용자 "레이어로도 되게끔 기능을 복사")
-# def layer_eew(q):
-#     """레이어 '긴급지진속보' — 진앙(작은 원)과 지금쯤 P파·S파가 닿았을 원 (일정 속도 어림, 공식 계산이 아니다). 발생 5분 뒤까지"""
-#     empty = {"type": "FeatureCollection", "features": [], "every": 1}
-#     try:
-#         t = now_t(); e = eew_at(t)
-#     except (RuntimeError, ValueError):
-#         return dict(empty, every=5)
-#     if not e or e.get("is_cancel") == "true" or not e.get("origin_time"): return empty
-#     try:
-#         sec = (parse(t) - parse(e["origin_time"])).total_seconds()
-#         lat, lon = float(e["latitude"]), float(e["longitude"])
-#     except (ValueError, TypeError):
-#         return empty
-#     if not 0 <= sec <= 300: return empty
-#     depth = float(re.sub(r"[^\d.]", "", e.get("depth") or "") or 10)
-#     props = attributes(e)
-#     feats = wave_features(lon, lat, sec, depth, props)
-#     return {"type": "FeatureCollection", "features": feats, "every": 1}
-
-
-# LAYERS = {"jp_shake": layer_shake, "jp_eew": layer_eew, "jp_jma": layer_jma}
-
 # router.include_router(monitor_status_route)
 
+# LAYERS = {"jp_shake": layer_shake, "jp_eew": layer_eew, "jp_jma": layer_jma}

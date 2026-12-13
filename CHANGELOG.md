@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1436 — 2026-12-14
+
+### Changed
+
+- Moved early report map responses to `seismic.monitor.early_layer`. Verified cancellations, wrong times and the five-minute limit, leaving registration in the entry point.
+
 ## 0.1.1435 — 2026-12-14
 
 ### Changed

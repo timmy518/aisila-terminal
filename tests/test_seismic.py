@@ -537,3 +537,22 @@ class SeismicMonitorFeaturesTests(unittest.TestCase):
             self.assertEqual([o["properties"]["kind"] for o in items],expected)
             self.assertEqual(items[-1]["geometry"]["type"],"Polygon")
         self.assertEqual(props,{"name":"test"})
+
+
+class SeismicMonitorEarlyLayerTests(unittest.TestCase):
+    def test_early_layer(self):
+        if not _monitor_code(self, "early_layer"):
+            return
+        from seismic.monitor import early_layer as m
+        from unittest.mock import patch
+        import jp_quake
+        self.assertIs(jp_quake.LAYERS["jp_eew"],m.layer_eew)
+        sample=dict(origin_time="20250101000000",latitude="35",longitude="139",depth="10km")
+        with patch.object(m,"now_t",return_value="20250101000500") as now,patch.object(m,"eew_at",return_value=sample) as get:
+            self.assertEqual(len(m.layer_eew({})["features"]),3)
+            now.return_value="20250101000501"
+            self.assertEqual(m.layer_eew({})["features"],[])
+            now.return_value="20250101000000"
+            for e in (None,dict(sample,is_cancel="true"),dict(sample,origin_time="wrong")):
+                get.return_value=e
+                self.assertEqual(m.layer_eew({})["features"],[])
