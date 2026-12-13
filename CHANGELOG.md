@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.924 — 2026-12-13
+
+### Added
+
+- Check date limits, expiry ordering, chart samples and break-even labels with a synthetic payoff.
+
 ## 0.1.923 — 2026-12-13
 
 ### Changed
