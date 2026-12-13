@@ -82,3 +82,18 @@ class TranslationPrepareTests(unittest.TestCase):
             self.assertEqual(p._tr_prep(titles), ["FIRST", "SECOND"])
         with patch.object(p, "claude_tr", None):
             self.assertEqual(p._tr_prep(titles), ["first", "second"])
+
+
+class TranslationGeminiTests(unittest.TestCase):
+    def test_gemini(self):
+        from translation import gemini as g
+        from unittest.mock import patch, Mock
+        bad, ok = Mock(status_code=404), Mock(status_code=200)
+        ok.json.return_value = {"candidates": [{"content": {"parts": [{"text": '["번역"]'}]}}]}
+        with patch.dict(g.TR, model={}, model_skip={}), patch.object(g, "GEMINI_MODELS", ["other"]), \
+             patch.object(g.requests, "post", side_effect=[bad, ok, ok]) as send:
+            for _ in range(2):
+                self.assertEqual(g._translate_gemini(["test"], "example", "missing"), ["번역"])
+            self.assertEqual(send.call_count, 3)
+            self.assertEqual(g.TR["model"]["missing"], "other")
+            self.assertIn("missing", g.TR["model_skip"])

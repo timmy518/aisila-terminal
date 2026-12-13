@@ -73,6 +73,7 @@ from translation.prompts import TR_PROMPT, TR_PROMPT_SOCIAL
 from translation.engines import TR, _haiku_only, _tr_configured, _tr_fail, _tr_ok, _tr_ready
 from translation.cache import TR_CACHE_MAX, _tr_cache, _tr_save
 from translation.prepare import _tr_prep
+from translation.gemini import GEMINI_MODELS, _translate_gemini
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -96,9 +97,6 @@ router = APIRouter(prefix="/api/mkt")
 
 # ---------------------------------------------------------------- 뉴스 제목 번역 (서버 쪽, 선택 사항)
 
-# sec_contact: SEC 공시 직접 조회 때 밝히는 연락 이메일. tipranks_api_key: mcp.tipranks.com에서 받은 열쇠 (애널리스트별 의견 목록)
-# 설정한 모델이 없어졌거나 그 모델의 무료 한도가 끝났을 때 차례로 시도한다 (무료 한도는 모델마다 따로)
-GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash"]
 TR_CLAUDE_PAR = 2  # Claude(Haiku) 묶음은 2개씩 같이 부른다 (빨라서 밀리지 않게 — 10-27 밤 붐빌 때 최신 3,000건 밖으로 밀려난 기사 11~20%가 번역되지 않았다)
 # Claude 가 답은 했는데 검사·거절로 못 쓴 제목 → 이만큼 Claude 를 건너뛰고 제미나이 → Apps Script 에만 (12-03: 받아 줄 엔진이 없으면 같은 제목이 회차마다 Haiku 로 다시 가 새 제목의 약 2.7배를 보냈다).
 # 48시간 = 뉴스 하루치·소셜 48시간 창에 맞춤(그보다 오래된 제목은 번역 차례에 오지 않는다). 서버가 켜져 있는 동안만 (파일에 남기지 않는다)
@@ -110,27 +108,6 @@ TR_FIRST = {}  # 아직 번역 안 된 제목 -> 처음 본 시각 (0 = 이미 �
 # 번역 대상은 국내(ko)가 아닌 모든 기사다 (2026-10-26 사용자: "일본 중국 아랍 등등 전세계 매체를 가리지 않아도 돼").
 # Apps Script(LanguageApp)는 원문 언어를 알려 줘야 해서 언어별로 묶어 보낸다. 피드의 언어 이름이 구글 번역 코드와 다른 것만 여기 적는다
 GAS_LANG = {"zh": "zh-CN", "he": "iw"}  # 10-27 히브리어 추가
-def _translate_gemini(titles, key, model, prompt=None):
-    body = {"system_instruction": {"parts": [{"text": prompt or TR_PROMPT}]},
-            "contents": [{"parts": [{"text": json.dumps(_tr_prep(titles), ensure_ascii=False)}]}],
-            "generationConfig": {"temperature": 0.2, "response_mime_type": "application/json", "maxOutputTokens": 16384}}  # 10-28: 긴 소셜 글 묶음의 응답이 잘려 JSON 이 깨졌다
-    # 키는 주소가 아니라 헤더로 보낸다 (오류 메시지에 주소가 찍혀도 키가 새지 않게)
-    last = "쓸 수 있는 모델 없음"
-    for name in dict.fromkeys([TR["model"].get(model, model), model] + GEMINI_MODELS):
-        if TR["model_skip"].get(name, 0) > time.time(): continue
-        res = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{name}:generateContent",
-                            headers={"x-goog-api-key": key}, json=body, timeout=60)
-        if res.status_code in (402, 404, 429):  # 결제 필요(무료 한도 소진) · 없는 모델 · 한도 초과: 이 모델은 쉬게 하고 다음 후보로
-            last = f"HTTP {res.status_code}"
-            TR["model_skip"][name] = time.time() + (86400 if res.status_code == 404 else 3600)
-            continue
-        if res.status_code != 200: raise RuntimeError(f"HTTP {res.status_code}")
-        TR["model"][model] = name
-        try: return json.loads(res.json()["candidates"][0]["content"]["parts"][0]["text"])
-        except (ValueError, KeyError, IndexError, TypeError): raise RuntimeError("응답 깨짐")  # 잘린 응답 등 — 엔진을 쉬게 하지 않고 이 묶음만 다음 엔진으로 (아래 _translate_pending)
-    raise RuntimeError(last)
-
-
 def _translate_gas(titles, url, src="en"):
     """구글 Apps Script 웹앱(LanguageApp.translate)에 맡긴다. src: 원문 언어 (한 번에 한 언어만)"""
     res = requests.post(url, json={"texts": _tr_prep(titles), "from": GAS_LANG.get(src, src), "to": "ko"}, timeout=60)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.110 — 2026-12-13
+
+### Changed
+
+- Moved Gemini model selection to `translation.gemini`. Checked missing model cooldown and successful fallback reuse.
+
 ## 0.1.109 — 2026-12-13
 
 ### Changed
