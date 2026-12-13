@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1362 — 2026-12-14
+
+### Changed
+
+- Moved IOC residual input validation to `coastal.ioc.residuals`. Verified completeness checks over the last 106 readings before the shared calculation.
+
 ## 0.1.1361 — 2026-12-14
 
 ### Changed

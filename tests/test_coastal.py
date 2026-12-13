@@ -546,3 +546,13 @@ class CoastalIocSeriesTests(unittest.TestCase):
             self.assertEqual(source.call_args.args[1]["includesensors[]"],"rad")
             m.series({"code":"sample"},60)
             self.assertNotIn("includesensors[]",source.call_args.args[1])
+
+
+class CoastalIocResidualsTests(unittest.TestCase):
+    def test_residuals(self):
+        from coastal.ioc.residuals import residual
+        self.assertIsNone(residual([1]*105))
+        self.assertIsNone(residual([1]*105+[None]))
+        values=residual([None]+[1]*106)
+        self.assertEqual(len(values),15)
+        self.assertTrue(all(abs(x)<1e-8 for x in values))

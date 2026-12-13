@@ -27,8 +27,6 @@ import time
 from coastal.description import how as describe
 from coastal.paths import SETTINGS_FILE
 from coastal.policy import FACTOR, RUN_MIN
-from coastal.residuals import residual as observations_residual
-from coastal.smoothing import med3
 import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
 from coastal.ioc.directory import DIR
 from coastal.ioc.rules import EVERY_S, LATE_S, utcday
@@ -36,13 +34,7 @@ from coastal.ioc.state import LOCK, STATE
 from coastal.ioc.provider import key
 from coastal.ioc.stations import stations
 from coastal.ioc.series import series
-
-def residual(g):
-    """마지막 15분 어긋남(cm) — 마지막 106칸에 빈칸이 있으면 None"""
-    seg = g[-106:]
-    if len(seg) < 106 or any(v is None for v in seg): return None
-    return observations_residual(med3(seg))
-
+from coastal.ioc.residuals import residual
 
 def baseline(items):
     """관측소마다 p999 (지난 이틀) — 하루 한 번(UTC 날짜). 파일에 남겨 재시작 뒤에도 쓴다"""
