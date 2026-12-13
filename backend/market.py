@@ -25,7 +25,6 @@ from urllib.parse import quote, urlparse
 import requests
 from bs4 import BeautifulSoup
 from fastapi import APIRouter, Body, HTTPException
-from requests.adapters import HTTPAdapter
 
 import secret_vault
 from options.trading_days import _us_step
@@ -33,20 +32,12 @@ from options.ny_time import _ny_now, _ny_ts
 from options.sessions import NY_CLOSE, _live_session, _md_session
 from options.contracts import _opt_key, _opt_parse_occ_symbol
 from options.enrichment import _opt_fill, _opt_iv30
+from markets.http import HEADERS, PLAIN_UA, SESSION
 
 router = APIRouter(prefix="/api/mkt")
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
-    "Accept": "application/json, application/rss+xml, text/xml, */*",
-}
 KST = timezone(timedelta(hours=9))
-SESSION = requests.Session()  # 연결을 재사용해서 짧은 주기 갱신을 빠르게
-SESSION.headers.update(HEADERS)
 # 뉴스 매체가 많아서 호스트별 연결을 넉넉히 유지한다. 상대가 먼저 끊은 연결을 재사용하다 실패하면 한 번 다시 시도
-SESSION.mount("https://", HTTPAdapter(pool_connections=256, pool_maxsize=8, max_retries=1))
-
-
 class Cache:
     """TTL 캐시. 만료된 뒤 첫 요청이 직접 갱신한다. 실패하면 기존 값을 돌려주고 재시도 간격을 늘린다."""
 
@@ -370,8 +361,6 @@ def load_tape_kr():
 
 
 # ---------------------------------------------------------------- 매크로 (P3): 경제지표, 금리 전망, 계량기
-
-PLAIN_UA = {"User-Agent": "python-requests"}  # FRED와 연준은 브라우저인 척하는 요청을 붙잡아 두므로 꾸미지 않은 UA로 보낸다
 
 # 묶음마다 (FRED 시리즈, 이름, 변환, 단위, 소수 자리, 나눌 값).
 # 변환 — level: 값 그대로 / yoy: 전년 동월비 % / mom: 전월비 % / diff: 전월 대비 증감

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.11 — 2026-12-13
+
+### Changed
+
+- Moved market HTTP connection pooling to `markets.http`. Verified shared request headers and retry settings.
+
 ## 0.1.10 — 2026-12-13
 
 ### Changed
