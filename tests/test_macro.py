@@ -196,3 +196,11 @@ class MacroHistoryTests(unittest.TestCase):
                     score[period] = {"total": value, "label": "중립", "parts": [{"key": str(i), "score": i} for i in range(6)]}
                 h.record_score(score, gauges, breadth, fomc, {})
             self.assertEqual(h.score_history(), [{"date": gauges["asof"], "d1": 4, "d20": 4}])
+
+
+class BreadthTests(unittest.TestCase):
+    def test_missing_prices(self):
+        from macro.breadth import market_breadth
+        self.assertIsNone(market_breadth([]))
+        rows = [{"d1": 1, "d20": None}, {"d1": 0, "d20": 2}, {"d1": None, "d20": -2}]
+        self.assertEqual(market_breadth(rows), {"adv": 1, "dec": 0, "total": 2, "above20": 50.0})

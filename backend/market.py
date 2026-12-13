@@ -2,6 +2,7 @@
 
 외부 호출은 모두 캐시를 거친다. 화면을 보는 사람이 없으면 외부 요청도 나가지 않는다.
 """
+from macro.breadth import market_breadth
 from markets.routes import router as markets_routes
 import calendar
 import hashlib
@@ -3484,12 +3485,7 @@ def get_macro():
     parts = [INDICATOR, FOMC, GAUGES, MAP, CURVE, LIQUIDITY, RECESSION, FEARGREED, ASSETS, SECTOR]
     with ThreadPoolExecutor(max_workers=len(parts)) as pool:
         indicators, fomc, gauges, stocks, curve, liquidity, recession, feargreed, assets, sectors = pool.map(lambda cache: cache.get(), parts)
-    breadth = None
-    if stocks:
-        d1 = [s["d1"] for s in stocks if s["d1"] is not None]
-        d20 = [s["d20"] for s in stocks if s["d20"] is not None]
-        breadth = {"adv": sum(v > 0 for v in d1), "dec": sum(v < 0 for v in d1), "total": len(d1),
-                   "above20": round(sum(v > 0 for v in d20) / max(len(d20), 1) * 100, 1)}
+    breadth = market_breadth(stocks)
     score = {period: _diagnose(fomc, gauges, breadth, indicators, period) for period in ("d1", "d20")}
     record_score(score, gauges, breadth, fomc, indicators)
     return {"indicators": indicators, "fomc": fomc, "gauges": gauges, "breadth": breadth, "score": score,

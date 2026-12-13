@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.75 — 2026-12-13
+
+### Changed
+
+- Checked independent denominators for one-day and 20-day breadth.
+
 ## 0.1.74 — 2026-12-13
 
 ### Changed
