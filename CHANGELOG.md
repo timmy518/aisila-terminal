@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.395 — 2026-12-13
+
+### Changed
+
+- Moved US short interest rendering to ui/terminal/research/short_interest.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.394 — 2026-12-13
 
 ### Changed
