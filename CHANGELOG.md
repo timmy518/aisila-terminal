@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1267 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami text cleanup and errors to `weather_kr.tsunami.clean`. Checked markup and missing values and omission of raw exception details.
+
 ## 0.1.1266 — 2026-12-14
 
 ### Changed

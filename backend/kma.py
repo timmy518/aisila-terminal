@@ -16,7 +16,6 @@ from weather_kr.call_route import router as weather_kr_call_route
 from weather_kr.item_route import router as weather_kr_item_route
 from weather_kr.catalog_route import router as weather_kr_catalog_route
 from weather_kr.usage_route import router as weather_kr_usage_route
-import html
 import json
 import re
 import threading
@@ -73,6 +72,7 @@ from weather_kr.tsunami.policy import (
     TSU_WINDOW_S,
 )
 from weather_kr.tsunami.state import TSU, TSU_LOCK
+from weather_kr.tsunami.clean import tsu_clean, tsu_fail
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -115,13 +115,6 @@ TSU_ZONES = [
     (("충남북부",), 126.30, 36.80), (("충남남부",), 126.50, 36.25), (("전북북부",), 126.62, 35.95), (("전북남부",), 126.48, 35.55), (("인천", "경기"), 126.55, 37.38),
     (("강원",), 128.95, 37.78), (("경북",), 129.43, 36.40), (("경남",), 128.40, 34.86), (("전남",), 126.90, 34.55), (("전북",), 126.55, 35.75), (("충남",), 126.35, 36.55), (("제주",), 126.53, 33.38)]
 TSU_COLS = ["lon", "lat", "name", "b", "kind", "what", "area", "msg", "loc", "mag", "eq", "ts", "text", "state"]
-
-
-def tsu_clean(v):
-    """칸 글 → 한 줄 (주석·꼬리표를 떼고, '-'·빈 칸은 '')"""
-    v = re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", str(v or ""), flags=re.S)
-    v = " ".join(html.unescape(re.sub(r"<!--.*?-->|<[^>]+>", " ", v, flags=re.S)).split())
-    return "" if v in ("-", "--", "null", "None") else v
 
 
 def tsu_epoch(text):
@@ -221,10 +214,6 @@ def tsunami_messages():
     now = datetime.now(KST)
     params = {"pageNo": "1", "numOfRows": "30", "dataType": "JSON", "fromTmFc": (now - timedelta(days=1)).strftime("%Y%m%d"), "toTmFc": now.strftime("%Y%m%d")}
     return parse_tsunami_msgs(hub_text(TSU_MSG, params, "tsunami_msg", cap=2_000_000))
-
-
-def tsu_fail(e):
-    return time.strftime("%H:%M") + " " + (str(e) if isinstance(e, KmaError) else "받지 못했습니다 (" + type(e).__name__ + ")")
 
 
 def tsu_hold(recs):

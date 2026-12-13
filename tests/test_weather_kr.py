@@ -803,3 +803,13 @@ class WeatherKrTsunamiStateTests(unittest.TestCase):
         with m.TSU_LOCK:
             self.assertTrue({"at","ok_at","busy","recs","hold","msgs","msg_for","msg_at"}.issubset(m.TSU))
             self.assertTrue(m.TSU_LOCK.locked())
+
+
+class WeatherKrTsunamiCleanTests(unittest.TestCase):
+    def test_clean(self):
+        from weather_kr.tsunami import clean as m
+        self.assertEqual(m.tsu_clean("<![CDATA[ 관측 <b>자료</b> &amp; 안내 ]]>"),"관측 자료 & 안내")
+        for value in ("-",None,"--","null"):
+            self.assertEqual(m.tsu_clean(value),"")
+        self.assertNotIn("private",m.tsu_fail(ValueError("private")))
+        self.assertIn("sample",m.tsu_fail(m.KmaError("sample")))
