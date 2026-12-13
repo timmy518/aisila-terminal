@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.341 — 2026-12-13
+
+### Changed
+
+- Moved related news grouping to ui/terminal/news/grouping.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.340 — 2026-12-13
 
 ### Changed
