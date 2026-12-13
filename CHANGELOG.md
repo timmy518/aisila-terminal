@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.42 — 2026-12-13
+
+### Changed
+
+- Check the Apache 2.0 text against the original checksum and verify the license link in both changelogs.
+
 ## 0.1.41 — 2026-12-13
 
 ### Changed

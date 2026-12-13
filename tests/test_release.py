@@ -22,3 +22,13 @@ class ReleaseTests(unittest.TestCase):
             self.assertEqual(numbers, sorted(numbers, reverse=True))
             histories.append(entries)
         self.assertEqual(*histories)
+
+    def test_license(self):
+        import hashlib
+        base = Path(__file__).resolve().parents[1]
+        # Canonical Apache License 2.0 text, allowing platform line endings.
+        text = (base / "LICENSE").read_text(encoding="utf-8")
+        self.assertEqual(hashlib.sha256(text.encode()).hexdigest(),
+                         "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30")
+        for name in ("CHANGELOG.ko.md", "CHANGELOG.md"):
+            self.assertIn("[Apache License 2.0](LICENSE)", (base / name).read_text(encoding="utf-8"))
