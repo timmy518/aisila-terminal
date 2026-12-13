@@ -384,3 +384,27 @@ class NewsVisibilityTests(unittest.TestCase):
             self.assertEqual(m.visible_headlines([source],{"X":"다"},True),([dict(source,ko="다")],set()))
             self.assertFalse(m.TR_FIRST)
             self.assertEqual(m.visible_headlines([source],{},False),([source],{"X"}))
+
+
+class NewsConcurrentCleanupTests(unittest.TestCase):
+    def test_concurrent_cleanup(self):
+        from news import visibility as m
+        from unittest.mock import patch
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        gate=Barrier(2)
+        class Shared(dict):
+            def snapshot(self):
+                values=dict(self.items())
+                gate.wait(5)
+                return values
+            def __iter__(self):
+                return iter(self.snapshot())
+            def copy(self):
+                return self.snapshot()
+        entries=Shared(stale=10)
+        with patch.object(m,"TR_FIRST",entries), ThreadPoolExecutor(max_workers=2) as pool:
+            futures=[pool.submit(m.visible_headlines,[],{},True) for _ in range(2)]
+            for future in futures:
+                self.assertEqual(future.result(timeout=10),([],set()))
+        self.assertFalse(entries)

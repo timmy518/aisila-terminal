@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1616 — 2026-12-14
+
+### Fixed
+
+- Read a snapshot of the pending titles and tolerate removals by another request. Verified both responses when two workers observe the same stale entry.
+
 ## 0.1.1615 — 2026-12-14
 
 ### Changed

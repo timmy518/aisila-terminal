@@ -7,7 +7,10 @@ from translation.batches import TR_BATCH
 
 def visible_headlines(items, done, working):
     missing = {i["title"] for i in items if i["lang"] != "ko" and i["title"] not in done}
-    for title in [t for t in TR_FIRST if t not in missing]: del TR_FIRST[title]
+    # 다른 화면이 같은 대기 항목을 지워도 이번 응답을 계속 만든다.
+    for title in TR_FIRST.copy():
+        if title not in missing:
+            TR_FIRST.pop(title, None)
     # 새로 들어온 영어 제목은 잠깐 붙잡았다가 번역된 채로 내보낸다 (영어로 떴다가 바뀌지 않게).
     # 밀린 게 많거나(서버를 막 켰을 때) 번역이 멈춰 있으면 붙잡지 않고 영어로 먼저 보여준다
     hold, now, out = working and len(missing) <= TR_BATCH, time.time(), []
