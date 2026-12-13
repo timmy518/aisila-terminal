@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1228 — 2026-12-14
+
+### Changed
+
+- Moved KMA North Korean surface observation parsing to `weather_kr.observations.north`. Checked station-number suffix lookup and wind directions.
+
 ## 0.1.1227 — 2026-12-14
 
 ### Changed

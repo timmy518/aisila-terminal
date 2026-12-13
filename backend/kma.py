@@ -43,6 +43,7 @@ from weather_kr.observations.clouds import CLOUD_COLS, parse_cloud
 from weather_kr.observations.road import ROAD_COLS, parse_road
 from weather_kr.observations.dust import PM_COLS, parse_pm10
 from weather_kr.observations.uv import UV_COLS, parse_uv
+from weather_kr.observations.north import NKO_COLS, parse_nko
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -257,20 +258,6 @@ def parse_wpf(text, wpf):
         for h in HEIGHTS: vals += list((s["best"].get(h) or (0, None, None))[1:])
         rows.append([at[0], at[1], at[2]] + vals + [turn(vals[3]), epoch(s["tm"], timezone.utc), stn])
     return table(WPF_COLS, rows, note=odd(text, rows))
-
-
-NKO_COLS = ["lon", "lat", "name", "ta", "hm", "ws", "wd", "to", "rn", "vv", "ca", "ps", "ts", "stn"]
-def parse_nko(text, nko):
-    """북한 기상관측(세계기상통신망으로 들어오는 것): TM STN TA TA_MIN TA_MAX RN WD WS TD HM WC VV CA_TOT CA_MID CT PA PS. 풍향은 10도 단위"""
-    rows = []
-    for t in by_space(text):
-        if len(t) < 17: continue
-        at = nko.get(t[1]) or nko.get(str(int(t[1]) % 1000) if t[1].isdigit() else "")
-        if not at: continue
-        wd = f(t[6])
-        wd = None if wd is None else wd * 10
-        rows.append([at[0], at[1], at[2], temp(t[2]), f(t[9]), f(t[7]), wd, turn(wd), f(t[5]), f(t[11]), f(t[12]), f(t[16]), epoch(t[0]), t[1]])
-    return table(NKO_COLS, rows, note=odd(text, rows))
 
 
 # ---------------------------------------------------------------- 레이어: 받기 (붙잡는 시간은 자료가 새로 나오는 주기에 맞춘다. 화면이 그 레이어를 볼 때만 불린다)

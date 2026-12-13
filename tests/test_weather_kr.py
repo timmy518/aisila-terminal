@@ -351,3 +351,12 @@ class WeatherKrObservationsUvTests(unittest.TestCase):
         row,=result["rows"]
         self.assertEqual(row[2:5],["sample",4,7])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsNorthTests(unittest.TestCase):
+    def test_north(self):
+        from weather_kr.observations import north as m
+        result=m.parse_nko("202501011200 47001 -5 0 0 1 18 3 0 40 0 10 2 0 0 1 1010",{"1":[126,39,"sample"]})
+        row,=result["rows"]
+        self.assertEqual(row[3:8],[-5,40,3,180,0])
+        self.assertEqual(len(row),len(result["cols"]))
