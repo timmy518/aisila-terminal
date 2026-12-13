@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.833 — 2026-12-13
+
+### Changed
+
+- Extract chart scrolling and focus. Verified focus retention when a wide chart is drawn repeatedly.
+
 ## 0.1.832 — 2026-12-13
 
 ### Changed
