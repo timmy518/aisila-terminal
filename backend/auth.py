@@ -10,6 +10,7 @@ main.py가 `auth.install(app)` 한 줄로 붙인다. 그 뒤로는 로그인하�
 메일: 계정 관리 화면에서 넣는다 → data/auth.json 의 mail (user 보내는 주소 · pass 그 계정의 앱 비밀번호 · to 받을 주소, 비우면 보내는 주소 · host · port, 비우면 주소에 맞춰 고른다).
       화면에서 넣은 것이 없으면 data/settings.json 의 mail_user · mail_pass · mail_to · mail_smtp_host · mail_smtp_port (손으로 적은 것)를 쓴다.
 오류 글에는 비밀번호·코드·열쇠를 싣지 않는다."""
+from access_control.reset import auth_reset
 from access_control.mail_test import auth_mailtest
 from access_control.recover import auth_recover
 from access_control.change import auth_change
@@ -21,22 +22,12 @@ from access_control.session_info import auth_state
 from access_control.login_page import login_page
 from access_control.guard import guard
 from access_control.page import PAGE
-import hashlib
-import time
 
-from fastapi import Body, Request
 from fastapi.responses import HTMLResponse
 
 import secret_vault
-from access_control.state import FAILS, LOCK, RESET
 from access_control.secrets import _api_token
 from access_control.bootstrap import state
-from access_control.passwords import check_new, same
-from access_control.user import set_user
-from access_control.request import who
-from access_control.responses import say
-from access_control.throttle import blocked
-from access_control.cookies import give_cookie
 
 def install(app):
     try:
@@ -64,25 +55,7 @@ def install(app):
 
     app.post("/auth/mailtest")(auth_mailtest)
 
-    @app.post("/auth/reset")
-    def auth_reset(request: Request, body: dict = Body(default={})):
-        """메일로 받은 1회용 코드로 새 비밀번호를 정한다 (다섯 번 틀리면 코드는 못 쓰게 된다)"""
-        try: s = state()
-        except secret_vault.VaultError: return say(False, "보안 키 저장소를 읽지 못했습니다. 마스터키 마운트를 확인해 주세요", 503)
-        user = s.get("user")
-        ip = who(request)
-        if blocked(ip): return say(False, "잠시 뒤에 다시 해 주세요", 429)
-        with LOCK:
-            live = bool(RESET) and RESET["exp"] > time.time() and RESET["tries"] < 5
-            good = live and same(hashlib.sha256(str(body.get("code") or "").strip().encode("utf-8")).hexdigest(), RESET["hash"])
-            if live and not good: RESET["tries"] += 1
-        if not user or not good:
-            with LOCK: FAILS.setdefault(ip, []).append(time.time())
-            return say(False, "코드가 맞지 않거나 기한이 지났습니다. 메일을 다시 받아 주세요", 403)
-        bad = check_new(user["id"], str(body.get("pw") or ""))
-        if bad: return say(False, bad, 400)
-        with LOCK: set_user(s, user["id"], str(body["pw"])); RESET.clear()
-        return give_cookie(say(True, "비밀번호를 바꿨습니다"), request, s)
+    app.post("/auth/reset")(auth_reset)
 
     @app.get("/account", response_class=HTMLResponse)
     async def account_page(): return HTMLResponse(PAGE, headers={"Cache-Control": "no-store"})

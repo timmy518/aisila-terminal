@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1198 — 2026-12-14
+
+### Changed
+
+- Moved password resets to access_control.reset. Checked expiration, single use and a single write on success.
+
 ## 0.1.1197 — 2026-12-14
 
 ### Changed

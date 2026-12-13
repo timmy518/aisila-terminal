@@ -405,3 +405,24 @@ class AccessControlMailTestTests(unittest.TestCase):
             self.assertNotIn("sample@example.com",result.body.decode())
             self.assertEqual(m.auth_mailtest(request).status_code,429)
             sender.assert_called_once()
+
+
+class AccessControlResetTests(unittest.TestCase):
+    def test_reset(self):
+        from access_control import reset as m
+        from hashlib import sha256
+        from secrets import token_hex
+        from unittest.mock import patch
+        code=token_hex(8)
+        data={"code":code,"pw":token_hex(12)}
+        window={"hash":sha256(code.encode()).hexdigest(),"exp":100,"tries":0}
+        with patch.object(m,"RESET",window),patch.object(m,"FAILS",{}),patch.object(m,"state",return_value={"user":{"id":"sample"}}), \
+             patch.object(m,"who",return_value="test"),patch.object(m,"blocked",return_value=0),patch.object(m,"set_user") as save, \
+             patch.object(m,"give_cookie",return_value=True),patch.object(m.time,"time",return_value=100):
+            self.assertEqual(m.auth_reset(object(),data).status_code,403)
+            save.assert_not_called()
+            window["exp"]=200
+            self.assertTrue(m.auth_reset(object(),data))
+            self.assertFalse(window)
+            self.assertEqual(m.auth_reset(object(),data).status_code,403)
+            save.assert_called_once()
