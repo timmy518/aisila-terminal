@@ -395,3 +395,20 @@ class MonitoringCamerasSpainTests(unittest.TestCase):
             provider.spain(rows)
         self.assertEqual(len(rows), 1)
         self.assertEqual((rows[0][:2], rows[0][3], rows[0][-1]), ([1, 2], "img", "ES"))
+
+
+class MonitoringDatasetsRegistryTests(unittest.TestCase):
+    def test_registry(self):
+        from monitoring.datasets import registry as r
+        from monitoring.datasets.storage import SETS
+        from unittest.mock import patch
+        import main
+        with patch.dict(SETS, clear=True):
+            r.register_datasets()
+            expected = dict(SETS)
+            r.register_datasets()
+            self.assertEqual(SETS, expected)
+            self.assertEqual(SETS["airports"][1], 60)
+            self.assertEqual(SETS["sanctions"][1], 7)
+            for item in ("cables", "landing"):
+                self.assertEqual(item in SETS, len(main.app.routes) == 86)

@@ -7,6 +7,7 @@
 새 출처를 더하려면 함수를 하나 만들어 LIVE나 SETS에 한 줄 넣고, atlas_layers.json에 레이어를 한 줄 적는다.
 열쇠가 필요한 출처는 data/settings.json에서 읽는다(KEYS). 열쇠가 비어 있으면 그 출처만 건너뛴다.
 점 자료는 {"cols": [...], "rows": [[...]]} 모양으로 내보낸다. 앞의 두 칸은 언제나 경도, 위도."""
+from monitoring.datasets.registry import register_datasets
 from credential_tags import _key_tag
 from ui.static import asset_response
 import csv
@@ -50,27 +51,14 @@ from monitoring.warning_records import stamp_kst
 from monitoring.warnings import live_kma_warn
 from monitoring.bounds import bbox
 from monitoring.datasets.storage import SETS, ensure_set, read_set, set_path
-from monitoring.datasets.countries import build_countries, build_countries_poly
-from monitoring.datasets.places import build_places
-from monitoring.datasets.airports import build_airports
-from monitoring.datasets.plants import build_plants
-from monitoring.datasets.ports import build_ports
-from monitoring.datasets.cables import build_cables, build_landing
-from monitoring.datasets.institutions import build_gov
-from monitoring.datasets.resources import build_resources
-from monitoring.datasets.embassies import build_embassies
-from monitoring.datasets.people import build_people
-from monitoring.datasets.sanctions import build_sanctions
-from monitoring.cameras.catalog import build_cams
 router = APIRouter(prefix="/atlas")
+register_datasets()
 from monitoring.paths import ASSET_DIR, SET_DIR
 # 사용자가 직접 발급해 settings.json에 넣는 무료 열쇠: 이름 -> 무엇이 켜지는지
 KEYS = {"aisstream_key": "전 세계 선박", "opensky_client_id": "전 세계 항공 1~2분 간격", "opensky_client_secret": "전 세계 항공 1~2분 간격",
         "its_kr_key": "한국 고속도로·국도 CCTV", "windy_webcams_key": "전 세계 웹캠", "ucdp_token": "분쟁 사건(UCDP)",
         "kma_key": "한국 기상특보 (기상청 API허브)", "seoul_key": "서울 돌발 정보 (서울 열린데이터광장 TOPIS)", "vworld_key": "대한민국 지도 (브이월드)",
         "ioc_slsmf_key": "쓰나미 감시 — 동아시아 해안 조위계 (IOC 해수면 감시 · 2026-10-27 연결, ioc_tide.py)"}
-SETS.update({"resources": (build_resources, 180), "embassies": (build_embassies, 90), "countries": (build_countries, 90), "countries_poly": (build_countries_poly, 365), "places": (build_places, 365), "airports": (build_airports, 60), "plants": (build_plants, 365),
-        "ports": (build_ports, 180), "gov": (build_gov, 30), "people": (build_people, 2), "cams": (build_cams, 3)})
 # ================================================================ 항공
 AC_COLS = ["lon", "lat", "track", "alt", "gs", "cs", "hex", "type", "reg", "mil", "squawk", "ground", "sanc", "age"]  # age: 그 위치가 몇 초 전의 것인지
 SANC_SEEN = {}  # 제재 목록에 있는 등록번호로 지금 날고 있는 항공기: 식별번호 -> (본 시각, 줄, 목록의 내용)
@@ -454,7 +442,6 @@ def live_ships(q):
     return table(SHIP_COLS, found, total=len(rows), shown=len(found), stream=AIS["state"] if key else "열쇠 없음 (핀란드 근해만)", web=web, every=15 if len(found) <= 2000 else 30 if len(found) <= 8000 else 60)
 
 
-SETS["sanctions"] = (build_sanctions, 7)
 def sanctions():
     try: return read_set("sanctions")
     except Exception: return {}

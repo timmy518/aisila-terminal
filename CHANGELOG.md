@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.724 — 2026-12-13
+
+### Changed
+
+- Moved the atlas dataset registry to `monitoring.datasets.registry`. Tested idempotent registration, public omissions and refresh periods.
+
 ## 0.1.723 — 2026-12-13
 
 ### Changed
