@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1067 — 2026-12-14
+
+### Changed
+
+- Moved lab World Bank observations to `series_lab.world_bank`. Checked missing years, indicator labels and chronological order.
+
 ## 0.1.1066 — 2026-12-14
 
 ### Changed

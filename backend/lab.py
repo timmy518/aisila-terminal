@@ -20,18 +20,9 @@ from series_lab.request import BROWSER, RE_KEY
 from series_lab.yahoo import src_yahoo
 from series_lab.fred import src_fred
 from series_lab.dbnomics import src_dbn
+from series_lab.world_bank import src_wb
 
 router = APIRouter(prefix="/lab")
-
-def src_wb(code):
-    """World Bank: 국가별 연간 지표. 코드는 국가/지표 (예: KR/NY.GDP.MKTP.KD.ZG)."""
-    country, _, indicator = code.partition("/")
-    res = requests.get(f"https://api.worldbank.org/v2/country/{country}/indicator/{indicator}", params={"format": "json", "per_page": 20000}, timeout=60)
-    body = res.json() if res.status_code == 200 else []
-    rows = [r for r in (body[1] if isinstance(body, list) and len(body) > 1 and body[1] else []) if r.get("value") is not None]
-    if not rows: raise LookupError("World Bank에 없는 코드")
-    return series(f"wb:{code}", f"{rows[0]['country']['value']} · {rows[0]['indicator']['value']}", [day_of(r["date"]) for r in rows], [float(r["value"]) for r in rows])
-
 
 FIN_KO = {"TotalRevenue": "매출", "GrossProfit": "매출총이익", "OperatingIncome": "영업이익", "NetIncome": "순이익", "DilutedEPS": "희석 주당순이익", "EBITDA": "EBITDA", "OperatingCashFlow": "영업현금흐름",
           "FreeCashFlow": "잉여현금흐름", "CapitalExpenditure": "설비투자", "TotalAssets": "총자산", "TotalLiabilitiesNetMinorityInterest": "총부채", "StockholdersEquity": "자기자본",

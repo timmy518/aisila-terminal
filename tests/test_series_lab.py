@@ -76,3 +76,15 @@ class SeriesLabDbnomicsTests(unittest.TestCase):
             get.return_value.json.return_value={"series":{"docs":[doc]}}
             r = d.src_dbn("A/B/C")
             self.assertEqual((r["t"],r["v"],r["freq"],r["unit"]),([0,90],[1,2],"Q","pct"))
+
+
+class SeriesLabWorldBankTests(unittest.TestCase):
+    def test_world_bank(self):
+        from series_lab import world_bank as w
+        from unittest.mock import patch
+        row = {"country":{"value":"A"},"indicator":{"value":"B"}}
+        with patch.object(w.requests,"get") as get:
+            get.return_value.status_code=200
+            get.return_value.json.return_value=[{},[dict(row,date="1972",value=2),dict(row,date="1971",value=None),dict(row,date="1970",value=1)]]
+            r = w.src_wb("AA/X")
+            self.assertEqual((r["name"],r["t"],r["v"]), ("A · B",[0,730],[1,2]))
