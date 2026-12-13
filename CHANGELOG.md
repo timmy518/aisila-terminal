@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.196 — 2026-12-13
+
+### Changed
+
+- Moved domestic real-time quotes to `streaming.naver`. Checked unchanged quotes, volume deltas and daily resets.
+
 ## 0.1.195 — 2026-12-13
 
 ### Changed

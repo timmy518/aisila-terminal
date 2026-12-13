@@ -77,3 +77,18 @@ class StreamingGoogleTests(unittest.TestCase):
                 self.assertFalse(data)
                 query.assert_not_called()
             self.assertEqual(g._google_once(state), [])
+
+
+class StreamingNaverTests(unittest.TestCase):
+    def test_naver(self):
+        from streaming import naver as n
+        from unittest.mock import patch
+        state, item = {"last": {}}, {"itemCode": "123456", "closePriceRaw": 5, "accumulatedTradingVolumeRaw": 100}
+        with patch.object(n, "_watched", return_value=["123456.KS"]), patch.object(n.SESSION, "get") as send:
+            send.return_value.json.return_value = {"datas": [item]}
+            self.assertEqual(n._naver_once(state)[0][3], 0)
+            self.assertEqual(n._naver_once(state), [])
+            item["accumulatedTradingVolumeRaw"] = 105
+            self.assertEqual(n._naver_once(state)[0][3], 5)
+            item["accumulatedTradingVolumeRaw"] = 1
+            self.assertEqual(n._naver_once(state)[0][3], 0)

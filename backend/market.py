@@ -14,7 +14,6 @@ from news.routes import router as news_routes
 from events.routes import router as events_routes
 from macro.routes import router as macro_routes
 from markets.routes import router as markets_routes
-import calendar
 import re
 import threading
 import time
@@ -64,11 +63,12 @@ from markets.instruments import RE_KR_TICKER, RE_US_TICKER
 from research.tipranks import TIPRANKS, tipranks_key
 from research.tipranks_site import TR_SITE
 from research.sec import SEC
-from streaming.trades import FH, FH_COND, _emit, _watched
+from streaming.trades import FH, FH_COND, _emit
 from streaming.finnhub_filter import FH_CODES
 from streaming.finnhub_symbols import _fh_wanted
 from streaming.finnhub import _fh_key, _fh_run
 from streaming.google import G_IDS, _google_once
+from streaming.naver import N_INDEX, _naver_once
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -197,36 +197,10 @@ router.include_router(options_router)
 
 
 POLL = {name: {"thread": None, "state": "쉬는 중", "count": 0, "polls": 0, "fails": 0, "rest": 0.0, "last": {}} for name in ("google", "naver")}
-N_INDEX = {"^KS11": "KOSPI", "^KQ11": "KOSDAQ"}
-RE_NAVER_TIME = re.compile(r"(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)")
-
-
 def _poll_gap(name):
     try: gap = float(settings().get(name, 2))
     except (TypeError, ValueError): gap = 2.0
     return 0 if gap <= 0 else max(1.0, gap)
-
-
-def _naver_once(P):
-    syms = [s for s in _watched() if s in N_INDEX or RE_KR_TICKER.match(s)]
-    groups = (("stock", {s[:6]: s for s in syms if s not in N_INDEX}), ("index", {N_INDEX[s]: s for s in syms if s in N_INDEX}))
-    rows, now = [], time.time()
-    for kind, group in groups:
-        if not group: continue
-        res = SESSION.get(f"https://polling.finance.naver.com/api/realtime/domestic/{kind}/{','.join(group)}", headers={"Referer": "https://m.stock.naver.com/"}, timeout=6)
-        res.raise_for_status()
-        for row in res.json().get("datas") or []:
-            sym = group.get(row.get("itemCode"))
-            try: price, vol = float(row.get("closePriceRaw") or 0), float(row.get("accumulatedTradingVolumeRaw") or 0)
-            except (TypeError, ValueError): continue
-            if not sym or not price: continue
-            prev = P["last"].get(sym)
-            if prev == (price, vol): continue
-            P["last"][sym] = (price, vol)
-            m = RE_NAVER_TIME.match(str(row.get("localTradedAt") or ""))
-            at = min(now, calendar.timegm(tuple(map(int, m.groups()))) - 9 * 3600) if m else now
-            rows.append((sym, price, int(at * 1000), max(0, vol - prev[1]) if prev and kind == "stock" else 0, "n"))
-    return rows
 
 
 def _poll_run(name, once, is_open, closed_note, is_busy):
