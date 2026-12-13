@@ -77,10 +77,9 @@ from monitoring.datasets.listings import heavy, sanctions, ship_listed
 from monitoring.aviation.auth import _token
 from monitoring.aviation.pacing import OPENSKY, _pace
 from monitoring.aviation.source import _opensky
+from monitoring.aviation.overview import AC_COLS, live_world
 router = APIRouter(prefix="/atlas")
 register_datasets()
-# ================================================================ 항공
-AC_COLS = ["lon", "lat", "track", "alt", "gs", "cs", "hex", "type", "reg", "mil", "squawk", "ground", "sanc", "age"]  # age: 그 위치가 몇 초 전의 것인지
 SANC_SEEN = {}  # 제재 목록에 있는 등록번호로 지금 날고 있는 항공기: 식별번호 -> (본 시각, 줄, 목록의 내용)
 def _ac_rows(planes):
     rows, listed = [], sanctions().get("reg") or {}
@@ -107,16 +106,6 @@ def _circle(lat, lon, r, flip=False):
             except Exception as e: errors.append(f"{name} {type(e).__name__}")
         raise RuntimeError(", ".join(errors))
     return cached(f"flights:{lat}:{lon}:{r}", 8, make)
-
-
-def live_world(q):
-    """전 세계 항공기 한 장 (OpenSky). 열쇠가 없으면 하루 100번 한도라 15분에 한 번, 있으면 30초부터."""
-    token = _token()
-    ttl = _pace(30, token)
-    def make():
-        rows, ts = _opensky()
-        return table(AC_COLS, rows, source="OpenSky", ts=ts, every=ttl, world=1)
-    return {**cached("world", ttl, make), "limit": 30 if token else 12}
 
 
 def live_flights(q):

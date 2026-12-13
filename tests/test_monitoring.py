@@ -1052,3 +1052,15 @@ class MonitoringAviationSourceTests(unittest.TestCase):
             get.return_value.headers = {}
             get.return_value.json.return_value = {"time": 10, "states": []}
             self.assertEqual(s._opensky(), ([], 10))
+
+
+class MonitoringAviationOverviewTests(unittest.TestCase):
+    def test_overview(self):
+        from monitoring.aviation import overview as o
+        from unittest.mock import patch
+        with patch.object(o, "_token", return_value=None) as token, patch.object(o, "_opensky", return_value=([], 1)), \
+             patch.object(o, "cached", side_effect=lambda k, t, fn: fn()), patch.object(o, "_pace", return_value=55):
+            data = o.live_world({})
+            self.assertEqual((data["source"], data["ts"], data["limit"], data["every"]), ("OpenSky", 1, 12, 55))
+            token.return_value = "dummy"
+            self.assertEqual(o.live_world({})["limit"], 30)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.773 — 2026-12-13
+
+### Changed
+
+- Moved the aviation overview to `monitoring.aviation.overview`. Tested anonymous and configured display limits.
+
 ## 0.1.772 — 2026-12-13
 
 ### Changed
