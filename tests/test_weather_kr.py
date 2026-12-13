@@ -990,3 +990,18 @@ class WeatherKrTsunamiServiceTests(unittest.TestCase):
             m.tsunami_state()
             worker.assert_called_once()
             worker.return_value.start.assert_called_once()
+
+
+class WeatherKrTsunamiLayerTests(unittest.TestCase):
+    def test_layer(self):
+        from weather_kr.tsunami import layer as m
+        from weather_kr.tsunami.view import tsu_view
+        from weather_kr.tsunami.state import TSU
+        from unittest.mock import patch
+        with patch.dict(TSU,hold=None,recs=[{"issued":800,"adv":"부산"}],msgs=[],error=""),patch("time.time",return_value=850), \
+             patch.object(m,"tsunami_state",side_effect=[tsu_view(),tsu_view("kma_key")]):
+            table=m.live_tsunami({})
+            row,=table["rows"]
+            self.assertEqual(len(row),len(m.TSU_COLS))
+            self.assertIn("부산",row[2])
+            self.assertEqual(m.live_tsunami({})["rows"],[])

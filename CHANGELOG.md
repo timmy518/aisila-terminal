@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1282 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami map layer to `weather_kr.tsunami.layer`. Verified an empty state, zone-specific markers and table shape.
+
 ## 0.1.1281 — 2026-12-14
 
 ### Changed
