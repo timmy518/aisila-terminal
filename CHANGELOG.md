@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.663 — 2026-12-13
+
+### Changed
+
+- Moved Chinese yield panels to `regional.china.rates`. Checked the cross-country spread and disabled public panels.
+
 ## 0.1.662 — 2026-12-13
 
 ### Changed

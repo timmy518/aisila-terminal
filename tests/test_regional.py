@@ -463,3 +463,19 @@ class RegionalChinaYieldsTests(unittest.TestCase):
             else:
                 self.assertEqual(series["2년"], [("2025-01-01", 1), ("2025-01-02", 2)])
                 self.assertEqual(series["30년"], [])
+
+
+class RegionalChinaRatesTests(unittest.TestCase):
+    def test_rates(self):
+        from regional.china import rates as r
+        from regional.china.yields import CN_YIELDS
+        from unittest.mock import patch
+        import main
+        with patch.object(r, "cn_yields", return_value={k: [("2025-01-01", n)] for n, k in enumerate(CN_YIELDS)}) as fetch_rates:
+            if len(main.app.routes) == 81:
+                self.assertIsNone(r.cn_curve({}))
+                self.assertIsNone(r.cn_rate_rows({}))
+                fetch_rates.assert_not_called()
+            else:
+                self.assertEqual(len(r.cn_curve({})["points"]), 4)
+                self.assertEqual(r.cn_rate_rows({})["rows"][-1]["value"], "-2.00%p")

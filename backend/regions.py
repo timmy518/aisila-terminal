@@ -55,7 +55,7 @@ from regional.intraday.overview import region_live
 from regional.japan.rates import jp_curve, jp_rate_rows
 from regional.japan.indicators import jp_cards
 from regional.china.indicators import cn_cards
-from regional.china.yields import cn_yields
+from regional.china.rates import cn_curve, cn_rate_rows
 
 router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 공통: 숫자 글, Yahoo 일별 종가로 만드는 줄들
@@ -71,22 +71,6 @@ router = APIRouter(prefix="/region")
 # ---------------------------------------------------------------- 일본: 재무성(국채 금리) + 이스트머니(물가·실업률) + FRED(일본은행 자산) + Yahoo
 
 # ---------------------------------------------------------------- 중국: 이스트머니(지표·국채 금리) + Yahoo
-
-def cn_curve(ctx):
-    # 게시용에서 웹 자동 수집 중지
-    # r = cn_yields()
-    # return curve_panel([(name, r[name]) for name in ("2년", "5년", "10년", "30년")], period(r["10년"][-1][0]), "중국 국채 · 이스트머니")
-    return None
-
-
-def cn_rate_rows(ctx):
-    # 게시용에서 웹 자동 수집 중지
-    # r = cn_yields()
-    # rows = [rate_row("국채 2년", r["2년"]), rate_row("국채 10년", r["10년"]), rate_row("국채 30년", r["30년"]), spread_row("장단기 금리차 (10년−2년)", r["10년"], r["2년"], "국채 10년에서 2년을 뺀 값"),
-    #         spread_row("중국−미국 10년 금리차", r["10년"], r["미국 10년"], "중국 국채 10년에서 미국 국채 10년을 뺀 값. 깊은 마이너스는 위안화 약세 압력")]
-    # return {"kind": "rows", "sub": f"이스트머니 · {period(r['10년'][-1][0])} 기준", "rows": [x for x in rows if x]}
-    return None
-
 
 # ---------------------------------------------------------------- 유럽: 유럽중앙은행(금리 곡선·정책금리·자산·스트레스) + Eurostat(실업률·성장률) + FRED(물가) + Yahoo
 
