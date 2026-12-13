@@ -102,10 +102,7 @@ include_local_sources([
 
 # ---------------------------------------------------------------- 엔드포인트
 
-threading.Thread(target=SOCIAL.get, daemon=True).start()  # 첫 화면 요청이 계정을 다 받을 때까지 기다리지 않게 미리
 
-# 한국어 종목명, 뉴스(피드 100개), 달력(날짜별 조회)은 첫 수집이 오래 걸린다. 서버가 뜰 때 한 번 미리 받기 시작한다
-threading.Thread(target=lambda: (NAMES.get(), calendar_data(), NEWS.get()), daemon=True).start()
 
 
 router.include_router(markets_routes)

@@ -27,3 +27,17 @@ class WorkersLifecycleTests(unittest.TestCase):
                     group.add("late-worker", worker)
             self.assertEqual(finished, ["done"] * (i + 1))
         group.stop()
+
+
+class WorkersWarmupTests(unittest.TestCase):
+    def test_warmup(self):
+        import market_jobs as jobs
+        from threading import Event
+        from unittest.mock import Mock
+        group, stop, calls = Mock(), Event(), []
+        jobs.register(group)
+        rows = {c.args[0]: c.args[1:] for c in group.add.call_args_list}
+        self.assertEqual(rows["social-warmup"], (jobs.warm, jobs.SOCIAL.get))
+        self.assertEqual(rows["market-warmup"], (jobs.warm, jobs.NAMES.get, jobs.calendar_data, jobs.NEWS.get))
+        jobs.warm(stop, lambda: calls.append(1), stop.set, lambda: calls.append(2))
+        self.assertEqual(calls, [1])

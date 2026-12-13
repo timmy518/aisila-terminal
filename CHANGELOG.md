@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.204 — 2026-12-13
+
+### Changed
+
+- Deferred market and social warmup until startup. Verified order and cancellation between loaders.
+
 ## 0.1.203 — 2026-12-13
 
 ### Added
