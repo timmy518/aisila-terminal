@@ -83,3 +83,12 @@ class MonitoringWarningAreasTests(unittest.TestCase):
         names, x, y = WRN_AREAS[0]
         self.assertEqual(wrn_place(names[0]), (x, y))
         self.assertIsNone(wrn_place(""))
+
+
+class MonitoringWarningRecordsTests(unittest.TestCase):
+    def test_warning_records(self):
+        from monitoring.warning_records import kma_records, pick, stamp_kst
+        records = kma_records('{"data":[{"REG_KO":"A","WRN":"wind"}]}')
+        self.assertEqual(pick(records[0], "area"), "A")
+        self.assertEqual(stamp_kst("197001010901"), 60)
+        self.assertEqual(stamp_kst("invalid"), 0)

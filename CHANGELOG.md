@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.40 — 2026-12-13
+
+### Changed
+
+- Moved KMA warning record parsing to `monitoring.warning_records`. Checked nested JSON, Korean timestamps and malformed dates.
+
 ## 0.1.39 — 2026-12-13
 
 ### Changed
