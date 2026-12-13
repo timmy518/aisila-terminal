@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.852 — 2026-12-13
+
+### Changed
+
+- Extract lab candlestick drawing. Verified log coordinates and candle body widths.
+
 ## 0.1.851 — 2026-12-13
 
 ### Fixed
