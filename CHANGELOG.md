@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.528 — 2026-12-13
+
+### Changed
+
+- Moved trend filtering and smoothing to ui/lab_formula2/filters.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.527 — 2026-12-13
 
 ### Changed
