@@ -136,3 +136,33 @@ class TerminalAppHttpTests(unittest.TestCase):
         self.assertEqual(cors.kwargs["allow_origins"],["*"])
         self.assertEqual([m.cls for m in main.app.user_middleware[-2:]],[GZipMiddleware,CORSMiddleware])
         self.assertEqual(len(main.app.user_middleware),3)
+
+
+class TerminalAppFactoryTests(unittest.TestCase):
+    def test_factory(self):
+        from terminal_app.factory import create_app
+        from worker_lifecycle import WorkerGroup
+        from unittest.mock import patch
+        import main
+        import app_routes
+        import auth
+        with patch("threading.Thread.start") as start,patch.object(auth,"state"):
+            workers=WorkerGroup()
+            other=create_app(workers)
+            start.assert_not_called()
+            self.assertIsNot(other,main.app)
+            self.assertEqual([r.path for r in other.routes],[r.path for r in main.app.routes])
+            self.assertEqual(set(workers._jobs),set(main.workers._jobs))
+            self.assertIsNone(workers._stop)
+            self.assertEqual(other.version,main.__version__)
+        with patch.object(auth,"install",side_effect=RuntimeError("blocked")):
+            with self.assertRaisesRegex(RuntimeError,"blocked"):
+                create_app(WorkerGroup())
+        with patch.object(app_routes,"register_lab",return_value=None),patch.object(auth,"state"):
+            subset=create_app(WorkerGroup())
+            paths=[r.path for r in subset.routes]
+            self.assertIn("/auth/login",paths)
+            self.assertIn("/api/simulate",paths)
+            self.assertIn("/api/mkt/atlas/layers",paths)
+            self.assertNotIn("/api/mkt/lab/file/{name}",paths)
+            self.assertLess(len(paths),len(main.app.routes))

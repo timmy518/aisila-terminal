@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1465 — 2026-12-14
+
+### Changed
+
+- Moved app construction to terminal_app.factory. Verified independent route and job registration, no worker launch on import and startup failure if authentication cannot be installed.
+
 ## 0.1.1464 — 2026-12-14
 
 ### Changed
