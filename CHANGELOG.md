@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.427 — 2026-12-13
+
+### Changed
+
+- Moved vault key rotation to `vault_store.rotate`. Verified complete readback and changed fingerprints using disposable keys and values.
+
 ## 0.1.426 — 2026-12-13
 
 ### Changed

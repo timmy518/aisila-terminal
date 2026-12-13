@@ -300,3 +300,32 @@ class VaultStoreSummaryTests(unittest.TestCase):
                 self.assertEqual(report["count"],1)
                 self.assertNotIn("synthetic-string",str(report))
                 self.assertFalse({"keys","ct","n"} & report.keys())
+
+
+class VaultStoreRotateTests(unittest.TestCase):
+    def test_rotate(self):
+        import secret_vault as v
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import os
+        with TemporaryDirectory() as tmp:
+            master = Path(tmp)/"scratch.key"
+            store = Path(tmp)/"scratch.json"
+            with patch.dict(os.environ,AISILA_MASTER_KEY_FILE=str(master),AISILA_VAULT_FILE=str(store)):
+                self.assertEqual(Path(v.master_key_path()),master)
+                self.assertEqual(Path(v.vault_path()),store)
+                v.clear_cache()
+                self.addCleanup(v.clear_cache)
+                from vault_store.rotate import rotate_master_key
+                initial=v.init_master_key()
+                with self.assertRaises(v.VaultError):
+                    rotate_master_key()
+                items={"a":"one","b":"two"}
+                v.set_many(items)
+                before,after,n=rotate_master_key()
+                self.assertEqual((before,n),(initial,2))
+                self.assertNotEqual(before,after)
+                v.clear_cache()
+                self.assertEqual(v.all_secret_values(),items)
+                self.assertEqual(v.status()["key_id"],after)
