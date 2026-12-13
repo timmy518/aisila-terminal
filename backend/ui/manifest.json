@@ -53,6 +53,7 @@
     "terminal/news/watch.js",
     "terminal/quotes/format.js",
     "terminal/quotes/ticker.js",
-    "terminal/quotes/request.js"
+    "terminal/quotes/request.js",
+    "terminal/quotes/live.js"
   ]
 }
