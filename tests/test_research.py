@@ -173,3 +173,22 @@ class ResearchRatingsTests(unittest.TestCase):
             self.assertEqual(r.fetch_tipranks_ratings("ABC"), first)
             self.assertEqual(r.get_tipranks_ratings("ABC"), first)
             request.assert_called_once()
+
+
+class ResearchSecTests(unittest.TestCase):
+    def test_sec(self):
+        from research import sec as s
+        from unittest.mock import patch
+        with patch.dict(s.SEC, skip=0, fails=0, last=0), patch.object(s.secret_vault, "get_secret", return_value="") as config, \
+             patch.object(s.requests, "get") as send, patch.object(s.time, "time", return_value=5000):
+            with self.assertRaises(RuntimeError):
+                s.sec_get("sample")
+            send.assert_not_called()
+            config.return_value = "example"
+            send.return_value.status_code, send.return_value.text = 429, ""
+            with self.assertRaises(RuntimeError):
+                s.sec_get("sample")
+            self.assertEqual(s.SEC["skip"], 5900)
+            with self.assertRaises(s.SecResting):
+                s.sec_get("sample")
+            send.assert_called_once()

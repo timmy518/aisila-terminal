@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.166 — 2026-12-13
+
+### Changed
+
+- Moved SEC request pacing to `research.sec`. Checked missing configuration and cooldown after HTTP 429.
+
 ## 0.1.165 — 2026-12-13
 
 ### Changed
