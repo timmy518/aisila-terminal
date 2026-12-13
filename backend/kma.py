@@ -47,6 +47,7 @@ from weather_kr.observations.north import NKO_COLS, parse_nko
 from weather_kr.observations.bounds import EAST_ASIA
 from weather_kr.observations.sea import SEA_COLS, parse_sea
 from weather_kr.observations.ships import KSHIP_COLS, parse_kship
+from weather_kr.observations.gts_ships import GSHIP_COLS, parse_gts_ship
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -55,22 +56,6 @@ router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 글 읽기 도구
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
 # ---------------------------------------------------------------- 4. 레이어: 응답 글 → 표 (읽는 함수는 받기와 떼어 두어 본보기 응답으로 시험할 수 있다)
-GSHIP_COLS = ["lon", "lat", "name", "ta", "td", "hm", "ws", "wd", "to", "ps", "tw", "ts"]
-def parse_gts_ship(text, box=EAST_ASIA):
-    """세계 선박 관측(GTS SHIP): TM 이름 LAT LON … 10 WD 11 WS 12 TA 13 TD 14 HM 15 PA 16 PS … 30 TW. 범위 안의 것만, 배마다 가장 새 줄만"""
-    last = {}
-    for t in by_space(text):
-        if len(t) < 31: continue
-        lat, lon = f(t[2], -91), f(t[3], -181)
-        if lon is None or lat is None or not (box[0] <= lon <= box[2] and box[1] <= lat <= box[3]): continue
-        key = t[1] if t[1].upper() != "SHIP" else f"{t[1]}{lon}{lat}"
-        if key in last and last[key][0] >= t[0]: continue
-        wd = f(t[10])
-        last[key] = (t[0], [lon, lat, t[1], temp(t[12]), temp(t[13]), f(t[14]), f(t[11]), wd, turn(wd), f(t[16]), temp(t[30]), epoch(t[0], timezone.utc)])
-    rows = [v[1] for v in last.values()]
-    return table(GSHIP_COLS, rows, note=odd(text, rows))
-
-
 GBUOY_COLS = ["lon", "lat", "name", "tw", "ta", "ws", "wd", "to", "pa", "wh", "ts", "stn"]
 def parse_gts_buoy(text, box=EAST_ASIA):
     """세계 부이 관측(GTS BUOY, 표류 부이 포함): TM STN LON LAT IW DU Q1 WD WS TA TD HM PA PS PT PR Q2 TW PW1 HW1 PW2 HW2"""

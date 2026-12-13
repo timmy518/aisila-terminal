@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1232 — 2026-12-14
+
+### Changed
+
+- Moved KMA GTS ship parsing to `weather_kr.observations.gts_ships`. Checked geographic filtering and separation of anonymous ship records.
+
 ## 0.1.1231 — 2026-12-14
 
 ### Changed

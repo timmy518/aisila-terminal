@@ -386,3 +386,14 @@ class WeatherKrObservationsShipsTests(unittest.TestCase):
         row,=result["rows"]
         self.assertEqual(row[:5],[127,35,"관측 선박 50",-2,55])
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsGtsShipsTests(unittest.TestCase):
+    def test_gts_ships(self):
+        from weather_kr.observations import gts_ships as m
+        line="202501011200 SHIP 35 127 "+" ".join(["2"]*27)
+        result=m.parse_gts_ship(line+"\n"+line.replace("127","80")+"\n"+line.replace("127","130"))
+        self.assertEqual([r[0] for r in result["rows"]],[127,130])
+        row=result["rows"][0]
+        self.assertEqual(row[1:4],[35,"SHIP",2])
+        self.assertEqual(len(row),len(result["cols"]))
