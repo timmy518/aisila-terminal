@@ -948,3 +948,14 @@ class WeatherKrTsunamiMatchingTests(unittest.TestCase):
             self.assertEqual(m.match_bulletin(record,False),([],None))
             m.TSU["msgs"]=[{"tm":1181}]
             self.assertIsNone(m.match_bulletin(record,True)[1])
+
+
+class WeatherKrTsunamiPointsTests(unittest.TestCase):
+    def test_points(self):
+        from weather_kr.tsunami.points import display_points
+        areas=[{"lvl":0,"lon":126,"lat":35},{"lvl":2,"lon":128,"lat":37}]
+        self.assertEqual(display_points(areas,{},True,2),([(128,37)],False))
+        pts,coast=display_points([],{"lon":0,"lat":0},True,2)
+        self.assertTrue(coast)
+        self.assertEqual(len(pts),2)
+        self.assertEqual(display_points([],None,False,-1),([],False))

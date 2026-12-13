@@ -12,6 +12,7 @@
                  · 한국 탭 쓰나미 알림 띠(/kma/tsunami) · 지진 알림(quake_alerts) · 조위계 쓰나미 근거(tsunami_gate — 공식 발표가 먼저). 자료·주기의 까닭은 그 칸 머리말.
 
 atlas.py가 끝에서 attach()로 설정 읽기·붙잡기 함수를 넘겨주고 LIVE와 router를 가져간다. 응답 꼴은 2026-10-12에 실제 응답을 받아 확인했다."""
+from weather_kr.tsunami.points import display_points
 from weather_kr.tsunami.matching import match_bulletin
 from weather_kr.tsunami.current import current
 from weather_kr.call_route import router as weather_kr_call_route
@@ -65,7 +66,7 @@ from weather_kr.tsunami.state import TSU, TSU_LOCK
 from weather_kr.tsunami.times import tsu_when
 from weather_kr.tsunami.levels import TSU_KO
 from weather_kr.tsunami.refresh import tsu_run
-from weather_kr.tsunami.map_bounds import TSU_BOX, TSU_COAST
+from weather_kr.tsunami.map_bounds import TSU_COAST
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -113,10 +114,7 @@ def tsu_view(need=""):
     now = time.time()
     r, later, cur, lvl = current(need, now)
     areas, msg = match_bulletin(r, cur)
-    pts = [(a["lon"], a["lat"]) for a in areas if a["lvl"] >= 2] or [(a["lon"], a["lat"]) for a in areas]
-    if cur and not pts and r.get("lon") is not None and r.get("lat") is not None and TSU_BOX[0] <= r["lon"] <= TSU_BOX[2] and TSU_BOX[1] <= r["lat"] <= TSU_BOX[3]: pts = [(r["lon"], r["lat"])]
-    coast = cur and lvl >= 2 and not areas  # 특보인데 해안 구역을 못 찾음(구역 글 꼴을 모름) → 한국 해안(TSU_COAST)을 가운데로, 확대 범위는 진앙(범위 안이면)까지 같이
-    if coast: pts = [TSU_COAST[:2], TSU_COAST[2:]] + pts
+    pts, coast = display_points(areas, r, cur, lvl)
     label = (r.get("msg") or TSU_KO[lvl]) if cur else ""
     when = tsu_when(r["issued"], now) if r else ""
     bbox = [round(min(p[0] for p in pts) - 0.4, 3), round(min(p[1] for p in pts) - 0.4, 3), round(max(p[0] for p in pts) + 0.4, 3), round(max(p[1] for p in pts) + 0.4, 3)] if pts else None

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1279 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami marker placement to weather_kr.tsunami.points. Checked marker priority, out-of-range exclusion and fallback to the coastal extent.
+
 ## 0.1.1278 — 2026-12-14
 
 ### Changed
