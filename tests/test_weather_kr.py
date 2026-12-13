@@ -514,3 +514,14 @@ class WeatherKrSourcesVisibilityTests(unittest.TestCase):
             self.assertEqual([c.args[0] for c in lookup.call_args_list],["AWS","SFC"]*2)
             self.assertEqual(source.call_args.args[1]["tm2"],"202501011015")
             self.assertEqual([c.args for c in now.call_args_list],[(3,),(3,)])
+
+
+class WeatherKrSourcesRoadsTests(unittest.TestCase):
+    def test_roads(self):
+        from weather_kr.sources import roads as m
+        from unittest.mock import patch
+        with patch.object(m,"hub_text",return_value="") as source:
+            self.assertFalse(m.make_road()["rows"])
+            path,params,tag=source.call_args.args
+            self.assertTrue(path.endswith("road_stn_obs.php"))
+            self.assertEqual((params["mode"],params["tm1"][-1],tag),("3","0","road"))

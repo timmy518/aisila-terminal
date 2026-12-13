@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1243 — 2026-12-14
+
+### Changed
+
+- Moved KMA road observation requests to `weather_kr.sources.roads`. Verified the request mode and ten-minute observation buckets.
+
 ## 0.1.1242 — 2026-12-14
 
 ### Changed
