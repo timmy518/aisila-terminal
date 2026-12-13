@@ -13,3 +13,13 @@ class ClaudeTranslationFilesTests(unittest.TestCase):
             self.assertFalse(f.stopped())
             Path(f.STOP_FILE).touch()
             self.assertTrue(f.stopped())
+
+
+class ClaudeTranslationModelsTests(unittest.TestCase):
+    def test_models(self):
+        from claude_translation import models as m
+        self.assertEqual(set(m.PRICE),{m.HAIKU,m.SONNET})
+        self.assertTrue(all(0 < i < o for i,o in m.PRICE.values()))
+        self.assertIn("en",m.HAIKU_LANGS)
+        self.assertIn("ar",m.SONNET_LANGS)
+        self.assertEqual(m.HAIKU_BATCH_REDO,0.25)

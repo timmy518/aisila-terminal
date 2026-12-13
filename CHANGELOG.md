@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1102 — 2026-12-14
+
+### Changed
+
+- Moved translation model policy to `claude_translation.models`. Checked configured model rates, language sets and the batch retry threshold.
+
 ## 0.1.1101 — 2026-12-14
 
 ### Changed
