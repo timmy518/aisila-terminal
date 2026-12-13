@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.986 — 2026-12-13
+
+### Changed
+
+- Moved New York hours for quote relay to `relay.sessions`. Tested opening and closing hours in both seasons and a weekend date.
+
 ## 0.1.985 — 2026-12-13
 
 ### Changed

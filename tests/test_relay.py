@@ -30,3 +30,16 @@ class RelayStateTests(unittest.TestCase):
         self.assertIs(s.WANTED, relay.WANTED)
         self.assertIn("seq", s.STATE)
         self.assertIn("exch", s.GOOGLE)
+
+
+class RelaySessionsTests(unittest.TestCase):
+    def test_sessions(self):
+        from relay.sessions import ny_regular
+        from datetime import datetime, timezone
+        for m, day, hour in [(1, 5, 14), (7, 6, 13)]:
+            start = datetime(2026, m, day, hour, 30, tzinfo=timezone.utc).timestamp()
+            self.assertFalse(ny_regular(start - 1))
+            self.assertTrue(ny_regular(start))
+            self.assertTrue(ny_regular(start + 23400 - 1))
+            self.assertFalse(ny_regular(start + 23400))
+            self.assertFalse(ny_regular(start - 86400))

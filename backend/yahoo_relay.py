@@ -17,7 +17,6 @@ NAS가 대신 Yahoo 스트림에 붙어 받은 값을 넘긴다. 직접 되는 �
     데이마켓(한국 낮 — Yahoo·구글에 값이 없음)에는 늘(답의 src 'toss-day', 장 구분 4), 프리·정규·애프터에는 Yahoo가 끊겼을 때만(src 'toss-fb').
     토스가 대신 받는 동안엔 구글 예비를 돌리지 않는다(겹쳐 부르지 않게). 토스가 못 하면(열쇠 없음·한도 여유 없음) 구글이 그대로 맡는다."""
 import base64
-import calendar
 import json
 import os
 import re
@@ -31,6 +30,7 @@ from fastapi import APIRouter, HTTPException, Query
 from relay.protobuf import decode
 from relay.frames import frame, parse
 from relay.state import EXTRA, GOOGLE, LAST, LOCK, NEWS, STATE, WANTED
+from relay.sessions import ny_regular
 
 router = APIRouter(prefix="/api/mkt")
 HOST, PATH = "streamer.finance.yahoo.com", "/?version=2"
@@ -169,19 +169,6 @@ def yahoo_down():
     (구글 20~22초 — 화면이 2초 안에 다시 부른다 · 토스 20~25초 — toss.us_loop 가 5초마다 살핀다)."""
     now = time.time()
     return bool(STATE["started"]) and now - STATE["started"] > GOOGLE_AFTER and now - STATE["open_at"] > GOOGLE_AFTER
-
-
-def ny_regular(ts=None):
-    """미국 정규장(뉴욕 평일 9:30~16:00)인가. 서머타임은 3월 둘째 일요일 ~ 11월 첫째 일요일 (zoneinfo는 이 컨테이너에 시간대 자료가 없을 수 있어 직접 셈)"""
-    t = time.gmtime(ts or time.time())
-    def sunday(month, nth):
-        first = calendar.weekday(t.tm_year, month, 1)  # 월=0 … 일=6
-        return 1 + (6 - first) % 7 + 7 * (nth - 1)
-    utc_day = (t.tm_mon, t.tm_mday, t.tm_hour)
-    dst = (3, sunday(3, 2), 7) <= utc_day < (11, sunday(11, 1), 6)  # 뉴욕 새벽 2시 = UTC 7시(겨울)·6시(여름)
-    local = time.gmtime((ts or time.time()) - (4 if dst else 5) * 3600)
-    m = local.tm_hour * 60 + local.tm_min
-    return local.tm_wday < 5 and 570 <= m < 960
 
 
 def google_ask(pairs):
