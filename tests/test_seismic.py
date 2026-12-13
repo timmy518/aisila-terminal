@@ -507,3 +507,11 @@ class SeismicMonitorRingTests(unittest.TestCase):
         self.assertEqual(points[0],points[-1])
         self.assertEqual((points[0],points[36]),([135,31],[135,29]))
         self.assertEqual(len(ring(139,35,6,24)),25)
+
+
+class SeismicMonitorVelocityTests(unittest.TestCase):
+    def test_velocity(self):
+        if not _monitor_code(self, "velocity"):
+            return
+        from seismic.monitor.velocity import VP,VS
+        self.assertEqual((VP,VS),(6.0,3.5))

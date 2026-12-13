@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1433 — 2026-12-14
+
+### Changed
+
+- Moved wave display speeds to `seismic.monitor.velocity`. Checked both existing display constants.
+
 ## 0.1.1432 — 2026-12-14
 
 ### Changed
