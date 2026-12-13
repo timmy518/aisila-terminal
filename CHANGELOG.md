@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1196 — 2026-12-14
+
+### Changed
+
+- Moved recovery mail requests to access_control.recover. Verified failed delivery cleanup, expiration and resend delay with a mock sender.
+
 ## 0.1.1195 — 2026-12-14
 
 ### Changed

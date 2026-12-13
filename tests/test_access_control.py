@@ -371,3 +371,19 @@ class AccessControlChangeTests(unittest.TestCase):
             self.assertEqual(record["user"]["id"],"updated")
             self.assertNotEqual(record["user"]["ver"],"old")
             save.assert_called_once_with(record)
+
+
+class AccessControlRecoverTests(unittest.TestCase):
+    def test_recover(self):
+        from access_control import recover as m
+        from unittest.mock import patch
+        with patch.object(m,"MAILS",[]),patch.object(m,"RESET",{}),patch.object(m,"state",return_value={"user":{"id":"sample"}}), \
+             patch.object(m.time,"time",return_value=345600),patch.object(m,"send_mail",side_effect=["unavailable",None]) as sender:
+            self.assertEqual(m.auth_recover().status_code,502)
+            self.assertFalse(m.MAILS)
+            self.assertFalse(m.RESET)
+            self.assertEqual(m.auth_recover().status_code,200)
+            self.assertEqual(m.RESET["exp"],346500)
+            self.assertEqual(set(m.RESET),{"hash","exp","tries"})
+            self.assertEqual(m.auth_recover().status_code,429)
+            self.assertEqual(sender.call_count,2)
