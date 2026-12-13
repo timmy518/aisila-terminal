@@ -459,3 +459,14 @@ class WeatherKrObservationsLightningTests(unittest.TestCase):
         self.assertEqual(row[3:6],[-23.5,23.5,"대지 방전"])
         self.assertEqual(result["shown"],2)
         self.assertEqual(len(row),len(result["cols"]))
+
+
+class WeatherKrObservationsQuakesTests(unittest.TestCase):
+    def test_quakes(self):
+        from weather_kr.observations import quakes as m
+        import kma
+        result=m.parse_eqk("3 202501011210 1 202501011200 3.1 36 127 시험 지역,최대진도 Ⅳ(가),Ⅲ(나),참고\n문구,수정,=")
+        row,=result["rows"]
+        self.assertEqual(row[:7],[127,36,"시험 지역",3.1,"최대진도 Ⅳ(가), Ⅲ(나)","국내","참고 문구"])
+        self.assertIs(kma.parse_eqk,m.parse_eqk)
+        self.assertEqual(len(row),len(result["cols"]))

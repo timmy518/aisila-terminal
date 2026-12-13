@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1239 — 2026-12-14
+
+### Changed
+
+- Moved KMA earthquake report parsing to `weather_kr.observations.quakes`. Checked multiline remarks and comma-separated intensity descriptions.
+
 ## 0.1.1238 — 2026-12-14
 
 ### Changed
