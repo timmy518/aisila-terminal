@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1278 — 2026-12-14
+
+### Changed
+
+- Moved KMA tsunami area and message matching to weather_kr.tsunami.matching. Checked closest-message selection and rejection of stale messages.
+
 ## 0.1.1277 — 2026-12-14
 
 ### Changed

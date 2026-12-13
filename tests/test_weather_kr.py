@@ -934,3 +934,17 @@ class WeatherKrTsunamiCurrentTests(unittest.TestCase):
         with patch.dict(m.TSU,hold=first,recs=[second]):
             self.assertEqual(m.current("",1050),(first,second,True,3))
             self.assertEqual(m.current("kma_key",1050),(None,None,False,-1))
+
+
+class WeatherKrTsunamiMatchingTests(unittest.TestCase):
+    def test_matching(self):
+        from weather_kr.tsunami import matching as m
+        from unittest.mock import patch
+        record={"warn":"부산광역시","issued":1000}
+        with patch.dict(m.TSU,msgs=[{"tm":1100},{"tm":980},{"tm":0}]):
+            areas,msg=m.match_bulletin(record,True)
+            self.assertEqual(areas[0]["zone"],"부산")
+            self.assertEqual(msg["tm"],980)
+            self.assertEqual(m.match_bulletin(record,False),([],None))
+            m.TSU["msgs"]=[{"tm":1181}]
+            self.assertIsNone(m.match_bulletin(record,True)[1])
