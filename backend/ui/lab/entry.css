@@ -1,18 +1,6 @@
 /* 랩 탭. 색과 글꼴은 terminal.html의 변수를 그대로 쓴다 */
 /* @include lab/controls.css */
-/* 왼쪽: 자료와 공식 결과 */
-.lab-item { padding: 5px 8px; border-bottom: 1px solid var(--line); }
-.lab-item .top { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.lab-item .dot { flex: none; width: 10px; height: 10px; border: 0; padding: 0; cursor: pointer; }
-.lab-item .var { flex: none; color: var(--text-accent); font-weight: bold; min-width: 14px; }
-.lab-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-bright); }
-.lab-item .val { flex: none; color: var(--text-bright); }
-.lab-item .x { flex: none; background: none; border: 0; color: var(--text-dim); cursor: pointer; padding: 0 2px; } .lab-item .x:hover { color: var(--text-down); }
-.lab-item .ctl { display: flex; align-items: center; gap: 4px; margin-top: 3px; padding-left: 16px; color: var(--text-dim); font-size: 11px; }
-.lab-item .expr { margin-top: 2px; padding-left: 16px; color: var(--text-dim); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-.lab-item .expr:hover { color: var(--text-bright); } .lab-item .err { margin-top: 2px; padding-left: 16px; color: var(--text-down); font-size: 11px; }
-.lab-item.off .name { color: var(--text-dim); }
-.lab-item .ctl { flex-wrap: wrap; } .lab-item .note { margin-top: 2px; padding-left: 16px; color: var(--text-dim); font-size: 10px; line-height: 1.4; }
+/* @include lab/items.css */
 /* 자료 판: 위는 내 자료 목록, 아래는 자료 고르기 — 둘 다 늘 보인다 (10-28). 목록이 길면 판의 45%까지만 쓰고 그 안에서 스크롤 */
 #lab-items { flex: 0 1 auto; max-height: 45%; }
 .lab-subhead { flex: none; padding: 5px 8px; color: var(--text-accent); font-size: 11px; background: #0f0f0f; border-top: 1px solid var(--border-dim); border-bottom: 1px solid var(--border-dim); }

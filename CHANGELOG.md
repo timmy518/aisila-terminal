@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.468 — 2026-12-13
+
+### Changed
+
+- Moved lab item styles to ui/lab/items.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.467 — 2026-12-13
 
 ### Changed
