@@ -12,6 +12,7 @@
      표시만 하고 기준은 올리지 않는다 — 폭풍 중에 진짜 쓰나미가 와도 놓치지 않게.
 근거가 없으면 조위계는 '기준 넘음'을 「조위 이상 — 쓰나미 근거 없음(풍랑·부진동 가능)」(state anom)으로 두고 알림을 내지 않는다.
 다른 모듈은 _sources()·_official() 안에서만 불러온다 — 이 파일을 불러올 때는 표준 모듈만 쓰므로 불러오는 차례가 꼬이지 않는다."""
+from coastal.signals.usgs import collect_usgs
 import threading
 import time
 from coastal.signals.rules import DEPTH_MAX, EVERY_S, RULE, WINDOW_S, WX_KINDS, WX_KM, reach
@@ -25,16 +26,7 @@ CACHE = {"at": 0.0, "quakes": [], "wx": [], "official": "", "errors": []}
 def _sources():
     """→ (지진 목록, 특보 목록, 공식 쓰나미 정보 이름 또는 '', 오류들)"""
     quakes, wx, official, errs = [], [], "", []
-    try:
-        from monitoring.usgs import live_quakes
-        t = live_quakes({})
-        cols = t.get("cols") or []
-        for r in t.get("rows") or []:
-            d = dict(zip(cols, r))
-            lat, lon, mag = num(d.get("lat")), num(d.get("lon")), num(d.get("mag"))
-            if lat is None or lon is None or mag is None: continue
-            quakes.append({"src": "USGS", "lat": lat, "lon": lon, "mag": mag, "depth": num(d.get("depth")), "ts": int(num(d.get("ts")) or 0), "name": str(d.get("name") or "")})
-    except Exception as e: errs.append("USGS 지진 목록: " + type(e).__name__)
+    collect_usgs(quakes, errs)
     try:
         from monitoring.kr_quakes import kma_quakes
         rows, err = kma_quakes()  # [lon, lat, 이름, 규모, 진도, 국내/국외, 참고, 시각(초)]

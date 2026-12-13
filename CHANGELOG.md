@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1319 — 2026-12-14
+
+### Changed
+
+- Moved USGS input for tide signals to coastal.signals.usgs. Checked column-based records and exclusion of incomplete observations.
+
 ## 0.1.1318 — 2026-12-14
 
 ### Changed

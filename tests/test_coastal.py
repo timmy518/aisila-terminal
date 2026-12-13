@@ -33,3 +33,16 @@ class CoastalSignalsOfficialTests(unittest.TestCase):
             errors=[]
             self.assertEqual(m._official(errors),"")
             self.assertEqual(len(errors),2)
+
+
+class CoastalSignalsUsgsTests(unittest.TestCase):
+    def test_usgs(self):
+        from coastal.signals import usgs as m
+        from unittest.mock import patch
+        record={"cols":["lon","ts","lat","mag","depth"],"rows":[[128,900,37,7,20],[128,850,None,8,60],[128,700,35,"bad",1]]}
+        rows,errors=[],[]
+        with patch("monitoring.usgs.live_quakes",return_value=record):
+            m.collect_usgs(rows,errors)
+        self.assertEqual(errors,[])
+        self.assertEqual([r["ts"] for r in rows],[900])
+        self.assertEqual(rows[0]["depth"],20)
