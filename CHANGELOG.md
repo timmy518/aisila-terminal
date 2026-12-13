@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1024 — 2026-12-13
+
+### Changed
+
+- Moved broker request policy to `broker.limits`. Checked call groups and rejection of paths outside the quote API.
+
 ## 0.1.1023 — 2026-12-13
 
 ### Changed
