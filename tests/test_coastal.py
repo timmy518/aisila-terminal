@@ -323,3 +323,13 @@ class CoastalKoreaRecentTests(unittest.TestCase):
             self.assertEqual(m.series("sample"),[1,2])
             self.assertEqual(m.series("sample"),[3]*110)
             self.assertEqual([c.args[1] for c in fetch.call_args_list],[1,0,1])
+
+
+class CoastalKoreaHistoryTests(unittest.TestCase):
+    def test_history(self):
+        from coastal.korea import history as m
+        from unittest.mock import patch
+        with patch.object(m,"kday",side_effect=lambda back:back),patch.object(m.time,"sleep"), \
+             patch.object(m,"fetch",side_effect=[[("b",2),("a",1)],[("b",3),("c",4)]]) as fetch:
+            self.assertEqual(m.baseline_series("sample"),[1,3,4])
+            self.assertEqual([c.args[1] for c in fetch.call_args_list],[2,1])

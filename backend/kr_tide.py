@@ -16,6 +16,7 @@
   공식 쓰나미 정보)가 있을 때만 '쓰나미 의심 후보'(over). 근거가 없으면 '조위 이상'(anom) — 풍랑·부진동으로도 이만큼 커진다. 알림도 over 만 센다.
   관측소 80km 안 풍랑·강풍 특보는 표시만(기준은 그대로). 규칙과 값은 tsunami_gate.py.
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다)."""
+from coastal.korea.history import baseline_series
 from coastal.candidates import candidates
 from coastal.duration import trailing_minutes
 from coastal.calibration import calibrate
@@ -36,7 +37,6 @@ from coastal.description import how
 from coastal.korea.stations import SHOW_ONLY, STATIONS
 from coastal.korea.clock import KST, kday
 from coastal.korea.state import LOCK, STATE
-from coastal.korea.provider import fetch
 from coastal.korea.recent import series
 
 def baseline():
@@ -49,15 +49,7 @@ def baseline():
     if b and b.get("day") == kday(): return b
     out = {"day": kday(), "p999": {}, "how": "지난 이틀 1분 조위 · 3점 중앙값 · [t-105,t-15] 2차식 → 15분 어긋남 최대의 상위 0.1%"}
     for code in STATIONS:
-        rows = []
-        for back in (2, 1):
-            d0 = kday(back)
-            for page in range(1, 6):
-                try: part = fetch(code, d0, 300, page)
-                except Exception: part = []
-                rows += part; time.sleep(0.3)
-                if len(part) < 300: break
-        y = med3([v for _, v in sorted(dict(rows).items())])
+        y = baseline_series(code)
         value = calibrate(y, residual)
         if value is not None:
             out["p999"][code] = value

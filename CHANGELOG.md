@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1344 — 2026-12-14
+
+### Changed
+
+- Moved Korean tide baseline inputs to coastal.korea.history. Verified sorting and deduplication across two days of input.
+
 ## 0.1.1343 — 2026-12-14
 
 ### Changed
