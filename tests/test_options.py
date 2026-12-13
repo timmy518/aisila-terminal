@@ -89,3 +89,27 @@ class OptionsQuotaTests(unittest.TestCase):
             self.assertEqual(_md_budget(SimpleNamespace(headers=headers)), 2)
             self.assertEqual(OPT_SRC["marketdata"]["consumed"], 6)
             self.assertEqual(OPT_SRC["marketdata"]["limit"], 10)
+
+
+class OptionsProvidersMarketdataTests(unittest.TestCase):
+    def test_marketdata(self):
+        from unittest.mock import Mock, patch
+        from options.providers import marketdata as md
+
+        first = Mock(status_code=402)
+        first.json.return_value = {"errmsg": "latest available is 2026-01-05"}
+        second = Mock(status_code=203)
+        second.json.return_value = {
+            "s": "ok", "optionSymbol": ["TEST271217C00100000", "BAD"],
+            "underlyingPrice": [99], "bid": [3], "updated": [42],
+        }
+        with patch.object(md.secret_vault, "get_secret", return_value=""), \
+             patch.object(md.SESSION, "get", side_effect=[first, second]) as get, \
+             patch.dict(md.OPT_SRC["marketdata"], {"pause": 0}), \
+             patch.object(md.time, "time", return_value=1797000000):
+            result = md._opt_marketdata("AAPL", ("TEST",))
+            self.assertEqual(get.call_count, 2)
+            self.assertEqual(get.call_args.kwargs["params"]["date"], "2026-01-05")
+            self.assertEqual(result["spot"], 99)
+            self.assertEqual(len(result["chain"]), 1)
+            self.assertEqual(next(iter(result["chain"].values()))[:3], [100, 3, 0])

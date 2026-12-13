@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.21 — 2026-12-13
+
+### Changed
+
+- Moved the MarketData.app option provider to `options.providers.marketdata`. Simulated an unavailable session, one retry and sparse quotes.
+
 ## 0.1.20 — 2026-12-13
 
 ### Changed
