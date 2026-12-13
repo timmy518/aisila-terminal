@@ -12,3 +12,19 @@ class RegionalHttpTests(unittest.TestCase):
             result.raise_for_status.side_effect = ValueError()
             with self.assertRaises(ValueError):
                 http.get("missing")
+
+
+class RegionalMemoTests(unittest.TestCase):
+    def test_memo(self):
+        from regional import memo as m
+        from unittest.mock import patch, Mock
+        load = Mock(side_effect=[7, RuntimeError(), RuntimeError()])
+        with patch.dict(m.MEMO, clear=True), patch.object(m.time, "time", return_value=5) as now:
+            self.assertEqual(m.memo("sample", 10, load), 7)
+            now.return_value = 14
+            self.assertEqual(m.memo("sample", 10, load), 7)
+            load.assert_called_once()
+            now.return_value = 15
+            self.assertEqual(m.memo("sample", 10, load), 7)
+            with self.assertRaises(RuntimeError):
+                m.memo("other", 10, load)

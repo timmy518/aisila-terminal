@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.625 — 2026-12-13
+
+### Changed
+
+- Moved regional result caching to `regional.memo`. Tested TTL hits and stale data fallback on failure.
+
 ## 0.1.624 — 2026-12-13
 
 ### Changed
