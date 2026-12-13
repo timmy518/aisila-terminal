@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1043 — 2026-12-14
+
+### Changed
+
+- Moved US market time selection to `broker.hours`. Checked open and close boundaries of adjacent trading sessions.
+
 ## 0.1.1042 — 2026-12-14
 
 ### Changed

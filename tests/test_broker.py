@@ -237,3 +237,11 @@ class BrokerCalendarTests(unittest.TestCase):
             clock.return_value += 22000
             self.assertIs(c.sessions(),windows)
             self.assertIn("offline",c.SESS["error"])
+
+
+class BrokerHoursTests(unittest.TestCase):
+    def test_hours(self):
+        from broker import hours as h
+        from unittest.mock import patch
+        with patch.dict(h.SESS,windows=[(1,3,"preMarket"),(3,6,"regularMarket")]):
+            self.assertEqual([h.hours_of(t) for t in (0.9,1,3,6)], [None,2,1,None])
