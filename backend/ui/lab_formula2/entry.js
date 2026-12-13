@@ -9,6 +9,7 @@
 /* @include lab_formula2/unit_root.js */
 /* @include lab_formula2/predictability.js */
 /* @include lab_formula2/stationarity.js */
+/* @include lab_formula2/hp.js */
 /* @include lab_formula2/filters.js */
 /* @include lab_formula2/autoregression.js */
 /* @include lab_formula2/seasonal.js */
