@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.837 — 2026-12-13
+
+### Added
+
+- Check amounts, portfolio inputs, asset ratio labels, empty results and offline failure recovery.
+
 ## 0.1.836 — 2026-12-13
 
 ### Changed
