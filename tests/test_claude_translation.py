@@ -134,3 +134,22 @@ class ClaudeTranslationFormatTests(unittest.TestCase):
         self.assertFalse(SCHEMA["additionalProperties"])
         self.assertEqual(SCHEMA["properties"]["translations"]["items"]["type"],"string")
         self.assertTrue(HAIKU_EXTRA.strip())
+
+
+class ClaudeTranslationClientTests(unittest.TestCase):
+    def test_client(self):
+        from claude_translation import client as c
+        from unittest.mock import patch
+        with patch.object(c.requests,"post") as send, patch.object(c,"_count") as count, patch.dict(c.U,refusals=0):
+            with self.assertRaises(RuntimeError):
+                c._ask(c.HAIKU,"",["a"],"fixture")
+            send.assert_not_called()
+            with patch.object(c,"stopped",return_value=False):
+                send.return_value.status_code=200
+                def response(text):
+                    return {"content":[{"type":"text","text":text}]}
+                send.return_value.json.side_effect=[response('{"translations":["가"]}'),response('{"translations":[]}'),{"stop_reason":"refusal"}]
+                self.assertEqual(c._ask(c.HAIKU,"",["a"],"fixture"),["가"])
+                self.assertIsNone(c._ask(c.HAIKU,"",["a"],"fixture"))
+                self.assertIsNone(c._ask(c.HAIKU,"",["a"],"fixture"))
+                self.assertEqual((count.call_count,c.U["refusals"]),(3,1))

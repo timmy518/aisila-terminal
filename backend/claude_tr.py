@@ -28,41 +28,19 @@ market.py 의 번역 엔진 줄(TR_ENGINES) 맨 앞에서 불린다. Claude API 
   - 임시방편: 다른 창이 피드를 계속 더하는 중이라 언어 배정은 settings.json 으로 재시작 없이 바꾼다 —
     claude_mode ("haiku" 기본 · "haiku_gemini" = 10-28 옛 방식 · "mixed" = ②) · claude_haiku_langs (Haiku 를 쓸 언어 목록, 없으면 HAIKU_LANGS) · claude_sonnet_langs (② 에서 늘 Sonnet, 없으면 SONNET_LANGS) · claude_sonnet_market (② 에서 시장 탭을 Sonnet 으로, 기본 true) · claude_month_usd (이달 상한 달러, 0·없음 = 상한 없음)
   - 요청은 requests 로 직접 (사용자 선택 "하이쿠 리퀘스트 방식", anthropic-version 2026-10-21 — temperature 등은 보내지 않는다). 쓴 토큰과 어림 비용은 data/claude_usage.json (달마다)."""
-import json
 import time
 
-import requests
 from claude_translation.files import stopped
 from claude_translation.models import HAIKU, HAIKU_BATCH_REDO, HAIKU_LANGS, SONNET, SONNET_LANGS
 from claude_translation.scripts import ok
 from claude_translation.numbers import nums_ok, nums_why, prep
 from claude_translation.state import LOCK, U
 from claude_translation.restore import _load
-from claude_translation.accounting import _count
 from claude_translation.history import RECENT, note
 from claude_translation.modes import MODE_NOW, MODE_TEXT, _haiku_langs, mode, route
 from claude_translation.budget import _check_cap
-from claude_translation.format import HAIKU_EXTRA, SCHEMA
-
-API_URL = "https://api.anthropic.com/v1/messages"
-def _ask(model, system, titles, key, careful=False):
-    """한 번 부르기 → 번역 목록(개수가 다르거나 거절이면 None). careful: Sonnet 이 생각을 켜고 다시 (숫자가 안 맞을 때)"""
-    if stopped(): raise RuntimeError("Claude 사용 중지 (data/claude_off.json)")  # Claude API 를 부르는 곳은 여기 하나 — 스위치가 켜져 있으면 요청을 보내지 않는다 (12-12)
-    thinking = {"type": "disabled"} if model == HAIKU else {"type": "adaptive"} if careful else {"type": "between_tools"}  # 보통은 생각 끔 (Sonnet 5.5 는 disabled 대신 between_tools)
-    res = requests.post(API_URL, timeout=180 if careful else 120, headers={"x-api-key": key, "anthropic-version": "2026-10-21", "content-type": "application/json"},
-                        json={"model": model, "max_tokens": 16000 if careful else 12000, "system": system, "thinking": thinking,
-                              "output_config": {"effort": "medium" if careful else "low", "format": {"type": "json_schema", "schema": SCHEMA}},
-                              "messages": [{"role": "user", "content": json.dumps([prep(t) for t in titles], ensure_ascii=False)}]})
-    if res.status_code != 200: raise RuntimeError(f"HTTP {res.status_code}")  # 열쇠가 섞일 수 있어 본문은 남기지 않는다
-    d = res.json()
-    _count(model, d.get("usage") or {}, len(titles))
-    if d.get("stop_reason") == "refusal":
-        with LOCK: U["refusals"] += 1
-        return None
-    try: out = json.loads("".join(b.get("text", "") for b in d.get("content", []) if b.get("type") == "text"))["translations"]
-    except (ValueError, KeyError, TypeError): return None
-    return out if isinstance(out, list) and len(out) == len(titles) else None
-
+from claude_translation.format import HAIKU_EXTRA
+from claude_translation.client import _ask
 
 def translate(titles, conf, lang_of, market_titles, base_prompt, fails=None):
     """titles 를 번역해 같은 길이의 목록으로. 못 한 것은 None (market.py 가 다음 엔진으로 넘긴다).

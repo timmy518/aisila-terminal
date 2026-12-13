@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1112 — 2026-12-14
+
+### Changed
+
+- Moved the translation request client to `claude_translation.client`. Tested the stop switch, response alignment, refusal handling and accounting offline.
+
 ## 0.1.1111 — 2026-12-14
 
 ### Changed
