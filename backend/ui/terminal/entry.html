@@ -53,13 +53,7 @@
 <script>
 /* @include terminal/base/dom.js */
 /* @include terminal/settings/preferences.js */
-    async function getJSON(url) {
-        const res = await fetch(url, { cache: 'no-store' });
-        if (res.status === 401) { location.href = '/login'; throw new Error(`${url} 401`); }  // 로그인이 풀렸다 (기한이 지났거나 다른 기기에서 계정을 바꿨다)
-        if (!res.ok) throw new Error(`${url} ${res.status}`);
-        return res.json();
-    }
-
+/* @include terminal/base/request.js */
     function chips(containerId, options, current, onPick) {
         const box = $(containerId);
         box.innerHTML = options.map(([value, label]) => `<button type="button" class="chip${value === current ? ' on' : ''}" data-v="${value}">${label}</button>`).join('');

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.280 — 2026-12-13
+
+### Changed
+
+- Moved the shared JSON request helper to ui/terminal/base/request.js. Checked byte-for-byte output in both editions.
+
 ## 0.1.279 — 2026-12-13
 
 ### Changed
