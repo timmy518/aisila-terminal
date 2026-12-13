@@ -1659,3 +1659,10 @@ class MonitoringAviationHistoryIntervalsTests(unittest.TestCase):
         a,b,c,d=[(t,1,2,3,flag) for t,flag in [(1,0),(1801,0),(3602,0),(3603,2)]]
         self.assertEqual(split_intervals([a,b,c,d]),[[a,b],[c],[d]])
         self.assertEqual(split_intervals([]),[])
+
+
+class MonitoringAviationHistoryAltitudeTests(unittest.TestCase):
+    def test_history_altitude(self):
+        from monitoring.aviation.history_altitude import low
+        for v,result in [("ground",True),(5999,True),(6000,False),("unknown",False),(None,False)]:
+            self.assertEqual(low((0,0,0,v)),result)

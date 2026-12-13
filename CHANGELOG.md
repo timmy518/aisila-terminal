@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1609 — 2026-12-14
+
+### Changed
+
+- Moved the flight history altitude predicate to monitoring.aviation.history_altitude. Checked ground reports, the boundary and missing fields.
+
 ## 0.1.1608 — 2026-12-14
 
 ### Changed
