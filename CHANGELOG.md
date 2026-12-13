@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.243 — 2026-12-13
+
+### Changed
+
+- Moved terminal navigation styles to ui/terminal/layout/navigation.css. Checked byte-for-byte output in both editions.
+
 ## 0.1.242 — 2026-12-13
 
 ### Changed
