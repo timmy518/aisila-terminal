@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.195 — 2026-12-13
+
+### Changed
+
+- Moved the optional US index polling source to `streaming.google`. Checked duplicate suppression and disabled public collection.
+
 ## 0.1.194 — 2026-12-13
 
 ### Changed

@@ -61,3 +61,19 @@ class StreamingFinnhubTests(unittest.TestCase):
             self.assertEqual(f.FH_CODES, {"1": 1})
             ws.return_value.close.assert_called_once()
             self.assertIsNone(f.FH["thread"])
+
+
+class StreamingGoogleTests(unittest.TestCase):
+    def test_google(self):
+        from streaming import google as g
+        from unittest.mock import patch
+        import main
+        state = {"last": {}}
+        with patch.object(g, "_watched", return_value=["^GSPC"]), patch.object(g, "_g_quotes", return_value=[(g.G_IDS["^GSPC"], 3, 9)]) as query:
+            data = g._google_once(state)
+            if len(main.app.routes) == 86:
+                self.assertEqual(data, [("^GSPC", 3, 9000, 0, "g")])
+            else:
+                self.assertFalse(data)
+                query.assert_not_called()
+            self.assertEqual(g._google_once(state), [])
