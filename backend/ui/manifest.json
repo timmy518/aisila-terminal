@@ -297,6 +297,7 @@
     "atlas/weather_library.js",
     "atlas/traffic.js",
     "atlas/region_switch.js",
-    "atlas/icons.js"
+    "atlas/icons.js",
+    "atlas/base.js"
   ]
 }
