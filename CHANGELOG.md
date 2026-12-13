@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1568 — 2026-12-14
+
+### Changed
+
+- Moved domestic common stock lists to kmap.universe. Checked market order, common share filters and symbol fallbacks.
+
 ## 0.1.1567 — 2026-12-14
 
 ### Changed

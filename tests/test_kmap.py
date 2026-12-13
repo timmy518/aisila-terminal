@@ -372,3 +372,12 @@ class KmapMembersTests(unittest.TestCase):
             self.assertEqual(members["A"],{"name":"A","cap":7,"d0":["5"],"d1":["7"]})
             self.assertEqual(sizes,{"5":[2,4],"7":[2,7]})
             self.assertIn("2/2",progress["progress"])
+
+
+class KmapUniverseTests(unittest.TestCase):
+    def test_universe(self):
+        from kmap import universe as m
+        from unittest.mock import patch
+        with patch.object(m.toss,"get",side_effect=[[{"symbol":"A"},{}],[{"symbol":"C","name":"CC"}]]) as request:
+            self.assertEqual(m.common_stocks({}),{"KOSPI":{"A":"A"},"KOSDAQ":{"C":"CC"}})
+            self.assertEqual([c.args[1] for c in request.call_args_list],[{"market":v,"securityType":"STOCK","commonShare":"true"} for v in ("KOSPI","KOSDAQ")])
