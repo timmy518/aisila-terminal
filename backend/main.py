@@ -9,12 +9,12 @@ import pandas as pd
 # from bs4 import BeautifulSoup
 import os
 import re
-import time
 import secret_vault
 from version import __version__
 from worker_lifecycle import WorkerGroup
 from cashflow.models import PortfolioRequest
 from cashflow.http import get_robust_session
+from cashflow.yahoo import yahoo_price_and_dividend
 
 workers = WorkerGroup()
 app = FastAPI(title="Portfolio Cashflow Terminal API", version=__version__, lifespan=workers.lifespan)
@@ -29,17 +29,6 @@ app.add_middleware(
 
 def _polygon_key() -> str:
     return secret_vault.get_secret("POLYGON_API_KEY")
-
-def yahoo_price_and_dividend(symbol: str) -> tuple:
-    """Yahoo 차트 API에서 (현재가, 최근 1년 주당 배당 합계)를 받는다. 못 받으면 (0.0, 0.0)"""
-    try:
-        res = get_robust_session().get(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
-                                       params={"range": "1y", "interval": "1d", "events": "div"}, timeout=5)
-        chart = res.json()["chart"]["result"][0]
-        if time.time() - (chart["meta"].get("regularMarketTime") or 0) > 14 * 86400: return 0.0, 0.0  # 거래가 끊긴 옛 종목코드 (예: 시장을 옮긴 종목의 이전 코드)
-        dividends = (chart.get("events") or {}).get("dividends") or {}
-        return float(chart["meta"].get("regularMarketPrice") or 0.0), float(sum(d.get("amount") or 0.0 for d in dividends.values()))
-    except: return 0.0, 0.0
 
 def naver_dividend(ticker_digits: str) -> tuple:
     """네이버 증권 종목 요약에서 (최근 결산 주당배당금, ETF의 최근 1년 분배율 %)을 받는다. 주식은 앞의 값만, ETF는 뒤의 값만 있다"""

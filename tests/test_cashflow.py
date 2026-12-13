@@ -126,3 +126,16 @@ class CashflowHttpTests(unittest.TestCase):
             retries = first.adapters["https" + "://"].max_retries
             self.assertEqual((retries.connect, retries.read, retries.backoff_factor), (3, 3, 0.5))
             self.assertEqual(retries.status_forcelist, [500, 502, 503, 504])
+
+
+class CashflowYahooTests(unittest.TestCase):
+    def test_yahoo(self):
+        from cashflow import yahoo as y
+        from unittest.mock import patch
+        chart = {"meta": {"regularMarketTime": 100, "regularMarketPrice": 32},
+                 "events": {"dividends": {"a": {"amount": 0.4}, "b": {"amount": 0.6}}}}
+        with patch.object(y, "get_robust_session") as factory, patch.object(y.time, "time", return_value=86400 * 14 + 100) as clock:
+            factory.return_value.get.return_value.json.return_value = {"chart": {"result": [chart]}}
+            self.assertEqual(y.yahoo_price_and_dividend("TEST"), (32, 1))
+            clock.return_value += 1
+            self.assertEqual(y.yahoo_price_and_dividend("TEST"), (0, 0))
