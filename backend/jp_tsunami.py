@@ -15,17 +15,15 @@
   레이어: live/jp_tsunami (구역 선 + 구역마다 높이 표지) · live/jp_dart (부표)"""
 import math
 import re
-import threading
 import time
 from datetime import datetime, timezone
 
 from fastapi import APIRouter
 from coastal.japan.areas import areas
 from coastal.japan.client import HTTP, TSU_DATA, TSU_LIST
+from coastal.japan.state import CACHE, DETAIL, LOCK
 
 router = APIRouter(prefix="/jp/quake")
-LOCK = threading.Lock()
-
 # 쓰나미 경보 등 종류 코드 (기상청 防災情報XML 코드표) → (한국어, 세기 순위, 색)
 KIND = {"52": ("대형 쓰나미 경보", 4, "#c800ff"), "53": ("대형 쓰나미 경보", 4, "#c800ff"), "51": ("쓰나미 경보", 3, "#ff2800"), "62": ("쓰나미 주의보", 2, "#faf500"),
         "71": ("쓰나미 예보 (해수면 변동)", 1, "#3fa9f5"), "72": ("쓰나미 예보 (해수면 변동)", 1, "#3fa9f5"), "73": ("쓰나미 예보 (해수면 변동)", 1, "#3fa9f5")}
@@ -67,10 +65,6 @@ def height_text(h):
     m = re.match(r"^([<>]?)\s*([\d.]+)\s*m?\s*(\+?)$", h)
     if m: return f"{m.group(1)}{m.group(2)}m{m.group(3)}"
     return h
-
-
-CACHE = {"list": (0.0, None), "state": (0.0, None)}
-DETAIL = {}  # 파일 이름 -> 상세 (발표 파일은 바뀌지 않는다)
 
 
 def detail(name):

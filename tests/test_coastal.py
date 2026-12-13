@@ -727,3 +727,11 @@ class CoastalJapanClientTests(unittest.TestCase):
         self.assertEqual(urlparse(m.TSU_DATA).hostname,"www.jma.go.jp")
         self.assertEqual(m.TSU_LIST,m.TSU_DATA+"list.json")
         self.assertTrue(m.HTTP.headers.get("User-Agent"))
+
+
+class CoastalJapanStateTests(unittest.TestCase):
+    def test_state(self):
+        from coastal.japan import state as m
+        with m.LOCK:
+            self.assertIn("state",m.CACHE)
+            self.assertIsNot(m.DETAIL,m.CACHE)

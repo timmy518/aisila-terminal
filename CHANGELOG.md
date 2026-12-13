@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1375 — 2026-12-14
+
+### Changed
+
+- Moved JMA tsunami cache state to `coastal.japan.state`. Verified separate bulletin and detail caches.
+
 ## 0.1.1374 — 2026-12-14
 
 ### Changed
