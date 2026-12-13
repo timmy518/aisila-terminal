@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.104 — 2026-12-13
+
+### Changed
+
+- Moved link-only post detection to `translation.links`. Checked bare links, reposts and links embedded in prose.
+
 ## 0.1.103 — 2026-12-13
 
 ### Changed

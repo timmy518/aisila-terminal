@@ -67,6 +67,7 @@ from news.categories import RE_PHOTO, item_cat
 from news.times import _parse_date
 from news.flash import is_flash
 from translation.claude import claude_tr
+from translation.links import TR_LINK_KO, _link_only
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -107,21 +108,6 @@ TR_COMPACT_SEC = 1800
 TR_CLAUDE_NO_SEC = 48 * 3600
 TR_CLAUDE_NO_MAX = 50000  # 기억 상한 — 넘으면 오래된 것부터 버린다 (제목 평균 약 200자 → 최대 약 25MB, 번역 캐시 상한 20만 개의 4분의 1)
 TR_NOWORDS = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/\S*|@[\w.\-]+|#\w+", re.I)  # 링크·@아이디·#태그 (이것만 남는 글은 번역하지 않는다)
-TR_LINK_MARK = re.compile(r"https?:|www\.|\b[\w-]+\.[a-z]{2,}/", re.I)  # 진짜 주소가 있다는 표시
-TR_URL_PART = re.compile(r"https?:|www\.|://|\w\.[a-z]{2,}(?:/|$)|[/=?&%_]", re.I)  # 주소 조각 (빈칸으로 끊겨 온 조각까지)
-TR_URL_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]*)+")  # 주소 끝의 소문자-하이픈 꼬리 (rally-in-south-carolina-…)
-TR_LINK_KO = "(링크)"
-
-
-def _link_only(t):
-    """링크만 올린 글인가 (10-28 사용자 "링크만 올라와있는건 (링크)로 거르고 번역로직으로 안넘어가게 · 내용중에 링크가있는거말고 링크만 있는 게시물들만").
-    'RT: https://truthsocial.com/…' · 'https:// events.gop.com/events/midterm- rally-in-…'(주소 안에 빈칸이 끼어 온 것) · '👉️ bit.ly/…' — 낱말이 모두 주소 조각이거나 RT·via·이모지·문장부호뿐이고, 주소가 하나는 있을 때"""
-    if not TR_LINK_MARK.search(t): return False
-    for tok in t.split():
-        if not re.search(r"[^\W\d_]", tok): continue  # 이모지·숫자·문장부호뿐인 조각
-        if re.fullmatch(r"(?:rt|via):?", tok, re.I) or TR_URL_PART.search(tok) or TR_URL_SLUG.fullmatch(tok): continue
-        return False  # 주소가 아닌 낱말이 하나라도 있으면 내용이 있는 글 → 번역
-    return True
 TR_HOLD = 20  # 초. 새 외국어 제목을 번역될 때까지 붙잡아 두는 최대 시간
 TR_FIRST = {}  # 아직 번역 안 된 제목 -> 처음 본 시각 (0 = 이미 원문으로 내보냄)
 # 번역 대상은 국내(ko)가 아닌 모든 기사다 (2026-10-26 사용자: "일본 중국 아랍 등등 전세계 매체를 가리지 않아도 돼").
