@@ -103,3 +103,14 @@ class ResearchSummaryTests(unittest.TestCase):
             self.assertEqual(out["currency"], "KRW")
             with self.assertRaises(RuntimeError):
                 s.load_stock_summary("ABC")
+
+
+class ResearchInsidersTests(unittest.TestCase):
+    def test_insiders(self):
+        from research import insiders as i
+        from unittest.mock import patch
+        rows = [dict(transactionType="Buy", sharesTraded="1,500", lastPrice="2.5"), dict(transactionType="Sell")]
+        with patch.object(i, "nasdaq_api", return_value={"transactionTable": {"table": {"rows": rows}}}):
+            a, b = i.load_stock_insider("ABC")["rows"]
+            self.assertEqual((a["side"], a["value"]), ("buy", 3750))
+            self.assertEqual((b["side"], b["value"]), ("sell", None))

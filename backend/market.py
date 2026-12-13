@@ -94,6 +94,7 @@ from research.korean import research_symbol
 from research.yahoo import yahoo_summary
 from research.nasdaq import nasdaq_api, nasdaq_symbol
 from research.summary import load_stock_summary
+from research.insiders import load_stock_insider
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -251,22 +252,6 @@ def load_stock_analyst(sym):
     except Exception as e:
         print(f"[market] 나스닥 목표가 합의치 조회 실패 ({sym}): {type(e).__name__}")
     return out
-
-
-def load_stock_insider(sym):
-    d = nasdaq_api(f"company/{nasdaq_symbol(sym)}/insider-trades?limit=40&type=ALL&sortColumn=lastDate&sortOrder=DESC") or {}
-    rows = []
-    for r in ((d.get("transactionTable") or {}).get("table") or {}).get("rows") or []:
-        kind, shares, price = r.get("transactionType") or "", _num(r.get("sharesTraded")), _num(r.get("lastPrice"))
-        side = "buy" if "Buy" in kind else "sell" if "Sell" in kind else "acquire" if "Acquisition" in kind else "dispose" if "Disposition" in kind else "other"
-        rows.append({"name": (r.get("insider") or "").title(), "role": r.get("relation"), "date": _us_date(r.get("lastDate")), "kind": kind, "side": side,
-                     "shares": shares, "price": price, "value": shares * price if shares and price else None, "held": _num(r.get("sharesHeld"))})
-    counts = {}
-    for r in (d.get("numberOfTrades") or {}).get("rows") or []:
-        label = r.get("insiderTrade") or ""
-        key = "buys" if "Buys" in label else "sells" if "Sells" in label else None
-        if key: counts[key] = {"m3": _num(r.get("months3")), "m12": _num(r.get("months12"))}
-    return {"rows": rows, "counts": counts}
 
 
 # ---- TipRanks 공식 MCP (mcp.tipranks.com): 애널리스트별 의견 목록

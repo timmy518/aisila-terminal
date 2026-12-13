@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.161 — 2026-12-13
+
+### Changed
+
+- Moved US insider transactions to `research.insiders`. Checked trade direction, transaction value and absent volume.
+
 ## 0.1.160 — 2026-12-13
 
 ### Changed
