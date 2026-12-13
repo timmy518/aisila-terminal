@@ -37,6 +37,7 @@ from weather_kr.hub import hub, hub_text
 from weather_kr.stations_text import place
 from weather_kr.stations import stations
 from weather_kr.layers import guarded, layer
+from weather_kr.observations.aws import AWS_COLS, parse_aws
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -45,20 +46,6 @@ router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 글 읽기 도구
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
 # ---------------------------------------------------------------- 4. 레이어: 응답 글 → 표 (읽는 함수는 받기와 떼어 두어 본보기 응답으로 시험할 수 있다)
-AWS_COLS = ["lon", "lat", "name", "ta", "hm", "ws", "wd", "to", "rn15", "rn60", "rnday", "ps", "td", "ts", "stn"]
-def parse_aws(text, stn, sfc=None):
-    """방재기상관측(AWS) 매분, 전 지점: TM,STN,WD1,WS1,WDS,WSS,WD10,WS10,TA,RE,RN15,RN60,RN12H,RNDAY,HM,PA,PS,TD"""
-    rows, miss = [], 0
-    for c in by_comma(text):
-        if len(c) < 18: continue
-        at = place(c[1], stn, sfc or {})
-        if not at: miss += 1; continue
-        wd, ws = f(c[6]), f(c[7])
-        if ws is None: wd, ws = f(c[2]), f(c[3])
-        rows.append([at[0], at[1], at[2], temp(c[8]), f(c[14]), ws, wd, turn(wd), f(c[10]), f(c[11]), f(c[13]), f(c[16]), temp(c[17]), epoch(c[0]), c[1]])
-    return table(AWS_COLS, rows, miss=miss or None, note=odd(text, rows))
-
-
 ASOS_COLS = ["lon", "lat", "name", "ta", "td", "hm", "ws", "wd", "to", "ps", "rn", "rnday", "sd", "vs", "ca", "tg", "ts", "stn"]
 def parse_asos(text, stn):
     """종관기상관측(ASOS) 매시, 전 지점 (고정폭). 앞 22칸과 끝에서 센 자리(시정 -14, 지면온도 -10, 전운량 -21)를 쓴다. 풍향은 10도 단위, 시정은 10m 단위"""

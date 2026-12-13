@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1221 — 2026-12-14
+
+### Changed
+
+- Moved KMA automatic station parsing to `weather_kr.observations.aws`. Checked fallback stations and wind fields and counted unmapped records.
+
 ## 0.1.1220 — 2026-12-14
 
 ### Changed

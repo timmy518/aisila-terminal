@@ -277,3 +277,14 @@ class WeatherKrLayersTests(unittest.TestCase):
                 with self.assertRaises(m.KmaError):
                     live({})
             maker.assert_called_once()
+
+
+class WeatherKrObservationsAwsTests(unittest.TestCase):
+    def test_aws(self):
+        from weather_kr.observations import aws as m
+        line="202501011200,1,10,6,0,0,90,-9,-7.5,0,0,10,20,30,50,1,2,-10"
+        result=m.parse_aws(line+"\n"+line.replace(",1,",",2,",1),{},{"1":[128,36,"sample"]})
+        row,=result["rows"]
+        self.assertEqual(result["miss"],1)
+        self.assertEqual(row[3:8],[-7.5,50,6,10,190])
+        self.assertEqual(len(row),len(result["cols"]))
