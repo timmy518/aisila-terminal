@@ -12,14 +12,12 @@ import os
 
 
 from traffic_kr.feed_errors import FeedError
-from traffic_kr.feed_state import ERRORS
 from traffic_kr.read import get
 from traffic_kr.coordinates import lonlat, where
 from traffic_kr.timestamps import stamp
 from traffic_kr.tables import INCIDENT_COLS, VMS_COLS
 from traffic_kr.disasters import disaster_rows
 from traffic_kr.transport_incidents import hazmat_rows
+from traffic_kr.feed_status import status
 
 # ---------------------------------------------------------------- 도로전광표지(VMS)
-def status():
-    return {"errors": dict(ERRORS)}

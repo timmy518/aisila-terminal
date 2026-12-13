@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1312 — 2026-12-14
+
+### Changed
+
+- Moved traffic feed status to `traffic_kr.feed_status`. Verified that callers receive independent error mappings.
+
 ## 0.1.1311 — 2026-12-14
 
 ### Changed

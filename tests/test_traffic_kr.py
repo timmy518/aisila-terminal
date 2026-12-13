@@ -327,3 +327,13 @@ class TrafficKrTransportIncidentsTests(unittest.TestCase):
             row,=m.hazmat_rows(m.stamp("202501011300"))
             self.assertEqual(len(row),len(INCIDENT_COLS))
             self.assertEqual(row[5],"처리 중")
+
+
+class TrafficKrFeedStatusTests(unittest.TestCase):
+    def test_feed_status(self):
+        from traffic_kr import feed_status as m
+        from unittest.mock import patch
+        with patch.object(m,"ERRORS",{"sample":"test"}):
+            data=m.status()
+            data["errors"].clear()
+            self.assertEqual(m.status(),{"errors":{"sample":"test"}})
