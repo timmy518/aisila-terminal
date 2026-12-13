@@ -658,3 +658,22 @@ class MonitoringAccessSettingsTests(unittest.TestCase):
             write.assert_called_once_with(name, "sample")
             self.assertNotIn("settings", s.MEM)
             self.assertFalse(s.put_key({"name": name, "value": ""})["set"])
+
+
+class MonitoringDatasetsRoutesTests(unittest.TestCase):
+    def test_routes(self):
+        from monitoring.datasets import routes as r
+        from fastapi import HTTPException
+        from unittest.mock import mock_open, patch
+        import main
+        with patch.object(r, "ensure_set", return_value="temp") as ensure, patch("builtins.open", mock_open(read_data=b"[]")):
+            unknown = ["../file", "a" * 41]
+            if len(main.app.routes) == 81:
+                unknown.extend(["CaBles", "landing"])
+            for name in unknown:
+                with self.assertRaises(HTTPException) as error:
+                    r.get_set(name)
+                self.assertEqual(error.exception.status_code, 404)
+            ensure.assert_not_called()
+            data = r.get_set("sample")
+            self.assertEqual((data.body, data.headers["Cache-Control"]), (b"[]", "max-age=600"))

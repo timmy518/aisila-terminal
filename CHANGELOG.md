@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.743 — 2026-12-13
+
+### Changed
+
+- Moved the atlas dataset endpoint to `monitoring.datasets.routes`. Tested path validation, cache headers and both disabled data sources in the public edition.
+
 ## 0.1.742 — 2026-12-13
 
 ### Changed

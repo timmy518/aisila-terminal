@@ -7,6 +7,7 @@
 새 출처를 더하려면 함수를 하나 만들어 LIVE나 SETS에 한 줄 넣고, atlas_layers.json에 레이어를 한 줄 적는다.
 열쇠가 필요한 출처는 data/settings.json에서 읽는다(KEYS). 열쇠가 비어 있으면 그 출처만 건너뛴다.
 점 자료는 {"cols": [...], "rows": [[...]]} 모양으로 내보낸다. 앞의 두 칸은 언제나 경도, 위도."""
+from monitoring.datasets.routes import router as datasets_routes
 from monitoring.access.settings import router as access_settings
 from monitoring.traffic.usage import router as traffic_usage
 from monitoring.datasets.registry import register_datasets
@@ -49,7 +50,7 @@ from monitoring.records import inside, num, rfc_time, stamp, table
 from monitoring.usgs import live_quakes
 from monitoring.warnings import live_kma_warn
 from monitoring.bounds import bbox
-from monitoring.datasets.storage import SETS, ensure_set, read_set, set_path
+from monitoring.datasets.storage import SETS, read_set, set_path
 from monitoring.traffic.layers import live_incidents_kr, live_roadworks_kr
 from monitoring.traffic.feeds import live_disaster_kr, live_hazmat_kr
 from monitoring.traffic.seoul_layer import live_seoul_acc
@@ -972,12 +973,7 @@ def get_live(name: str, request: Request):
 
 router.include_router(access_settings)
 
-@router.get("/set/{name}")
-def get_set(name: str):
-    if name.lower() in {"cables", "landing"}: raise HTTPException(status_code=404, detail="게시용에서 제외된 자료")
-    if not re.match(r"^[\w-]{1,40}$", name): raise HTTPException(status_code=404)
-    with open(ensure_set(name), "rb") as f: return Response(f.read(), media_type="application/json", headers={"Cache-Control": "max-age=600"})
-
+router.include_router(datasets_routes)
 
 @router.get("/layers")
 def get_layers():
