@@ -277,3 +277,19 @@ class StreamingSubscriptionsTests(unittest.TestCase):
             m.start_sources("new")
             self.assertEqual(create.call_count,2)
             self.assertEqual(create.return_value.start.call_count,2)
+
+
+class StreamingLongPollTests(unittest.TestCase):
+    def test_long_poll(self):
+        from streaming import long_poll as m
+        from unittest.mock import patch
+        with patch.dict(m.FH,seq=3001,waiting=12),patch.object(m.time,"time",return_value=110),m.FH_COND:
+            for old in (0,9999,1000):
+                self.assertEqual(m.wait_for_trades(old,100),(3001,False))
+            self.assertEqual(m.wait_for_trades(1001,100),(1001,True))
+            with patch.object(m.FH_COND,"wait",side_effect=RuntimeError("stop")) as wait:
+                m.FH["waiting"]=0
+                with self.assertRaises(RuntimeError):
+                    m.wait_for_trades(3001,100)
+                wait.assert_called_once_with(timeout=10)
+                self.assertEqual(m.FH["waiting"],0)

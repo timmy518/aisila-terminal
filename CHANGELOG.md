@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.461 — 2026-12-13
+
+### Changed
+
+- Moved trade polling cursors and wait limits to streaming.long_poll. Checked cursor resets, backlog limits, timeouts under load and waiter cleanup on exceptions.
+
 ## 0.1.460 — 2026-12-13
 
 ### Changed

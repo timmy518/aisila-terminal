@@ -1,4 +1,5 @@
 """체결 대기 API."""
+from streaming.long_poll import wait_for_trades
 from streaming.subscriptions import start_sources
 from streaming.interest import watch_symbols
 import time
@@ -22,13 +23,7 @@ def get_trades(after: int = 0, syms: str = "", tape: str = ""):
         if len(FH["want"]) > 300:
             for sym in [s for s, at in FH["want"].items() if now - at > 300]: FH["want"].pop(sym, None)
         start_sources(key)
-        if after <= 0 or after > FH["seq"] or FH["seq"] - after > 2000: after = FH["seq"]  # 처음이거나, 서버가 다시 켜졌거나, 너무 밀렸으면 지금부터
-        end = now + (20 if FH["waiting"] < 12 else 1)  # 기다리는 화면이 너무 많으면 오래 붙잡지 않는다 (요청을 처리할 일꾼이 모자라지 않게)
-        FH["waiting"] += 1
-        try:
-            while FH["seq"] <= after and time.time() < end: FH_COND.wait(timeout=max(0.05, end - time.time()))
-        finally: FH["waiting"] -= 1
-        fresh = FH["seq"] > after
+        after, fresh = wait_for_trades(after, now)
     if fresh: time.sleep(0.1)  # 잇달아 오는 값을 0.1초 모아 한 번에 보낸다
     with FH_COND:
         first = FH["trades"][0][0] if FH["trades"] else 0
