@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1423 — 2026-12-14
+
+### Changed
+
+- Moved strong motion frame processing to `seismic.monitor.frames`. Checked duplicate and late frames and resetting of discontinuous history.
+
 ## 0.1.1422 — 2026-12-14
 
 ### Changed

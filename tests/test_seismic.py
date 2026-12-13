@@ -346,3 +346,24 @@ class SeismicMonitorSummaryTests(unittest.TestCase):
         self.assertEqual((value["max"],value["n1"],value["n"]),([4,0.8],2,4))
         self.assertEqual(value["pts"],[[1,0.5],[2,-0.1],[4,0.8]])
         self.assertIsNone(frame_summary("t",[None],[],None)["max"])
+
+
+class SeismicMonitorFramesTests(unittest.TestCase):
+    def test_frames(self):
+        if not _monitor_code(self, "frames"):
+            return
+        from seismic.monitor import frames as m
+        from collections import deque
+        from unittest.mock import patch
+        hist=deque(maxlen=12)
+        with patch.dict(m.SHAKE,{},clear=True),patch.object(m,"points",return_value=[1]),patch.object(m,"picture",return_value=b"GIF-test") as image,patch.object(m,"read_image",return_value=[0.5]),patch.object(m,"HIST",hist),patch.object(m,"detect",return_value=(None,[])) as detect:
+            frame=m.shake_at("20250101000001")
+            self.assertIs(m.shake_at("20250101000001"),frame)
+            image.assert_called_once()
+            m.shake_at("20250101000000")
+            self.assertEqual(len(hist),1)
+            detect.assert_called_once()
+            m.shake_at("20250101000003")
+            self.assertEqual(len(hist),2)
+            m.shake_at("20250101000007")
+            self.assertEqual(list(hist),[("20250101000007",[0.5])])
