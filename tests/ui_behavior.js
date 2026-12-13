@@ -43,3 +43,4 @@ checkAsync(require('./option_clock.js')(parts));
 checkAsync(require('./option_sequence.js')(parts));
 checkAsync(require('./option_pending.js')(parts));
 checkAsync(require('./chart_session.js')(parts));
+checkAsync(require('./plot_display.js')(parts));

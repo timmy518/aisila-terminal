@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.824 — 2026-12-13
+
+### Added
+
+- Exercise mixed charts, missing values, markers, hover labels, zoom and reset offline.
+
 ## 0.1.823 — 2026-12-13
 
 ### Changed
