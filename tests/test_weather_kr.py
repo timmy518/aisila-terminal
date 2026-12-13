@@ -575,3 +575,15 @@ class WeatherKrSourcesGtsTests(unittest.TestCase):
             for call in source.call_args_list:
                 self.assertEqual(call.kwargs["cap"],6000000)
                 self.assertTrue(call.args[1]["tm"].endswith("00"))
+
+
+class WeatherKrSourcesEventsTests(unittest.TestCase):
+    def test_events(self):
+        from weather_kr.sources import events as m
+        from unittest.mock import patch
+        from datetime import datetime
+        with patch.object(m,"hub_text",return_value="") as source,patch.object(m,"kst_now",return_value=datetime(2025,1,1)) as now:
+            self.assertEqual(m.make_lgt()["rows"],[])
+            self.assertEqual(m.make_eqk()["rows"],[])
+            self.assertEqual([c.args[2] for c in source.call_args_list],["lgt","eqk"])
+            self.assertEqual([c.args for c in now.call_args_list],[(60,),(),(43200,),()])

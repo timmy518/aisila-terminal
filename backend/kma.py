@@ -52,7 +52,7 @@ from weather_kr.observations.airports import AMOS_COLS, parse_amos
 from weather_kr.observations.aircraft import AMDAR_COLS, parse_amdar
 from weather_kr.observations.upper import UPPER_COLS, parse_upper
 from weather_kr.observations.wind_profile import WPF_COLS, parse_wpf
-from weather_kr.observations.lightning import LGT_COLS, parse_lgt
+from weather_kr.observations.lightning import LGT_COLS
 from weather_kr.observations.quakes import EQK_COLS, parse_eqk
 from weather_kr.observations.typhoons import TYP_COLS, parse_typ, parse_typ_names
 from weather_kr.sources.surface import make_asos, make_aws
@@ -62,6 +62,7 @@ from weather_kr.sources.environment import make_pm10, make_uv
 from weather_kr.sources.north import make_nko
 from weather_kr.sources.marine import make_kship, make_sea
 from weather_kr.sources.gts import make_gts_buoy, make_gts_ship
+from weather_kr.sources.events import make_eqk, make_lgt
 
 router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 설정 읽기·붙잡기 (atlas.py의 것을 받아 쓴다. 따로 돌릴 때는 아래의 간단한 것)
@@ -71,8 +72,6 @@ router = APIRouter(prefix="/kma")
 # ---------------------------------------------------------------- 3. 지점 정보 (좌표·이름)
 # ---------------------------------------------------------------- 4. 레이어: 응답 글 → 표 (읽는 함수는 받기와 떼어 두어 본보기 응답으로 시험할 수 있다)
 # ---------------------------------------------------------------- 레이어: 받기 (붙잡는 시간은 자료가 새로 나오는 주기에 맞춘다. 화면이 그 레이어를 볼 때만 불린다)
-def make_lgt(): return parse_lgt(hub_text(T01 + "lgt_kma_nx1.php", {"tm1": ymd(kst_now(60)), "tm2": ymd(kst_now()), "help": "0"}, "lgt"))
-def make_eqk(): return parse_eqk(hub_text(T01 + "eqk_list.php", {"tm1": ymd(kst_now(30 * 1440)), "tm2": ymd(kst_now()), "disp": "0", "help": "0"}, "eqk"))
 def make_amos(): return parse_amos(hub_text(T01 + "amos.php", {"dtm": "3", "stn": "", "help": "0"}, "amos"), stations("AIR"))
 def make_amdar(): return parse_amdar(hub_text(T01 + "amdar_kma.php", {"tm1": ymd(utc_now(720, 60)), "tm2": ymd(utc_now(-60, 60)), "st": "", "help": "0"}, "amdar"))  # 정시로 끊어 묻는다: 12시간 앞 정시 ~ 다음 정시 (밤에는 뜨고 내리는 항공기가 없어 3시간으로는 비어 온다)
 def make_wpf(): return parse_wpf(hub_text(T01 + "kma_wpf.php", {"tm": ymd(utc_now(15, 60)), "stn": "0", "mode": "L", "help": "0"}, "wpf"), stations("WPF"))

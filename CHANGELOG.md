@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1248 — 2026-12-14
+
+### Changed
+
+- Moved KMA lightning and earthquake requests to `weather_kr.sources.events`. Verified the different request windows for lightning and earthquakes.
+
 ## 0.1.1247 — 2026-12-14
 
 ### Changed
