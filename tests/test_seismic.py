@@ -617,3 +617,20 @@ class SeismicAlertsRulesTests(unittest.TestCase):
         private=len(main.app.routes)==86
         self.assertEqual("예상 최대 진도" in RULES[2],private)
         self.assertEqual("eew" in C,private)
+
+
+class SeismicAlertsKoreanTsunamiTests(unittest.TestCase):
+    def test_korean_tsunami(self):
+        from seismic.alerts import korean_tsunami as m
+        from unittest.mock import patch
+        sample=dict(level=1,current=True,issued=100,rec={"adv":"sample","mag":4.5},msg=dict(ann="a"*168),center=[130,36])
+        with patch.object(m.kma,"tsunami_state",return_value=sample) as get:
+            item,=m.kr_tsunami_items(1900)
+            self.assertEqual((item["level"],item["lon"],item["lat"],item["ts"]),(2,130,36,100))
+            self.assertIn("a"*160+"…",item["body"])
+            self.assertEqual(m.kr_tsunami_items(1901),[])
+            get.return_value=dict(sample,level=3)
+            self.assertEqual(m.kr_tsunami_items(3000)[0]["level"],4)
+            self.assertEqual(m.kr_tsunami_items(3000)[0]["ts"],3000)
+            get.return_value=dict(sample,level=2,current=False)
+            self.assertEqual(m.kr_tsunami_items(3000),[])

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1441 — 2026-12-14
+
+### Changed
+
+- Moved Korean tsunami notifications to `seismic.alerts.korean_tsunami`. Checked current alerts, the thirty-minute information window and cleared items.
+
 ## 0.1.1440 — 2026-12-14
 
 ### Changed
