@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1334 — 2026-12-14
+
+### Changed
+
+- Connected international tide observations directly to the shared calculations and labels. Checked both sources against identical readings.
+
 ## 0.1.1333 — 2026-12-14
 
 ### Changed

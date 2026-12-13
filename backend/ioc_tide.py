@@ -22,19 +22,21 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
-import kr_tide  # 같은 셈법(med3 · residual)과 같은 기준(FACTOR · RUN_MIN)
+from coastal.description import how as describe
+from coastal.paths import SETTINGS_FILE
+from coastal.policy import FACTOR, RUN_MIN
+from coastal.residuals import residual as observations_residual
+from coastal.smoothing import med3
 import secret_vault
 import tsunami_gate  # 쓰나미 근거(지진·공식 정보)와 풍랑 표시 (2026-11-02)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SETTINGS_FILE = kr_tide.SETTINGS_FILE
 DIR = os.path.join(HERE, "atlas_data", "ioc_tide")
 API = "https://api.ioc-sealevelmonitoring.org/v2"
 HTTP = requests.Session()
 HTTP.headers.update({"User-Agent": "Mozilla/5.0 (AISiLa Terminal; personal viewer)", "Accept": "application/json"})
 BOX = (115.0, 15.0, 165.0, 55.0)  # 서·남·동·북
 MAX_RATE, LIST_FRESH_H, LATE_S, GAP_FILL, EVERY_S = 2, 24, 1800, 6, 300  # 간격(분) 상한 · 목록에 남길 마지막 자료 나이 · '늦음' · 이어 채울 빈칸(분) · 받는 간격(초)
-FACTOR, RUN_MIN = kr_tide.FACTOR, kr_tide.RUN_MIN
 COUNTRY_KO = {"Japan": "일본", "Russia": "러시아", "Korea, Southern [Han Kook]": "한국", "Mariana Islands": "북마리아나", "Philippines": "필리핀",
               "USA": "미국", "Taiwan (Province of China)": "대만", "China": "중국", "Pacific Islands": "태평양 섬"}
 NAME_KO = {"abas": "아바시리", "abur": "아부라쓰", "chij": "지치지마", "fuka": "후카우라", "hako": "하코다테", "hana": "하나사키", "hmda": "하마다",
@@ -119,7 +121,7 @@ def residual(g):
     """마지막 15분 어긋남(cm) — 마지막 106칸에 빈칸이 있으면 None"""
     seg = g[-106:]
     if len(seg) < 106 or any(v is None for v in seg): return None
-    return kr_tide.residual(kr_tide.med3(seg))
+    return observations_residual(med3(seg))
 
 
 def baseline(items):
@@ -222,7 +224,7 @@ def layer(q):
     rows = []
     for r in st["rows"]:
         b = "–" if r["res"] is None else f"{r['res']:+.0f}"
-        how = kr_tide.how(r, STATE_KO)
+        how = describe(r, STATE_KO)
         rows.append([r["lon"], r["lat"], b, r["state"], r["name"], r["country"], r["en"], r["code"], r["tide"], r["res"], r["peak"], r["lim"], r["run"], r["ts"], how])
     out = {"cols": cols, "rows": rows, "every": 60}
     if st["error"]: out["error"] = st["error"]

@@ -207,3 +207,16 @@ class CoastalDescriptionTests(unittest.TestCase):
         sample=dict(state="normal",basis="a",wx="b",error="c")
         self.assertEqual(how(sample,{"normal":"sample"}),"sample · 근거: a · 특보: b · c")
         self.assertEqual(how({"state":"normal"}),"평소")
+
+
+class CoastalCommonInputsTests(unittest.TestCase):
+    def test_common_inputs(self):
+        import ioc_tide,kr_tide
+        from coastal import policy
+        self.assertEqual(ioc_tide.SETTINGS_FILE,kr_tide.SETTINGS_FILE)
+        self.assertEqual(ioc_tide.FACTOR,policy.FACTOR)
+        self.assertEqual(ioc_tide.RUN_MIN,policy.RUN_MIN)
+        values=list(range(160))
+        self.assertEqual(ioc_tide.residual(values),kr_tide.residual(kr_tide.med3(values[-106:])))
+        values[-1]=None
+        self.assertIsNone(ioc_tide.residual(values))
