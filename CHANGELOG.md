@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1446 — 2026-12-14
+
+### Changed
+
+- Moved Korean tide notifications to `seismic.alerts.korean_tide`. Checked a missing official feed, mean location and grouped station identifiers.
+
 ## 0.1.1445 — 2026-12-14
 
 ### Changed

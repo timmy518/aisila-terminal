@@ -696,3 +696,17 @@ class SeismicAlertsJapanTests(unittest.TestCase):
             return lambda out,now:out.append(tag)
         with patch.object(m,"append_early",create=True,side_effect=add("first")),patch.object(m,"append_quakes",side_effect=add("observed")),patch.object(m,"append_tsunami",side_effect=add("coast")):
             self.assertEqual(m.jp_items(1),(["first"] if private else [])+["observed","coast"])
+
+
+class SeismicAlertsKoreanTideTests(unittest.TestCase):
+    def test_korean_tide(self):
+        from seismic.alerts import korean_tide as m
+        from unittest.mock import patch
+        records=[dict(name="a",lat=35+n,lon=128+n,res=8.0,basis="sample") for n in range(3)]
+        with patch.object(m.tsunami_gate,"official",side_effect=ValueError()),patch.object(m.kr_tide,"suspect",return_value=records) as get:
+            row,=m.tide_items(1000)
+            get.assert_called_once_with(False)
+            self.assertEqual((row["lat"],row["lon"],row["region"]),(36,129,"kr"))
+            self.assertTrue(row["id"].endswith(":3+"))
+            get.return_value=[]
+            self.assertEqual(m.tide_items(1000),[])
