@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.795 — 2026-12-13
+
+### Changed
+
+- Moved the live map layer registry to `monitoring.registry`. Verified shared registration, extensions and public omissions.
+
 ## 0.1.794 — 2026-12-13
 
 ### Changed
