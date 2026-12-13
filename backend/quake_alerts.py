@@ -14,7 +14,6 @@
   레이어 live/kr_quake_jma — 한반도 주변 지진 가운데 일본 기상청도 발표한 것: 일본 기상청 진원(표지) ↔ 한국 기상청 진원(선), 규모·일본 진도 비교
   레이어 live/jp_jma 덮어쓰기 — 일본 지진마다 한국 기상청 국외 지진 정보(국내 영향)를 'kr' 칸에 붙인다"""
 import math
-import re
 import time
 
 from fastapi import APIRouter
@@ -27,12 +26,9 @@ import kr_tide
 import tsunami_gate  # 조위계 쓰나미 근거 — 지진·공식 정보 (2026-11-02)
 from monitoring.quake_cache import C
 from monitoring.kr_quakes import kma_quakes
+from seismic.alerts.criteria import JP_SHINDO, KR_LAND, KR_SEA, RECENT_S, RE_SEA
 
 router = APIRouter(prefix="/quake")
-KR_LAND, KR_SEA = 3.5, 4.0  # 기상청 지진속보(재난문자) 기준 규모: 육지 · 바다
-JP_SHINDO = ("5-", "5+", "6-", "6+", "7")  # 기상청 지진 정보 기준: 관측 최대 진도 5약 이상
-RECENT_S = 30 * 60  # 이만큼 안에 일어난 것만 알림 목록에 둔다
-RE_SEA = re.compile(r"해역|바다|해상|앞바다|근해|해협|동해|서해|남해")
 RULES = [f"한국(기상청 재난문자 기준): 육지 규모 {KR_LAND} 이상 · 바다 규모 {KR_SEA} 이상 · 국외 지진은 국내 진도가 있을 때",
          "한국 기상청 지진해일 특보·정보: 경보·주의보는 발효 중인 동안 · 정보는 발표 뒤 30분 안 (해제는 알리지 않음)",
          "일본 기상청 발표: 관측 최대 진도 5약 이상 · 쓰나미 주의보 이상",

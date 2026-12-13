@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1437 — 2026-12-14
+
+### Changed
+
+- Moved earthquake notification criteria to `seismic.alerts.criteria`. Checked the existing land and sea thresholds, recency window and intensity levels.
+
 ## 0.1.1436 — 2026-12-14
 
 ### Changed

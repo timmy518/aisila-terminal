@@ -556,3 +556,12 @@ class SeismicMonitorEarlyLayerTests(unittest.TestCase):
             for e in (None,dict(sample,is_cancel="true"),dict(sample,origin_time="wrong")):
                 get.return_value=e
                 self.assertEqual(m.layer_eew({})["features"],[])
+
+
+class SeismicAlertsCriteriaTests(unittest.TestCase):
+    def test_criteria(self):
+        from seismic.alerts import criteria as m
+        self.assertEqual((m.KR_LAND,m.KR_SEA,m.RECENT_S),(3.5,4.0,1800))
+        self.assertFalse(m.RE_SEA.search("산악 지역"))
+        self.assertTrue(m.RE_SEA.search("인근 해역"))
+        self.assertEqual(m.JP_SHINDO,("5-","5+","6-","6+","7"))
