@@ -264,3 +264,22 @@ class AccessControlLoginPageTests(unittest.TestCase):
         result=asyncio.run(login_page())
         self.assertEqual(result.body,PAGE.encode())
         self.assertEqual(result.headers["cache-control"],"no-store")
+
+
+class AccessControlSessionInfoTests(unittest.TestCase):
+    def test_session_info(self):
+        from access_control import session_info as m
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        import asyncio
+        mail={"user":"sample@example.com","pass":"temporary","to":"sample@example.com","raw":{},"host":"example.com","port":587}
+        request=SimpleNamespace(cookies={})
+        with patch.object(m,"state",return_value={"user":{"id":"sample"}}),patch.object(m,"mail_conf",return_value=mail), \
+             patch.object(m,"logged",side_effect=[False,True]),patch.object(m,"session_of",side_effect=[None,{"id":"sample"}]):
+            guest=asyncio.run(m.auth_state(request))
+            self.assertIsNone(guest["id"])
+            self.assertEqual(guest["mail_to"],"")
+            self.assertNotIn("mail_form",guest)
+            member=asyncio.run(m.auth_state(request))
+            self.assertTrue(member["mail_form"]["has_pass"])
+            self.assertNotIn("temporary",str(member))

@@ -10,6 +10,7 @@ main.py가 `auth.install(app)` 한 줄로 붙인다. 그 뒤로는 로그인하�
 메일: 계정 관리 화면에서 넣는다 → data/auth.json 의 mail (user 보내는 주소 · pass 그 계정의 앱 비밀번호 · to 받을 주소, 비우면 보내는 주소 · host · port, 비우면 주소에 맞춰 고른다).
       화면에서 넣은 것이 없으면 data/settings.json 의 mail_user · mail_pass · mail_to · mail_smtp_host · mail_smtp_port (손으로 적은 것)를 쓴다.
 오류 글에는 비밀번호·코드·열쇠를 싣지 않는다."""
+from access_control.session_info import auth_state
 from access_control.login_page import login_page
 from access_control.guard import guard
 from access_control.page import PAGE
@@ -32,7 +33,6 @@ from access_control.bootstrap import state
 from access_control.passwords import check_new, digest, same
 from access_control.user import set_user
 from access_control.session import session_of
-from access_control.identity import logged
 from access_control.request import who
 from access_control.responses import say
 from access_control.throttle import blocked
@@ -51,18 +51,7 @@ def install(app):
 
     app.get("/login", response_class=HTMLResponse)(login_page)
 
-    @app.get("/auth/state")
-    async def auth_state(request: Request):
-        try:
-            s = state(); c = mail_conf()
-            is_in = logged(request)
-        except secret_vault.VaultError:
-            return say(False, "보안 키 저장소를 읽지 못했습니다. 마스터키 마운트를 확인해 주세요", 503)
-        mine = bool(s.get("user")) and session_of(s, request.cookies.get(COOKIE)) is not None
-        out = {"account": bool(s.get("user")), "logged": is_in, "id": (s.get("user") or {}).get("id") if is_in else None,
-               "mail": bool(c["user"] and c["pass"]), "mail_to": masked(c["to"]) if is_in else ""}  # 받는 주소는 가린 것도 로그인한 사람에게만
-        if mine: out["mail_form"] = {"user": c["user"], **c["raw"], "has_pass": bool(c["pass"]), "server": f"{c['host']}:{c['port']}"}  # 칸을 채워 보여 줄 것 (비밀번호는 싣지 않는다)
-        return out
+    app.get("/auth/state")(auth_state)
 
     @app.post("/auth/mail")
     def auth_mail(request: Request, body: dict = Body(default={})):

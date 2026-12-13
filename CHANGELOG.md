@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1190 — 2026-12-14
+
+### Changed
+
+- Moved the account state endpoint to access_control.session_info. Checked anonymous and session views and omission of mail passwords.
+
 ## 0.1.1189 — 2026-12-14
 
 ### Changed
