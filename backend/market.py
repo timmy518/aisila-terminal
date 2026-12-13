@@ -33,6 +33,7 @@ from options.sessions import NY_CLOSE, _live_session, _md_session
 from options.contracts import _opt_key, _opt_parse_occ_symbol
 from options.enrichment import _opt_fill, _opt_iv30
 from markets.http import HEADERS, PLAIN_UA, SESSION
+from markets.settings import DATA_DIR, settings
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -1074,8 +1075,6 @@ def with_korean(rows):
 
 # ---------------------------------------------------------------- 진단 점수 기록 (NAS에 CSV로 쌓는다)
 
-# 저장 위치. .env에 TERMINAL_DATA_DIR를 주면 그 경로(컨테이너 안에서 보이는 경로)를 쓰고, 없으면 backend/data 폴더
-DATA_DIR = os.getenv("TERMINAL_DATA_DIR") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 SCORE_FILE = os.path.join(DATA_DIR, "score_history.csv")
 KEEP_DIR = os.path.join(DATA_DIR, "keep")  # Cache(keep=…)가 마지막으로 받은 값을 두는 곳
 SCORE_LOCK = threading.Lock()
@@ -1130,10 +1129,6 @@ def score_history():
 
 # ---------------------------------------------------------------- 뉴스 제목 번역 (서버 쪽, 선택 사항)
 
-# 일반 설정은 data/settings.json, API 키·비밀값은 AES-256-GCM 암호화 볼트(data/secrets.enc.json)에 보관한다.
-SETTINGS_FILE = os.path.join(DATA_DIR, "settings.json")
-SETTINGS_TEMPLATE = {"gemini_model": "gemini-3.5-flash-lite", "translate_always": False,
-                     "google_poll_sec": 2, "naver_poll_sec": 2, "news_backup": False, "news_backup_dir": "/news_backup", "news_backup_raw": False}
 # sec_contact: SEC 공시 직접 조회 때 밝히는 연락 이메일. tipranks_api_key: mcp.tipranks.com에서 받은 열쇠 (애널리스트별 의견 목록)
 # 설정한 모델이 없어졌거나 그 모델의 무료 한도가 끝났을 때 차례로 시도한다 (무료 한도는 모델마다 따로)
 GEMINI_MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash"]
@@ -1196,19 +1191,6 @@ TR_PROMPT_SOCIAL = (
     "Keep links, @handles, #hashtags and emoji exactly as they are. A post may be cut off at the end - translate what is there and do not complete it. "
     + TR_PROMPT[TR_PROMPT.index("Use the terms Korean financial media use"):]
 )
-
-
-def settings():
-    try:
-        with open(SETTINGS_FILE, "r", encoding="utf-8") as f: return json.load(f)
-    except FileNotFoundError:
-        try:  # 처음에는 빈 틀을 만들어 둔다
-            os.makedirs(DATA_DIR, exist_ok=True)
-            with open(SETTINGS_FILE, "w", encoding="utf-8") as f: json.dump(SETTINGS_TEMPLATE, f, indent=2)
-        except OSError: pass
-    except (OSError, ValueError) as e:
-        print(f"[market] settings.json을 읽지 못함: {e}")
-    return {}
 
 
 def _tr_cache():

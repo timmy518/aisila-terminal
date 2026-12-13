@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.12 — 2026-12-13
+
+### Changed
+
+- Moved market settings and data paths to `markets.settings`. Exercised first-run initialization and the next read in a temporary folder.
+
 ## 0.1.11 — 2026-12-13
 
 ### Changed
