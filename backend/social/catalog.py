@@ -1,17 +1,11 @@
 """소셜 계정 목록."""
 from social.platforms import BSKY, TG
+from social.sources.announcements import ALERT
 from social.sources.figures import FIGURES
 
 FEEDS_SOCIAL = [
     *FIGURES,
-#     ("Віталій Кличко", TG + "vitaliy_klitschko", "uk", "alert", 900),
-#     ("Мария Захарова", TG + "mariavladimirovnazakharova", "ru", "alert", 900),
-#     ("러시아 국방부", TG + "mod_russia", "ru", "alert", 900),
-#     ("러시아 외무부", TG + "MID_Russia", "ru", "alert", 1800),
-#     ("우크라이나 공군", TG + "kpszsu", "uk", "alert", 600),
-#     ("우크라이나 총참모부", TG + "GeneralStaffZSU", "uk", "alert", 900),
-#     ("이스라엘군 IDF", TG + "idfofficial", "en", "alert", 900),
-#     ("젤렌스키", TG + "V_Zelenskiy_official", "uk", "alert", 900),
+    *ALERT,
     ("\"Online Rent-a-Sage\" Bret Devereaux", BSKY + "bretdevereaux.bsky.social/rss", "en", "osint", 1800),
     ("1Team1Fight 🔔🇺🇦", BSKY + "1team1fight.bsky.social/rss", "en", "osint", 1800),
     ("24Hours Ukraine", BSKY + "24hoursukraine.bsky.social/rss", "en", "osint", 900),

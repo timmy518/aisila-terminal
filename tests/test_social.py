@@ -173,3 +173,17 @@ class SocialSourcesFiguresTests(unittest.TestCase):
         self.assertEqual(len(expected),4 if public else 4)
         self.assertEqual(sum(url.startswith(TG) for _,url,_,_,_ in expected),0 if public else 0)
         self.assertTrue(all(name and lang and delay>0 for name,_,lang,_,delay in expected))
+
+
+class SocialSourcesAnnouncementsTests(unittest.TestCase):
+    def test_announcements(self):
+        from social.sources.announcements import ALERT
+        from social.catalog import FEEDS_SOCIAL
+        from social.platforms import TG
+        import main
+        public=len(main.app.routes)==81
+        expected=[row for row in FEEDS_SOCIAL if row[3]=="alert"]
+        self.assertEqual(ALERT,expected)
+        self.assertEqual(len(expected),0 if public else 8)
+        self.assertEqual(sum(url.startswith(TG) for _,url,_,_,_ in expected),0 if public else 8)
+        self.assertTrue(all(name and lang and delay>0 for name,_,lang,_,delay in expected))
