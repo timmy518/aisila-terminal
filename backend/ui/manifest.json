@@ -211,6 +211,7 @@
     "lab/panes.js",
     "lab/inputs.js",
     "lab/evaluate.js",
-    "lab/items.js"
+    "lab/items.js",
+    "lab/catalog.js"
   ]
 }
