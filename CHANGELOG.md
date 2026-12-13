@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.976 — 2026-12-13
+
+### Changed
+
+- Extract tsunami notice summaries. Verified byte-identical output and registration order in both editions.
+
 ## 0.1.975 — 2026-12-13
 
 ### Changed

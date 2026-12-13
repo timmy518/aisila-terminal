@@ -27,6 +27,7 @@ const AtlasQuake = (() => {
 /* @include atlas_quake/overlay.js */
 /* @include atlas_quake/jma.js */
 /* @include atlas_quake/list.js */
+/* @include atlas_quake/tsunami_summary.js */
 /* @include atlas_quake/tsunami.js */
 /* @include atlas_quake/selection.js */
 /* @include atlas_quake/locations.js */
