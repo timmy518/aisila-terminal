@@ -498,3 +498,22 @@ class CoastalIocSelectionTests(unittest.TestCase):
         self.assertEqual(row["name"],"Sample")
         self.assertEqual(row["country"],"일본")
         self.assertEqual(m.select_stations({}),[])
+
+
+class CoastalIocStationsTests(unittest.TestCase):
+    def test_stations(self):
+        from coastal.ioc import stations as m
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from pathlib import Path
+        items=[{"code":"sample"}]
+        with TemporaryDirectory() as tmp,patch.object(m,"DIR",tmp),patch.object(m,"STATE",{"list":None}), \
+             patch.object(m,"get",side_effect=[[],ValueError()]) as source,patch.object(m,"select_stations",return_value=items):
+            self.assertEqual(m.stations(),items)
+            self.assertTrue((Path(tmp)/"stations.json").is_file())
+            m.STATE["list"]=None
+            self.assertEqual(m.stations(),items)
+            source.assert_called_once()
+            m.STATE["list"]["at"]=0
+            self.assertEqual(m.stations(),items)
+            self.assertEqual(source.call_count,2)

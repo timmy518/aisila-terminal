@@ -14,7 +14,6 @@
   2026-10-27 잰 p999: 일본 3.6(이시가키지마)~37.7(하코다테) · 부산 29 · 러시아 3.9(페트로파블롭스크)~24.1 · 사이판 39 cm. 노토·미나미토리시마는 그날 자료가 비어 있었다.
 빈 분: 6분 안쪽 빈칸은 앞뒤를 선으로 이어 채운다. 마지막 106분 안에 더 긴 빈칸이 있으면 그 회는 어긋남을 재지 않는다. 마지막 값이 30분 넘게 묵었으면 '늦음'(세지 않는다).
 화면·알림이 부를 때만 받는다(5분 보관, 받는 동안은 뒤에서 — 부른 쪽은 기다리지 않는다). 5분마다 39곳 = 하루 약 11,000건 + 기준 다시 재기 하루 39건."""
-from coastal.ioc.selection import select_stations
 from coastal.candidates import candidates
 from coastal.duration import trailing_minutes
 from coastal.calibration import calibrate
@@ -36,26 +35,7 @@ from coastal.ioc.directory import DIR
 from coastal.ioc.rules import EVERY_S, GAP_FILL, LATE_S, utcday
 from coastal.ioc.state import LOCK, STATE
 from coastal.ioc.provider import get, key
-
-def stations():
-    """쓸 관측소 — 하루 한 번 목록을 받아 고른다. 파일에 남겨 재시작 뒤에도 쓰고, 받지 못하면 전 목록 그대로"""
-    path = os.path.join(DIR, "stations.json")
-    L = STATE["list"]
-    if L is None:
-        try:
-            with open(path, encoding="utf-8") as f: L = json.load(f); STATE["list"] = L
-        except (OSError, ValueError): L = None
-    if L and time.time() - L.get("at", 0) < 86400: return L["items"]
-    try: raw = get("/stations", {"showall": "all", "limit": 5000})
-    except Exception: return (L or {}).get("items", [])
-    items = select_stations(raw)
-    if not items: return (L or {}).get("items", [])
-    L = {"at": time.time(), "items": items}
-    os.makedirs(DIR, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f: json.dump(L, f, ensure_ascii=False, indent=1)
-    STATE["list"] = L
-    return items
-
+from coastal.ioc.stations import stations
 
 def series(st, minutes):
     """→ (1분 칸 목록 cm — 빈칸은 None, 마지막 값의 시각 epoch). 6분 안쪽 빈칸은 앞뒤를 선으로 잇는다"""

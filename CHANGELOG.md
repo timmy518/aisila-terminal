@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1358 — 2026-12-14
+
+### Changed
+
+- Moved IOC station list caching to `coastal.ioc.stations`. Verified disk reuse and retention of a previous list after a failed refresh.
+
 ## 0.1.1357 — 2026-12-14
 
 ### Changed
