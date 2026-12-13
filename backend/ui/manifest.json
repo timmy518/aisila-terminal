@@ -96,6 +96,7 @@
     "terminal/charts/realtime/drawing.js",
     "terminal/charts/realtime/price.js",
     "terminal/charts/realtime/unavailable.js",
+    "terminal/charts/realtime/tick.js",
     "terminal/charts/live.js",
     "terminal/charts/indicators.js",
     "terminal/charts/widgets.js",

@@ -27,15 +27,10 @@
                 if (intraday && bars.length) { const today = dayOf(bars[bars.length - 1]); for (let i = bars.length - 1; i >= 0; i--) if (dayOf(bars[i]) < today) { prevClose = bars[i].close; break; } }
                 paintHead();
             };
-            // 틱 하나를 마지막 봉에 넣는다. 봉의 시간이 넘어갔으면 새 봉을 연다 (일봉은 거래소 날짜가 바뀌었을 때, 주봉은 마지막 봉만 고친다)
             const onPrice = (price, ms, added) => {
-                const last = bars[bars.length - 1]; if (!last || !(price > 0)) return;
-                const t = Math.floor(ms / 1000), start = intraday ? t - t % TF_SEC[tf] : last.raw;
-                const fresh = intraday ? start > last.raw : tf === 'D' && Math.floor((t + gmt) / 86400) > Math.floor((last.raw + gmt) / 86400);
-                if (t < last.raw) return;
-                if (fresh && intraday && Math.floor((start + gmt) / 86400) > dayOf(last)) prevClose = last.close;  // 날이 바뀌면 기준도 바뀐다
-                if (fresh) bars.push({ raw: intraday ? start : t, open: price, high: price, low: price, close: price, vol: added || 0 });
-                else { last.high = Math.max(last.high, price); last.low = Math.min(last.low, price); last.close = price; last.vol += added || 0; }
+                const change = mergeLiveTick(bars, tf, gmt, price, ms, added);
+                if (!change) return;
+                if (change.rollover) prevClose = change.close;
                 paintLast();
             };
             const nameBox = head.querySelector('b'), tries = [feed].concat(feed.alts || []);

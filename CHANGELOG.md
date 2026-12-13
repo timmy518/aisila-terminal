@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.808 — 2026-12-13
+
+### Changed
+
+- Extract tick aggregation for live candles. Checked old trades, intraday boundaries, daily rollover and weekly updates.
+
 ## 0.1.807 — 2026-12-13
 
 ### Changed
