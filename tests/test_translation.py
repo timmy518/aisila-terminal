@@ -97,3 +97,14 @@ class TranslationGeminiTests(unittest.TestCase):
             self.assertEqual(send.call_count, 3)
             self.assertEqual(g.TR["model"]["missing"], "other")
             self.assertIn("missing", g.TR["model_skip"])
+
+
+class TranslationAppsScriptTests(unittest.TestCase):
+    def test_apps_script(self):
+        from translation import apps_script as a
+        from unittest.mock import patch
+        with patch.object(a, "_translate_gas", side_effect=[["가", "다"], ["나"], []]) as send, patch.object(a.time, "sleep"):
+            self.assertEqual(a._translate_gas_mixed(["A", "B", "C"], "mock", {"B": "fr"}), ["가", "나", "다"])
+            self.assertEqual(send.call_args_list[0].args[0], ["A", "C"])
+            with self.assertRaises(RuntimeError):
+                a._translate_gas_mixed(["x"], "mock", {})

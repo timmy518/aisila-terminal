@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.111 — 2026-12-13
+
+### Changed
+
+- Moved Apps Script translation grouping to `translation.apps_script`. Checked mixed-language order restoration and mismatched result counts.
+
 ## 0.1.110 — 2026-12-13
 
 ### Changed

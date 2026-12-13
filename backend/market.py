@@ -72,8 +72,8 @@ from translation.batches import TR_BATCH, TR_PER_PASS, _tr_chunks
 from translation.prompts import TR_PROMPT, TR_PROMPT_SOCIAL
 from translation.engines import TR, _haiku_only, _tr_configured, _tr_fail, _tr_ok, _tr_ready
 from translation.cache import TR_CACHE_MAX, _tr_cache, _tr_save
-from translation.prepare import _tr_prep
 from translation.gemini import GEMINI_MODELS, _translate_gemini
+from translation.apps_script import _translate_gas, _translate_gas_mixed
 
 router = APIRouter(prefix="/api/mkt")
 
@@ -105,28 +105,6 @@ TR_CLAUDE_NO_MAX = 50000  # 기억 상한 — 넘으면 오래된 것부터 버�
 TR_NOWORDS = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/\S*|@[\w.\-]+|#\w+", re.I)  # 링크·@아이디·#태그 (이것만 남는 글은 번역하지 않는다)
 TR_HOLD = 20  # 초. 새 외국어 제목을 번역될 때까지 붙잡아 두는 최대 시간
 TR_FIRST = {}  # 아직 번역 안 된 제목 -> 처음 본 시각 (0 = 이미 원문으로 내보냄)
-# 번역 대상은 국내(ko)가 아닌 모든 기사다 (2026-10-26 사용자: "일본 중국 아랍 등등 전세계 매체를 가리지 않아도 돼").
-# Apps Script(LanguageApp)는 원문 언어를 알려 줘야 해서 언어별로 묶어 보낸다. 피드의 언어 이름이 구글 번역 코드와 다른 것만 여기 적는다
-GAS_LANG = {"zh": "zh-CN", "he": "iw"}  # 10-27 히브리어 추가
-def _translate_gas(titles, url, src="en"):
-    """구글 Apps Script 웹앱(LanguageApp.translate)에 맡긴다. src: 원문 언어 (한 번에 한 언어만)"""
-    res = requests.post(url, json={"texts": _tr_prep(titles), "from": GAS_LANG.get(src, src), "to": "ko"}, timeout=60)
-    if res.status_code != 200: raise RuntimeError(f"HTTP {res.status_code}")
-    return res.json()["translations"]
-
-
-def _translate_gas_mixed(titles, url, lang_of):
-    """언어가 섞인 묶음(제미나이용으로 만든 것)을 Apps Script가 대신 받을 때: 언어별로 나눠 보내고 원래 차례로 되돌린다"""
-    out = {}
-    for n, src in enumerate(dict.fromkeys(lang_of.get(t, "en") for t in titles)):
-        if n: time.sleep(1)
-        part = [t for t in titles if lang_of.get(t, "en") == src]
-        got = _translate_gas(part, url, src)
-        if not isinstance(got, list) or len(got) != len(part): raise RuntimeError("번역 개수가 원문과 다름")
-        out.update(zip(part, got))
-    return [out[t] for t in titles]
-
-
 def _translate_pending(titles, limit=TR_PER_PASS):
     """번역 한 회차. 10-28 사용자 "소넷을 안쓰고 하이쿠단독에 어려운언어만 제미나이로":
     ① Claude(Haiku)가 맡을 제목(허용 언어·언어 모르는 제목)은 40개씩 2묶음을 같이 → 검사에 걸린 것은 ②로
