@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1515 — 2026-12-14
+
+### Changed
+
+- Moved Tradytics contract rows to options.providers.tradytics_chain. Checked IV conversion, root filtering and the latest accepted observation date.
+
 ## 0.1.1514 — 2026-12-14
 
 ### Changed

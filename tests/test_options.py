@@ -561,3 +561,14 @@ class OptionsProvidersTradyticsContractsTests(unittest.TestCase):
         self.assertEqual(contract_key("X",dict(r,contract="X271217C00100000")),("X","2027-12-17","C",100))
         self.assertIsNone(contract_key("X",{}))
         self.assertIsNone(contract_key("X",dict(r,type="wrong")))
+
+
+class OptionsProvidersTradyticsChainTests(unittest.TestCase):
+    def test_tradytics_chain(self):
+        from options.providers.tradytics_chain import assemble_chain
+        r={"contract":"X271217C00100000","iv":25,"underlying_price":"99","updated_at":"2025-01-11T12:01:00"}
+        rows=[r,dict(r,contract="Y271217C00100000",updated_at="2025-01-13")]
+        chain,spot,last=assemble_chain("X",("X",),rows,True)
+        row,=chain.values()
+        self.assertEqual((row[6],spot,last),(0.25,99,"2025-01-11"))
+        self.assertEqual(assemble_chain("X",("X",),[],False),({},None,""))
