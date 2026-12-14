@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1760 — 2026-12-14
+
+### Added
+
+- Exercise migration, rotation, verification and cleanup on temporary files. Check missing entries and import cycles between commands.
+
 ## 0.1.1759 — 2026-12-14
 
 ### Changed

@@ -1,0 +1,115 @@
+"""Exercise the real command line only against generated inputs in a private directory."""
+from contextlib import redirect_stdout
+import io
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from import_graph import cyclic_modules, import_graphs
+import secret_vault
+
+
+class VaultCommandTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.checkout = root = Path(temp.name)
+        backend = root / "backend"
+        backend.mkdir()
+        src = Path(secret_vault.BASE)
+        for name in ("app_paths.py", "secret_vault.py"):
+            shutil.copyfile(src / name, backend / name)
+        shutil.copytree(src / "vault_store", backend / "vault_store")
+        tools = root / "tools"
+        tools.mkdir()
+        source = Path(__file__).resolve().parents[1] / "tools"
+        names = [source / "vault_cli.py", *(source / "vault_commands").glob("*.py")]
+        for path in names:
+            target = tools / path.relative_to(source)
+            target.parent.mkdir(exist_ok=True)
+            shutil.copyfile(path, target)
+        cls.cli = tools / "vault_cli.py"
+        search = patch.object(sys, "path", [str(tools), *sys.path])
+        search.start()
+        cls.addClassCleanup(search.stop)
+        cls.addClassCleanup(cls.unload, set(sys.modules))
+
+    @staticmethod
+    def unload(original):
+        for name in sys.modules.keys() - original:
+            if name == "vault_commands" or name.startswith("vault_commands."):
+                sys.modules.pop(name, None)
+
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.settings = self.root / "settings.json"
+        self.auth = self.root / "auth.json"
+        self.env = self.root / ".env"
+        self.master = self.root / "test.key"
+        self.vault = self.root / "vault.json"
+        self.sample = secrets.token_hex(20)
+        settings = patch.dict(
+            os.environ,
+            TERMINAL_DATA_DIR=str(self.root),
+            AISILA_MASTER_KEY_FILE=str(self.master),
+            AISILA_VAULT_FILE=str(self.vault),
+            AISILA_ENV_FILE=str(self.env),
+        )
+        settings.start()
+        self.addCleanup(settings.stop)
+        self.output = io.StringIO()
+        capture = redirect_stdout(self.output)
+        capture.__enter__()
+        self.addCleanup(capture.__exit__, None, None, None)
+        self.addCleanup(secret_vault.clear_cache)
+
+    def invoke(self, *args, success=True, value=""):
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", str(self.cli), *args],
+            cwd=self.root, input=value.encode(), capture_output=True, timeout=20,
+        )
+        self.assertFalse(self.sample.encode() in result.stdout + result.stderr)
+        self.assertNotIn(b"Traceback", result.stderr)
+        self.assertEqual(result.returncode == 0, success)
+        return result.stdout
+
+    def test_cli_round_trip(self):
+        self.settings.write_text(json.dumps({"kma_key": self.sample, "theme": "dark"}))
+        self.auth.write_text(json.dumps({"user": {"hash": "demo"}, "secret": self.sample}))
+        self.env.write_text('DART_API_KEY="' + self.sample + '"\nTZ=Asia/Seoul\n')
+        before = [p.read_bytes() for p in (self.settings, self.auth, self.env)]
+        self.invoke("migrate", "--no-init", success=False)
+        self.invoke("init")
+        self.invoke("migrate")
+        self.assertFalse(self.sample.encode() in self.vault.read_bytes())
+        self.assertEqual(json.loads(self.invoke("status"))["count"], 3)
+        self.invoke("del", "kma_key")
+        self.invoke("scrub", success=False)
+        self.assertTrue(before == [p.read_bytes() for p in (self.settings, self.auth, self.env)])
+        self.invoke("set", "kma_key", "--stdin", value=self.sample)
+        self.invoke("rotate")
+        self.invoke("verify")
+        self.assertIn(b"auth.secret", self.invoke("list"))
+        self.invoke("scrub")
+        self.assertEqual(json.loads(self.settings.read_bytes()), {"theme": "dark"})
+        self.assertEqual(json.loads(self.auth.read_bytes()), {"user": {"hash": "demo"}})
+        self.assertEqual(self.env.read_text(), "DART_API_KEY=\nTZ=Asia/Seoul\n")
+        self.invoke("scrub")
+
+    def test_command_dependencies(self):
+        startup, complete = import_graphs(self.cli.parent)
+        for graph in (startup, complete):
+            self.assertFalse(cyclic_modules(graph))
+        for name, deps in complete.items():
+            if name.startswith("vault_commands"):
+                self.assertNotIn("vault_cli", deps)
