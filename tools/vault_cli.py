@@ -31,28 +31,12 @@ TOOLS = os.path.join(ROOT, "tools")
 if TOOLS not in sys.path:
     sys.path.insert(1, TOOLS)
 
+from vault_commands.env_file import _parse_env
 from vault_commands.paths import _auth_file, _env_file, _settings_file
 
 
 def _sha256(val):
     return hashlib.sha256(val.encode("utf-8")).hexdigest()
-
-
-def _parse_env(path):
-    out = {}
-    if not os.path.isfile(path):
-        return out
-    with open(path, "r", encoding="utf-8", errors="replace") as f:
-        for line in f:
-            s = line.strip()
-            if not s or s.startswith("#") or "=" not in s:
-                continue
-            k, v = s.split("=", 1)
-            k = k.strip()
-            v = v.strip().strip("\"'")
-            if k:
-                out[k] = v
-    return out
 
 
 def _collect_plaintext_sources():

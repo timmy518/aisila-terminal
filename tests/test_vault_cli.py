@@ -121,3 +121,9 @@ class VaultCommandTests(unittest.TestCase):
         self.assertEqual(Path(paths._env_file()), self.env)
         with patch.dict(os.environ, AISILA_ENV_FILE="  "):
             self.assertEqual(Path(paths._env_file()), Path(secret_vault.BASE).parent / ".env")
+
+    def test_read_environment(self):
+        from vault_commands.env_file import _parse_env
+        self.assertEqual(_parse_env(self.env), {})
+        self.env.write_text("# keep\nOTHER = 'a=b'\ninvalid\n   OTHER=last\nEMPTY=\n")
+        self.assertEqual(_parse_env(self.env), {"OTHER": "last", "EMPTY": ""})

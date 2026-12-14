@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1762 — 2026-12-14
+
+### Changed
+
+- Separate environment parsing for migration and cover comments, quotes, repeated fields and absent files.
+
 ## 0.1.1761 — 2026-12-14
 
 ### Changed
