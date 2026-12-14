@@ -313,3 +313,16 @@ class VaultCommandTests(unittest.TestCase):
         self.assertEqual(self.env.read_text(), "updated")
         self.assertEqual(stat.S_IMODE(self.env.stat().st_mode), before)
         self.assertEqual(list(self.root.iterdir()), [self.env])
+
+    def test_invalid_secret_types(self):
+        from vault_commands import scrub
+        from vault_commands.input_checks import require_unambiguous
+        for invalid in (0, False, [], {}, 10):
+            self.settings.write_text(json.dumps({"kma_key": invalid, "theme": "dark"}))
+            original = self.settings.read_bytes()
+            with patch.object(scrub, "require_vault"), self.assertRaises(SystemExit):
+                scrub.cmd_scrub(None)
+            self.assertEqual(original, self.settings.read_bytes())
+            with self.assertRaises(SystemExit):
+                require_unambiguous({"auth": json.dumps({"mail": {"pass": invalid}})})
+        require_unambiguous({"settings": '{"kma_key": null, "show": false, "price": 0}'})

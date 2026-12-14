@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1777 — 2026-12-14
+
+### Fixed
+
+- Abort cleanup on non-text secret fields other than null so false and zero cannot be discarded without verification. Ignore unrelated settings.
+
 ## 0.1.1776 — 2026-12-14
 
 ### Fixed
