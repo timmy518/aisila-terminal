@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1786 — 2026-12-14
+
+### Changed
+
+- Move 3 crypto derivatives and volatility test classes into a dedicated file. Verify that all 77 regional tests retain their original bodies and appear exactly once.
+
 ## 0.1.1785 — 2026-12-14
 
 ### Changed
