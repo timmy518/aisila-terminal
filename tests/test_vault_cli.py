@@ -127,3 +127,13 @@ class VaultCommandTests(unittest.TestCase):
         self.assertEqual(_parse_env(self.env), {})
         self.env.write_text("# keep\nOTHER = 'a=b'\ninvalid\n   OTHER=last\nEMPTY=\n")
         self.assertEqual(_parse_env(self.env), {"OTHER": "last", "EMPTY": ""})
+
+    def test_migration_sources(self):
+        from vault_commands.sources import _collect_plaintext_sources
+        self.settings.write_text(json.dumps({"kma_key": self.sample, "theme": "blue"}))
+        self.env.write_text("DART_API_KEY=" + self.sample + "\nTZ=Asia/Seoul\n")
+        self.auth.write_text(json.dumps({"user": {"hash": "demo"}, "mail": {"pass": self.sample}}))
+        values, names = _collect_plaintext_sources()
+        self.assertEqual(names, {"settings": ["kma_key"], "env": ["DART_API_KEY"], "auth": ["auth.mail_pass"]})
+        self.assertTrue(set(values.values()) == {self.sample})
+        self.assertFalse(self.output.getvalue())

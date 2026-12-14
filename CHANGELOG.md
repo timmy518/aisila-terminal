@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1763 — 2026-12-14
+
+### Changed
+
+- Collect migration inputs from three file types and keep preferences and user hashes out of the selected values.
+
 ## 0.1.1762 — 2026-12-14
 
 ### Changed
