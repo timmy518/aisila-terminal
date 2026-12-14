@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1702 — 2026-12-14
+
+### Changed
+
+- Move 10 social source catalogs test classes into a dedicated suite. Verified the original test bodies and discovery count.
+
 ## 0.1.1701 — 2026-12-14
 
 ### Changed
