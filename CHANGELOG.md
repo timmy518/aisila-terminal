@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1745 — 2026-12-14
+
+### Added
+
+- Exercise extended-session quote selection, missing rows and the public edition’s disabled quote source.
+
 ## 0.1.1744 — 2026-12-14
 
 ### Added

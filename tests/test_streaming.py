@@ -90,3 +90,27 @@ class StreamingStatusTests(unittest.TestCase):
             self.assertEqual(data["queued"], 13)
             self.assertEqual(list(data["finnhub"]["codes"]), [str(i) for i in range(19, 7, -1)])
             self.assertEqual(set(data["naver"]), {"state", "count", "polls", "fails"})
+
+
+class OptionalSourcePolicyTests(unittest.TestCase):
+    def test_auxiliary_quotes_follow_edition_policy(self):
+        import json
+        from unittest.mock import Mock, patch
+        from edition import PUBLIC
+        from streaming import google
+        pair = ("XYZ", "TEST")
+        item = [None] * 19
+        item[1], item[5], item[11], item[16], item[17], item[18] = list(pair), [5], [30], [7], [20], [25]
+        result = Mock()
+        result.text = "prefix\n" + json.dumps([["ignored", "", json.dumps([[[], [item]]])]])
+        with patch.object(google.SESSION, "post", return_value=result) as post:
+            quotes = google._g_quotes([pair])
+            if PUBLIC:
+                self.assertEqual(quotes, [])
+                post.assert_not_called()
+            else:
+                self.assertEqual(quotes, [(pair, 7, 25)])
+                post.assert_called_once()
+                item[18] = [19]
+                result.text = json.dumps([["ignored", "", json.dumps([[[item]]])]])
+                self.assertEqual(google._g_quotes([pair]), [(pair, 5, 20)])
