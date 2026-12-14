@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1723 — 2026-12-14
+
+### Fixed
+
+- Only retain the status code when the quote relay upgrade fails. Tested a reflected message, invalid status and initial buffered data.
+
 ## 0.1.1722 — 2026-12-14
 
 ### Changed
