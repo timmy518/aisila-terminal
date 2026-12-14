@@ -1,0 +1,42 @@
+const endpoint='/api/mkt/osint/';
+let services=[];
+async function serviceList() {
+    try { services=(await getJSON(endpoint+'services')).services; }
+    catch { services=[]; }
+}
+async function request(path, payload) {
+    let res, body;
+    try {
+        res = await fetch(endpoint+path, {method:'POST', cache:'no-store', credentials:'same-origin',
+            headers:{'Content-Type':'application/json','X-AISiLa-Source':'1'}, body:JSON.stringify(payload)});
+        if (res.status===401) location.href='/login';
+        body = await res.json();
+    } catch {
+        throw new Error('터미널에 연결하지 못했습니다. 로그인 상태와 연결을 확인하세요.');
+    }
+    if (!res.ok) throw new Error(body.message || '요청을 완료할 수 없습니다.');
+    return body;
+}
+const byService = name => services.find(s=>s.name===name);
+const forCard = c => services.filter(s=>s.card===c.id || s.card===c.peer);
+const resultTools=[], recordTools=[], formTools=[];
+let lastRead, activeService='', readBusy=false, readerError='', serial=0;
+function selectedService() {
+    return byService(activeService)||services[0];
+}
+function sameRead(s) { return lastRead && lastRead.service === s.name; }
+function switchTo(name) {
+    if (!byService(name)) return;
+    activeService=name;
+    readerError='';
+    show('lookup');
+}
+sections.push(c => {
+    const actions = forCard(c).map(s=>button(s.label+(s.ready?' 조회':' 이용 조건'),'reader',s.name,s.ready?'os-primary':''));
+    return actions.length ? '<div class="os-actions os-gap">'+actions.join('')+'</div>' : '';
+});
+actions.set('reader',switchTo);
+actions.set('reload-services',async()=>{
+    await serviceList();
+    if (view==='lookup') renderLookup();
+});

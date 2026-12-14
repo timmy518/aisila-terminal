@@ -1,0 +1,7 @@
+.os-fields { margin:3px 0; display:grid; grid-template-columns:minmax(65px,auto) 1fr; gap:4px 12px; }
+.os-fields dt {color:#aaa; font-size:12px;}
+.os-fields dd {margin:0; min-width:0; font-variant-numeric:tabular-nums;}
+#os-reader .os-toolbar { margin-top:12px; }
+#os-reader .os-actions { margin-bottom:5px; }
+#os-main .os-box + .os-grid {margin-top:8px;}
+#os-main .os-grid .os-gap {min-width:0;}

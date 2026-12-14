@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.8 — 2026-12-15
+
+### Added
+
+- Show server-side credential and contract readiness, provide explicit lookup forms and render only selected metadata with source and publication dates.
+
 ## 0.2.7 — 2026-12-15
 
 ### Fixed

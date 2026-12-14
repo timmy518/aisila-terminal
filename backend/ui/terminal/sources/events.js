@@ -6,7 +6,7 @@ async function open() {
     if (data) return;
     if (loading) return loading;
     main.innerHTML = '<div class="os-box" role="status">출처 목록을 불러오는 중입니다.</div>';
-    loading = getJSON('/api/mkt/osint/catalog').then(result => {
+    loading = Promise.all([getJSON(endpoint+'catalog'),serviceList()]).then(([result]) => {
         sources = new Map(result.cards.map(c => [c.id,c]));
         index = indexCards(result.cards);
         favorites = validSelection(store.get(favoritesKey,'[]'),sources);
