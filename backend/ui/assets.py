@@ -5,6 +5,8 @@ from ui.assembly import assemble
 from ui.registry import ATLAS, ENTRIES, LAB, PAGES, _parse, check_manifest
 from ui.storage import _read, read_fragment
 
+__all__ = ["ATLAS", "ENTRIES", "LAB", "PAGES", "UI", "MANIFEST", "check_manifest", "content", "page"]
+
 UI = Path(__file__).resolve().parent
 MANIFEST = UI / "manifest.json"
 

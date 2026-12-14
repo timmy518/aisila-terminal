@@ -138,3 +138,11 @@ class UiMissingEntryTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 assets.content("lab.js")
             self.assertIsNone(assets.page("terminal.html"))
+
+
+class UiAssetsPublicTests(unittest.TestCase):
+    def test_exports(self):
+        import ui.assets as module
+        for name in ["ATLAS", "ENTRIES", "LAB", "PAGES", "UI", "MANIFEST", "check_manifest", "content", "page"]:
+            self.assertIn(name, module.__all__)
+            self.assertTrue(hasattr(module, name))

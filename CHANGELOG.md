@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1757 — 2026-12-14
+
+### Changed
+
+- Declare the supported browser asset names and verify their availability.
+
 ## 0.1.1756 — 2026-12-14
 
 ### Changed
