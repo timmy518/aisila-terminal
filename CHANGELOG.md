@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.10 — 2026-12-15
+
+### Added
+
+- Read three annual, citywide NYC Open Data metrics through Socrata. Keep dataset, columns and query structure fixed on the server.
+
 ## 0.2.9 — 2026-12-15
 
 ### Added

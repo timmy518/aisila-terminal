@@ -1,9 +1,13 @@
 """List of explicit adapters. Registering a source never connects to it."""
 from public_sources import gazette
 from public_sources import statcan
+from public_sources import socrata
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("nyc", "C51-12", "Socrata · 뉴욕시", "뉴욕시 공개 연간 통계",
+             socrata.lookup, choices=socrata.CHOICES, per_hour=24, spacing=3,
+             docs="https://dev.socrata.com/docs/endpoints.html"),
     Provider("statcan", "C76-02", "Statistics Canada", "캐나다 경제지표 · 최근 60개 기간",
              statcan.lookup, choices=statcan.INDICATORS, per_hour=45,
              docs="https://www.statcan.gc.ca/en/developers/wds/user-guide"),
