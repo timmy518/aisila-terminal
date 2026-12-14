@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.6 — 2026-12-15
+
+### Added
+
+- Read Canada Gazette issues from three fixed feeds on explicit same-origin requests. Return issue metadata without copying notices into the news or alerts feeds.
+
 ## 0.2.5 — 2026-12-15
 
 ### Added

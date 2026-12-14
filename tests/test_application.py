@@ -27,6 +27,8 @@ class AppTests(unittest.TestCase):
         extension = {(path, verb) for path, verb in paths if path.startswith("/api/mkt/osint/")}
         self.assertEqual(extension, {
             ("/api/mkt/osint/catalog", "GET"),
+            ("/api/mkt/osint/services", "GET"),
+            ("/api/mkt/osint/lookup", "POST"),
         })
         # The new namespace is tested separately. Keep the original API contract intact.
         schema = get_openapi(title=main.app.title, version=main.app.version, routes=base)

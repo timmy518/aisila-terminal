@@ -1,0 +1,52 @@
+"""Dispatch only approved lookups. Never serialize upstream errors or credentials."""
+from datetime import datetime, timezone
+import json
+import os
+
+import secret_vault
+from public_sources.errors import SourceError
+from public_sources.limits import budget
+from public_sources.registry import PROVIDERS
+
+
+def _approved(spec):
+    return not spec.contract or spec.name in os.getenv("AISILA_SOURCE_CONTRACTS", "").split(",")
+
+
+def describe():
+    try:
+        available = set(secret_vault.list_names())
+    except (secret_vault.VaultError, OSError, ValueError):
+        available = set()
+    return {"services":[spec.describe(available, _approved(spec)) for spec in PROVIDERS.values()]}
+
+
+def resolve(service, query):
+    spec = PROVIDERS.get(service) if type(service) is str else None
+    if not spec:
+        raise SourceError("missing")
+    if not _approved(spec):
+        raise SourceError("locked")
+    spec.validate(query)
+    return spec
+
+
+def lookup(service, query):
+    spec = resolve(service, query)
+    credential = secret_vault.get_secret(spec.secret) if spec.secret else ""
+    if spec.secret and not credential:
+        raise SourceError("disabled")
+    with budget.take(service, per_hour=spec.per_hour, spacing=spec.spacing):
+        try:
+            result = spec.reader(query, credential)
+            raw = json.dumps(result, ensure_ascii=False, allow_nan=False)
+            if credential and credential in raw:
+                raise SourceError("format")
+            if len(raw) > 400000:
+                raise SourceError("format")
+        except SourceError:
+            raise
+        except (ValueError, TypeError, AttributeError, LookupError, ArithmeticError, RecursionError):
+            raise SourceError("format") from None
+    return {**result, "service":service, "card":spec.card,
+            "retrieved":datetime.now(timezone.utc).isoformat(timespec="seconds")}
