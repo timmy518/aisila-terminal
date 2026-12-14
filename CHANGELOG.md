@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1703 — 2026-12-14
+
+### Changed
+
+- Move 8 social post parsing test classes into a dedicated suite. Verified the original test bodies and discovery count.
+
 ## 0.1.1702 — 2026-12-14
 
 ### Changed
