@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1679 — 2026-12-14
+
+### Changed
+
+- Move 8 domestic heatmap quotes test classes into a dedicated suite. Verified the original test bodies and discovery count.
+
 ## 0.1.1678 — 2026-12-14
 
 ### Changed
