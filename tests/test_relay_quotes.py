@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class RelaySupplementTests(unittest.TestCase):
     def test_supplement(self):
@@ -18,13 +20,12 @@ class RelayBatchTests(unittest.TestCase):
     def test_batch(self):
         from relay import batch as b
         from unittest.mock import patch
-        import main
         import json
         data = [None, ["A.B", "XX"], None, None, None, [12]] + [None] * 10 + [[15]]
         body = json.dumps([[None, None, json.dumps([[data]])]]).encode()
         with patch("urllib.request.urlopen") as send:
             send.return_value.__enter__.return_value.read.return_value = body
-            enabled = len(main.app.routes) == 86
+            enabled = not PUBLIC
             self.assertEqual(b.google_ask([["A.B", "XX"]]), [("A-B", "XX", 12, 15)] if enabled else [])
             self.assertEqual(send.call_count, int(enabled))
 

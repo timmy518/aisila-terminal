@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class StreamingTradesTests(unittest.TestCase):
     def test_trades(self):
@@ -24,11 +26,10 @@ class StreamingGoogleTests(unittest.TestCase):
     def test_google(self):
         from streaming import google as g
         from unittest.mock import patch
-        import main
         state = {"last": {}}
         with patch.object(g, "_watched", return_value=["^GSPC"]), patch.object(g, "_g_quotes", return_value=[(g.G_IDS["^GSPC"], 3, 9)]) as query:
             data = g._google_once(state)
-            if len(main.app.routes) == 86:
+            if not PUBLIC:
                 self.assertEqual(data, [("^GSPC", 3, 9000, 0, "g")])
             else:
                 self.assertFalse(data)
@@ -55,8 +56,7 @@ class StreamingPollingTests(unittest.TestCase):
     def test_polling(self):
         from streaming import polling as p
         from unittest.mock import patch
-        import main
-        self.assertEqual("google" in p.POLLERS, len(main.app.routes) == 86)
+        self.assertEqual("google" in p.POLLERS, not PUBLIC)
         for val, expected in [(0, 0), (0.4, 1), ("invalid", 2), (4, 4)]:
             with patch.object(p, "settings", return_value={"gap": val}):
                 self.assertEqual(p._poll_gap("gap"), expected)

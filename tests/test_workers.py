@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class WorkersLifecycleTests(unittest.TestCase):
     def test_lifecycle(self):
@@ -59,12 +61,11 @@ class WorkersTranslationTests(unittest.TestCase):
 class WorkersBackupTests(unittest.TestCase):
     def test_backup(self):
         import market_jobs as jobs
-        import main
         from unittest.mock import Mock
         group, stop = Mock(), Mock()
         jobs.register(group)
         labels = {c.args[0] for c in group.add.call_args_list}
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(jobs.backup)
             self.assertNotIn("news-backup", labels)
         else:

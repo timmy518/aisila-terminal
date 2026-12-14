@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1740 — 2026-12-14
+
+### Changed
+
+- Use the shared edition check in stream and worker tests so route counts cannot change expected provider behavior.
+
 ## 0.1.1739 — 2026-12-14
 
 ### Changed
