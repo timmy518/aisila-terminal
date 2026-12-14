@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.32 — 2026-12-15
+
+### Added
+
+- Request airport-level FlightAware advisories after approval. Keep flight details and sort-only duration fields out of the response.
+
 ## 0.2.31 — 2026-12-15
 
 ### Added

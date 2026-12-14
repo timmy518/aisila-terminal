@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta, timezone
 
 from public_sources.errors import SourceError
+from public_sources.labels import label
 from public_sources.transport import fetch_json
 
 AIRPORTS = {
@@ -29,3 +30,29 @@ def counts(query, credential):
                         "fields":{"공항":query, "운항 요약 건수":count, "집계":"출발·도착 관련 · 첫 관측 기준 UTC"},
                         "url":"https://www.flightradar24.com/airports/"+query.lower()}],
             "caption":"Flightradar24 · 전일 운항 요약 건수 · 실제 이착륙 수 또는 지연율과 다를 수 있습니다."}
+
+
+# Use ICAO codes for an unambiguous AeroAPI airport lookup.
+ICAO = dict(zip(AIRPORTS, (
+    "RKSI","RKSS","RKPK","RKPC","RJAA","RJTT","VHHH","RCTP","WSSS","EGLL","LFPG","EDDF",
+    "CYYZ","KJFK","KLAX","KSFO","KORD","KATL","KSEA","KBOS","KEWR"
+), strict=True))
+
+
+def delays(query, credential):
+    if query not in ICAO:
+        raise SourceError("input")
+    code = ICAO[query]
+    data = fetch_json("aeroapi", "/aeroapi/airports/"+code+"/delays", auth={"x-apikey":credential})
+    reasons = data.get("reasons")
+    if not isinstance(reasons,list) or data.get("airport") not in (code,query):
+        raise SourceError("format")
+    # The provider reserves numeric durations for sorting. Do not expose them.
+    fields = {"공항":code, "종류":label(data.get("category")), "상태":label(data.get("color"))}
+    for i, entry in enumerate(reasons[:8],1):
+        fields["지연 사유 "+str(i)] = label(entry.get("reason"))
+    if not reasons:
+        fields["지연 사유"] = "공항 단위 지연 사유 없음"
+    return {"caption":"FlightAware · 공항 단위 공지 · 개별 항공편의 정시 여부는 별도 확인",
+            "records":[{"key":code, "date":"", "title":CHOICES[query], "fields":fields,
+                        "url":"https://www.flightaware.com/live/airport/"+code}]}

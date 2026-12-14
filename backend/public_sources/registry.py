@@ -16,6 +16,9 @@ from public_sources import airports
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("aeroapi", "C47-04", "FlightAware · 공항 지연", "공항 단위 지연 공지",
+             airports.delays, choices=airports.CHOICES, vault_name="osint_flightaware_key",
+             contract=True, per_hour=6, spacing=15, docs="https://www.flightaware.com/commercial/aeroapi/"),
     Provider("fr24", "C47-05", "Flightradar24 · 전일 집계", "공항별 운항 요약 건수 · 전일 UTC",
              airports.counts, choices=airports.CHOICES, vault_name="osint_fr24_token",
              contract=True, per_hour=6, spacing=15, docs="https://fr24api.flightradar24.com/docs/endpoints/overview"),

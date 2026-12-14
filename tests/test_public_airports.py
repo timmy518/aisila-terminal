@@ -21,3 +21,16 @@ class AirportTests(TestCase):
         with patch.object(airports,"fetch_json",return_value={"data":[]}):
             with self.assertRaisesRegex(SourceError,"format"):
                 airports.counts("JFK","test input")
+
+
+    def test_aeroapi_reason_text_only(self):
+        reply = {"airport":"RKSI","category":"weather","color":"yellow","delay_secs":3000,
+                 "reasons":[{"reason":"Rain","delay_secs":3000}]}
+        with patch.object(airports,"fetch_json",return_value=reply) as read:
+            result=airports.delays("ICN","test input")
+            self.assertEqual(read.call_args.args,("aeroapi","/aeroapi/airports/RKSI/delays"))
+            self.assertIn("Rain",str(result))
+            self.assertNotIn("3000",str(result))
+            self.assertNotIn("test input",str(result))
+            with self.assertRaisesRegex(SourceError,"format"):
+                airports.delays("JFK","test input")
