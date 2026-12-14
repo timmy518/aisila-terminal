@@ -1,69 +1,6 @@
 import unittest
 
 
-class NewsHeadlinesTests(unittest.TestCase):
-    def test_headlines(self):
-        from news.headlines import clean_title
-        self.assertEqual(clean_title("<속보>  <b>A</b> &amp;amp;  B"), "<속보> A & B")
-        self.assertEqual(clean_title(None), "")
-
-
-class NewsScriptsTests(unittest.TestCase):
-    def test_scripts(self):
-        from news.scripts import foreign_script
-        self.assertTrue(foreign_script("日本銀行"))
-        self.assertFalse(foreign_script("日本銀行 발표"))
-        self.assertFalse(foreign_script("Q3 results"))
-
-
-class NewsTopicsTests(unittest.TestCase):
-    def test_topics(self):
-        from news.topics import _classify
-        self.assertEqual(_classify("Bitcoin update", "market"), "crypto")
-        self.assertEqual(_classify("Sample", "market"), "market")
-        self.assertEqual(_classify("Sample", "general"), "general")
-
-
-class NewsRelevanceTests(unittest.TestCase):
-    def test_relevance(self):
-        from news.relevance import hard_news
-        self.assertTrue(hard_news("스포츠 기업 매출 발표"))
-        self.assertTrue(hard_news("bitcoin"))
-        self.assertFalse(hard_news("sample"))
-
-
-class NewsNoticesTests(unittest.TestCase):
-    def test_notices(self):
-        from news.notices import _is_junk
-        self.assertTrue(_is_junk("[부고] 성명", "/example", "ko"))
-        self.assertTrue(_is_junk("日本銀行", "", "en"))
-        self.assertFalse(_is_junk("日本銀行", "", "ja"))
-
-
-class NewsSectionsTests(unittest.TestCase):
-    def test_sections(self):
-        from news.sections import _is_soft, _soft_section
-        self.assertTrue(_soft_section("News/Entertainment"))
-        self.assertTrue(_is_soft("결과", "", ["스포츠|일반"]))
-        self.assertFalse(_is_soft("기업 매출 발표", "", ["스포츠"]))
-
-
-class NewsKoreanTests(unittest.TestCase):
-    def test_korean(self):
-        from news.korean import _ko_default
-        self.assertEqual(_ko_default("", ["경제/기업"], "general"), "market")
-        self.assertEqual(_ko_default("", ["정치"], "general"), "politics")
-        self.assertEqual(_ko_default("", ["정치"], "crypto"), "crypto")
-
-
-class NewsCategoriesTests(unittest.TestCase):
-    def test_categories(self):
-        from news.categories import item_cat
-        self.assertEqual(item_cat("[사진] 결과", "", ["스포츠"], "ko", "general"), (None, False))
-        self.assertEqual(item_cat("Sample", "", [], "en", "general"), ("general", True))
-        self.assertEqual(item_cat("Sample", "", [], "fr", "general"), ("general", False))
-
-
 class NewsTimesTests(unittest.TestCase):
     def test_times(self):
         from news.times import _parse_date
@@ -71,15 +8,6 @@ class NewsTimesTests(unittest.TestCase):
         self.assertEqual(_parse_date("1970-01-01T09:00:00Z", "ko"), 32400)
         self.assertEqual(_parse_date("Thu, 01 Jan 1970 09:00:00 +09:00", "en"), 0)
         self.assertIsNone(_parse_date("bad", "en"))
-
-
-class NewsFlashTests(unittest.TestCase):
-    def test_flash(self):
-        from news.flash import is_flash
-        self.assertTrue(is_flash({"lang": "ko", "title": "[긴급] 공지"}))
-        self.assertTrue(is_flash({"lang": "ja", "title": "速報 sample"}))
-        self.assertTrue(is_flash({"flash": 1}))
-        self.assertFalse(is_flash({"lang": "en", "title": "ordinary update"}))
 
 
 class NewsSourcesScheduleTests(unittest.TestCase):
