@@ -1,6 +1,7 @@
 """Only controlled error codes and messages cross the HTTP boundary."""
 
 TEXT = {
+    "active": (409, "먼저 이 목록의 정기 갱신을 중지하세요."),
     "input": (400, "조회 항목과 입력 형식을 확인하세요."),
     "origin": (403, "터미널의 공개자료 화면에서 다시 실행하세요."),
     "missing": (404, "해당 출처나 자료를 찾지 못했습니다."),

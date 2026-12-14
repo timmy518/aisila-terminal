@@ -18,4 +18,4 @@ def install(app, workers):
     register_relay(app)
     register_broker(app, workers)
     register_korea(app)
-    register_public_sources(app)
+    register_public_sources(app, workers)

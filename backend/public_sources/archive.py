@@ -30,7 +30,7 @@ def _decode(text):
     raise SourceError("storage")
 
 
-def store(service, query, result):
+def store(service, query, result, *, lease=None):
     spec = _fixed(service, query)
     if result["card"] != spec.card or result["service"] != service:
         raise SourceError("input")
@@ -38,6 +38,10 @@ def store(service, query, result):
     meta = {k:result[k] for k in ("service","card","caption","retrieved","series") if k in result}
     keep = KEEP_VALUES if "series" in meta else KEEP_ISSUES
     with connect(write=True) as db:
+        if lease is not None and not db.execute(
+            "SELECT 1 FROM refresh WHERE service=? AND choice=? AND lease=?", (service,query,lease)
+        ).fetchone():
+            return
         row = db.execute("SELECT meta FROM collection WHERE service=? AND choice=?", (service,query)).fetchone()
         if row:
             old, new = _decode(row["meta"]).get("series",{}), meta.get("series",{})
@@ -99,5 +103,7 @@ def remove(service, query, confirm):
     if confirm != "remove-local-copy":
         raise SourceError("input")
     with connect(write=True) as db:
+        if db.execute("SELECT 1 FROM refresh WHERE service=? AND choice=?", (service,query)).fetchone():
+            raise SourceError("active")
         cursor = db.execute("DELETE FROM collection WHERE service=? AND choice=?",(service,query))
         return {"removed":cursor.rowcount == 1}

@@ -32,7 +32,7 @@ def resolve(service, query):
     return spec
 
 
-def lookup(service, query):
+def lookup(service, query, *, lease=None):
     spec = resolve(service, query)
     credential = secret_vault.get_secret(spec.vault_name) if spec.vault_name else ""
     if spec.vault_name and not credential:
@@ -52,5 +52,5 @@ def lookup(service, query):
         result = {**result, "service":service, "card":spec.card,
                   "retrieved":datetime.now(timezone.utc).isoformat(timespec="seconds")}
         if spec.scheduled:
-            archive.store(service, query, result)
+            archive.store(service, query, result, lease=lease)
         return result

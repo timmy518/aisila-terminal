@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.18 — 2026-12-15
+
+### Added
+
+- Gate periodic updates behind explicit per-topic schedules. Add bounded retries, per-job database leases, cancellation checks and shutdown-aware polling.
+
 ## 0.2.17 — 2026-12-15
 
 ### Added
