@@ -15,7 +15,6 @@
 """
 import argparse
 import getpass
-import json
 import os
 import sys
 
@@ -30,6 +29,7 @@ TOOLS = os.path.join(ROOT, "tools")
 if TOOLS not in sys.path:
     sys.path.insert(1, TOOLS)
 
+from vault_commands.inspection import cmd_list, cmd_status, cmd_verify
 from vault_commands.migrate import cmd_migrate
 from vault_commands.scrub import cmd_scrub
 
@@ -37,27 +37,6 @@ from vault_commands.scrub import cmd_scrub
 def cmd_init(args):
     kid = secret_vault.init_master_key(overwrite=args.force)
     print(f"마스터키 생성 완료 (key_id={kid})")
-
-
-def cmd_verify(_args):
-    names = secret_vault.list_names()
-    vals = secret_vault.all_secret_values()
-    st = secret_vault.status()
-    if not st["ok"]:
-        raise SystemExit("검증 실패: " + st["error"])
-    if len(vals) != len(names):
-        raise SystemExit("검증 실패: 항목 수 불일치")
-    print(f"무결성 검증 통과: {len(vals)}개 항목 모두 AES-256-GCM·AAD 복호화 정상 (key_id={st['key_id']})")
-    if names:
-        print("보관 키 이름:", ", ".join(names))
-
-
-def cmd_list(_args):
-    names = secret_vault.list_names()
-    st = secret_vault.status()
-    print(f"볼트 상태: ok={st['ok']} · alg={st['alg']} · key_id={st['key_id']} · 항목={len(names)}개")
-    for n in names:
-        print("  -", n)
 
 
 def cmd_set(args):
@@ -84,10 +63,6 @@ def cmd_del(args):
 def cmd_rotate(_args):
     old_kid, new_kid, n = secret_vault.rotate_master_key()
     print(f"마스터키 교체 완료: {old_kid} → {new_kid} ({n}개 항목 재암호화·검증 완료)")
-
-
-def cmd_status(_args):
-    print(json.dumps(secret_vault.status(), ensure_ascii=False, indent=2))
 
 
 def main():

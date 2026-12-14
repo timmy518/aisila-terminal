@@ -208,3 +208,12 @@ class VaultCommandTests(unittest.TestCase):
         read.assert_called_once_with("kma_key", strict=True)
         self.assertTrue(before == self.settings.read_bytes())
         self.assertFalse(self.sample in str(error.exception))
+
+    def test_entry_count_check(self):
+        from vault_commands import inspection
+        with patch.object(secret_vault, "list_names", return_value=["item"]), \
+             patch.object(secret_vault, "all_secret_values", return_value=[]), \
+             patch.object(secret_vault, "status", return_value={"ok": True}):
+            with self.assertRaises(SystemExit):
+                inspection.cmd_verify(None)
+        self.assertFalse(self.output.getvalue())
