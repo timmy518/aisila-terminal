@@ -1,17 +1,26 @@
-"""Serve the terminal shell and the standalone cashflow page."""
+"""Keep synchronous UI assembly off the request event loop."""
 from fastapi import APIRouter
 from fastapi.responses import HTMLResponse
+from starlette.concurrency import run_in_threadpool
 
 from ui.assets import page
 
 router = APIRouter()
 
 
-# 메인은 터미널 셸(terminal.html). 파일이 없으면 기존 현금흐름 화면을 그대로 보여준다
+def _render(*names):
+    for name in names:
+        html = page(name)
+        if html:
+            return html
+    return "<h1>index.html Not Found</h1>"
+
+
 @router.get("/", response_class=HTMLResponse)
 async def get_terminal_page():
-    return page("terminal.html") or page("index.html") or "<h1>index.html Not Found</h1>"
+    return await run_in_threadpool(_render, "terminal.html", "index.html")
+
 
 @router.get("/cashflow", response_class=HTMLResponse)
 async def get_index_page():
-    return page("index.html") or "<h1>index.html Not Found</h1>"
+    return await run_in_threadpool(_render, "index.html")

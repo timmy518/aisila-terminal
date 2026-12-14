@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1758 — 2026-12-14
+
+### Fixed
+
+- Render terminal and cashflow HTML in the framework worker pool. Check worker identity, original response bodies and fallback order.
+
 ## 0.1.1757 — 2026-12-14
 
 ### Changed

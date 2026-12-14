@@ -146,3 +146,30 @@ class UiAssetsPublicTests(unittest.TestCase):
         for name in ["ATLAS", "ENTRIES", "LAB", "PAGES", "UI", "MANIFEST", "check_manifest", "content", "page"]:
             self.assertIn(name, module.__all__)
             self.assertTrue(hasattr(module, name))
+
+
+class PageWorkerTests(unittest.TestCase):
+    def test_page_reads_do_not_hold_the_event_loop(self):
+        import asyncio
+        from threading import get_ident
+        from unittest.mock import patch
+        from ui import pages
+
+        async def check():
+            loop_thread = get_ident()
+            calls = []
+
+            def read(name):
+                self.assertNotEqual(get_ident(), loop_thread)
+                calls.append(name)
+                return "sample" if name == "index.html" else None
+
+            with patch.object(pages, "page", read):
+                self.assertEqual(await pages.get_terminal_page(), "sample")
+                self.assertEqual(await pages.get_index_page(), "sample")
+            self.assertEqual(calls, ["terminal.html", "index.html", "index.html"])
+            with patch.object(pages, "page", return_value=None):
+                self.assertEqual(await pages.get_terminal_page(), "<h1>index.html Not Found</h1>")
+                self.assertEqual(await pages.get_index_page(), "<h1>index.html Not Found</h1>")
+
+        asyncio.run(check())
