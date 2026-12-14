@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1724 — 2026-12-14
+
+### Fixed
+
+- Close broker sockets when the handshake fails. Retain the broker response code and any message bundled with a successful response.
+
 ## 0.1.1723 — 2026-12-14
 
 ### Fixed

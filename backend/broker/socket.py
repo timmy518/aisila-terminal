@@ -1,6 +1,5 @@
 """토스 실시간 통신."""
-import base64
-import os
+from transport.upgrade import request, response
 import socket
 import ssl
 from transport.frames import frame, parse
@@ -9,31 +8,24 @@ import threading
 from broker.channels import WS_HOST, WS_PATH
 from broker.diagnosis import hint
 from broker.errors import TossError
-from broker.notices import response_code
 
 class WS:
-    """토스 웹소켓 (표준 라이브러리만 — 연결할 때 Authorization 머리를 붙여야 해서 atlas.WebSocket 을 못 쓴다). 압축은 청하지 않는다"""
+    """토스의 인증 헤더를 사용하고 압축을 요청하지 않는 시세 연결."""
 
     def __init__(self, tok, timeout=15):
         raw = socket.create_connection((WS_HOST, 443), timeout=timeout)
         self.sock = ssl.create_default_context().wrap_socket(raw, server_hostname=WS_HOST)
-        key = base64.b64encode(os.urandom(16)).decode()
-        head = ("GET " + WS_PATH + " HTTP/1.1\r\nHost: " + WS_HOST + "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: " + key
-                + "\r\nSec-WebSocket-Version: 13\r\nAuthorization: Bearer " + tok + "\r\n\r\n")
-        self.sock.sendall(head.encode())
-        buf = b""
-        while b"\r\n\r\n" not in buf:
-            chunk = self.sock.recv(4096)
-            if not chunk: raise ConnectionError("연결하다 끊김")
-            buf += chunk
-            if len(buf) > 65536: raise ConnectionError("연결 응답이 너무 김")
-        top, _, self.buf = buf.partition(b"\r\n\r\n")
-        line = top.split(b"\r\n", 1)[0].decode("latin-1")
-        if " 101" not in line:
+        try:
+            self.sock.sendall(request(WS_HOST, WS_PATH, "Authorization: Bearer " + tok))
+            code, _, self.buf = response(self.sock)
+            if code != "101":
+                reason = {"403": "ip-not-allowed", "401": "invalid-token"}.get(code, "")
+                tip = hint(int(code) if code.isdigit() else 0, reason)
+                raise TossError("stream", code, "웹소켓 연결 거절: " + code, tip)
+            self.sock.settimeout(2)
+        except Exception:
             self.sock.close()
-            code = response_code(line)
-            raise TossError("stream", code, "웹소켓 연결 거절: " + code, hint(int(code) if code.isdigit() else 0, "ip-not-allowed" if code == "403" else "invalid-token" if code == "401" else ""))
-        self.sock.settimeout(2)
+            raise
         self.parts, self.lock = [], threading.Lock()
 
     def send(self, data, opcode=1):
