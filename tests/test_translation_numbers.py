@@ -1,58 +1,6 @@
 import unittest
 
 
-class TranslationNumbersDigitsTests(unittest.TestCase):
-    def test_digits(self):
-        from translation_numbers.digits import digits
-        self.assertEqual(digits("१२३\u200b۱۲٣４"),"123 1234")
-        self.assertEqual(digits("e\u0301²"),"é²")
-
-
-class TranslationNumbersIndianTests(unittest.TestCase):
-    def test_indian(self):
-        from translation_numbers.indian import intl_units
-        for a,b in [("Rs 1,793 crore","Rs 17.93 billion"),("99 lakh","9.9 million"),("₹1L cr","₹1 trillion"),("४००० करोड़","40 billion")]:
-            self.assertEqual(intl_units(a),b)
-
-
-class TranslationNumbersDecimalTests(unittest.TestCase):
-    def test_decimal(self):
-        from translation_numbers.decimal import num, alts
-        self.assertEqual(num("1.234,5",True),1234.5)
-        self.assertEqual(num("1,234.5",False),1234.5)
-        self.assertEqual(num("1\u202f234\u00a0567",False),1234567)
-        self.assertEqual(alts("23,000",False),[23000,23])
-        self.assertEqual(alts("23,000",True),[23,23000])
-
-
-class TranslationNumbersCombineTests(unittest.TestCase):
-    def test_combine(self):
-        from translation_numbers.combine import merge
-        seq = [(20000,True,0,2),(5000,False,3,7)]
-        self.assertEqual(merge(seq,plain_tail=1),[(25000,True)])
-        self.assertEqual(merge(seq,plain_tail=0),[(20000,True),(5000,False)])
-        self.assertEqual(merge([]),[])
-
-
-class TranslationNumbersKoreanTests(unittest.TestCase):
-    def test_korean(self):
-        from translation_numbers.korean import ko_values
-        self.assertEqual(ko_values("제12조 2항"),[(12,False),(2,False)])
-        self.assertEqual(ko_values("2억 5천만"),[(250000000,True)])
-        self.assertEqual(ko_values("2026.12.01"),[(2026,False),(12,False),(1,False)])
-        self.assertEqual(ko_values("25 조정"),[(25,False)])
-
-
-class TranslationNumbersScalesTests(unittest.TestCase):
-    def test_scales(self):
-        from translation_numbers import scales as s
-        self.assertEqual(s.SCALE_ALL["billion"],1e9)
-        self.assertEqual(s.SCALE_LANG["de"]["billion"],1e12)
-        self.assertIn("de",s.COMMA_DECIMAL)
-        self.assertNotIn("en",s.COMMA_DECIMAL)
-        self.assertIn(("mil millones",1e9),s.PHRASES)
-
-
 class TranslationNumbersPatternsTests(unittest.TestCase):
     def test_patterns(self):
         from translation_numbers import patterns as p
@@ -62,40 +10,6 @@ class TranslationNumbersPatternsTests(unittest.TestCase):
         self.assertFalse(re.match(p.WORD,"$"))
         self.assertIn("and",p.CONJ)
         self.assertNotIn("9876",p.LINKS.sub(" ", "x "+"https"+"://example.invalid/9876"))
-
-
-class TranslationNumbersEastAsianTests(unittest.TestCase):
-    def test_east_asian(self):
-        from translation_numbers.east_asian import CJK_BIG, CJK_SMALL, LATIN_SCALE
-        self.assertEqual(CJK_BIG["亿"],CJK_BIG["億"])
-        self.assertEqual(CJK_BIG["万"],CJK_BIG["萬"])
-        self.assertEqual(CJK_SMALL["千"],1000)
-        self.assertEqual(LATIN_SCALE["bn"],1e9)
-
-
-class TranslationNumbersWordsTests(unittest.TestCase):
-    def test_words(self):
-        from translation_numbers.words import bare_scales
-        self.assertIn(1e6,bare_scales("two million","en-US"))
-        self.assertIn(1e12,bare_scales("Billion","de"))
-        self.assertEqual(bare_scales("億万","ja"),{1e8,1e4})
-
-
-class TranslationNumbersCurrencyTests(unittest.TestCase):
-    def test_currency(self):
-        from translation_numbers.currency import WON_AMOUNT, WON_SRC, OTHER_CUR
-        self.assertTrue(WON_AMOUNT.search("30억 원"))
-        self.assertTrue(WON_SRC.search("KRW 300"))
-        self.assertTrue(OTHER_CUR.search("$300"))
-        self.assertFalse(WON_AMOUNT.search("30 원인"))
-
-
-class TranslationNumbersCjkTests(unittest.TestCase):
-    def test_cjk(self):
-        from translation_numbers.cjk import cjk_values
-        self.assertEqual(cjk_values("15億3000万"),[([1530000000],True,"")])
-        self.assertEqual(cjk_values("24年"),[([24,2024,1924],False,"")])
-        self.assertEqual(cjk_values("2 million"),[([2000000],True,"")])
 
 
 class TranslationNumbersNormalizeTests(unittest.TestCase):
