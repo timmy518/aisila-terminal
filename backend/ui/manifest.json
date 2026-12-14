@@ -269,6 +269,7 @@
     "terminal/sources/exports.js",
     "terminal/sources/followup.js",
     "terminal/sources/filings.js",
+    "terminal/sources/video.js",
     "terminal/sources/events.js",
     "terminal/base/scheduler.js",
     "terminal/startup/market.js",

@@ -22,6 +22,7 @@ class Provider:
     spacing: float = 1.5
     docs: str = ""
     budget_group: str = ""
+    aliases: tuple = ()
 
     def validate(self, query):
         if type(query) is not str or not 1 <= len(query) <= 100 or query != query.strip():
@@ -36,4 +37,4 @@ class Provider:
         return dict(name=self.name, card=self.card, label=self.label, hint=self.hint,
                     choices=self.choices, credential=self.vault_name, contract=self.contract,
                     ready=(not self.vault_name or self.vault_name in available) and approved,
-                    approved=approved, schedule=self.scheduled, docs=self.docs)
+                    approved=approved, schedule=self.scheduled, docs=self.docs, aliases=list(self.aliases))

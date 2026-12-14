@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.26 — 2026-12-15
+
+### Added
+
+- Check a single public YouTube video's publication time or channel creation date with a vault key. Reject unlisted and private entries and provide terms and privacy links.
+
 ## 0.2.25 — 2026-12-15
 
 ### Added

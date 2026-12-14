@@ -18,7 +18,7 @@ async function request(path, payload) {
     return body;
 }
 const byService = name => services.find(s=>s.name===name);
-const forCard = c => services.filter(s=>s.card===c.id || s.card===c.peer);
+const forCard = c => services.filter(s=>s.card===c.id || s.card===c.peer || s.aliases?.includes(c.id));
 const resultTools=[], recordTools=[], formTools=[];
 let lastRead, activeService='', readBusy=false, readerError='', serial=0;
 function selectedService() {

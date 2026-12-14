@@ -7,9 +7,16 @@ from public_sources import places
 from public_sources import datagov
 from public_sources import lei
 from public_sources import charities
+from public_sources import youtube
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("youtube", "C26-06", "YouTube · 공개 영상", "공개 영상 ID 11자리 · URL 제외",
+             youtube.video, pattern=youtube.VIDEO, vault_name="osint_youtube_key", aliases=("C26-02",),
+             docs="https://developers.google.com/youtube/v3/docs/videos/list"),
+    Provider("channel", "C26-08", "YouTube · 기관 채널", "공식 채널 ID · UC로 시작하는 24자리",
+             youtube.channel, pattern=youtube.CHANNEL, vault_name="osint_youtube_key", budget_group="youtube",
+             docs="https://developers.google.com/youtube/v3/docs/channels/list"),
     Provider("nonprofit", "C75-09", "ProPublica · Nonprofit Explorer", "미국 비영리 법인명 또는 EIN 9자리",
              charities.lookup, pattern=labels.TEXT_PATTERN, per_hour=24, spacing=3,
              docs="https://projects.propublica.org/nonprofits/api/"),
