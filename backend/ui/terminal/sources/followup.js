@@ -16,3 +16,6 @@ nextLookups.push({match:(r,rsp)=>rsp.service==='nonprofit'&&/^\d{9}$/.test(r.ent
     label:'연간 신고분 준비', target:'nonprofit',extract:r=>r.entityId});
 nextLookups.push({match:(r,rsp)=>['companies','nonprofit'].includes(rsp.service) && !r.release,
     label:'법인명으로 LEI 확인',target:'gleif',extract:r=>r.title.slice(0,80)});
+
+nextLookups.push({match:(r,rsp)=>rsp.service==='opencorporates' && r.jurisdiction==='gb' && /^[A-Z0-9]{6,10}$/.test(r.companyNo),
+    label:'영국 원등록부에 번호 대조',target:'companies',extract:r=>r.companyNo});

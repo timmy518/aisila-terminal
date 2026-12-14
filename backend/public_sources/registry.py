@@ -11,9 +11,13 @@ from public_sources import youtube
 from public_sources import factcheck
 from public_sources import weather
 from public_sources import chain
+from public_sources import opencompanies
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("opencorporates", "C68-10", "OpenCorporates", "여러 관할에서 확인할 법인명",
+             opencompanies.lookup, pattern=labels.TEXT_PATTERN, vault_name="osint_opencorporates_key",
+             contract=True, per_hour=12, spacing=10, docs="https://api.opencorporates.com/documentation/API-Reference"),
     Provider("etherscan", "C62-03", "Etherscan · Gas Oracle", "네트워크 전체 지표",
              chain.lookup, choices={"gas":"Ethereum 메인넷 · 수수료와 블록 사용률"},
              vault_name="osint_etherscan_key", contract=True, per_hour=12, spacing=10,

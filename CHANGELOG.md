@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.30 — 2026-12-15
+
+### Added
+
+- Disambiguate OpenCorporates candidates by jurisdiction and number. Allow manually confirmed UK registry checks and exclude directors, addresses and third-party registry URLs.
+
 ## 0.2.29 — 2026-12-15
 
 ### Added

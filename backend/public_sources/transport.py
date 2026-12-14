@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from public_sources.errors import SourceError
 
 HOSTS = {
+    "opencorporates": "api.opencorporates.com",
     "etherscan": "api.etherscan.io",
     "openweather": "api.openweathermap.org",
     "factcheck": "factchecktools.googleapis.com",
