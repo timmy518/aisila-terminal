@@ -137,3 +137,28 @@ class MonitoringTopicsOptionalTests(unittest.TestCase):
         with patch.object(o, "conf", return_value=None), patch.object(o, "fetch") as send:
             self.assertEqual(o.live_ucdp({})["rows"], [])
             send.assert_not_called()
+
+
+class TopicRefreshTests(unittest.TestCase):
+    def test_continue_and_reset(self):
+        from unittest.mock import call, patch
+        from monitoring.topics import trend_map as m
+        with patch.object(m, "TREND_GEOS", ["AA", "BB"]), patch.dict(m.TRENDS, thread=object()), \
+                patch.object(m, "trends", side_effect=[TimeoutError, []]) as read, patch.object(m, "time") as clock:
+            m._trends_fill()
+            self.assertEqual(read.call_args_list, [call("AA"), call("BB")])
+            self.assertIsNone(m.TRENDS["thread"])
+            self.assertEqual(clock.sleep.call_count, 2)
+
+    def test_optional_statistic_shape(self):
+        from unittest.mock import Mock, patch
+        from monitoring.topics import optional
+        result = Mock()
+        result.json.return_value = {"Result": [{}, {"latitude": 0, "longitude": 0, "source_article": "x" * 201}]}
+        with patch.object(optional, "conf", return_value="fixture"), \
+                patch.object(optional, "cached", side_effect=lambda key, ttl, fn: fn()), \
+                patch.object(optional, "fetch", return_value=result):
+            output = optional.live_ucdp({})
+        self.assertEqual(len(output["rows"]), 1)
+        self.assertEqual(len(output["rows"][0]), len(output["cols"]))
+        self.assertEqual(len(output["rows"][0][5]), 200)

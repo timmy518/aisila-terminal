@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1750 — 2026-12-14
+
+### Added
+
+- Verify that a failed topic refresh does not skip later regions. Check missing input and response length for optional statistics.
+
 ## 0.1.1749 — 2026-12-14
 
 ### Added
