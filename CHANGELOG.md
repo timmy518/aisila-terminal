@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1755 — 2026-12-14
+
+### Changed
+
+- Declare the supported social post names and verify their availability.
+
 ## 0.1.1754 — 2026-12-14
 
 ### Changed

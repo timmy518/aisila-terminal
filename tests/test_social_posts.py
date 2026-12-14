@@ -104,3 +104,11 @@ class IdentitySnapshotTests(unittest.TestCase):
             self.assertEqual(identity._read_identities(path), {"alias": "did:example:1"})
             path.write_text('[["a","b"],["partial"]]', encoding="utf-8")
             self.assertEqual(identity._read_identities(path), {})
+
+
+class SocialPostsPublicTests(unittest.TestCase):
+    def test_exports(self):
+        import social.posts as module
+        for name in ["SocialNoAuth", "social_plat"]:
+            self.assertIn(name, module.__all__)
+            self.assertTrue(hasattr(module, name))

@@ -8,6 +8,8 @@ from social.platforms import BSKY, TG, TRUTH
 from social.text import _social_text
 from social.visibility import SocialNoAuth
 
+__all__ = ["SocialNoAuth", "social_plat"]
+
 # RE_TG_BLOCK = re.compile(r'<div class="tgme_widget_message_wrap.*?(?=<div class="tgme_widget_message_wrap|\Z)', re.S)
 # RE_TG_TEXT = re.compile(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', re.S)
 # RE_TG_TIME = re.compile(r'<time[^>]*datetime="([^"]+)"')
