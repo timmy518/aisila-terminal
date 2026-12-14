@@ -25,6 +25,21 @@ class CatalogTests(TestCase):
         self.assertFalse(any(c["id"].startswith("C19-") for c in cards))
         self.assertNotIn("://", json.dumps(cards))
 
+    def test_destinations_are_click_only_and_declared(self):
+        from public_sources.catalog import routes
+        from unittest.mock import patch
+        data = catalog()
+        links = data["links"]
+        self.assertEqual(set(links), {r["id"] for r in data["cards"] if r["grade"] != "상태 보류"})
+        self.assertEqual(sum(not r["related"] for r in links.values()), 317)
+        self.assertTrue(links["C42-13"]["related"])
+        self.assertEqual(links["D153"], links["C60-15"])
+        for url in ["http://example.org/", "https://name" + "@example.org/", "https://example.org/?q=value",
+                    "https://192.0.2.1/", "javascript:alert(1)", "https://a.com/#abc"]:
+            with patch("public_sources.catalog._read", return_value={"geo":url}):
+                with self.assertRaises(ValueError):
+                    routes([])
+
     def test_missing_or_circular_display_links(self):
         for cards in [[{"id": "a", "partners": ["a"]}], [{"id": "a", "peer": "b"}],
                       [{"id": "a", "partners": ["b"]}], [{"id": "a"}, {"id": "a"}]]:

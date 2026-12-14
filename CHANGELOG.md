@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.3 — 2026-12-15
+
+### Added
+
+- Distinguish 317 provider references from 198 topic references. Use fixed external links without referrers and leave 40 held entries unlinked.
+
 ## 0.2.2 — 2026-12-15
 
 ### Added

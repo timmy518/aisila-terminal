@@ -2,6 +2,8 @@
 from functools import lru_cache
 import json
 from pathlib import Path
+import re
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).parent
 
@@ -32,6 +34,21 @@ def validate(cards, cases):
             raise ValueError(f"Invalid scenario {case['id']}")
 
 
+def routes(cards):
+    """Fixed browser destinations. No query templates or server-side fetching."""
+    pins = _read("destinations")
+    for url in pins.values():
+        parsed = urlsplit(url)
+        if (parsed.scheme != "https" or not re.fullmatch(r"[a-z0-9.-]+\.[a-z]{2,}", parsed.netloc)
+                or not re.fullmatch(r"/[A-Za-z0-9_./-]*", parsed.path)
+                or parsed.geturl() != url or parsed.query or parsed.fragment):
+            raise ValueError("Unsafe directory destination")
+    return {
+        c["id"]: {"url": pins.get(c["id"], pins[c["code"]]), "related": c["id"] not in pins}
+        for c in cards if c["grade"] != "상태 보류"
+    }
+
+
 @lru_cache(maxsize=1)
 def catalog():
     """One process-local snapshot. Callers must not mutate the result."""
@@ -40,4 +57,5 @@ def catalog():
     return {
         "as_of": "2026-12-15", "cards": cards, "cases": cases,
         "guides": _read("guides"), "safeguards": _read("safeguards"),
+        "links": routes(cards),
     }

@@ -248,6 +248,7 @@
     "terminal/sources/comparisons.js",
     "terminal/sources/cases.js",
     "terminal/sources/guides.js",
+    "terminal/sources/destinations.js",
     "terminal/sources/events.js",
     "terminal/base/scheduler.js",
     "terminal/startup/market.js",
