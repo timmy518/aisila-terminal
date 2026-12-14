@@ -32,6 +32,7 @@ if TOOLS not in sys.path:
 
 from vault_commands.checks import _sha256, require_matches, require_vault
 from vault_commands.paths import _auth_file, _env_file, _settings_file
+from vault_commands.settings import clean_settings
 from vault_commands.sources import _collect_plaintext_sources
 from vault_commands.write import _atomic_write_text
 
@@ -129,14 +130,10 @@ def cmd_scrub(_args):
     sfile = _settings_file()
     if os.path.isfile(sfile):
         with open(sfile, "r", encoding="utf-8") as f:
-            sdata = json.load(f)
-        if isinstance(sdata, dict):
-            removed = [k for k in list(sdata.keys()) if k in secret_vault.SETTINGS_SECRET_KEYS]
-            if removed:
-                for k in removed:
-                    del sdata[k]
-                _atomic_write_text(sfile, json.dumps(sdata, ensure_ascii=False, indent=2) + "\n")
-                cleaned.append(f"settings.json ({len(removed)}개 키 제거, 일반 설정 유지)")
+            change = clean_settings(f.read())
+        if change:
+            _atomic_write_text(sfile, change[0])
+            cleaned.append(change[1])
 
     efile = _env_file()
     if os.path.isfile(efile):

@@ -158,3 +158,12 @@ class VaultCommandTests(unittest.TestCase):
         with patch.object(secret_vault, "status", return_value={"ok": False, "error": "unavailable"}):
             with self.assertRaises(SystemExit):
                 checks.require_vault()
+
+    def test_settings_cleanup(self):
+        from vault_commands.settings import clean_settings, selected_settings
+        text = json.dumps({"theme": "한글", "kma_key": self.sample, "eco": 0, "ecos_key": ""})
+        self.assertTrue(selected_settings(text) == {"kma_key": self.sample})
+        cleaned, _ = clean_settings(text)
+        self.assertEqual(json.loads(cleaned), {"theme": "한글", "eco": 0})
+        self.assertIsNone(clean_settings(cleaned))
+        self.assertIsNone(clean_settings("[]"))

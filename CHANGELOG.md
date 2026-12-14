@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1766 — 2026-12-14
+
+### Changed
+
+- Separate settings selection and cleanup. Cover empty values, unrelated preferences and empty lists.
+
 ## 0.1.1765 — 2026-12-14
 
 ### Changed

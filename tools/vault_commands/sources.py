@@ -5,6 +5,7 @@ import os
 import secret_vault
 from vault_commands.env_file import _parse_env
 from vault_commands.paths import _auth_file, _env_file, _settings_file
+from vault_commands.settings import selected_settings
 
 
 def _collect_plaintext_sources():
@@ -15,13 +16,9 @@ def _collect_plaintext_sources():
     sfile = _settings_file()
     if os.path.isfile(sfile):
         with open(sfile, "r", encoding="utf-8") as f:
-            sdata = json.load(f)
-        if isinstance(sdata, dict):
-            for k in sorted(secret_vault.SETTINGS_SECRET_KEYS):
-                v = str(sdata.get(k) or "").strip()
-                if v:
-                    collected[k] = v
-                    sources["settings"].append(k)
+            selected = selected_settings(f.read())
+        collected.update(selected)
+        sources["settings"].extend(selected)
 
     efile = _env_file()
     edata = _parse_env(efile)
