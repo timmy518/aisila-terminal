@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1730 — 2026-12-14
+
+### Changed
+
+- Extract translated dates and clock equivalence. Tested omitted and mismatched years, Persian dates and twelve-hour times.
+
 ## 0.1.1729 — 2026-12-14
 
 ### Changed
