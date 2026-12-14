@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.11 — 2026-12-15
+
+### Added
+
+- Plot observations with explicit gaps and a keyboard-accessible date slider. Preserve single points, improve mobile navigation and keep action labels legible on hover.
+
 ## 0.2.10 — 2026-12-15
 
 ### Added

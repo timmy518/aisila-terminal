@@ -31,6 +31,15 @@ module.exports = function checkSources(parts) {
     assert.ok(topics.suggestions('news','은행 기준금리').includes('C76-02'));
     assert.ok(topics.suggestions('social','미확인 관보').includes('D029'));
     assert.equal(topics.suggestions('atlas','weather').filter(k=>k==='C60-23').length,1);
+    const visual = vm.runInNewContext(bundle('series')+'\n({chartLayout})',{root:{addEventListener(){}},resultTools:[]});
+    const observation=(d,v)=>({date:'2026-01-0'+d,value:v,fields:{'관측값':String(v)}});
+    assert.equal(visual.chartLayout([observation(1,null)]),undefined);
+    assert.equal(visual.chartLayout([observation(1,0)]).points[0].x,400);
+    const shape = visual.chartLayout([observation(3,1),observation(2,null),observation(1,0)]);
+    assert.equal(shape.count,2);
+    assert.equal(shape.path.split('M').length,3);
+    assert.equal(shape.points[1].y,null);
+    assert.equal(shape.low,0);
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),
