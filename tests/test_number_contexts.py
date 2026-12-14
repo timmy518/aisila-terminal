@@ -18,3 +18,11 @@ class ContextTests(unittest.TestCase):
         self.assertIn(1970, year_candidates("70", "", True, "s"))
         self.assertIsNone(year_candidates("70", "", False, "s"))
         self.assertIsNone(year_candidates("2027", "fy", False, ""))
+
+    def test_word_scale(self):
+        from translation_numbers.word_scale import word_scale
+        self.assertEqual(word_scale("mil millones", "mil", {"mil": 1e3}, ""), (1e9, True))
+        self.assertEqual(word_scale("m", "m", {"m": 1e3}, "$"), (1e3, True))
+        self.assertEqual(word_scale("m", "m", {}, "$"), (1e6, True))
+        self.assertEqual(word_scale("milionu", "milionu", {"milion": 1e6}, ""), (1e6, True))
+        self.assertEqual(word_scale("milletvekili", "milletvekili", {"mille": 1e3}, ""), (1, False))

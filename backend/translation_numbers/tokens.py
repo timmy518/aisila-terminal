@@ -5,7 +5,7 @@ from translation_numbers.clock import is_clock_component
 from translation_numbers.years import year_candidates
 from translation_numbers.decimal import alts
 from translation_numbers.patterns import NUM, SYM, WORD
-from translation_numbers.scales import PHRASES
+from translation_numbers.word_scale import word_scale
 
 
 def number_tokens(low, cd, table):
@@ -24,16 +24,7 @@ def number_tokens(low, cd, table):
         if years:
             ents.append([years, False, raw, m.start(2), m.end(2), 1, w1])
             continue
-        scale, scaled = 1, False
-        for phrase, val in PHRASES:
-            if word.startswith(phrase): scale, scaled = val, True; break
-        if not scaled and word:
-            if w1 in table: scale, scaled = table[w1], True
-            elif m.group(1) and w1 in ("k", "m", "b", "t"): scale, scaled = {"k": 1e3, "m": 1e6, "b": 1e9, "t": 1e12}[w1], True  # $22B · £5m (통화 기호가 있을 때만)
-            else:  # 어미가 붙은 단위 (milionu · bilionovou) — 남는 꼬리가 4글자 이하일 때만 (milletvekili 는 국회의원). 인도계 문자는 모음 부호가 글자로 세어져 6까지 (हजारांपार)
-                tail_max = 4 if w1.isascii() or re.match(r"[\u0000-ɏͰ-ӿ]", w1) else 6
-                stem = next((k for k in sorted(table, key=len, reverse=True) if len(k) >= 4 and w1.startswith(k) and len(w1) - len(k) <= tail_max), None)
-                if stem: scale, scaled = table[stem], True
+        scale, scaled = word_scale(word, w1, table, m.group(1))
         if not scaled and not m.group(1) and attached and w1 in ("k", "m", "b", "t"):
             # 통화 기호 없이 숫자에 붙은 k·m·b·t (127m barrels · 120k seats · 95m youths · P100-M) — 100m(미터)일 수도 있어 두 값을 다 후보로
             mult = {"k": 1e3, "m": 1e6, "b": 1e9, "t": 1e12}[w1]

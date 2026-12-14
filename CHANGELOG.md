@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1728 — 2026-12-14
+
+### Changed
+
+- Extract multilingual scale matching. Tested phrase precedence, inflected word endings and shorthand currency units.
+
 ## 0.1.1727 — 2026-12-14
 
 ### Changed
