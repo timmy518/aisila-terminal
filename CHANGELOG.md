@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1788 — 2026-12-14
+
+### Changed
+
+- Move 13 shared regional market helper test classes into a dedicated file. Verify that all 77 regional tests retain their original bodies and appear exactly once.
+
 ## 0.1.1787 — 2026-12-14
 
 ### Changed

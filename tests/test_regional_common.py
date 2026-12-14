@@ -1,0 +1,149 @@
+import unittest
+
+from edition import PUBLIC
+
+
+class RegionalHttpTests(unittest.TestCase):
+    def test_http(self):
+        from regional import http
+        from unittest.mock import patch
+        with patch.object(http.HTTP, "get") as send:
+            result = http.get("sample", params={"n": 1})
+            send.assert_called_once_with("sample", timeout=12, params={"n": 1})
+            result.raise_for_status.assert_called_once_with()
+            result.raise_for_status.side_effect = ValueError()
+            with self.assertRaises(ValueError):
+                http.get("missing")
+
+
+class RegionalMemoTests(unittest.TestCase):
+    def test_memo(self):
+        from regional import memo as m
+        from unittest.mock import patch, Mock
+        load = Mock(side_effect=[7, RuntimeError(), RuntimeError()])
+        with patch.dict(m.MEMO, clear=True), patch.object(m.time, "time", return_value=5) as now:
+            self.assertEqual(m.memo("sample", 10, load), 7)
+            now.return_value = 14
+            self.assertEqual(m.memo("sample", 10, load), 7)
+            load.assert_called_once()
+            now.return_value = 15
+            self.assertEqual(m.memo("sample", 10, load), 7)
+            with self.assertRaises(RuntimeError):
+                m.memo("other", 10, load)
+
+
+class RegionalFormatsTests(unittest.TestCase):
+    def test_formats(self):
+        from regional.formats import sign, cls, usd, period
+        self.assertEqual([cls(n) for n in (-1, 0, 1)], ["down", "flat", "up"])
+        self.assertEqual(sign(3.2, 1, "%"), "+3.2%")
+        self.assertEqual(usd(-1e12), "-1.00조 달러")
+        self.assertEqual([period(v) for v in ("2025-Q1", "2025W02", "202503", "2025-03-10", "20250310")],
+                         ["25년 1분기", "25년 2주", "25년 3월", "3/10", "3/10"])
+
+
+class RegionalCardsTests(unittest.TestCase):
+    def test_cards(self):
+        from regional.cards import thin, card
+        self.assertEqual(thin(list(range(10)), 4), [1, 5, 9])
+        self.assertIsNone(card("A", [], str))
+        self.assertEqual(card("A", [(1, 2)], str)["dir"], 0)
+        row = card("A", list(enumerate(range(50))), str)
+        self.assertEqual((row["dir"], row["value"], len(row["spark"])), (1, "49", 36))
+
+
+class RegionalClosesTests(unittest.TestCase):
+    def test_closes(self):
+        from regional.closes import closes
+        from unittest.mock import patch
+        with patch("markets.spark.yahoo_spark", return_value={"X": {"timestamp": [1, 2], "close": [None, 5]}}) as quote:
+            self.assertEqual(closes(["X", "X", "Y"]), {"X": [(2, 5)], "Y": []})
+            quote.assert_called_once_with(["X", "Y"], "1y", "1d")
+
+
+class RegionalVolatilityTests(unittest.TestCase):
+    def test_volatility(self):
+        from regional.volatility import realized_vol
+        self.assertIsNone(realized_vol([(0, 10)] * 20))
+        self.assertEqual(realized_vol([(0, 10)] * 21), 0)
+        self.assertGreater(realized_vol([(1, 1), (2, 2), (3, 1)], days=2), 0)
+
+
+class RegionalQuotesTests(unittest.TestCase):
+    def test_quotes(self):
+        from regional.quotes import market_panel
+        with self.assertRaises(RuntimeError):
+            market_panel({}, [])
+        rows = market_panel({"A": [(1, 20)], "B": [(n, 20) for n in range(21)]}, [("A", "test", 1)], ("B", "B"))["rows"]
+        self.assertEqual(rows[0]["chg"], "")
+        self.assertEqual(rows[1]["value"], "0.0%")
+
+
+class RegionalPerformanceTests(unittest.TestCase):
+    def test_performance(self):
+        from regional.performance import perf_panel, sector_panel
+        px = {"A": [(i, i) for i in range(1, 26)], "B": [(i, 10) for i in range(25)]}
+        self.assertEqual(perf_panel(px, [("A", "A")])["rows"][0]["vals"], [4.17, 25, 525, 0])
+        rows = sector_panel(px, [("B", "B"), ("A", "A")], "")["rows"]
+        self.assertEqual([r["sym"] for r in rows], ["A", "B"])
+        self.assertEqual(rows[0]["vals"], [4.17, 25, 400])
+
+
+class RegionalRatesTests(unittest.TestCase):
+    def test_rates(self):
+        from regional.rates import curve_panel, rate_row, spread_row
+        points = list(enumerate(range(25)))
+        self.assertEqual(rate_row("rate", points)["chg"], "+22.00%p")
+        self.assertEqual(spread_row("spread", points, [(5, 1), (8, 3)], "")["spark"], [4, 5])
+        self.assertIsNone(spread_row("spread", points, [(30, 1)], ""))
+        with self.assertRaises(RuntimeError):
+            curve_panel([("a", points)] * 2, "date", "source")
+        self.assertEqual(curve_panel([("a", points)] * 3, "", "")["points"][0]["month"], 2)
+
+
+class RegionalCalendarTimeTests(unittest.TestCase):
+    def test_calendar_time(self):
+        from regional.calendar_time import KST
+        from datetime import datetime, timezone
+        instant = datetime(2025, 1, 1, 15, tzinfo=timezone.utc)
+        self.assertEqual(instant.astimezone(KST).isoformat(), "2025-01-02T00:00:00+09:00")
+
+
+class RegionalGrowthTests(unittest.TestCase):
+    def test_growth(self):
+        from regional.growth import yoy
+        rows = [("202401", 100), ("202402", 0), ("202501", 125), ("202502", 12), ("202503", 5)]
+        self.assertEqual(yoy(rows), [("202501", 25)])
+
+
+class RegionalSessionsTests(unittest.TestCase):
+    def test_sessions(self):
+        from regional import sessions as s
+        from datetime import datetime, timezone
+        from unittest.mock import patch
+        instant = datetime(2025, 3, 30, 1, tzinfo=timezone.utc)
+        self.assertFalse(s.eu_summer(instant.replace(hour=0, minute=59)))
+        self.assertEqual(s.local_time("eu", instant.timestamp()).hour, 3)
+        self.assertEqual(s.local_time("uk", instant.timestamp()).hour, 2)
+        with patch.object(s, "local_time") as clock:
+            for h, m, active in [(11, 29, True), (11, 30, False), (12, 30, True), (15, 30, False)]:
+                clock.return_value = datetime(2025, 1, 6, h, m)
+                self.assertEqual(s.in_session("jp"), active)
+
+
+class RegionalGoogleTests(unittest.TestCase):
+    def test_google(self):
+        from regional import google as g
+        import json
+        from unittest.mock import patch
+        item = [None] * 12
+        item[1], item[2], item[5], item[11] = ["X", "EX"], "name", [50, None, -1.5], [60]
+        body = json.dumps([[item, []]])
+        with patch.object(g.HTTP, "post") as request:
+            request.return_value.text = json.dumps([[0, None, body]])
+            quotes = g.g_quotes([("X", "EX")])
+            if PUBLIC:
+                request.assert_not_called()
+                self.assertEqual(quotes, {})
+            else:
+                self.assertEqual(quotes[("X", "EX")], {"price": 50, "pct": -1.5, "name": "name", "at": 60})
