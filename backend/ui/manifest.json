@@ -267,6 +267,7 @@
     "terminal/sources/manual.js",
     "terminal/sources/differences.js",
     "terminal/sources/exports.js",
+    "terminal/sources/followup.js",
     "terminal/sources/events.js",
     "terminal/base/scheduler.js",
     "terminal/startup/market.js",

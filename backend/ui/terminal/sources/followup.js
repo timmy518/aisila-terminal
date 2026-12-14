@@ -1,0 +1,18 @@
+// Fill a related provider's input. A second explicit submit is required.
+const nextLookups=[];
+recordTools.push((r,i,result)=>nextLookups.filter(item=>item.match(r,result))
+    .map(item=>button(item.label,'prefill',nextLookups.indexOf(item)+'/'+i)).join(''));
+actions.set('prefill',key=>{
+    const [index,n]=key.split('/').map(Number);
+    const next=nextLookups[index], row=lastRead?.records[n];
+    if (!row || !next?.match(row,lastRead) || !byService(next.target)) return;
+    const value=next.extract(row);
+    switchTo(next.target);
+    $('os-input').value=value;
+    $('os-input').focus();
+    notice('입력 내용을 확인한 뒤 조회하세요.');
+});
+nextLookups.push({match:(r,rsp)=>rsp.service==='nonprofit'&&/^\d{9}$/.test(r.entityId),
+    label:'연간 신고분 준비', target:'nonprofit',extract:r=>r.entityId});
+nextLookups.push({match:(r,rsp)=>['companies','nonprofit'].includes(rsp.service) && !r.release,
+    label:'법인명으로 LEI 확인',target:'gleif',extract:r=>r.title.slice(0,80)});

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.24 — 2026-12-15
+
+### Added
+
+- Read public annual nonprofit filing totals by EIN. Prefill follow-up searches for registry checks without automatically transmitting a result to another provider.
+
 ## 0.2.23 — 2026-12-15
 
 ### Added

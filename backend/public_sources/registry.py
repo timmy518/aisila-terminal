@@ -6,9 +6,13 @@ from public_sources import companies, labels
 from public_sources import places
 from public_sources import datagov
 from public_sources import lei
+from public_sources import charities
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("nonprofit", "C75-09", "ProPublica · Nonprofit Explorer", "미국 비영리 법인명 또는 EIN 9자리",
+             charities.lookup, pattern=labels.TEXT_PATTERN, per_hour=24, spacing=3,
+             docs="https://projects.propublica.org/nonprofits/api/"),
     Provider("gleif", "D104", "GLEIF · LEI", "법인명 또는 LEI 20자리",
              lei.lookup, pattern=labels.TEXT_PATTERN, per_hour=40,
              docs="https://www.gleif.org/en/lei-data/gleif-api"),

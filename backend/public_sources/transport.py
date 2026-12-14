@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from public_sources.errors import SourceError
 
 HOSTS = {
+    "nonprofit": "projects.propublica.org",
     "gleif": "api.gleif.org",
     "gazette": "gazette.gc.ca",
     "statcan": "www150.statcan.gc.ca",
