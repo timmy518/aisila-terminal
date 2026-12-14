@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1780 — 2026-12-14
+
+### Changed
+
+- Move 4 Japanese market and rate test classes into a dedicated file. Verify that all 77 regional tests retain their original bodies and appear exactly once.
+
 ## 0.1.1779 — 2026-12-14
 
 ### Changed
