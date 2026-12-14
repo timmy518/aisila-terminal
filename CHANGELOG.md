@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1735 — 2026-12-14
+
+### Changed
+
+- Use the shared edition check in cashflow and markets tests so route counts cannot change expected provider behavior.
+
 ## 0.1.1734 — 2026-12-14
 
 ### Changed

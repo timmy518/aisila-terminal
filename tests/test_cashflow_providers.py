@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class CashflowHttpTests(unittest.TestCase):
     def test_http(self):
@@ -73,7 +75,6 @@ class CashflowExchangeTests(unittest.TestCase):
     def test_exchange(self):
         from cashflow import exchange as x
         from unittest.mock import patch
-        import main
         with patch.object(x, "naver_rate", return_value=1000) as primary, patch.object(x, "get_robust_session") as session, \
              patch.object(x, "yahoo_price_and_dividend", return_value=(1100, 0)) as chart, patch.object(x.yf, "Ticker") as ticker:
             self.assertEqual(x.get_usd_krw_rate(), 1000)
@@ -83,5 +84,5 @@ class CashflowExchangeTests(unittest.TestCase):
             chart.return_value = (0, 0)
             session.return_value.get.return_value.text = '<div class="YMlKec fxKbKc">1,200</div>'
             ticker.return_value.fast_info = {"lastPrice": 1300}
-            self.assertEqual(x.get_usd_krw_rate(), 1200 if len(main.app.routes) == 86 else 1300)
-            self.assertEqual(session.call_count, int(len(main.app.routes) == 86))
+            self.assertEqual(x.get_usd_krw_rate(), 1200 if not PUBLIC else 1300)
+            self.assertEqual(session.call_count, int(not PUBLIC))

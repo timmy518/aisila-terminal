@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class MarketsHttpTests(unittest.TestCase):
     def test_http(self):
@@ -125,7 +127,7 @@ class MarketsStatusTests(unittest.TestCase):
         self.assertEqual(result.status_code, 200)
         data = result.json()
         self.assertTrue({"보안볼트", "달력", "번역", "피드", "실시간시세", "점수기록", "뉴스백업", "TipRanks", "SEC"} <= data.keys())
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertEqual(data["뉴스백업"], "게시본에서 원문 수집 중지")
         else:
             self.assertIsInstance(data["뉴스백업"], dict)

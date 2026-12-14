@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class KmapSectorSourceTests(unittest.TestCase):
     def test_sector_source(self):
@@ -43,12 +45,11 @@ class KmapConstituentsTests(unittest.TestCase):
     def test_constituents(self):
         from kmap import constituents as c
         from unittest.mock import patch
-        import main
         with patch.object(c.HTTP, "get") as send:
             sample = {"pdf": {"gijunYMD": "2026.01.02", "list": [{"itmNo": f"{n:06d}"} for n in range(200)] + [{"itmNo": "CASH"}]}}
             send.return_value.json.return_value = sample
             value = c.fetch_cons("k200")
-            if len(main.app.routes) == 86:
+            if not PUBLIC:
                 self.assertEqual((value["date"], len(value["codes"])), ("2026-01-02", 200))
                 sample["pdf"]["list"] = []
                 with self.assertRaises(ValueError):
@@ -64,8 +65,7 @@ class KmapMembershipCacheTests(unittest.TestCase):
         from tempfile import TemporaryDirectory
         from unittest.mock import patch
         from pathlib import Path
-        import main
-        enabled = len(main.app.routes) == 86
+        enabled = not PUBLIC
         with TemporaryDirectory() as tmp, patch.object(m, "DATA_DIR", tmp), patch.object(m, "CONS_FILE", str(Path(tmp, "sample.json"))), \
              patch.dict(m.CONS, data=None, busy=set(), tried={}, error={}), patch.object(m.threading, "Thread") as thread, \
              patch.object(m, "fetch_cons", return_value={"codes": {"000001": "A"}}) as read:
@@ -83,7 +83,6 @@ class KmapSelectionTests(unittest.TestCase):
     def test_selection(self):
         from kmap import selection as s
         from unittest.mock import patch
-        import main
         data = {"sectors": {"x": dict(name="S", cap=15)}, "universe": {"KOSPI": {"A":"A","B":"B","D":"D"}, "KOSDAQ": {"C":"C"}},
                 "members": {"A": dict(cap=5, d0=["x"], d1=[])}, "extra_caps": {"B":10,"C":20}}
         with patch.dict(s.SECT, data=data), patch.dict(s.CONS, error={}, busy=set()):
@@ -92,7 +91,7 @@ class KmapSelectionTests(unittest.TestCase):
             row, = s.pick("k200", actual)
             self.assertEqual((row["sym"], row["sector"]), ("A", "S"))
             self.assertEqual(s._basis("k200", actual, [row])["listed"], 2)
-            self.assertEqual("게시본" in s._basis("k200", None, [])["why"], len(main.app.routes) == 81)
+            self.assertEqual("게시본" in s._basis("k200", None, [])["why"], PUBLIC)
 
 
 class KmapSectorsTests(unittest.TestCase):

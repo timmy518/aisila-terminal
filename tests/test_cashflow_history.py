@@ -1,11 +1,12 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class CashflowUsTests(unittest.TestCase):
     def test_us(self):
         from cashflow import us
         from unittest.mock import patch
-        import main
         with patch.object(us, "_polygon_key", return_value="") as key, patch.object(us, "get_robust_session") as factory, \
              patch.object(us, "yahoo_price_and_dividend", return_value=(10, 0)) as chart, patch("yfinance.Ticker") as ticker, \
              patch.object(us, "annual_dividend", return_value=5), patch.object(us, "previous_close", return_value=15):
@@ -18,23 +19,22 @@ class CashflowUsTests(unittest.TestCase):
             chart.return_value = (0, 2)
             factory.return_value.get.return_value.text = '<fin-streamer data-symbol="ABC" data-field="regularMarketPrice" value="20"/>'
             ticker.return_value.fast_info = {"lastPrice": 25}
-            self.assertEqual(us.get_stock_data_us("ABC"), (20 if len(main.app.routes) == 86 else 25, 2))
-            self.assertEqual(factory.return_value.get.call_count, int(len(main.app.routes) == 86))
+            self.assertEqual(us.get_stock_data_us("ABC"), (20 if not PUBLIC else 25, 2))
+            self.assertEqual(factory.return_value.get.call_count, int(not PUBLIC))
 
 
 class CashflowKrTests(unittest.TestCase):
     def test_kr(self):
         from cashflow import kr
         from unittest.mock import patch, call
-        import main
         with patch.object(kr, "naver_price", return_value=0), patch.object(kr, "naver_dividend", return_value=(0, 2.5)), \
              patch.object(kr, "get_robust_session") as factory, patch.object(kr, "yahoo_price_and_dividend", side_effect=[(0, 0), (200, 0)]) as chart:
             self.assertEqual(kr.get_stock_data_kr("abc"), (0, 0))
             factory.assert_not_called()
             factory.return_value.get.return_value.text = '<div class="today"><span class="blind">400</span></div>'
-            self.assertEqual(kr.get_stock_data_kr("000001.KQ"), (400, 10) if len(main.app.routes) == 86 else (200, 5))
+            self.assertEqual(kr.get_stock_data_kr("000001.KQ"), (400, 10) if not PUBLIC else (200, 5))
             self.assertEqual(chart.call_args_list, [call("000001.KS"), call("000001.KQ")])
-            self.assertEqual(factory.return_value.get.call_count, int(len(main.app.routes) == 86))
+            self.assertEqual(factory.return_value.get.call_count, int(not PUBLIC))
 
 
 class CashflowKrChartTests(unittest.TestCase):
