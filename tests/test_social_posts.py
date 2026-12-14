@@ -88,3 +88,19 @@ class SocialXmlPostsTests(unittest.TestCase):
         self.assertEqual(xml_posts(b"<rss><item><title>A</title><link>B</link><pubDate>C</pubDate></item></rss>"),[("A","B","C")])
         body=b'<feed xmlns="test"><entry><summary>text</summary><link href="abc"/><updated>date</updated></entry></feed>'
         self.assertEqual(xml_posts(body),[("text","abc","date")])
+
+
+class IdentitySnapshotTests(unittest.TestCase):
+    def test_local_snapshot_has_no_option_dependency(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from social import identity
+        self.assertNotIn("_f", vars(identity))
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "ids.json"
+            self.assertEqual(identity._read_identities(path), {})
+            path.write_text('{"alias":"did:example:1"}', encoding="utf-8")
+            self.assertEqual(identity._read_identities(path), {"alias": "did:example:1"})
+            path.write_text('[["a","b"],["partial"]]', encoding="utf-8")
+            self.assertEqual(identity._read_identities(path), {})

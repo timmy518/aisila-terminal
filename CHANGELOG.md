@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1753 — 2026-12-14
+
+### Changed
+
+- Read saved social identities without importing the option parser. Test valid, absent and partially malformed files.
+
 ## 0.1.1752 — 2026-12-14
 
 ### Added
