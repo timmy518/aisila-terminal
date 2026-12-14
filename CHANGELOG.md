@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1776 — 2026-12-14
+
+### Fixed
+
+- Keep POSIX file permissions when replacing cleaned settings instead of broadening access under the default creation mask.
+
 ## 0.1.1775 — 2026-12-14
 
 ### Fixed

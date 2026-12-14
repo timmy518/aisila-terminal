@@ -302,3 +302,14 @@ class VaultCommandTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 require_unambiguous({"auth": invalid})
         require_unambiguous({"env": "OTHER=a\nOTHER=b\nDART_API_KEY='same'\nDART_API_KEY=same"})
+
+    def test_cleanup_preserves_permissions(self):
+        from vault_commands.write import _atomic_write_text
+        import stat
+        self.env.write_text("before")
+        self.env.chmod(0o600)
+        before = stat.S_IMODE(self.env.stat().st_mode)
+        _atomic_write_text(self.env, "updated")
+        self.assertEqual(self.env.read_text(), "updated")
+        self.assertEqual(stat.S_IMODE(self.env.stat().st_mode), before)
+        self.assertEqual(list(self.root.iterdir()), [self.env])
