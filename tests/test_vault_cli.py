@@ -230,3 +230,14 @@ class VaultCommandTests(unittest.TestCase):
                 entries.cmd_del(SimpleNamespace(name=" "))
             delete.assert_not_called()
         self.assertFalse(self.sample in self.output.getvalue())
+
+    def test_master_commands(self):
+        from types import SimpleNamespace
+        from vault_commands import master
+        with patch.object(secret_vault, "init_master_key", return_value="first") as init, \
+             patch.object(secret_vault, "rotate_master_key", return_value=("first", "second", 2)):
+            master.cmd_init(SimpleNamespace(force=False))
+            init.assert_called_once_with(overwrite=False)
+            master.cmd_rotate(None)
+        self.assertIn("first", self.output.getvalue())
+        self.assertIn("second", self.output.getvalue())

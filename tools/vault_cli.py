@@ -30,18 +30,9 @@ if TOOLS not in sys.path:
 
 from vault_commands.entries import cmd_del, cmd_set
 from vault_commands.inspection import cmd_list, cmd_status, cmd_verify
+from vault_commands.master import cmd_init, cmd_rotate
 from vault_commands.migrate import cmd_migrate
 from vault_commands.scrub import cmd_scrub
-
-
-def cmd_init(args):
-    kid = secret_vault.init_master_key(overwrite=args.force)
-    print(f"마스터키 생성 완료 (key_id={kid})")
-
-
-def cmd_rotate(_args):
-    old_kid, new_kid, n = secret_vault.rotate_master_key()
-    print(f"마스터키 교체 완료: {old_kid} → {new_kid} ({n}개 항목 재암호화·검증 완료)")
 
 
 def main():

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1773 — 2026-12-14
+
+### Changed
+
+- Separate initialization and rotation. Test the no-overwrite default and the rotation summary.
+
 ## 0.1.1772 — 2026-12-14
 
 ### Changed
