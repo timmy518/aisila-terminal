@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1729 — 2026-12-14
+
+### Changed
+
+- Extract ambiguous quantity suffixes. Verified ambiguous unit readings, currency shorthand and exact scaled quantities.
+
 ## 0.1.1728 — 2026-12-14
 
 ### Changed

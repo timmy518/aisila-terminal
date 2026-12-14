@@ -26,3 +26,10 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(word_scale("m", "m", {}, "$"), (1e6, True))
         self.assertEqual(word_scale("milionu", "milionu", {"milion": 1e6}, ""), (1e6, True))
         self.assertEqual(word_scale("milletvekili", "milletvekili", {"mille": 1e3}, ""), (1, False))
+
+    def test_suffixes(self):
+        from translation_numbers.suffixes import apply_suffix
+        self.assertEqual(apply_suffix([100], 1, False, "", True, "m", "m"), ([100, 1e8], True, 1e6))
+        self.assertEqual(apply_suffix([22], 1, False, "$", True, "bn", "bn"), ([22e9], True, 1e9))
+        self.assertEqual(apply_suffix([3], 1, False, "", False, "m", " m"), ([3], False, 1))
+        self.assertEqual(apply_suffix([2], 1000, True, "", True, "m", "m"), ([2000], True, 1000))
