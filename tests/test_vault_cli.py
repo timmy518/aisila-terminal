@@ -217,3 +217,16 @@ class VaultCommandTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 inspection.cmd_verify(None)
         self.assertFalse(self.output.getvalue())
+
+    def test_hidden_input(self):
+        from types import SimpleNamespace
+        from vault_commands import entries
+        with patch.object(entries.getpass, "getpass", return_value=self.sample), \
+             patch.object(secret_vault, "set_secret") as save, \
+             patch.object(secret_vault, "delete_secret") as delete:
+            entries.cmd_set(SimpleNamespace(name=" kma_key ", stdin=False))
+            self.assertTrue(save.call_args.args == ("kma_key", self.sample))
+            with self.assertRaises(SystemExit):
+                entries.cmd_del(SimpleNamespace(name=" "))
+            delete.assert_not_called()
+        self.assertFalse(self.sample in self.output.getvalue())

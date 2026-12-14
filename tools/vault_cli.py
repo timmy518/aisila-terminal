@@ -14,7 +14,6 @@
   python -I tools/vault_cli.py status              볼트 상태 요약
 """
 import argparse
-import getpass
 import os
 import sys
 
@@ -29,6 +28,7 @@ TOOLS = os.path.join(ROOT, "tools")
 if TOOLS not in sys.path:
     sys.path.insert(1, TOOLS)
 
+from vault_commands.entries import cmd_del, cmd_set
 from vault_commands.inspection import cmd_list, cmd_status, cmd_verify
 from vault_commands.migrate import cmd_migrate
 from vault_commands.scrub import cmd_scrub
@@ -37,27 +37,6 @@ from vault_commands.scrub import cmd_scrub
 def cmd_init(args):
     kid = secret_vault.init_master_key(overwrite=args.force)
     print(f"마스터키 생성 완료 (key_id={kid})")
-
-
-def cmd_set(args):
-    name = str(args.name or "").strip()
-    if not name:
-        raise SystemExit("키 이름이 비어 있습니다")
-    if args.stdin:
-        val = sys.stdin.read().strip()
-    else:
-        val = getpass.getpass(f"{name} 값 입력 (화면에 표시되지 않음): ").strip()
-    secret_vault.set_secret(name, val)
-    state = "저장됨" if val else "비워져 삭제됨"
-    print(f"{name}: {state}")
-
-
-def cmd_del(args):
-    name = str(args.name or "").strip()
-    if not name:
-        raise SystemExit("키 이름이 비어 있습니다")
-    secret_vault.delete_secret(name)
-    print(f"{name}: 삭제됨")
 
 
 def cmd_rotate(_args):

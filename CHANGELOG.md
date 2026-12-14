@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1772 — 2026-12-14
+
+### Changed
+
+- Separate entry editing. Exercise hidden input, empty-name rejection and value-free output.
+
 ## 0.1.1771 — 2026-12-14
 
 ### Changed
