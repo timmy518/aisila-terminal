@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1696 — 2026-12-14
+
+### Changed
+
+- Move 4 article image processing test classes into a dedicated suite. Verified the original test bodies and discovery count.
+
 ## 0.1.1695 — 2026-12-14
 
 ### Changed
