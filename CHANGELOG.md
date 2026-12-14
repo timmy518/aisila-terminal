@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1741 — 2026-12-14
+
+### Fixed
+
+- Ignore invalid pricing envelopes and non-finite prices. Verify that a valid quote later in the same buffer is still delivered exactly once.
+
 ## 0.1.1740 — 2026-12-14
 
 ### Changed

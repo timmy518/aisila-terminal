@@ -105,3 +105,32 @@ class RelayUpgradeTests(unittest.TestCase):
             sock.recv.side_effect=[piece]
             with self.assertRaises(ConnectionError):
                 upgrade(sock,"example.invalid","/")
+
+
+class RelayRecoveryTests(unittest.TestCase):
+    def test_bad_message_does_not_discard_following_quote(self):
+        import base64
+        import json
+        import math
+        import struct
+        from unittest.mock import Mock, patch
+        from relay import connection, messages, pricing
+
+        def event(price):
+            data = b"\x0a\x01X\x15" + struct.pack("<f", price)
+            return {"type": "pricing", "message": base64.b64encode(data).decode("ascii")}
+
+        def frame(value):
+            payload = json.dumps(value).encode()
+            self.assertLess(len(payload), 126)
+            return bytes([129, len(payload)]) + payload
+
+        values = [None, False, [], "ignored", 42, {"type": "pricing", "message": None},
+                  {"type": "pricing", "message": {}}, event(math.inf), event(math.nan),
+                  event(-math.inf), event(0.0), event(2.5)]
+        client = connection.Conn()
+        with patch.dict(pricing.STATE, seq=40, msgs=3), patch.dict(pricing.LAST, clear=True):
+            remaining, partial = messages.consume(Mock(), b"".join(map(frame, values)), [], client.take)
+            self.assertEqual((remaining, partial), (b"", []))
+            self.assertEqual(pricing.LAST, {"X": [41, 2.5, None, None]})
+            self.assertEqual(pricing.STATE["msgs"], 4)
