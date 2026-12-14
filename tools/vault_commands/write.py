@@ -2,7 +2,7 @@
 import os
 
 
-def _atomic_write_text(path, text):
+def _atomic_write_text(path, text, *, expected=None):
     parent = os.path.dirname(os.path.abspath(path))
     os.makedirs(parent, exist_ok=True)
     tmp = f"{path}.tmp.{os.getpid()}"
@@ -11,6 +11,8 @@ def _atomic_write_text(path, text):
             f.write(text)
             f.flush()
             os.fsync(f.fileno())
+        if expected is not None:
+            expected.require_unchanged()
         os.replace(tmp, path)
     finally:
         if os.path.exists(tmp):

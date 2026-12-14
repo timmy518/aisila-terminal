@@ -241,3 +241,45 @@ class VaultCommandTests(unittest.TestCase):
             master.cmd_rotate(None)
         self.assertIn("first", self.output.getvalue())
         self.assertIn("second", self.output.getvalue())
+
+    def test_concurrent_change_before_cleanup(self):
+        from vault_commands import scrub
+        self.settings.write_text(json.dumps({"kma_key": self.sample}))
+        self.env.write_text("DART_API_KEY=" + self.sample + "\n")
+        before = self.settings.read_bytes()
+        edited = "DART_API_KEY=edited\n"
+
+        def read(name, strict):
+            self.assertTrue(strict)
+            if name == "DART_API_KEY":
+                self.env.write_text(edited)
+            return self.sample
+
+        with patch.object(scrub, "require_vault"), patch.object(secret_vault, "get_secret", side_effect=read):
+            with self.assertRaises(SystemExit):
+                scrub.cmd_scrub(None)
+        self.assertTrue(self.settings.read_bytes() == before)
+        self.assertEqual(self.env.read_text(), edited)
+        self.assertFalse(self.sample in self.output.getvalue())
+
+    def test_change_just_before_replace(self):
+        from vault_commands.snapshot import Snapshot
+        from vault_commands.write import _atomic_write_text
+        self.env.write_text(self.sample)
+        source = Snapshot.read(self.env)
+        self.assertFalse(self.sample in repr(source))
+        self.env.write_text("edited")
+        with self.assertRaises(SystemExit):
+            _atomic_write_text(self.env, "new", expected=source)
+        self.assertEqual(self.env.read_text(), "edited")
+        self.assertEqual(list(self.root.iterdir()), [self.env])
+
+    def test_unreadable_snapshot(self):
+        from vault_commands.snapshot import Snapshot
+        self.env.write_bytes(b"\xff")
+        source = Snapshot.read(self.env)
+        with self.assertRaises(SystemExit):
+            source.text()
+        self.env.unlink()
+        with self.assertRaises(SystemExit):
+            source.require_unchanged()

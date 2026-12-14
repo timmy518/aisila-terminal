@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1774 — 2026-12-14
+
+### Fixed
+
+- Stop scrub from clearing values edited during verification. Validate and transform the same bytes, then recheck before writing and replacing each file.
+
 ## 0.1.1773 — 2026-12-14
 
 ### Changed

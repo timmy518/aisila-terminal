@@ -7,20 +7,26 @@ from vault_commands.paths import _auth_file, _env_file, _settings_file
 from vault_commands.settings import selected_settings
 
 
-def _collect_plaintext_sources():
+def source_paths():
+    return {"settings": _settings_file(), "env": _env_file(), "auth": _auth_file()}
+
+
+def selected_values(texts):
     collected = {}
     sources = {}
-    inputs = (
-        ("settings", _settings_file(), selected_settings),
-        ("env", _env_file(), selected_env),
-        ("auth", _auth_file(), selected_auth),
-    )
-    for name, path, select in inputs:
-        sources[name] = []
+    selectors = {"settings": selected_settings, "env": selected_env, "auth": selected_auth}
+    for name, select in selectors.items():
+        selected = select(texts[name]) if name in texts else {}
+        collected.update(selected)
+        sources[name] = list(selected)
+    return collected, sources
+
+
+def _collect_plaintext_sources():
+    texts = {}
+    for name, path in source_paths().items():
         if os.path.isfile(path):
             errors = "replace" if name == "env" else "strict"
             with open(path, "r", encoding="utf-8", errors=errors) as f:
-                selected = select(f.read())
-            collected.update(selected)
-            sources[name].extend(selected)
-    return collected, sources
+                texts[name] = f.read()
+    return selected_values(texts)
