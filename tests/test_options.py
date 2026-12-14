@@ -94,3 +94,37 @@ class OptionsRoutesTests(unittest.TestCase):
         with self.assertRaises(HTTPException):
             options_put_key({"name": "not-a-provider"})
         self.assertTrue(all(type(value) is bool for value in options_status()["keys"].values()))
+
+
+class OptionRequestTests(unittest.TestCase):
+    def test_same_symbol_reuses_option_data(self):
+        from unittest.mock import patch
+        from fastapi import HTTPException
+        from options import routes
+        sample = {"rows": [1]}
+        with patch.dict(routes.STOCK_CACHE, {}, clear=True), \
+                patch.object(routes, "load_stock_options", return_value=sample) as read, \
+                patch.object(routes, "_opt_ttl", return_value=60):
+            self.assertEqual(routes.get_stock_options(" brk/b "), sample)
+            self.assertEqual(routes.get_stock_options("BRK-B"), sample)
+            with self.assertRaises(HTTPException) as error:
+                routes.get_stock_options("invalid symbol")
+            self.assertEqual(error.exception.status_code, 400)
+            read.assert_called_once_with("BRK-B")
+
+    def test_option_failure_detail_is_bounded(self):
+        from unittest.mock import Mock, patch
+        from fastapi import HTTPException
+        from options import routes
+        cached = Mock()
+        cached.get.return_value = None
+        cached.stale.side_effect = [{"error": "delay " * 200}, None]
+        with patch.dict(routes.STOCK_CACHE, {("옵션", "XYZ"): cached}, clear=True):
+            with self.assertRaises(HTTPException) as failure:
+                routes.get_stock_options("xyz")
+            self.assertEqual(failure.exception.status_code, 502)
+            self.assertEqual(len(failure.exception.detail), 600)
+            self.assertIn("delay", failure.exception.detail)
+            with self.assertRaises(HTTPException) as second:
+                routes.get_stock_options("XYZ")
+            self.assertNotIn("delay", second.exception.detail)

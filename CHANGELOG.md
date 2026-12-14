@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1733 — 2026-12-14
+
+### Added
+
+- Exercise symbol cleanup and reuse across option requests. Check invalid symbols and bounded failure details separately.
+
 ## 0.1.1732 — 2026-12-14
 
 ### Added
