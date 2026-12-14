@@ -3,7 +3,7 @@ import base64
 import os
 import socket
 import ssl
-import struct
+from transport.frames import frame, parse
 import time
 import zlib
 from urllib.parse import urlparse
@@ -33,45 +33,31 @@ class WebSocket:
         self.buf += chunk
         self.at = time.time()
 
-    def _take(self, n):
-        while len(self.buf) < n: self._more()
-        out, self.buf = self.buf[:n], self.buf[n:]
-        return out
-
     def send(self, data, opcode=1):
-        if isinstance(data, str): data = data.encode()
-        first = 0x80 | opcode
-        if self.deflate and opcode == 1:
+        if isinstance(data, str):
+            data = data.encode()
+        compressed = self.deflate and opcode == 1
+        if compressed:
             packer = zlib.compressobj(wbits=-15)
-            data, first = (packer.compress(data) + packer.flush(zlib.Z_SYNC_FLUSH))[:-4], first | 0x40
-        n, mask = len(data), os.urandom(4)
-        size = bytes([0x80 | n]) if n < 126 else bytes([0x80 | 126]) + struct.pack(">H", n) if n < 65536 else bytes([0x80 | 127]) + struct.pack(">Q", n)
-        self.sock.sendall(bytes([first]) + size + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(data)))
+            data = (packer.compress(data) + packer.flush(zlib.Z_SYNC_FLUSH))[:-4]
+        self.sock.sendall(frame(opcode, data, compressed=compressed))
 
     def recv(self):
-        """다음 글 한 통. 상대가 닫으면 None. 소켓에 짧은 제한 시간을 걸어 두었으면 조용할 때 TimeoutError가 나는데, 받던 조각은 되돌려 놓으므로 다시 부르면 이어서 받는다."""
+        """Keep partial frames in the buffer on timeout. Return None on a close frame."""
         while True:
-            used = []
-            def take(n):
-                used.append(self._take(n))
-                return used[-1]
-            try:
-                b0, b1 = take(2)
-                op, n = b0 & 0x0F, b1 & 0x7F
-                if n == 126: n = struct.unpack(">H", take(2))[0]
-                elif n == 127: n = struct.unpack(">Q", take(8))[0]
-                mask = take(4) if b1 & 0x80 else None
-                data = take(n)
-            except TimeoutError:
-                self.buf = b"".join(used) + self.buf
-                raise
-            if mask: data = bytes(b ^ mask[i % 4] for i, b in enumerate(data))
+            item = parse(self.buf)
+            if item is None:
+                self._more()
+                continue
+            fin, op, data, used = item
+            packed = bool(self.buf[0] & 0x40)
+            self.buf = self.buf[used:]
             if op == 8: return None
             if op == 9: self.send(data, 10); continue
             if op == 10: continue
-            if op in (1, 2): self.parts, self.packed = [data], bool(b0 & 0x40)
+            if op in (1, 2): self.parts, self.packed = [data], packed
             else: self.parts.append(data)
-            if b0 & 0x80:
+            if fin:
                 data, packed = b"".join(self.parts), self.packed
                 if packed:
                     if self.fresh: self.inflater = zlib.decompressobj(-15)

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1721 — 2026-12-14
+
+### Changed
+
+- Use the frame codec in the compressed market and map client. Verified compressed message delivery, ping replies and resuming after timeouts.
+
 ## 0.1.1720 — 2026-12-14
 
 ### Changed
