@@ -25,6 +25,12 @@ module.exports = function checkSources(parts) {
     assert.equal(result('NASA',{list:'D'}),'');
 
     const bundle = n => parts['terminal/sources/'+n+'.js'];
+    const topics = vm.runInNewContext(bundle('topics') + '\n({suggestions})');
+    assert.equal(topics.suggestions('news','산불로 인한 통제')[0],'C60-15');
+    assert.ok(topics.suggestions('research','AAPL').includes('D090'));
+    assert.ok(topics.suggestions('news','은행 기준금리').includes('C76-02'));
+    assert.ok(topics.suggestions('social','미확인 관보').includes('D029'));
+    assert.equal(topics.suggestions('atlas','weather').filter(k=>k==='C60-23').length,1);
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

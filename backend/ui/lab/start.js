@@ -1,7 +1,7 @@
 
     // ---------------------------------------------------------------- 시작
     function start(root) {
-        root.innerHTML = `<div class="panel"><div class="panel-title">자료 <span class="sub" id="lab-count"></span></div>`
+        root.innerHTML = `<div class="panel"><div class="panel-title">자료 <span class="sub" id="lab-count"></span><button type="button" class="chip" data-os-entry>공개자료</button></div>`
             + `<div class="panel-body" id="lab-items"></div><div class="lab-subhead">＋ 자료 추가 <small>목록에서 고르기 · 찾기 · 코드 · 붙여 넣기</small></div>`
             + `<div id="lab-catbox" style="display:flex;flex-direction:column;flex:1;min-height:0"></div></div>`
             + `<div class="panel"><div class="panel-title">랩 <span class="sub" id="lab-sub"></span></div><div class="lab-bar"><span id="lab-period"></span><span id="lab-logs"></span></div><div id="lab-chart"></div><div id="lab-results"></div></div>`

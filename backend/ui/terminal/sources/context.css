@@ -1,0 +1,4 @@
+.os-news-line { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch; }
+.os-news-line > .chip { font-size:11px; padding:0 5px; margin:1px 2px; }
+.os-news-line > a { min-width:0; }
+#os-main h3, .os-destination a { overflow-wrap:anywhere; }

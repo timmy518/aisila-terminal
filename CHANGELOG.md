@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.4 — 2026-12-15
+
+### Added
+
+- Suggest public sources locally from headlines, symbols and active map topics. Add return paths to News, Social, Research, Atlas and Lab.
+
 ## 0.2.3 — 2026-12-15
 
 ### Added
