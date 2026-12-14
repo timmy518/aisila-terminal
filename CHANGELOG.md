@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1694 — 2026-12-14
+
+### Changed
+
+- Move 6 corporate action test classes into a dedicated suite. Verified the original test bodies and discovery count.
+
 ## 0.1.1693 — 2026-12-14
 
 ### Changed
