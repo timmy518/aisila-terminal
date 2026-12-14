@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1661 — 2026-12-14
+
+### Changed
+
+- Move 8 alert impact maps test classes into a dedicated suite. Verified the original test bodies and discovery count.
+
 ## 0.1.1660 — 2026-12-14
 
 ### Changed
