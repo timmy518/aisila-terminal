@@ -1,0 +1,92 @@
+import unittest
+
+
+class CashflowIncomeTests(unittest.TestCase):
+    def test_income(self):
+        from cashflow.income import annual_income
+        from types import SimpleNamespace
+        asset = SimpleNamespace(asset_type="deposit", principal=100, annual_rate=0.12, interest_type="compound")
+        self.assertAlmostEqual(annual_income(asset), 100 * 1.01**12 - 100)
+        asset.asset_type = "bond"
+        self.assertEqual(annual_income(asset), 12)
+
+
+class CashflowCategoriesTests(unittest.TestCase):
+    def test_categories(self):
+        from cashflow.categories import manual_tax
+        from types import SimpleNamespace
+        asset = SimpleNamespace(asset_type="other", name="연금", apply_tax=True)
+        self.assertEqual(manual_tax(asset)[:3], (0.055, False, True))
+        asset.name = "rent"
+        self.assertEqual(manual_tax(asset)[:3], (0.154, False, False))
+        asset.asset_type, asset.apply_tax = "bond", False
+        self.assertEqual(manual_tax(asset), (0.154, True, False, "미적용 (세전 수령)"))
+
+
+class CashflowTrackingTests(unittest.TestCase):
+    def test_tracking(self):
+        from cashflow.tracking import record_income
+        from types import SimpleNamespace
+        totals = dict(financial_income_pre_tax=0.0, health_qual_income=0.0, health_prem_income=0.0)
+        item = SimpleNamespace(apply_health=True, apply_tax=False)
+        self.assertEqual(record_income(totals, item, 20, 0.1, financial=False, pension=True), 20)
+        item.apply_health, item.apply_tax = False, True
+        self.assertEqual(record_income(totals, item, 30, 0.1), 27)
+        self.assertEqual(list(totals.values()), [30, 20, 10])
+
+
+class CashflowScheduleTests(unittest.TestCase):
+    def test_schedule(self):
+        from cashflow.schedule import allocate, SCHEDULES
+        totals = dict.fromkeys(range(1, 15), 0)
+        self.assertEqual(allocate(totals, (14,), 60)[13], 60)
+        self.assertEqual(allocate(totals, SCHEDULES[4], 40)[2], 10)
+        self.assertEqual(allocate(totals, SCHEDULES[12], 12)[11], 1)
+        self.assertEqual(allocate(totals, (), 20), [0] * 14)
+        self.assertEqual((totals[12], totals[13], totals[14]), (11, 0, 60))
+
+
+class CashflowManualTests(unittest.TestCase):
+    def test_manual(self):
+        from cashflow.manual import add_manual
+        from cashflow.models import ManualAsset
+        asset = ManualAsset(asset_type="deposit", name="sample", principal=100, annual_rate=0.1, payment_frequency=12)
+        from cashflow.report import Report
+        report = Report()
+        totals, values = report.monthly_cashflow, report.asset_summary
+        details = report.detailed_monthly
+        add_manual([asset], report)
+        self.assertEqual(values["total_krw"], 100)
+        self.assertEqual(details[0]["data"][-1], 10)
+        self.assertEqual(sum(totals.values()), 10)
+
+
+class CashflowStocksTests(unittest.TestCase):
+    def test_stocks(self):
+        from cashflow.stocks import add_stocks
+        from cashflow.models import StockAsset
+        items = [StockAsset(ticker="test", shares=2, market=code) for code in ("US", "KR")]
+        from cashflow.report import Report
+        report = Report()
+        totals, values = report.monthly_cashflow, report.asset_summary
+        details = report.detailed_monthly
+        add_stocks(items, 1000, lambda t: (4, 1), lambda t: (10000, 500), report)
+        self.assertEqual(values["total_krw"], 28000)
+        self.assertEqual([totals[k] for k in (3, 4, 12, 14)], [500, 500, 1000, 0])
+        self.assertEqual(details[1]["name"], "TEST (세전)")
+
+
+class CashflowDistributionsTests(unittest.TestCase):
+    def test_distributions(self):
+        from cashflow.distributions import positive_total
+        from unittest.mock import MagicMock
+        hist=MagicMock()
+        hist.empty=True
+        self.assertEqual(positive_total(hist),0)
+        hist.empty=False
+        hist.columns=[]
+        self.assertEqual(positive_total(hist),0)
+        hist.columns=["Dividends"]
+        for amount,expected in [(0,0),(-1,0),(0.5,0.5),(float("nan"),0)]:
+            hist["Dividends"].sum.return_value=amount
+            self.assertEqual(positive_total(hist),expected)
