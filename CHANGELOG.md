@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1759 — 2026-12-14
+
+### Changed
+
+- Separate warning map rows from network requests. Check parent area fallback, unfamiliar labels, cancellations and empty input.
+
 ## 0.1.1758 — 2026-12-14
 
 ### Fixed

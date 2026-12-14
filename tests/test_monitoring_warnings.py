@@ -103,3 +103,22 @@ class WarningFeedTests(unittest.TestCase):
             self.assertEqual(w.live_kma_warn({"raw": "1"})["raw"], "a" * 4000)
             with self.assertRaisesRegex(RuntimeError, "last"):
                 w.live_kma_warn({"raw": "1"})
+
+
+class WarningDisplayTests(unittest.TestCase):
+    def test_parent_area_and_unrecognized_names(self):
+        from monitoring.warning_display import warning_rows
+        locate = {"parent": (1., 2.)}.get
+        records = [
+            {"REG_KO": "child", "REG_UP_KO": "parent", "WRN": "기타", "LVL": "예비", "CMD": "발표"},
+            {"REG_KO": "parent", "WRN": "강풍", "LVL": "주의", "CMD": "해제"},
+            {"REG_KO": "parent", "CMD": "3"},
+            {"REG_KO": "unknown"},
+        ]
+        rows, missing = warning_rows(records, locate)
+        self.assertEqual(missing, 1)
+        self.assertEqual(rows, [
+            [1., 2., "child 기타예비특보", "기타", "예비특보", "child", 0, 0, "발표"],
+            [1.04, 2.02, "parent 특보", "특보", "", "parent", 0, 0, "연장"],
+        ])
+        self.assertEqual(warning_rows([], locate), ([], 0))
