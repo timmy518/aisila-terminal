@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1719 — 2026-12-14
+
+### Changed
+
+- Extract the relay frame codec into the shared transport package. Tested length boundaries, incomplete input and the existing relay interface.
+
 ## 0.1.1718 — 2026-12-14
 
 ### Changed
