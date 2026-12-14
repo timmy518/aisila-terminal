@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1752 — 2026-12-14
+
+### Added
+
+- Check nested geometry rounding and empty statistics using synthetic data. Confirm that excluded map sources remain inactive in the public edition.
+
 ## 0.1.1751 — 2026-12-14
 
 ### Added

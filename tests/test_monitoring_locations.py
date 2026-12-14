@@ -116,3 +116,30 @@ class MonitoringLocationsOptionalTests(unittest.TestCase):
                 self.assertEqual(o.live_gpsjam({})["rows"], [])
                 self.assertEqual(o.live_frontline({})["features"], [])
             send.assert_not_called()
+
+
+class OptionalMapDataTests(unittest.TestCase):
+    def test_geometry_rounding_and_empty_collections(self):
+        from edition import PUBLIC
+        from unittest.mock import Mock, patch
+        from monitoring.datasets import cables
+        from monitoring.locations import optional
+        shape = {"type": "Polygon", "coordinates": [[[0.1234, 0.5678], [1., 1.]]]}
+        items = [{"geometry": shape, "properties": {"name": "sample"}}]
+        response = Mock()
+        response.json.return_value = {"features": items}
+        with patch.object(cables, "fetch", return_value=response) as reader:
+            first = cables.build_cables()["features"]
+            self.assertEqual(reader.call_count, int(not PUBLIC))
+        response.json.return_value = {"map": {"features": items}, "id": "example"}
+        manifest, empty = Mock(text="example\n"), Mock(text="hex\n")
+        with patch.object(optional, "cached", side_effect=lambda name, seconds, fn: fn()), \
+                patch.object(optional, "fetch", side_effect=[response, manifest, empty]) as reader:
+            second = optional.live_frontline({})["features"]
+            self.assertEqual(optional.live_gpsjam({})["rows"], [])
+            self.assertEqual(reader.call_count, 0 if PUBLIC else 3)
+        if PUBLIC:
+            self.assertEqual([first, second], [[], []])
+        else:
+            self.assertEqual(first[0]["geometry"]["coordinates"][0][0], [0.12, 0.57])
+            self.assertEqual(second[0]["geometry"]["coordinates"][0][0], [0.123, 0.568])
