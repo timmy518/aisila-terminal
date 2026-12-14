@@ -67,6 +67,13 @@ module.exports = function checkSources(parts) {
     assert.ok(files.makeCSV([{a:1}]).startsWith('\ufeff'));
     const exports=files.exportRows([{card:'k',provider:'restricted',title:'private',url:'private',fields:{}}]);
     assert.ok(!JSON.stringify(exports).includes('private'));
+    const filings=vm.runInNewContext(bundle('filings')+'\n({issuerFilings})',{sections:[],actions:new Map()});
+    const doc={form:'10-K/A',filed:'2026-02-01',period:'2025-12-31',by:'omitted',
+        link:'https://www.sec.gov/Archives/edgar/data/900/123/r.htm'};
+    const docs=filings.issuerFilings('SAMPLE',{source:'sec',rows:[doc,{...doc,form:'4'},{...doc,link:'bad'}]});
+    assert.equal(docs.length,1);
+    assert.equal(docs[0].fields['정정 여부'],'정정 공시');
+    assert.ok(!JSON.stringify(docs).includes('omitted'));
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

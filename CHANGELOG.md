@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.25 — 2026-12-15
+
+### Added
+
+- Reuse issuer filings already loaded by Research. Separate reporting periods, filing dates and amendments, with manual original and amendment references for SEDAR+.
+
 ## 0.2.24 — 2026-12-15
 
 ### Added
