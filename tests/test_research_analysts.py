@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class ResearchTipranksTests(unittest.TestCase):
     def test_tipranks(self):
@@ -19,13 +21,12 @@ class ResearchTipranksTests(unittest.TestCase):
 class ResearchTipranksSiteTests(unittest.TestCase):
     def test_tipranks_site(self):
         from research import tipranks_site as t
-        import main
         from unittest.mock import patch
         with patch.dict(t.TR_SITE, skip=0, last=0), patch.object(t.SESSION, "get") as get:
             get.return_value.status_code = 404
             with self.assertRaises(LookupError):
                 t.load_tipranks_site("ABC")
-            self.assertEqual(get.call_count, int(len(main.app.routes) == 86))
+            self.assertEqual(get.call_count, int(not PUBLIC))
 
 
 class ResearchAnalystTests(unittest.TestCase):

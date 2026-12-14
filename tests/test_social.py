@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class SocialHostsTests(unittest.TestCase):
     def test_hosts(self):
@@ -24,8 +26,7 @@ class SocialFetcherTests(unittest.TestCase):
                 if code == 304:
                     self.assertIsNone(state["error"])
             self.assertEqual(state["items"], [])
-            import main
-            if len(main.app.routes) == 81:
+            if PUBLIC:
                 send.reset_mock()
                 f._fetch_social(("test", f.TG + "example", "en", "test", 120))
                 send.assert_not_called()

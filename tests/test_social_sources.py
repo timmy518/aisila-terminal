@@ -1,14 +1,14 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class SocialCatalogTests(unittest.TestCase):
     def test_catalog(self):
         from social.catalog import FEEDS_SOCIAL
         from social.platforms import BSKY, TG, TRUTH
-        from pathlib import Path
-        import main
         prefixes = [url for _, url, _, _, _ in FEEDS_SOCIAL]
-        public = not (Path(main.__file__).parent / "atlas_data/jp_quake/points.json").exists()
+        public = PUBLIC
         self.assertEqual(sum(s.startswith(BSKY) for s in prefixes), 447)
         self.assertEqual(sum(s.startswith(TRUTH) for s in prefixes), 3)
         self.assertEqual(sum(s.startswith(TG) for s in prefixes), 0 if public else 75)
@@ -20,8 +20,7 @@ class SocialSourcesFiguresTests(unittest.TestCase):
         from social.sources.figures import FIGURES
         from social.catalog import FEEDS_SOCIAL
         from social.platforms import TG
-        import main
-        public=len(main.app.routes)==81
+        public=PUBLIC
         expected=[row for row in FEEDS_SOCIAL if row[3]=="figures"]
         self.assertEqual(FIGURES,expected)
         self.assertEqual(len(expected),4 if public else 4)
@@ -34,8 +33,7 @@ class SocialSourcesAnnouncementsTests(unittest.TestCase):
         from social.sources.announcements import ALERT
         from social.catalog import FEEDS_SOCIAL
         from social.platforms import TG
-        import main
-        public=len(main.app.routes)==81
+        public=PUBLIC
         expected=[row for row in FEEDS_SOCIAL if row[3]=="alert"]
         self.assertEqual(ALERT,expected)
         self.assertEqual(len(expected),0 if public else 8)
@@ -48,8 +46,7 @@ class SocialSourcesAnalysisTests(unittest.TestCase):
         from social.sources.analysis import OSINT
         from social.catalog import FEEDS_SOCIAL
         from social.platforms import TG
-        import main
-        public=len(main.app.routes)==81
+        public=PUBLIC
         expected=[row for row in FEEDS_SOCIAL if row[3]=="osint"]
         self.assertEqual(OSINT,expected)
         self.assertEqual(len(expected),229 if public else 240)
@@ -62,8 +59,7 @@ class SocialSourcesMonitoringTests(unittest.TestCase):
         from social.sources.monitoring import MONITOR
         from social.catalog import FEEDS_SOCIAL
         from social.platforms import TG
-        import main
-        public=len(main.app.routes)==81
+        public=PUBLIC
         expected=[row for row in FEEDS_SOCIAL if row[3]=="monitor"]
         self.assertEqual(MONITOR,expected)
         self.assertEqual(len(expected),4 if public else 4)
@@ -76,8 +72,7 @@ class SocialSourcesFinanceTests(unittest.TestCase):
         from social.sources.finance import FINANCE
         from social.catalog import FEEDS_SOCIAL
         from social.platforms import TG
-        import main
-        public=len(main.app.routes)==81
+        public=PUBLIC
         expected=[row for row in FEEDS_SOCIAL if row[3]=="finance"]
         self.assertEqual(FINANCE,expected)
         self.assertEqual(len(expected),91 if public else 97)
@@ -90,8 +85,7 @@ class SocialSourcesCompaniesTests(unittest.TestCase):
         from social.sources.companies import CORP
         from social.catalog import FEEDS_SOCIAL
         from social.platforms import TG
-        import main
-        public=len(main.app.routes)==81
+        public=PUBLIC
         expected=[row for row in FEEDS_SOCIAL if row[3]=="corp"]
         self.assertEqual(CORP,expected)
         self.assertEqual(len(expected),43 if public else 43)
@@ -104,8 +98,7 @@ class SocialSourcesMediaTests(unittest.TestCase):
         from social.sources.media import MEDIA
         from social.catalog import FEEDS_SOCIAL
         from social.platforms import TG
-        import main
-        public=len(main.app.routes)==81
+        public=PUBLIC
         expected=[row for row in FEEDS_SOCIAL if row[3]=="media"]
         self.assertEqual(MEDIA,expected)
         self.assertEqual(len(expected),116 if public else 133)
@@ -118,8 +111,7 @@ class SocialSourcesPartisanTests(unittest.TestCase):
         from social.sources.partisan import PARTISAN
         from social.catalog import FEEDS_SOCIAL
         from social.platforms import TG
-        import main
-        public=len(main.app.routes)==81
+        public=PUBLIC
         expected=[row for row in FEEDS_SOCIAL if row[3]=="partisan"]
         self.assertEqual(PARTISAN,expected)
         self.assertEqual(len(expected),1 if public else 34)

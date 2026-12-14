@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class RegionalHttpTests(unittest.TestCase):
     def test_http(self):
@@ -271,7 +273,6 @@ class RegionalGoogleTests(unittest.TestCase):
     def test_google(self):
         from regional import google as g
         import json
-        import main
         from unittest.mock import patch
         item = [None] * 12
         item[1], item[2], item[5], item[11] = ["X", "EX"], "name", [50, None, -1.5], [60]
@@ -279,7 +280,7 @@ class RegionalGoogleTests(unittest.TestCase):
         with patch.object(g.HTTP, "post") as request:
             request.return_value.text = json.dumps([[0, None, body]])
             quotes = g.g_quotes([("X", "EX")])
-            if len(main.app.routes) == 81:
+            if PUBLIC:
                 request.assert_not_called()
                 self.assertEqual(quotes, {})
             else:
@@ -404,12 +405,11 @@ class RegionalEastmoneyTests(unittest.TestCase):
     def test_eastmoney(self):
         from regional import eastmoney as e
         from unittest.mock import patch
-        import main
         rows = [{"REPORT_DATE": "2025-02-01", "v": "4"}, {"REPORT_DATE": "2025-01-01", "v": "3"}, {}]
         self.assertEqual(e.em_points(rows, "v"), [("2025-01", 3), ("2025-02", 4)])
         with patch.object(e, "get") as query:
             query.return_value.json.return_value = {"result": {"data": rows}}
-            if len(main.app.routes) == 81:
+            if PUBLIC:
                 self.assertEqual(e.em("test"), [])
                 query.assert_not_called()
             else:
@@ -424,13 +424,12 @@ class RegionalJapanIndicatorsTests(unittest.TestCase):
         from regional.japan import indicators as i
         from regional.memo import MEMO
         from unittest.mock import patch
-        import main
         with patch.dict(MEMO, clear=True), patch.object(i, "em", return_value=[]) as query, \
              patch.object(i, "fred_series", return_value={"JPNASSETS": [("2025-01-01", 50000)]}), \
              patch.object(i, "jgb", return_value={"10년": [("2025/1/2", 3.5)]}):
             result = i.jp_cards({})
             self.assertEqual([row["value"] for row in result["items"]], ["5조 엔", "3.50%"])
-            self.assertEqual(query.call_count, 0 if len(main.app.routes) == 81 else len(i.JP_STATS))
+            self.assertEqual(query.call_count, 0 if PUBLIC else len(i.JP_STATS))
 
 
 class RegionalChinaIndicatorsTests(unittest.TestCase):
@@ -438,10 +437,9 @@ class RegionalChinaIndicatorsTests(unittest.TestCase):
         from regional.china import indicators as i
         from regional.memo import MEMO
         from unittest.mock import patch
-        import main
         with patch.dict(MEMO, clear=True), patch.object(i, "em", return_value=[{"TRADE_DATE": "2025-01", "LPR1Y": 3, "LPR5Y": 3.5}]) as request:
             values = [row["value"] for row in i.cn_cards({})["items"]]
-            if len(main.app.routes) == 81:
+            if PUBLIC:
                 self.assertEqual(values, [])
                 request.assert_not_called()
             else:
@@ -453,11 +451,10 @@ class RegionalChinaYieldsTests(unittest.TestCase):
         from regional.china import yields as y
         from regional.memo import MEMO
         from unittest.mock import patch
-        import main
         rows = [{"SOLAR_DATE": "2025-01-02", y.CN_YIELDS["2년"]: 2}, {"SOLAR_DATE": "2025-01-01", y.CN_YIELDS["2년"]: 1}]
         with patch.dict(MEMO, clear=True), patch.object(y, "em", return_value=rows) as get:
             series = y.cn_yields()
-            if len(main.app.routes) == 81:
+            if PUBLIC:
                 self.assertEqual(series, {})
                 get.assert_not_called()
             else:
@@ -470,9 +467,8 @@ class RegionalChinaRatesTests(unittest.TestCase):
         from regional.china import rates as r
         from regional.china.yields import CN_YIELDS
         from unittest.mock import patch
-        import main
         with patch.object(r, "cn_yields", return_value={k: [("2025-01-01", n)] for n, k in enumerate(CN_YIELDS)}) as fetch_rates:
-            if len(main.app.routes) == 81:
+            if PUBLIC:
                 self.assertIsNone(r.cn_curve({}))
                 self.assertIsNone(r.cn_rate_rows({}))
                 fetch_rates.assert_not_called()
@@ -812,12 +808,11 @@ class RegionalCryptoEtfTests(unittest.TestCase):
         from regional.crypto import etf
         from regional.memo import MEMO
         from unittest.mock import patch
-        import main
         with patch.dict(MEMO, clear=True), patch.object(etf, "get") as query:
             query.return_value.content = b'<table class="etf"><tr><td>1 Mar 2025</td><td>1</td><td>(12.3)</td></tr>' \
                 b'<tr><td>2 Mar 2025</td><td>-</td><td>0</td></tr></table>'
             rows = etf.crypto_etf({})["rows"]
-            if len(main.app.routes) == 81:
+            if PUBLIC:
                 self.assertFalse(rows)
                 query.assert_not_called()
             else:
@@ -862,7 +857,6 @@ class RegionalAuctionsTests(unittest.TestCase):
 class RegionalCatalogTests(unittest.TestCase):
     def test_catalog(self):
         from regional.catalog import REGIONS
-        import main
         self.assertEqual(list(REGIONS), ["us", "kr", "jp", "cn", "eu", "crypto"])
         def ids(region):
             return [panel[0] for panel in REGIONS[region]["panels"]]
@@ -870,7 +864,7 @@ class RegionalCatalogTests(unittest.TestCase):
             self.assertEqual(len(ids(name)), len(set(ids(name))))
             self.assertTrue(all(callable(p[-1]) for p in REGIONS[name]["panels"]))
         self.assertEqual(ids("us"), ["auctions", "week"])
-        live = len(main.app.routes) == 86
+        live = not PUBLIC
         self.assertEqual("etf" in ids("crypto"), live)
         self.assertEqual("curve" in ids("cn"), live)
         self.assertEqual("cards" in ids("cn"), live)
