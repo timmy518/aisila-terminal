@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.5 — 2026-12-15
+
+### Added
+
+- Restrict outbound requests to pinned HTTPS hosts. Reject redirects and oversized replies and provide a shared per-service request budget.
+
 ## 0.2.4 — 2026-12-15
 
 ### Added
