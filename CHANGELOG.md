@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1669 — 2026-12-14
+
+### Changed
+
+- Move 6 Alpaca option requests test classes into a dedicated suite. Verified the original test bodies and discovery count.
+
 ## 0.1.1668 — 2026-12-14
 
 ### Changed
