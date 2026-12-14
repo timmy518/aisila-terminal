@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1754 — 2026-12-14
+
+### Changed
+
+- Keep the social HTTP session in the request module. Import visibility errors directly and recheck edition-specific request behavior.
+
 ## 0.1.1753 — 2026-12-14
 
 ### Changed

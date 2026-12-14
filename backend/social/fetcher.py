@@ -1,18 +1,18 @@
 """소셜 계정 조회."""
-from social.freshness import schedule_next
-from social.records import post_records
-from social.response import handled_response
-from social.request import request_posts
 import time
 
-from markets.http import SESSION
-from social.platforms import BSKY
-from social.posts import SocialNoAuth, _social_posts
-
-from social.platforms import TG  # 게시본의 미리보기 차단 검사에 사용한다.
 from social.fetch_policy import SOCIAL_NOAUTH_REST
+from social.freshness import schedule_next
+from social.platforms import TG  # 게시본의 미리보기 차단 검사에 사용한다.
+from social.posts import _social_posts
+from social.records import post_records
+from social.request import request_posts
+from social.response import handled_response
+from social.visibility import SocialNoAuth
 
 SOCIAL_STATE = {}  # 주소 -> {items, next, cond, error}
+
+
 def _fetch_social(feed):
     name, url, lang, grp, every = feed
     if url.startswith(TG): return  # 텔레그램 미리보기는 요청하지 않는다.

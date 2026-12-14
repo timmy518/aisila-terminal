@@ -13,11 +13,12 @@ class SocialHostsTests(unittest.TestCase):
 
 class SocialFetcherTests(unittest.TestCase):
     def test_fetcher(self):
-        from social import fetcher as f
+        from social import fetcher as f, request
+        from social.platforms import BSKY
         from unittest.mock import patch
-        feed = ("test", f.BSKY + "name", "en", "test", 120)
+        feed = ("test", BSKY + "name", "en", "test", 120)
         state = {"cond": {}, "error": "old", "items": [{"id": 1}]}
-        with patch.dict(f.SOCIAL_STATE, {feed[1]: state}, clear=True), patch.object(f.SESSION, "get") as send, \
+        with patch.dict(f.SOCIAL_STATE, {feed[1]: state}, clear=True), patch.object(request.SESSION, "get") as send, \
              patch.object(f.time, "time", return_value=10), patch.object(f, "_social_posts", side_effect=f.SocialNoAuth):
             for code, expected in [(304, 130), (400, 21610), (200, 86410)]:
                 send.return_value.status_code = code
@@ -95,3 +96,11 @@ class SocialRecordsTests(unittest.TestCase):
         posts=[("title"*100,url,ts),("@sample xx",url,ts),(url,url,ts),("old",url,"2024-01-01T00:00:00Z"),("bad","other",ts),("late",url,"2026-01-01T00:00:00Z")]
         row,=post_records(posts,"name",url,"en","sample",1735689600)
         self.assertEqual((len(row["title"]),row["plat"],row["ts"]),(400,"rss",1735689600))
+
+
+class SocialRequestBoundaryTests(unittest.TestCase):
+    def test_only_request_module_owns_the_session(self):
+        from social import fetcher, request, visibility
+        self.assertIs(fetcher.request_posts, request.request_posts)
+        self.assertIs(fetcher.SocialNoAuth, visibility.SocialNoAuth)
+        self.assertNotIn("SESSION", vars(fetcher))
