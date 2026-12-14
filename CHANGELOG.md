@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1778 — 2026-12-14
+
+### Changed
+
+- Link the feature modules and tests from both guides. Verify key management setup, migration, UI assembly and export, and isolated tests.
+
 ## 0.1.1777 — 2026-12-14
 
 ### Fixed
