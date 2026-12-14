@@ -23,4 +23,20 @@ module.exports = function checkSources(parts) {
     assert.equal(result('',{saved:true}),'C76-03');
     assert.equal(result('gazette',{grade:'시범 제안',list:'C'}),'C76-03');
     assert.equal(result('NASA',{list:'D'}),'');
+
+    const bundle = n => parts['terminal/sources/'+n+'.js'];
+    const state = {
+        sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
+        actions:new Map(), views:new Map(), detailTypes:new Map(),
+        data:{cases:[{id:'J01',ids:['C60-15','C76-03']}]},
+        show:v=>assert.equal(v,'compare')
+    };
+    const actions = vm.runInNewContext(bundle('comparisons') + bundle('cases') +
+        '\n({compared, matchingCases, chooseSet, findCase})',state);
+    actions.chooseSet(['C60-15','bogus','C60-15','C76-03']);
+    assert.equal(actions.compared.size,2);
+    assert.equal(actions.matchingCases([...actions.compared]).length,1);
+    assert.equal(actions.matchingCases(['bogus']).length,0);
+    assert.equal(actions.findCase('J01').ids[0],'C60-15');
+    assert.ok(state.views.has('cases') && state.views.has('compare'));
 };

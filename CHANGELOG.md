@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.2 — 2026-12-15
+
+### Added
+
+- Compare up to five sources, navigate related scenarios and review guidance and privacy alternatives without collecting activity history.
+
 ## 0.2.1 — 2026-12-15
 
 ### Added
