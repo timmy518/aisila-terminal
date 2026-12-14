@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from public_sources.errors import SourceError
 
 HOSTS = {
+    "fr24": "fr24api.flightradar24.com",
     "opencorporates": "api.opencorporates.com",
     "etherscan": "api.etherscan.io",
     "openweather": "api.openweathermap.org",
@@ -24,7 +25,7 @@ HOSTS = {
 }
 MAX_BODY = 1_500_000
 TIMEOUT = 8
-AUTH_HEADERS = frozenset({"Authorization", "X-Api-Key", "X-App-Token", "X-Goog-Api-Key"})
+AUTH_HEADERS = frozenset({"Authorization", "X-Api-Key", "X-App-Token", "X-Goog-Api-Key", "Accept-Version"})
 
 
 def _body(response, deadline):

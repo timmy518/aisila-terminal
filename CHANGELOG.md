@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.31 — 2026-12-15
+
+### Added
+
+- Request only the previous UTC day's airport-level flight summary count with explicit contract approval. Never request individual movement records or imply a delay rate.
+
 ## 0.2.30 — 2026-12-15
 
 ### Added

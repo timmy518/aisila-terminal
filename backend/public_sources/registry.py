@@ -12,9 +12,13 @@ from public_sources import factcheck
 from public_sources import weather
 from public_sources import chain
 from public_sources import opencompanies
+from public_sources import airports
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("fr24", "C47-05", "Flightradar24 · 전일 집계", "공항별 운항 요약 건수 · 전일 UTC",
+             airports.counts, choices=airports.CHOICES, vault_name="osint_fr24_token",
+             contract=True, per_hour=6, spacing=15, docs="https://fr24api.flightradar24.com/docs/endpoints/overview"),
     Provider("opencorporates", "C68-10", "OpenCorporates", "여러 관할에서 확인할 법인명",
              opencompanies.lookup, pattern=labels.TEXT_PATTERN, vault_name="osint_opencorporates_key",
              contract=True, per_hour=12, spacing=10, docs="https://api.opencorporates.com/documentation/API-Reference"),
