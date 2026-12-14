@@ -1,14 +1,15 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class NewsArchiveRecoveryTests(unittest.TestCase):
     def test_recovery(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "recovery.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -31,11 +32,10 @@ class NewsArchiveRecoveryTests(unittest.TestCase):
 class NewsArchiveDestinationTests(unittest.TestCase):
     def test_destination(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "destination.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -55,11 +55,10 @@ class NewsArchiveDestinationTests(unittest.TestCase):
 class NewsArchiveSaveTests(unittest.TestCase):
     def test_save(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "save.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -84,11 +83,10 @@ class NewsArchiveSaveTests(unittest.TestCase):
 class NewsArchiveLocationTests(unittest.TestCase):
     def test_location(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "location.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -116,11 +114,10 @@ class NewsArchiveLocationTests(unittest.TestCase):
 class NewsArchiveRotationTests(unittest.TestCase):
     def test_rotation(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "rotation.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -140,11 +137,10 @@ class NewsArchiveRotationTests(unittest.TestCase):
 class NewsArchiveRestoreTests(unittest.TestCase):
     def test_restore(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "restore.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])

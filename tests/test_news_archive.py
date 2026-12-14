@@ -1,14 +1,15 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class NewsArchiveClockTests(unittest.TestCase):
     def test_clock(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "clock.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -23,11 +24,10 @@ class NewsArchiveClockTests(unittest.TestCase):
 class NewsArchiveFilenamesTests(unittest.TestCase):
     def test_filenames(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "filenames.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -43,11 +43,10 @@ class NewsArchiveFilenamesTests(unittest.TestCase):
 class NewsArchiveStateTests(unittest.TestCase):
     def test_state(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "state.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -62,11 +61,10 @@ class NewsArchiveStateTests(unittest.TestCase):
 class NewsArchiveHostsTests(unittest.TestCase):
     def test_hosts(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "hosts.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -86,11 +84,10 @@ class NewsArchiveHostsTests(unittest.TestCase):
 class NewsArchiveDownloadTests(unittest.TestCase):
     def test_download(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "download.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -114,11 +111,10 @@ class NewsArchiveDownloadTests(unittest.TestCase):
 class NewsArchiveCleanupTests(unittest.TestCase):
     def test_cleanup(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "cleanup.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -131,11 +127,10 @@ class NewsArchiveCleanupTests(unittest.TestCase):
 class NewsArchiveQueueTests(unittest.TestCase):
     def test_queue(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "queue.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -153,11 +148,10 @@ class NewsArchiveQueueTests(unittest.TestCase):
 class NewsArchiveDrainTests(unittest.TestCase):
     def test_drain(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "drain.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -179,11 +173,10 @@ class NewsArchiveDrainTests(unittest.TestCase):
 class NewsArchiveWorkerTests(unittest.TestCase):
     def test_worker(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "worker.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -203,8 +196,8 @@ class NewsArchiveWorkerTests(unittest.TestCase):
 
 class NewsArchiveEntryTests(unittest.TestCase):
     def test_entry(self):
-        import market_jobs,main,news_backup
-        if len(main.app.routes)==81:
+        import market_jobs, news_backup
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             self.assertFalse(hasattr(news_backup,"run"))
         else:

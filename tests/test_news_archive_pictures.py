@@ -1,14 +1,15 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class NewsArchivePicturesTests(unittest.TestCase):
     def test_pictures(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "pictures.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -26,11 +27,10 @@ class NewsArchivePicturesTests(unittest.TestCase):
 class NewsArchiveReduceTests(unittest.TestCase):
     def test_reduce(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "reduce.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -48,11 +48,10 @@ class NewsArchiveReduceTests(unittest.TestCase):
 class NewsArchiveCoverTests(unittest.TestCase):
     def test_cover(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "cover.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -71,11 +70,10 @@ class NewsArchiveCoverTests(unittest.TestCase):
 class NewsArchivePhotoTests(unittest.TestCase):
     def test_photo(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "photo.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])

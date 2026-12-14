@@ -1,14 +1,15 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class NewsArchiveTailTests(unittest.TestCase):
     def test_tail(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "tail.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -23,11 +24,10 @@ class NewsArchiveTailTests(unittest.TestCase):
 class NewsArchiveMarkupTests(unittest.TestCase):
     def test_markup(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "markup.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -41,11 +41,10 @@ class NewsArchiveMarkupTests(unittest.TestCase):
 class NewsArchiveSchemaTests(unittest.TestCase):
     def test_schema(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "schema.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -65,11 +64,10 @@ class NewsArchiveSchemaTests(unittest.TestCase):
 class NewsArchiveFusionTests(unittest.TestCase):
     def test_fusion(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "fusion.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -85,11 +83,10 @@ class NewsArchiveFusionTests(unittest.TestCase):
 class NewsArchiveNextDataTests(unittest.TestCase):
     def test_next_data(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "next_data.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -107,11 +104,10 @@ class NewsArchiveNextDataTests(unittest.TestCase):
 class NewsArchiveInnerTests(unittest.TestCase):
     def test_inner(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "inner.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -126,11 +122,10 @@ class NewsArchiveInnerTests(unittest.TestCase):
 class NewsArchiveBodyTests(unittest.TestCase):
     def test_body(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "body.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -148,11 +143,10 @@ class NewsArchiveBodyTests(unittest.TestCase):
 class NewsArchiveTemplateTests(unittest.TestCase):
     def test_template(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "template.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])
@@ -167,11 +161,10 @@ class NewsArchiveTemplateTests(unittest.TestCase):
 class NewsArchiveInlineTests(unittest.TestCase):
     def test_inline(self):
         import ast
-        import main
         import market_jobs
         from pathlib import Path
         import news_archive
-        if len(main.app.routes) == 81:
+        if PUBLIC:
             self.assertIsNone(market_jobs.backup)
             path = Path(news_archive.__file__).parent / "inline.py"
             self.assertEqual(ast.parse(path.read_text(encoding="utf-8-sig")).body, [])

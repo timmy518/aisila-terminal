@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class NewsSourcesScheduleTests(unittest.TestCase):
     def test_schedule(self):
@@ -33,8 +35,7 @@ class NewsCatalogTests(unittest.TestCase):
     def test_catalog(self):
         from news import catalog as c
         from unittest.mock import patch
-        import main
-        public = len(main.app.routes) == 81
+        public = PUBLIC
         self.assertEqual(len(c.FEEDS), 1499 if public else 1500)
         self.assertEqual(c._LOCAL_POS, 454 + 814)
         self.assertFalse(public and any(r[0] == "964" for r in c.FEEDS))
