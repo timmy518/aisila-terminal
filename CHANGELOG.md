@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1751 — 2026-12-14
+
+### Added
+
+- Use synthetic identifiers and times to exercise list expiry, time boundaries and an optional data response.
+
 ## 0.1.1750 — 2026-12-14
 
 ### Added

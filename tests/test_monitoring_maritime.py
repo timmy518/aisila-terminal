@@ -168,3 +168,40 @@ class MonitoringMaritimeCoordinatesTests(unittest.TestCase):
             self.assertEqual(m.AIS["count"],0)
             take(latitude=1,longitude=2)
             self.assertEqual((m.AIS["count"],m.AIS["ships"][1]["lon"]),(1,2))
+
+
+class DisplayAgeTests(unittest.TestCase):
+    def test_cached_display_age(self):
+        from unittest.mock import patch
+        from monitoring.maritime import catalog
+        now = 50000
+        entries = {idx: {"lon": 0, "lat": 0, "t": now - age, "sog": speed}
+                   for idx, (age, speed) in enumerate([(3599, 4), (3600, 3), (43200, 3), (43201, 3), (3600, 0)])}
+        with patch.object(catalog.time, "time", return_value=now), patch.dict(catalog.AIS, ships=entries):
+            result = catalog.live_dark({})
+            self.assertEqual([row[4] for row in result["rows"]], [1, 2])
+            self.assertEqual(catalog.live_dark({"w": 1, "s": 1, "e": 2, "n": 2})["rows"], [])
+
+    def test_remove_expired_items(self):
+        from unittest.mock import patch
+        from monitoring.maritime import catalog
+        hit = ["Example", "관심", ""]
+        seen = {"old": (100, [], hit)}
+        entries = {"a": {"lat": 0, "lon": 0, "t": 5000}, "b": {"lat": 1, "lon": 1, "t": 1}}
+        with patch.object(catalog.time, "time", return_value=10000), patch.dict(catalog.AIS, ships=entries), \
+                patch.object(catalog, "SANC_SEEN", seen), patch.object(catalog, "sanctions", return_value={}), \
+                patch.object(catalog, "ship_listed", return_value=hit) as match:
+            result = catalog.live_sanctioned({})
+            self.assertEqual(len(result["rows"]), 1)
+            self.assertEqual(result["rows"][0][2], "Example")
+            self.assertEqual(seen, {})
+            match.assert_called_once()
+
+    def test_empty_optional_source(self):
+        from edition import PUBLIC
+        from unittest.mock import Mock, patch
+        from monitoring.maritime import supplement as s
+        with patch.dict(s.MEM, {}, clear=True), patch.dict(s.VF_GATE, at=0), \
+                patch.object(s.requests, "get", return_value=Mock(status_code=200, content=bytes(12))) as read:
+            self.assertEqual(s.web_ships([0, 0, 1, 1], 8), [])
+            self.assertEqual(read.call_count, 0 if PUBLIC else 1)
