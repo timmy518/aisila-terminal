@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1744 — 2026-12-14
+
+### Added
+
+- Verify language mapping, timeouts and translated results for single-language batches. Confirm that HTTP failures omit provider text.
+
 ## 0.1.1743 — 2026-12-14
 
 ### Added

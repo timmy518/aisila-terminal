@@ -86,3 +86,20 @@ class TranslationCapacityTests(unittest.TestCase):
             self.assertEqual(rows,{"b":2,"c":3})
             m.limit_rejections(rows)
             self.assertEqual(len(rows),2)
+
+
+class SingleLanguageRequestTests(unittest.TestCase):
+    def test_request_payload_and_error(self):
+        from unittest.mock import Mock, patch
+        from translation import apps_script as service
+        response = Mock(status_code=200)
+        response.json.return_value = {"translations": ["번역"]}
+        with patch.object(service, "_tr_prep", return_value=["prepared"]), \
+                patch.object(service.requests, "post", return_value=response) as request:
+            for lang, remote in [("he", "iw"), ("zh", "zh-CN"), ("fr", "fr")]:
+                self.assertEqual(service._translate_gas(["input"], "example", lang), ["번역"])
+                request.assert_called_with("example", json={"texts": ["prepared"], "from": remote, "to": "ko"}, timeout=60)
+            response.status_code = 429
+            response.text = "untrusted"
+            with self.assertRaisesRegex(RuntimeError, "^HTTP 429$"):
+                service._translate_gas(["input"], "example")
