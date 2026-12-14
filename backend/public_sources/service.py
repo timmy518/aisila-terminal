@@ -4,6 +4,7 @@ import json
 import os
 
 import secret_vault
+from public_sources import archive
 from public_sources.errors import SourceError
 from public_sources.limits import budget
 from public_sources.registry import PROVIDERS
@@ -48,5 +49,8 @@ def lookup(service, query):
             raise
         except (ValueError, TypeError, AttributeError, LookupError, ArithmeticError, RecursionError):
             raise SourceError("format") from None
-    return {**result, "service":service, "card":spec.card,
-            "retrieved":datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        result = {**result, "service":service, "card":spec.card,
+                  "retrieved":datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        if spec.scheduled:
+            archive.store(service, query, result)
+        return result

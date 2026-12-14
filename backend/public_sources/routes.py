@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Request
 
 from public_sources.boundary import action, result
-from public_sources import service
+from public_sources import archive, service
 from fastapi.responses import JSONResponse
 
 from public_sources.catalog import catalog
@@ -23,3 +23,18 @@ def source_services():
 @router.post("/lookup")
 async def source_lookup(request: Request):
     return await action(request, service.lookup, ("service", "query"))
+
+
+@router.post("/collections")
+async def source_collections(request: Request):
+    return await action(request, archive.index, ())
+
+
+@router.post("/archive")
+async def source_archive(request: Request):
+    return await action(request, archive.load, ("service", "query"))
+
+
+@router.post("/remove")
+async def source_remove(request: Request):
+    return await action(request, archive.remove, ("service", "query", "confirm"))

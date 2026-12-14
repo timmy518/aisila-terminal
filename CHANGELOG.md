@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.16 — 2026-12-15
+
+### Added
+
+- Keep up to 520 issues per section and 360 observations per fixed series outside News. Track prior values and revisions, reject unit changes and never persist free-text searches.
+
 ## 0.2.15 — 2026-12-15
 
 ### Added

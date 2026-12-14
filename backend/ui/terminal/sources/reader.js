@@ -24,6 +24,7 @@ function renderLookup() {
         <div class="os-actions">${outbound(s.docs,'이용 안내')}
             ${s.credential ? flag('서버 보관함 · '+s.credential) : flag('키 없이 조회')}
             ${s.contract?flag('별도 계약 · 요금 확인'):''}</div>
+        ${s.schedule?'<p class="os-sub">조회한 공식 발행 목록과 통계는 이 서버의 공개자료 보관소에 남습니다.</p>':''}
         <p class="os-sub">조회 시 선택한 값만 해당 기관에 전송합니다. 개인 연락처·계정 정보·API 키는 입력하지 마세요.</p>
         ${conditions?`<p class="os-error">${esc(conditions)}</p>`:''}
         ${formTools.map(fn=>fn(s)).join('')}</form>
