@@ -113,3 +113,11 @@ class VaultCommandTests(unittest.TestCase):
         for name, deps in complete.items():
             if name.startswith("vault_commands"):
                 self.assertNotIn("vault_cli", deps)
+
+    def test_command_paths(self):
+        from vault_commands import paths
+        self.assertEqual(Path(paths._settings_file()), self.settings)
+        self.assertEqual(Path(paths._auth_file()), self.auth)
+        self.assertEqual(Path(paths._env_file()), self.env)
+        with patch.dict(os.environ, AISILA_ENV_FILE="  "):
+            self.assertEqual(Path(paths._env_file()), Path(secret_vault.BASE).parent / ".env")

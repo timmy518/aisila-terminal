@@ -27,26 +27,15 @@ if BACKEND not in sys.path:
 
 import secret_vault  # noqa: E402
 
+TOOLS = os.path.join(ROOT, "tools")
+if TOOLS not in sys.path:
+    sys.path.insert(1, TOOLS)
+
+from vault_commands.paths import _auth_file, _env_file, _settings_file
+
 
 def _sha256(val):
     return hashlib.sha256(val.encode("utf-8")).hexdigest()
-
-
-def _data_dir():
-    return secret_vault.data_dir()
-
-
-def _settings_file():
-    return os.path.join(_data_dir(), "settings.json")
-
-
-def _auth_file():
-    return os.path.join(_data_dir(), "auth.json")
-
-
-def _env_file():
-    custom = (os.getenv("AISILA_ENV_FILE") or "").strip()
-    return custom or os.path.join(ROOT, ".env")
 
 
 def _parse_env(path):

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1761 — 2026-12-14
+
+### Changed
+
+- Resolve command input paths independently and test custom and default environment locations.
+
 ## 0.1.1760 — 2026-12-14
 
 ### Added
