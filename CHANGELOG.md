@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1726 — 2026-12-14
+
+### Changed
+
+- Extract source clock recognition. Tested colon and hour separators and ordinary numbers.
+
 ## 0.1.1725 — 2026-12-14
 
 ### Fixed

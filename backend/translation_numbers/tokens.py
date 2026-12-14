@@ -1,6 +1,7 @@
 """원문 수와 단위 후보 읽기."""
 import re
 
+from translation_numbers.clock import is_clock_component
 from translation_numbers.decimal import alts
 from translation_numbers.patterns import NUM, SYM, WORD
 from translation_numbers.scales import PHRASES
@@ -10,8 +11,8 @@ def number_tokens(low, cd, table):
     ents = []  # [값들, 큰 단위가 붙었나, 원래 글자, 수 시작, 수 끝, 단위 값, 단위 낱말]
     for m in re.finditer(r"([" + re.escape(SYM) + r"]?)\s*(" + NUM + r")(?:\s*-?\s*(" + WORD + r"\.?(?:\s" + WORD + r")?))?", low):
         raw = m.group(2).strip()
-        if re.match(r"\d{1,2}:\d{2}", low[m.start(2):m.start(2) + 5]) or (m.start(2) > 0 and low[m.start(2) - 1] == ":"): continue  # 시각 19:00
-        if re.match(r"\d{1,2}h(\d{2})?\b", low[m.start(2):m.start(2) + 6]): continue  # 시각 21h · 21h30 (번역은 '오후 9시'로 쓸 수 있다)
+        if is_clock_component(low, m.start(2)):
+            continue
         try: vals = alts(raw, cd)
         except ValueError: continue
         word = (m.group(3) or "").strip()
