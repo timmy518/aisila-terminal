@@ -204,3 +204,19 @@ class NewsArchiveEntryTests(unittest.TestCase):
             from news_archive import state, worker
             self.assertIs(news_backup.STATE,state.STATE)
             self.assertIs(news_backup.run,worker.run)
+
+
+class ArchiveStartTests(unittest.TestCase):
+    def test_public_archive_is_inactive(self):
+        import ast
+        import inspect
+        from edition import PUBLIC
+        import news_backup
+        if PUBLIC:
+            body = ast.parse(inspect.getsource(news_backup.start)).body[0].body
+            self.assertEqual(len(body), 1)
+            self.assertIsInstance(body[0], ast.Return)
+            self.assertIsInstance(body[0].value, ast.Constant)
+            self.assertIsNone(body[0].value.value)
+        else:
+            self.assertTrue(callable(news_backup.run))

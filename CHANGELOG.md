@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1746 — 2026-12-14
+
+### Added
+
+- Verify statically that the public archive entry point contains only an empty return.
+
 ## 0.1.1745 — 2026-12-14
 
 ### Added
