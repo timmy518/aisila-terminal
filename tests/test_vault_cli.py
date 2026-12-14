@@ -137,3 +137,12 @@ class VaultCommandTests(unittest.TestCase):
         self.assertEqual(names, {"settings": ["kma_key"], "env": ["DART_API_KEY"], "auth": ["auth.mail_pass"]})
         self.assertTrue(set(values.values()) == {self.sample})
         self.assertFalse(self.output.getvalue())
+
+    def test_write_interruption(self):
+        from vault_commands.write import _atomic_write_text
+        self.env.write_text("before")
+        with patch("os.replace", side_effect=OSError):
+            with self.assertRaises(OSError):
+                _atomic_write_text(self.env, "after")
+        self.assertEqual(self.env.read_text(), "before")
+        self.assertEqual(list(self.root.iterdir()), [self.env])

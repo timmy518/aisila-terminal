@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1764 — 2026-12-14
+
+### Changed
+
+- Isolate file replacement and test that a failed replacement keeps the original and clears its temporary file.
+
 ## 0.1.1763 — 2026-12-14
 
 ### Changed
