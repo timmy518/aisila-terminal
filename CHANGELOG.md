@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1732 — 2026-12-14
+
+### Added
+
+- Check the thirty-minute calendar cache, stale fallback, first-load failures and the global calendar response.
+
 ## 0.1.1731 — 2026-12-14
 
 ### Added

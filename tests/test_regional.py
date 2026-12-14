@@ -938,3 +938,33 @@ class RegionalRoutesTests(unittest.TestCase):
             with self.assertRaises(HTTPException) as error:
                 regions.get_region("jp")
             self.assertEqual(error.exception.status_code, 503)
+
+
+class ScheduleFeedTests(unittest.TestCase):
+    def test_regional_calendar_refresh_and_outage(self):
+        from unittest.mock import Mock, patch
+        from regional import memo, week
+        first, second = Mock(), Mock()
+        first.json.return_value = [{"title": "first"}]
+        second.json.return_value = [{"title": "second"}]
+        with patch.dict(memo.MEMO, {}, clear=True), patch.object(memo, "time") as clock, \
+                patch.object(week, "get", side_effect=[TimeoutError, first, TimeoutError, second]) as read:
+            clock.time.return_value = 100
+            with self.assertRaises(TimeoutError):
+                week.ff_events()
+            self.assertEqual(week.ff_events(), first.json.return_value)
+            clock.time.return_value = 1899
+            self.assertEqual(week.ff_events(), first.json.return_value)
+            self.assertEqual(read.call_count, 2)
+            clock.time.return_value = 1900
+            self.assertEqual(week.ff_events(), first.json.return_value)
+            self.assertEqual(week.ff_events(), second.json.return_value)
+            self.assertEqual(read.call_count, 4)
+
+    def test_global_calendar_shape(self):
+        from unittest.mock import patch
+        from events.routes import CALENDAR, get_calendar
+        events = [{"title": "A"}]
+        with patch.object(CALENDAR, "get", side_effect=[None, events]):
+            self.assertEqual(get_calendar(), {"events": []})
+            self.assertEqual(get_calendar(), {"events": events})
