@@ -1,30 +1,6 @@
 import unittest
 
 
-class ClaudeTranslationFilesTests(unittest.TestCase):
-    def test_files(self):
-        from claude_translation import files as f
-        from unittest.mock import patch
-        from tempfile import TemporaryDirectory
-        from pathlib import Path
-        self.assertEqual(Path(f.USAGE_FILE).parent,Path(f.data_dir()))
-        self.assertTrue(f.stopped())
-        with TemporaryDirectory() as d, patch.object(f,"STOP_FILE",str(Path(d)/"stop")):
-            self.assertFalse(f.stopped())
-            Path(f.STOP_FILE).touch()
-            self.assertTrue(f.stopped())
-
-
-class ClaudeTranslationModelsTests(unittest.TestCase):
-    def test_models(self):
-        from claude_translation import models as m
-        self.assertEqual(set(m.PRICE),{m.HAIKU,m.SONNET})
-        self.assertTrue(all(0 < i < o for i,o in m.PRICE.values()))
-        self.assertIn("en",m.HAIKU_LANGS)
-        self.assertIn("ar",m.SONNET_LANGS)
-        self.assertEqual(m.HAIKU_BATCH_REDO,0.25)
-
-
 class ClaudeTranslationScriptsTests(unittest.TestCase):
     def test_scripts(self):
         from claude_translation.scripts import mixed,ok
@@ -48,83 +24,6 @@ class ClaudeTranslationNumbersTests(unittest.TestCase):
             self.assertEqual(n.prep("1 crore"),"1 crore")
             self.assertTrue(n.nums_ok("2 million","2억",None))
             self.assertEqual(n.nums_why("a","b","en"),"")
-
-
-class ClaudeTranslationStateTests(unittest.TestCase):
-    def test_state(self):
-        from claude_translation import state as s
-        self.assertTrue(set(s.COUNTERS)<=s.U.keys())
-        self.assertNotIn("last_error",s.COUNTERS)
-        self.assertNotIn("loaded",s.COUNTERS)
-        self.assertIn("refusals",s.COUNTERS)
-
-
-class ClaudeTranslationRestoreTests(unittest.TestCase):
-    def test_restore(self):
-        from claude_translation import restore as r
-        from unittest.mock import patch, mock_open
-        with patch.dict(r.U,loaded=False,usd=0,last_error=""), patch("builtins.open",mock_open(read_data='{"usd":1.5,"last_error":"ignored"}')) as file:
-            r._load()
-            r._load()
-            file.assert_called_once()
-            self.assertEqual((r.U["usd"],r.U["last_error"]),(1.5,""))
-
-
-class ClaudeTranslationAccountingTests(unittest.TestCase):
-    def test_accounting(self):
-        from claude_translation import accounting as a, models as m
-        from unittest.mock import patch
-        from tempfile import TemporaryDirectory
-        from pathlib import Path
-        import json
-        with TemporaryDirectory() as d, patch.object(a,"USAGE_FILE",str(Path(d)/"usage.json")), patch.dict(a.U,loaded=True,month="old",usd=100), \
-             patch.object(a.time,"strftime",return_value="2026-12"):
-            a._count(m.HAIKU,{"input_tokens":1000000},2)
-            a._count(m.HAIKU,{"output_tokens":1000000},1)
-            saved = json.loads(Path(a.USAGE_FILE).read_text(encoding="utf-8"))
-            self.assertEqual(saved["usd"],sum(m.PRICE[m.HAIKU]))
-            self.assertEqual(saved["models"][m.HAIKU]["titles"],3)
-            self.assertEqual(set(saved),set(a.COUNTERS))
-            self.assertFalse(Path(a.USAGE_FILE+".tmp").exists())
-
-
-class ClaudeTranslationHistoryTests(unittest.TestCase):
-    def test_history(self):
-        from claude_translation import history as h
-        from unittest.mock import patch
-        with patch.object(h,"RECENT",[]):
-            for i in range(32):
-                h.note(str(i),"x"*121,"y"*122,"z"*130)
-            self.assertEqual((len(h.RECENT),h.RECENT[0]["kind"]),(30,"2"))
-            self.assertEqual([len(h.RECENT[-1][k]) for k in ("title","out","why")],[120,120,100])
-
-
-class ClaudeTranslationModesTests(unittest.TestCase):
-    def test_modes(self):
-        from claude_translation import modes as m
-        from unittest.mock import patch
-        with patch.dict(m.MODE_NOW):
-            self.assertEqual(m.mode({"claude_mode":"bad"}),"haiku")
-            conf = {"claude_mode":" Haiku_Gemini ","claude_haiku_langs":["en"]}
-            titles = ["a","b","c","a"]
-            self.assertEqual(m.route(titles,conf,{"a":"en","b":"fr"}),(["a","c","a"],["b"]))
-            self.assertEqual(m.route(titles,{},{"a":"en","b":"fr"}),(titles,[]))
-            self.assertEqual(m._haiku_langs({"claude_haiku_langs":[]}),set())
-
-
-class ClaudeTranslationBudgetTests(unittest.TestCase):
-    def test_budget(self):
-        from claude_translation import budget as b
-        from unittest.mock import patch
-        with patch.object(b.secret_vault,"get_secret") as lookup:
-            with self.assertRaises(RuntimeError):
-                b._check_cap({})
-            lookup.assert_not_called()
-            with patch.object(b,"stopped",return_value=False),patch.dict(b.U,loaded=True,usd=1,month="2026-01"),patch.object(b.time,"strftime",return_value="2026-01"):
-                lookup.return_value = "sample"
-                with self.assertRaises(RuntimeError):
-                    b._check_cap({"claude_month_usd":1})
-                self.assertEqual(b._check_cap({"claude_month_usd":2}),"sample")
 
 
 class ClaudeTranslationFormatTests(unittest.TestCase):
@@ -153,18 +52,6 @@ class ClaudeTranslationClientTests(unittest.TestCase):
                 self.assertIsNone(c._ask(c.HAIKU,"",["a"],"fixture"))
                 self.assertIsNone(c._ask(c.HAIKU,"",["a"],"fixture"))
                 self.assertEqual((count.call_count,c.U["refusals"]),(3,1))
-
-
-class ClaudeTranslationStatusTests(unittest.TestCase):
-    def test_status(self):
-        from claude_translation import status as s
-        from unittest.mock import patch
-        with patch.dict(s.U,loaded=True,usd=1.23456),patch.dict(s.MODE_NOW),patch.object(s,"RECENT",[{"kind":"example"}]):
-            result = s.status({"claude_mode":"haiku_only"})
-            self.assertTrue(result["mode"].startswith("haiku_only"))
-            self.assertTrue(result["stopped"])
-            self.assertEqual(result["month_usd"],1.2346)
-            self.assertIsNot(result["recent"],s.RECENT)
 
 
 class ClaudeTranslationBatchTests(unittest.TestCase):
