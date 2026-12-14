@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.19 — 2026-12-15
+
+### Added
+
+- Show explicit schedule controls, the next attempt and last success for each collection. Stopping future updates preserves archive contents.
+
 ## 0.2.18 — 2026-12-15
 
 ### Added

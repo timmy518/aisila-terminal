@@ -262,6 +262,7 @@
     "terminal/sources/regions.js",
     "terminal/sources/archive.js",
     "terminal/sources/result_pages.js",
+    "terminal/sources/schedules.js",
     "terminal/sources/events.js",
     "terminal/base/scheduler.js",
     "terminal/startup/market.js",
