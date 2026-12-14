@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.22 — 2026-12-15
+
+### Added
+
+- Export local references to CSV or JSON. Limit detailed fields to user notes and selected public statistics and notices, quote text cells and neutralize spreadsheet formula prefixes.
+
 ## 0.2.21 — 2026-12-15
 
 ### Added

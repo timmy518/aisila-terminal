@@ -59,6 +59,14 @@ module.exports = function checkSources(parts) {
     assert.equal(diff.deltas[1].delta,1);
     assert.equal(diff.duplicates.size,1);
     assert.equal(diff.coincident.length,1);
+    const files = vm.runInNewContext(bundle('exports')+'\n({csvField,makeCSV,exportRows})',
+        {deskTools:[],actions:new Map(),sources:new Map([['k',{name:'source'}]]),data:{links:{}}});
+    for (const x of ['=1','+A','@sum',' \t-1','＝5','\u200B=5']) assert.match(files.csvField(x),/^"문자 /);
+    assert.equal(files.csvField(-5),'-5');
+    assert.equal(files.csvField('A"\nB'),'\"A\"\" B\"');
+    assert.ok(files.makeCSV([{a:1}]).startsWith('\ufeff'));
+    const exports=files.exportRows([{card:'k',provider:'restricted',title:'private',url:'private',fields:{}}]);
+    assert.ok(!JSON.stringify(exports).includes('private'));
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),
