@@ -166,3 +166,56 @@ class MonitoringAviationRegistrationTests(unittest.TestCase):
             self.assertEqual(m.registration_details("123abc"),{"maker":"M","type":"T","code":None,"reg":None,"operator":"A"})
             reply.status_code=404
             self.assertFalse(any(m.registration_details("123abc").values()))
+
+
+class FlightMapTests(unittest.TestCase):
+    def test_alternate_response_and_failed_sources(self):
+        from unittest.mock import Mock, patch
+        from monitoring.aviation import rows
+
+        response = Mock()
+        response.json.return_value = {"aircraft": [{"hex": "example", "lat": 2., "lon": 1.}, {"hex": "other"}]}
+        with patch.object(rows, "cached", side_effect=lambda key, ttl, fn: fn()), \
+                patch.object(rows, "sanctions", return_value={}), \
+                patch.object(rows, "fetch", side_effect=[TimeoutError, response, OSError("untrusted"), TimeoutError]) as read:
+            label, found = rows._circle(1.1, 2.2, 40)
+            self.assertEqual([v[6] for v in found], ["example"])
+            self.assertTrue(label)
+            with self.assertRaises(RuntimeError) as failure:
+                rows._circle(1.1, 2.2, 40, flip=True)
+            self.assertNotIn("untrusted", str(failure.exception))
+            self.assertEqual(read.call_count, 4)
+
+    def test_merge_rows_and_wide_view_fallback(self):
+        from unittest.mock import patch
+        from monitoring.aviation import layers
+        row = [1, 2, 0, 0, 0, "", "example"]
+        with patch.object(layers, "_token", return_value=""), \
+                patch.object(layers, "_circle", return_value=("example", [row])) as circle, \
+                patch.object(layers, "live_world", return_value={"rows": []}) as world:
+            result = layers.live_flights({"w": 0, "s": 0, "e": 10, "n": 1})
+            self.assertEqual(circle.call_count, 2)
+            self.assertEqual(result["rows"], [row])
+            self.assertEqual(layers.live_flights({"w": 1, "s": 0, "e": -1, "n": 1}), {"rows": []})
+            world.assert_called_once()
+        with patch.object(layers, "_token", return_value="fixture"), \
+                patch.object(layers, "_pace", return_value=20), \
+                patch.object(layers, "cached", side_effect=lambda key, ttl, fn: fn()), \
+                patch.object(layers, "_opensky", return_value=([row], 5)):
+            found = layers.live_flights({"w": 0, "s": 0, "e": 20, "n": 20})
+        self.assertEqual((found["rows"], found["ts"], found["every"]), ([row], 5, 20))
+
+    def test_empty_remote_data_and_missing_ids(self):
+        from unittest.mock import Mock, patch
+        from monitoring.aviation import source, layers
+        response = Mock(headers={})
+        response.json.return_value = {"time": 100, "states": [[None, "", "", 95, None, 1, 2, 0, False] + [0] * 6]}
+        with patch.object(source, "_token", return_value=""), patch.object(source, "fetch", return_value=response):
+            rows, when = source._opensky()
+        self.assertEqual(when, 100)
+        self.assertEqual(rows[0][-1], 5)
+        with patch.object(layers, "cached", side_effect=lambda key, ttl, fn: fn()), \
+                patch.object(layers, "fetch", side_effect=TimeoutError), \
+                patch.object(layers, "live_world", return_value={"rows": []}):
+            with self.assertRaises(RuntimeError):
+                layers.live_mil({})

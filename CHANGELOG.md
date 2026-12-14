@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1749 — 2026-12-14
+
+### Added
+
+- Use synthetic flight rows to test source fallback, duplicate records, wide views and failure handling without remote queries.
+
 ## 0.1.1748 — 2026-12-14
 
 ### Added
