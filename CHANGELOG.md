@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.20 — 2026-12-15
+
+### Added
+
+- Start a desk from any scenario or source comparison. Pin up to 30 public records and short manual references for cross-checking, with no server-side notebook or tracking history.
+
 ## 0.2.19 — 2026-12-15
 
 ### Added

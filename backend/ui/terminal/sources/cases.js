@@ -27,7 +27,7 @@ detailTypes.set('scenario', k=>{
     return [x.id+' '+x.title, `<dl>${pair('확인 기준',x.key)}${pair('표시할 결과',x.out)}${pair('한계',x.lim)}</dl>
         ${x.ids.map(id=>`<div class="os-box">${cardButton(id)} ${flag(sources.get(id).grade)}
         <p>${esc(sources.get(id).a)}</p><small>${esc(sources.get(id).guard)}</small></div>`).join('')}
-        <div class="os-actions">${button('이 출처를 비교 목록에 담기','group',k,'os-primary')}</div>`];
+        <div class="os-actions">${button('이 출처를 비교 목록에 담기','group',k,'os-primary')}${button('자료실에서 시작','use-case',k)}</div>`];
 });
 actions.set('mine',()=>{selectionOnly=!selectionOnly;show('cases');});
 actions.set('allCases',()=>{selectionOnly=false;caseQuery='';show('cases');});

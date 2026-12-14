@@ -9,7 +9,7 @@ function compareSelection() {
     const tr = (label, render) => `<tr><th scope="row">${label}</th>${cards.map(c=>`<td>${render(c)}</td>`).join('')}</tr>`;
     main.innerHTML = `<div class="os-box"><div class="os-row">
         <strong>출처 비교 · ${cards.length} / 5</strong>
-        <div class="os-actions">${button('출처 찾기','tab','library')}${button('산불 사례','sample')}${
+        <div class="os-actions">${button('출처 찾기','tab','library')}${button('산불 사례','sample')}${button('자료실에서 대조','use-compared')}${
             cards.length ? button('선택 해제','unselect') : ''}</div></div>
         ${cards.length ? `<div class="os-table"><table>
         <thead><tr><th>출처</th>${cards.map(c=>`<th scope="col">${cardButton(c.id)}</th>`).join('')}</tr></thead><tbody>
@@ -35,6 +35,7 @@ function selectionChanged(){
     renderTabs();
     if (view === 'compare') compareSelection();
     if (view === 'library') libraryResults();
+    if (view === 'related') related();
     if (view === 'cases') caseResults();
     if (modal.open) refreshDetail();
 }

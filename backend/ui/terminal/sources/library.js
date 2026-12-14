@@ -45,6 +45,7 @@ actions.set('save', k => {
     store.set(favoritesKey,saved);
     const warning = store.get(favoritesKey,'') === saved ? '' : '이 창에서만 유지됩니다.';
     if (view === 'library') library();
+    if (view === 'related') related();
     if (modal.open) refreshDetail();
     if (warning) notice(warning);
 });
