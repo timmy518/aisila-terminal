@@ -124,9 +124,9 @@ class VaultCommandTests(unittest.TestCase):
 
     def test_read_environment(self):
         from vault_commands.env_file import _parse_env
-        self.assertEqual(_parse_env(self.env), {})
+        self.assertEqual(_parse_env(""), {})
         self.env.write_text("# keep\nOTHER = 'a=b'\ninvalid\n   OTHER=last\nEMPTY=\n")
-        self.assertEqual(_parse_env(self.env), {"OTHER": "last", "EMPTY": ""})
+        self.assertEqual(_parse_env(self.env.read_text()), {"OTHER": "last", "EMPTY": ""})
 
     def test_migration_sources(self):
         from vault_commands.sources import _collect_plaintext_sources
@@ -178,3 +178,11 @@ class VaultCommandTests(unittest.TestCase):
         self.assertEqual(json.loads(clean), other)
         self.assertIsNone(clean_auth(clean))
         self.assertEqual(selected_auth('{"mail": null}'), {})
+
+    def test_environment_cleanup(self):
+        from vault_commands.env_file import clean_env, selected_env
+        text = '# comment\nDART_API_KEY = "' + self.sample + '"\nOTHER=a=b\nTZ=UTC'
+        self.assertTrue(selected_env(text) == {"DART_API_KEY": self.sample})
+        clean, _ = clean_env(text)
+        self.assertEqual(clean, "# comment\nDART_API_KEY=\nOTHER=a=b\nTZ=UTC")
+        self.assertIsNone(clean_env(clean))

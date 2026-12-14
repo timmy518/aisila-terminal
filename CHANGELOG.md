@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1768 — 2026-12-14
+
+### Changed
+
+- Separate environment cleanup and preserve comments, embedded equals signs and the final line ending of unrelated fields.
+
 ## 0.1.1767 — 2026-12-14
 
 ### Changed

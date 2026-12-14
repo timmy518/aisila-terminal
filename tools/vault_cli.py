@@ -32,6 +32,7 @@ if TOOLS not in sys.path:
 
 from vault_commands.authentication import clean_auth
 from vault_commands.checks import _sha256, require_matches, require_vault
+from vault_commands.env_file import clean_env
 from vault_commands.paths import _auth_file, _env_file, _settings_file
 from vault_commands.settings import clean_settings
 from vault_commands.sources import _collect_plaintext_sources
@@ -139,21 +140,10 @@ def cmd_scrub(_args):
     efile = _env_file()
     if os.path.isfile(efile):
         with open(efile, "r", encoding="utf-8", errors="replace") as f:
-            lines = f.readlines()
-        new_lines, env_changed = [], 0
-        for line in lines:
-            s = line.strip()
-            if s and not s.startswith("#") and "=" in s:
-                k, v = s.split("=", 1)
-                k_clean = k.strip()
-                if k_clean in secret_vault.ENV_SECRET_KEYS and v.strip():
-                    new_lines.append(f"{k_clean}=\n")
-                    env_changed += 1
-                    continue
-            new_lines.append(line)
-        if env_changed:
-            _atomic_write_text(efile, "".join(new_lines))
-            cleaned.append(f".env ({env_changed}개 키 비움)")
+            change = clean_env(f.read())
+        if change:
+            _atomic_write_text(efile, change[0])
+            cleaned.append(change[1])
 
     afile = _auth_file()
     if os.path.isfile(afile):
