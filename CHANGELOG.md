@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.27 — 2026-12-15
+
+### Added
+
+- Read selected public review metadata through Google Fact Check Tools. Deduplicate articles, attribute each rating to its publisher and omit claimant identities.
+
 ## 0.2.26 — 2026-12-15
 
 ### Added

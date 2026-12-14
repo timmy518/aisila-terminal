@@ -8,9 +8,13 @@ from public_sources import datagov
 from public_sources import lei
 from public_sources import charities
 from public_sources import youtube
+from public_sources import factcheck
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("factcheck", "D029", "Google Fact Check Tools", "공개 주장 또는 주제 · 개인 정보 제외",
+             factcheck.lookup, pattern=labels.TEXT_PATTERN, vault_name="osint_factcheck_key",
+             docs="https://developers.google.com/fact-check/tools/api/reference/rest/v1alpha1/claims/search"),
     Provider("youtube", "C26-06", "YouTube · 공개 영상", "공개 영상 ID 11자리 · URL 제외",
              youtube.video, pattern=youtube.VIDEO, vault_name="osint_youtube_key", aliases=("C26-02",),
              docs="https://developers.google.com/youtube/v3/docs/videos/list"),

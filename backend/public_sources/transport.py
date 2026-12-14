@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from public_sources.errors import SourceError
 
 HOSTS = {
+    "factcheck": "factchecktools.googleapis.com",
     "youtube": "youtube.googleapis.com",
     "nonprofit": "projects.propublica.org",
     "gleif": "api.gleif.org",
@@ -54,7 +55,8 @@ def _body(response, deadline):
 
 def fetch(service, path, *, params=None, post=None, auth=None):
     host = HOSTS.get(service)
-    if (not host or not re.fullmatch(r"/[A-Za-z0-9][A-Za-z0-9_./-]{0,300}", path)
+    fixed = service == "factcheck" and path == "/v1alpha1/claims:search"
+    if (not host or not (fixed or re.fullmatch(r"/[A-Za-z0-9][A-Za-z0-9_./-]{0,300}", path))
             or ".." in path or (auth and set(auth) - AUTH_HEADERS)):
         raise SourceError("input")
     target = path + ("?" + urlencode(params) if params else "")
