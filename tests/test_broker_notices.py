@@ -56,3 +56,11 @@ class BrokerNoticesStreamTests(unittest.TestCase):
                 self.assertTrue(events.STREAMS["us"]["redeclare"])
             with self.assertRaises(ConnectionError):
                 events.on_frame("us",json.dumps({"type":"error","error":{"code":"server-shutdown"}}),{})
+
+
+class BrokerNoticesPublicTests(unittest.TestCase):
+    def test_exports(self):
+        import broker.notices as module
+        for name in ["notice_code", "http_notice", "response_code"]:
+            self.assertIn(name, module.__all__)
+            self.assertTrue(hasattr(module, name))
