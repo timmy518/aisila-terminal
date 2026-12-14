@@ -14,3 +14,16 @@ class BrokerFrameTests(unittest.TestCase):
         self.assertEqual(client.recv(), "abc")
         self.assertEqual(client.recv(), "d")
         self.assertEqual(client.buf, b"")
+
+
+class BrokerShutdownTests(unittest.TestCase):
+    def test_close_always_attempts_to_release_socket(self):
+        from unittest.mock import Mock
+        from broker.socket import WS
+        for failure in [None, OSError("closed")]:
+            client = object.__new__(WS)
+            client.sock, client.send = Mock(), Mock(side_effect=failure)
+            client.sock.close.side_effect = failure
+            client.close()
+            client.send.assert_called_once_with(b"", 8)
+            client.sock.close.assert_called_once()

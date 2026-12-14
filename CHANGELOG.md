@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1747 — 2026-12-14
+
+### Added
+
+- Check that a failed close notification cannot prevent socket cleanup on a disconnected broker connection.
+
 ## 0.1.1746 — 2026-12-14
 
 ### Added
