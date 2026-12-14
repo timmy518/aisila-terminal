@@ -148,3 +148,49 @@ class MarketsSearchTermsTests(unittest.TestCase):
         self.assertEqual(search_terms(" | a",30),[])
         for limit in (10,30):
             self.assertEqual(len(search_terms("말씀|"*40,limit)),limit)
+
+
+class LocalizedMarketsTests(unittest.TestCase):
+    def test_market_pages_and_minimum_after_deduplication(self):
+        from unittest.mock import Mock, patch
+        from markets import names
+
+        def page(url, timeout):
+            exchange = url.split("/exchange/")[1].split("/")[0]
+            number = int(url.split("?page=")[1].split("&")[0])
+            offset = {"NASDAQ": 0, "NYSE": 10, "AMEX": 20}[exchange] + number - 1
+            rows = [{"symbolCode": f"X{i}", "stockName": f"종목{i}"}
+                    for i in range(22 * offset, min(499, 22 * offset + 22))]
+            rows.extend([{"symbolCode": "BRK.B", "stockName": "한글"},
+                         {"symbolCode": "brk-b", "stockName": "버크셔"}, {}])
+            result = Mock()
+            result.json.return_value = {"stocks": rows}
+            return result
+
+        with patch.object(names.SESSION, "get", side_effect=page) as fetch:
+            labels = names.load_names()
+        self.assertEqual(fetch.call_count, 23)
+        self.assertEqual(len(labels), 500)
+        self.assertEqual(labels["X498"], "종목498")
+        self.assertEqual(labels["BRKB"], "버크셔")
+
+        empty = Mock()
+        empty.json.return_value = {}
+        with patch.object(names.SESSION, "get", return_value=empty):
+            with self.assertRaisesRegex(RuntimeError, "0개"):
+                names.load_names()
+
+    def test_market_map_and_sectors(self):
+        from unittest.mock import Mock, patch
+        from markets import names, routes
+        data = [{"sym": "BRK/B", "name": "Original"}, {"sym": "Z"}]
+        view = Mock(ts=123)
+        view.get.return_value = data
+        with patch.object(routes, "MAP", view), patch.object(names.NAMES, "get", return_value={"BRKB": "버크셔"}):
+            self.assertEqual(routes.get_map(), {"ts": 123, "rows": [
+                {"sym": "BRK/B", "name": "Original", "ko": "버크셔"}, {"sym": "Z", "ko": ""}]})
+        self.assertNotIn("ko", data[0])
+        with patch.object(routes, "SECTOR", view):
+            self.assertEqual(routes.get_sectors(), {"ts": 123, "rows": data})
+            view.get.return_value = None
+            self.assertEqual(routes.get_sectors(), {"ts": 123, "rows": []})
