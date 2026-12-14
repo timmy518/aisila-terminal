@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1716 — 2026-12-14
+
+### Changed
+
+- Move 5 vault rotation and recovery test classes into a dedicated suite. Verified the original test bodies and discovery count.
+
 ## 0.1.1715 — 2026-12-14
 
 ### Changed
