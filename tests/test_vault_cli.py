@@ -194,3 +194,17 @@ class VaultCommandTests(unittest.TestCase):
             scrub.cmd_scrub(None)
         write.assert_not_called()
         self.assertIn("이미 없습니다", self.output.getvalue())
+
+    def test_migration_roundtrip_gate(self):
+        from types import SimpleNamespace
+        from vault_commands import migrate
+        self.master.write_text("unused")
+        self.settings.write_text(json.dumps({"kma_key": self.sample}))
+        before = self.settings.read_bytes()
+        with patch.object(secret_vault, "set_many", return_value=1), \
+             patch.object(secret_vault, "get_secret", return_value="other") as read:
+            with self.assertRaises(SystemExit) as error:
+                migrate.cmd_migrate(SimpleNamespace(no_init=True))
+        read.assert_called_once_with("kma_key", strict=True)
+        self.assertTrue(before == self.settings.read_bytes())
+        self.assertFalse(self.sample in str(error.exception))

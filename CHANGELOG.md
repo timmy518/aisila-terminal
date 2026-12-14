@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1770 — 2026-12-14
+
+### Changed
+
+- Separate migration and round-trip verification. Check that a mismatch stops the command and keeps the original settings.
+
 ## 0.1.1769 — 2026-12-14
 
 ### Changed
