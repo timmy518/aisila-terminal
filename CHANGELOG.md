@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1722 — 2026-12-14
+
+### Changed
+
+- Extract WebSocket upgrade handling. Check the header size limit, preservation of the first message and response code format.
+
 ## 0.1.1721 — 2026-12-14
 
 ### Changed

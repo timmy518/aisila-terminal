@@ -1,4 +1,5 @@
 """토스 오류를 요청값이 포함되지 않는 상태 코드로 바꾼다."""
+from transport.upgrade import response_code as response_code
 
 # 안내나 재시도에 쓰는 코드만 남긴다. 응답 본문과 임의의 문자열은 출력하지 않는다.
 _CODES = frozenset({
@@ -17,9 +18,3 @@ def http_notice(status, error):
     raw = error.get("code") if isinstance(error, dict) else error
     code = notice_code(raw, str(status))
     return code, f"HTTP {status}" if code == str(status) else f"HTTP {status} {code}"
-
-
-def response_code(line):
-    parts = line.split()
-    code = parts[1] if len(parts) > 1 else ""
-    return code if code.isascii() and code.isdecimal() and len(code) == 3 else "?"
