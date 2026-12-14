@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.29 — 2026-12-15
+
+### Added
+
+- Read aggregate mainnet gas and utilization estimates with contract approval. Use one fixed query and accept no account or wallet identifiers.
+
 ## 0.2.28 — 2026-12-15
 
 ### Added

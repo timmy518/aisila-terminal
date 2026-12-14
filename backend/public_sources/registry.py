@@ -10,9 +10,14 @@ from public_sources import charities
 from public_sources import youtube
 from public_sources import factcheck
 from public_sources import weather
+from public_sources import chain
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("etherscan", "C62-03", "Etherscan · Gas Oracle", "네트워크 전체 지표",
+             chain.lookup, choices={"gas":"Ethereum 메인넷 · 수수료와 블록 사용률"},
+             vault_name="osint_etherscan_key", contract=True, per_hour=12, spacing=10,
+             docs="https://docs.etherscan.io/api-reference/endpoint/gasoracle"),
     Provider("openweather", "C12-01", "OpenWeather · 현재 기상", "공개 도시 중심을 고르세요",
              weather.lookup, choices=weather.CHOICES, vault_name="osint_weather_key",
              contract=True, per_hour=12, spacing=8, docs="https://openweathermap.org/current"),
