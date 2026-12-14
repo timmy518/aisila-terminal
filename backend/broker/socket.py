@@ -3,7 +3,7 @@ import base64
 import os
 import socket
 import ssl
-import struct
+from transport.frames import frame, parse
 import threading
 
 from broker.channels import WS_HOST, WS_PATH
@@ -38,28 +38,17 @@ class WS:
 
     def send(self, data, opcode=1):
         if isinstance(data, str): data = data.encode()
-        n, mask = len(data), os.urandom(4)
-        size = bytes([0x80 | n]) if n < 126 else bytes([0x80 | 126]) + struct.pack(">H", n) if n < 65536 else bytes([0x80 | 127]) + struct.pack(">Q", n)
-        with self.lock: self.sock.sendall(bytes([0x80 | opcode]) + size + mask + bytes(b ^ mask[i % 4] for i, b in enumerate(data)))
+        packet = frame(opcode, data)
+        with self.lock:
+            self.sock.sendall(packet)
 
     def _frame(self):
-        b = self.buf
-        if len(b) < 2: return None
-        n, i = b[1] & 0x7F, 2
-        if n == 126:
-            if len(b) < 4: return None
-            n, i = struct.unpack(">H", b[2:4])[0], 4
-        elif n == 127:
-            if len(b) < 10: return None
-            n, i = struct.unpack(">Q", b[2:10])[0], 10
-        mask = None
-        if b[1] & 0x80:
-            if len(b) < i + 4: return None
-            mask, i = b[i:i + 4], i + 4
-        if len(b) < i + n: return None
-        data, self.buf = b[i:i + n], b[i + n:]
-        if mask: data = bytes(x ^ mask[k % 4] for k, x in enumerate(data))
-        return b[0] & 0x80, b[0] & 0x0F, data
+        item = parse(self.buf)
+        if item is None:
+            return None
+        fin, op, data, used = item
+        self.buf = self.buf[used:]
+        return fin, op, data
 
     def recv(self):
         """다음 글 한 통. 2초 동안 조용하면 None. 끊기면 ConnectionError"""

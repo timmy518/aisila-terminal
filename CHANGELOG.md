@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1720 — 2026-12-14
+
+### Changed
+
+- Use the common frame codec for broker quotes. Verified preservation of partial frames and queued messages across timeouts.
+
 ## 0.1.1719 — 2026-12-14
 
 ### Changed
