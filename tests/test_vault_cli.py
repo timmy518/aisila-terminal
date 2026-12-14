@@ -283,3 +283,22 @@ class VaultCommandTests(unittest.TestCase):
         self.env.unlink()
         with self.assertRaises(SystemExit):
             source.require_unchanged()
+
+    def test_conflicting_definitions(self):
+        from vault_commands import scrub
+        self.settings.write_text(json.dumps({"kma_key": self.sample}))
+        self.env.write_text("DART_API_KEY=" + self.sample + "\nDART_API_KEY=last\n")
+        original = [p.read_bytes() for p in (self.settings, self.env)]
+        with patch.object(scrub, "require_vault"), patch.object(secret_vault, "get_secret") as lookup:
+            with self.assertRaises(SystemExit) as error:
+                scrub.cmd_scrub(None)
+            lookup.assert_not_called()
+        self.assertTrue(original == [p.read_bytes() for p in (self.settings, self.env)])
+        self.assertFalse(self.sample in str(error.exception))
+
+    def test_conflicting_nested_auth_fields(self):
+        from vault_commands.input_checks import require_unambiguous
+        for invalid in ('{"mail": {"pass": "a", "pass": "b"}}', '{"entry":1,"entry":2}', '{'):
+            with self.assertRaises(SystemExit):
+                require_unambiguous({"auth": invalid})
+        require_unambiguous({"env": "OTHER=a\nOTHER=b\nDART_API_KEY='same'\nDART_API_KEY=same"})

@@ -3,6 +3,7 @@ import os
 
 from vault_commands.authentication import clean_auth
 from vault_commands.checks import require_matches, require_vault
+from vault_commands.input_checks import require_unambiguous
 from vault_commands.env_file import clean_env
 from vault_commands.settings import clean_settings
 from vault_commands.snapshot import Snapshot
@@ -16,6 +17,7 @@ def cmd_scrub(_args):
         name: Snapshot.read(path) for name, path in source_paths().items() if os.path.isfile(path)
     }
     texts = {name: source.text() for name, source in sources.items()}
+    require_unambiguous(texts)
     collected, _ = selected_values(texts)
     require_matches(collected)
 

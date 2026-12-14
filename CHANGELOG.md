@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1775 — 2026-12-14
+
+### Fixed
+
+- Abort cleanup for conflicting environment entries or duplicate JSON fields so an earlier value cannot be silently discarded.
+
 ## 0.1.1774 — 2026-12-14
 
 ### Fixed
