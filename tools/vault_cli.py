@@ -30,6 +30,7 @@ TOOLS = os.path.join(ROOT, "tools")
 if TOOLS not in sys.path:
     sys.path.insert(1, TOOLS)
 
+from vault_commands.authentication import clean_auth
 from vault_commands.checks import _sha256, require_matches, require_vault
 from vault_commands.paths import _auth_file, _env_file, _settings_file
 from vault_commands.settings import clean_settings
@@ -157,19 +158,10 @@ def cmd_scrub(_args):
     afile = _auth_file()
     if os.path.isfile(afile):
         with open(afile, "r", encoding="utf-8") as f:
-            adata = json.load(f)
-        if isinstance(adata, dict):
-            a_removed = []
-            for k in ("secret", "api_token"):
-                if k in adata:
-                    del adata[k]
-                    a_removed.append(k)
-            if isinstance(adata.get("mail"), dict) and "pass" in adata["mail"]:
-                del adata["mail"]["pass"]
-                a_removed.append("mail.pass")
-            if a_removed:
-                _atomic_write_text(afile, json.dumps(adata, ensure_ascii=False, indent=1) + "\n")
-                cleaned.append(f"auth.json ({', '.join(a_removed)} 제거, user 해시 유지)")
+            change = clean_auth(f.read())
+        if change:
+            _atomic_write_text(afile, change[0])
+            cleaned.append(change[1])
 
     if cleaned:
         print("NAS 평문 키 비우기 완료:")

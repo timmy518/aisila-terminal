@@ -1,8 +1,8 @@
 """설정·환경·로그인 파일에서 이관할 항목 수집."""
-import json
 import os
 
 import secret_vault
+from vault_commands.authentication import selected_auth
 from vault_commands.env_file import _parse_env
 from vault_commands.paths import _auth_file, _env_file, _settings_file
 from vault_commands.settings import selected_settings
@@ -31,18 +31,8 @@ def _collect_plaintext_sources():
     afile = _auth_file()
     if os.path.isfile(afile):
         with open(afile, "r", encoding="utf-8") as f:
-            adata = json.load(f)
-        if isinstance(adata, dict):
-            for old_k, vault_k in (("secret", "auth.secret"), ("api_token", "auth.api_token")):
-                v = str(adata.get(old_k) or "").strip()
-                if v:
-                    collected[vault_k] = v
-                    sources["auth"].append(vault_k)
-            mail = adata.get("mail")
-            if isinstance(mail, dict):
-                mp = str(mail.get("pass") or "").strip()
-                if mp:
-                    collected["auth.mail_pass"] = mp
-                    sources["auth"].append("auth.mail_pass")
+            selected = selected_auth(f.read())
+        collected.update(selected)
+        sources["auth"].extend(selected)
 
     return collected, sources

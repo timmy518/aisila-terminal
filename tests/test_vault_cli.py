@@ -167,3 +167,14 @@ class VaultCommandTests(unittest.TestCase):
         self.assertEqual(json.loads(cleaned), {"theme": "한글", "eco": 0})
         self.assertIsNone(clean_settings(cleaned))
         self.assertIsNone(clean_settings("[]"))
+
+    def test_auth_cleanup(self):
+        from vault_commands.authentication import clean_auth, selected_auth
+        other = {"user": {"hash": "demo"}, "mail": {"host": "local"}}
+        data = dict(other, mail={"host": "local", "pass": self.sample}, api_token=self.sample)
+        text = json.dumps(data)
+        self.assertEqual(list(selected_auth(text)), ["auth.api_token", "auth.mail_pass"])
+        clean, _ = clean_auth(text)
+        self.assertEqual(json.loads(clean), other)
+        self.assertIsNone(clean_auth(clean))
+        self.assertEqual(selected_auth('{"mail": null}'), {})

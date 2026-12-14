@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1767 — 2026-12-14
+
+### Changed
+
+- Separate authentication file handling and test preservation of user hashes and mail settings.
+
 ## 0.1.1766 — 2026-12-14
 
 ### Changed
