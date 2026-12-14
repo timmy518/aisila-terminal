@@ -50,6 +50,15 @@ module.exports = function checkSources(parts) {
     const geo = vm.runInNewContext(bundle('regions')+'\n({isRegionalCenter})',{resultTools:[],recordTools:[],actions:new Map()});
     assert.ok(geo.isRegionalCenter([126.98,37.57]));
     assert.ok(!geo.isRegionalCenter([-181,0])&&!geo.isRegionalCenter([1,112])&&!geo.isRegionalCenter(['1',0]));
+    const desk = vm.runInNewContext(bundle('differences')+'\n({evidenceGroups})',{deskPanels:[]});
+    const first={card:'a',key:'X',url:'https://example.org/',series:{id:'v1',frequency:'M',unit:'%'},date:'2025-01-01',retrieved:'2025-02-04',value:0};
+    const diff=desk.evidenceGroups([first,{...first,retrieved:'2025-03-04',value:1},
+        {...first,value:2,date:'2025-02-01'}, {...first,card:'b',series:{...first.series,unit:'USD'}}]);
+    assert.equal(diff.deltas.length,2);
+    assert.equal(diff.deltas[0].revision,true);
+    assert.equal(diff.deltas[1].delta,1);
+    assert.equal(diff.duplicates.size,1);
+    assert.equal(diff.coincident.length,1);
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

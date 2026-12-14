@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.21 — 2026-12-15
+
+### Added
+
+- Align displayed dates and flag repeated evidence in the desk. Compare matching metric, unit and period types only, marking same-period vintage differences separately.
+
 ## 0.2.20 — 2026-12-15
 
 ### Added
