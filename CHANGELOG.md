@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.7 — 2026-12-15
+
+### Fixed
+
+- Retain official issue links with malformed publication dates. Sort them last and mark the date for manual review.
+
 ## 0.2.6 — 2026-12-15
 
 ### Added

@@ -31,6 +31,13 @@ class GazetteTests(TestCase):
         self.assertEqual(gazette.parse_feed(rss(version), "en-ls")[0]["fields"]["형식"], "PDF")
         self.assertEqual(gazette.parse_feed(rss(""), "p2"), [])
 
+    def test_unknown_date_sorts_after_valid_issues(self):
+        bad = ITEM.replace("Jan", "number").replace("index-eng", "invalid-date")
+        items = gazette.parse_feed(rss(bad + ITEM), "p1")
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[1]["date"], "")
+        self.assertIn("확인 필요", items[1]["fields"]["발행일"])
+
     def test_invalid_xml_and_redirect_urls(self):
         for body in [b"<!doctype item>"+rss(ITEM), b'<!DOCTYPE x [<!ENTITY v "test">]>'+rss(ITEM),
                      rss(ITEM.replace("/p1/", "/p1/../p1/")), b"<html/>", b"\x00", rss(ITEM.replace("https", "http"))]:

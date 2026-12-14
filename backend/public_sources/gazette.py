@@ -23,16 +23,21 @@ def _issue(node, part):
     title = " ".join((node.findtext("title") or "").split())
     if not re.match(r"^Canada Gazette\b", title, flags=re.I) or len(title) > 200:
         return None
+    # A real Part III issue has a non-month token in its RSS date. Keep the
+    # canonical issue but never assign today's date or infer one from the URL.
+    fields = {"부문": PARTS[part], "형식": "PDF" if path.endswith(".pdf") else "HTML"}
+    stamp = ""
     try:
         date = parsedate_to_datetime(node.findtext("pubDate") or "")
-        if not date.tzinfo:
-            return None
+        if date.tzinfo:
+            stamp = date.astimezone(timezone.utc).isoformat(timespec="seconds")
     except (ValueError, TypeError, OverflowError):
-        return None
+        pass
+    if not stamp:
+        fields["발행일"] = "확인 필요 · 원문 참조"
     return {
         "key": path, "title": title, "url": "https://gazette.gc.ca" + path,
-        "date": date.astimezone(timezone.utc).isoformat(timespec="seconds"),
-        "fields": {"부문": PARTS[part], "형식": "PDF" if path.endswith(".pdf") else "HTML"},
+        "date": stamp, "fields": fields,
     }
 
 
