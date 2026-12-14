@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1748 — 2026-12-14
+
+### Added
+
+- Exercise alternate weather warning responses, cancellation, repeated locations, unresolved areas and bounded raw output.
+
 ## 0.1.1747 — 2026-12-14
 
 ### Added

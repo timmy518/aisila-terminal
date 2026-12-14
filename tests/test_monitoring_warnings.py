@@ -67,3 +67,39 @@ class MonitoringWarningsTests(unittest.TestCase):
             self.assertEqual([item["name"] for item in weather], ["강풍"])
         with patch.object(warnings, "conf", return_value=""):
             self.assertEqual(warnings.live_kma_warn({})["rows"], [])
+
+
+class WarningFeedTests(unittest.TestCase):
+    def test_fallback_and_active_warning_rows(self):
+        from unittest.mock import patch
+        from monitoring import warnings as w
+
+        content = "\n".join([
+            "# REG_KO,TM_FC,TM_EF,WRN,LVL,CMD",
+            "서울,202612120100,202612120200,R,1,1",
+            "서울,202612120100,202612120200,W,2,3",
+            "서울,202612120100,202612120200,R,2,해제",
+            "서울,202612120100,202612120200,W,2,2",
+            "없음,202612120100,202612120200,W,2,3",
+        ])
+        with patch.object(w, "cached", side_effect=lambda key, ttl, fn: fn()), \
+                patch.object(w, "conf", return_value="example"), \
+                patch.object(w, "wrn_place", side_effect=lambda area: (1., 2.) if area == "서울" else None), \
+                patch.object(w.kma_hub, "hub_text", side_effect=["<HTML>", content]) as feed:
+            result = w.live_kma_warn({})
+        self.assertEqual(feed.call_count, 2)
+        self.assertEqual([c.args[2] for c in feed.call_args_list], ["warn", "warn"])
+        self.assertEqual(result["path"], w.KMA_PATHS[1][0])
+        self.assertEqual(result["unplaced"], 1)
+        self.assertEqual([r[:3] for r in result["rows"]], [[1., 2., "서울 호우주의보"], [1.04, 2.02, "서울 강풍경보"]])
+        self.assertEqual(result["rows"][1][-1], "연장")
+        self.assertEqual(result["rows"][0][7] - result["rows"][0][6], 3600)
+
+    def test_raw_bound_and_failed_alternatives(self):
+        from unittest.mock import patch
+        from monitoring import warnings as w
+        with patch.object(w, "conf", return_value="example"), \
+                patch.object(w.kma_hub, "hub_text", side_effect=["a" * 4010, RuntimeError("first"), RuntimeError("last")]):
+            self.assertEqual(w.live_kma_warn({"raw": "1"})["raw"], "a" * 4000)
+            with self.assertRaisesRegex(RuntimeError, "last"):
+                w.live_kma_warn({"raw": "1"})
