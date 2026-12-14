@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class SeismicAlertsCriteriaTests(unittest.TestCase):
     def test_criteria(self):
@@ -12,14 +14,13 @@ class SeismicAlertsCriteriaTests(unittest.TestCase):
 
 class SeismicAlertsRulesTests(unittest.TestCase):
     def test_rules(self):
-        import main
         from monitoring.quake_cache import C
         from seismic.alerts.rules import RULES
         self.assertEqual(len(RULES),6)
         self.assertIn("3.5",RULES[0])
         self.assertIn("4.0",RULES[0])
         self.assertIn("관측 최대 진도",RULES[2])
-        private=len(main.app.routes)==86
+        private=not PUBLIC
         self.assertEqual("예상 최대 진도" in RULES[2],private)
         self.assertEqual("eew" in C,private)
 
@@ -92,10 +93,9 @@ class SeismicAlertsJmaTsunamiTests(unittest.TestCase):
 
 class SeismicAlertsJapanTests(unittest.TestCase):
     def test_japan(self):
-        import main
         from seismic.alerts import japan as m
         from unittest.mock import patch
-        private=len(main.app.routes)==86
+        private=not PUBLIC
         self.assertEqual(hasattr(m,"append_early"),private)
         def add(tag):
             return lambda out,now:out.append(tag)

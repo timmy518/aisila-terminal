@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class CoastalJapanGeometryTests(unittest.TestCase):
     def test_geometry(self):
@@ -30,7 +32,6 @@ class CoastalJapanAreasTests(unittest.TestCase):
     def test_areas(self):
         from coastal.japan import areas as m
         from unittest.mock import patch
-        import main
         import jp_tsunami
         official=m._read_areas(m.AREAS_FILE)
         self.assertEqual(len(official),66)
@@ -41,7 +42,7 @@ class CoastalJapanAreasTests(unittest.TestCase):
             for code,item in official.items():
                 for key in ("name","label","bbox","lines"):
                     self.assertEqual(item[key],chosen[code][key])
-            extra=len(main.app.routes)==86
+            extra=not PUBLIC
             if extra:
                 self.assertEqual(len(m.AREAS["comparison"]["checked"]),66)
                 self.assertTrue(all("공식 GIS" in x["source"] for x in chosen.values()))

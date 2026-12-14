@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class CoastalJapanLatestTests(unittest.TestCase):
     def test_latest(self):
@@ -106,7 +108,6 @@ class CoastalJapanLayerTests(unittest.TestCase):
     def test_layer(self):
         from coastal.japan import layer as m
         from unittest.mock import patch
-        import main
         areas=m.areas()
         code=next(iter(areas))
         record={"code":code,"name":"sample","en":"sample","kcode":"51","kind":"sample","height":"1m","cond":"","arrival":None}
@@ -115,7 +116,7 @@ class CoastalJapanLayerTests(unittest.TestCase):
             self.assertEqual([f["geometry"]["coordinates"] for f in features[:-1]],areas[code]["lines"])
             self.assertEqual(features[-1]["geometry"]["coordinates"],areas[code]["label"])
             self.assertEqual(features[-1]["properties"]["b"],"1m")
-            self.assertEqual(len(features[-1]["properties"]),10 if len(main.app.routes)==86 else 9)
+            self.assertEqual(len(features[-1]["properties"]),10 if not PUBLIC else 9)
 
 
 class CoastalJapanRoutesTests(unittest.TestCase):

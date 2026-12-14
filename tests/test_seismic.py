@@ -1,14 +1,16 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class SeismicReportsTests(unittest.TestCase):
     def test_reports(self):
         from seismic import reports as m
         from unittest.mock import patch
-        import jp_quake,main
+        import jp_quake
         self.assertIs(jp_quake.layer_jma,m.layer_jma)
         self.assertIs(jp_quake.LAYERS["jp_jma"],m.layer_jma)
-        if len(main.app.routes)==81:
+        if PUBLIC:
             self.assertEqual(set(jp_quake.LAYERS),{"jp_jma"})
             self.assertFalse(jp_quake.router.routes)
             self.assertFalse(hasattr(jp_quake,"eew_at"))
