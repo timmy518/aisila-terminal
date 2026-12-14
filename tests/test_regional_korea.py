@@ -1,0 +1,139 @@
+import unittest
+
+
+class RegionalKoreaEcosTests(unittest.TestCase):
+    def test_ecos(self):
+        from regional.korea import ecos as e
+        from unittest.mock import patch
+        with patch.object(e.secret_vault, "get_secret", return_value="") as key, patch.object(e.HTTP, "get") as send:
+            with self.assertRaises(RuntimeError):
+                e.ecos("sample")
+            send.assert_not_called()
+            key.return_value = "example"
+            send.return_value.json.return_value = {"result": {"row": [
+                {"TIME": "2024", "DATA_VALUE": "3.5"}, {"TIME": "2025", "DATA_VALUE": "-"}]}}
+            self.assertEqual(e.ecos_series("stat", "D", "id", "a", "b"), [("2024", 3.5)])
+            send.side_effect = OSError("example")
+            with self.assertRaises(RuntimeError) as error:
+                e.ecos("sample")
+            self.assertNotIn("example", str(error.exception))
+
+
+class RegionalKoreaYieldsTests(unittest.TestCase):
+    def test_yields(self):
+        from regional.korea import yields as y
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(y, "ecos_series", return_value=[("date", 3)]) as query:
+            rates = y.kr_rates()
+            self.assertIs(y.kr_rates(), rates)
+            self.assertEqual(set(rates), {"기준", *[n for _, n in y.KR_RATES]})
+            self.assertEqual(query.call_count, len(y.KR_RATES) + 1)
+            self.assertEqual(len({call.args[-2:] for call in query.call_args_list}), 1)
+
+
+class RegionalKoreaRatesTests(unittest.TestCase):
+    def test_rates(self):
+        from regional.korea import rates
+        from regional.korea.yields import KR_RATES
+        from unittest.mock import patch
+        data = {name: [("20250101", 1.0)] for _, name in KR_RATES}
+        data["기준"] = [("20250101", 1.5)]
+        with patch.object(rates, "kr_rates", return_value=data):
+            self.assertEqual(len(rates.kr_curve({})["points"]), 7)
+            rows = rates.kr_rate_rows({})["rows"]
+            self.assertEqual(len(rows), 9)
+            self.assertEqual(rows[0]["value"], "1.50%")
+            self.assertEqual(rows[-1]["value"], "0.00%p")
+
+
+class RegionalKoreaIndicatorsTests(unittest.TestCase):
+    def test_indicators(self):
+        from regional.korea import indicators as i
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        rows = [{"KEYSTAT_NAME": "한국은행 기준금리", "DATA_VALUE": "3.5", "CYCLE": "202502"}]
+        with patch.dict(MEMO, clear=True), patch.object(i, "ecos", return_value=rows), \
+             patch.object(i, "ecos_series", return_value=[("202402", 100), ("202502", 125)]):
+            self.assertEqual([v["value"] for v in i.kr_cards({})["items"]], ["3.50%", "25.0%", "+25.0%"])
+
+
+class RegionalKoreaNaverTests(unittest.TestCase):
+    def test_naver(self):
+        from regional.korea import naver as n
+        from unittest.mock import patch
+        with patch.object(n, "get") as query:
+            query.return_value.json.side_effect = [{"datas": [{"itemCode": "A", "n": 1}]},
+                {"result": {"closePrice": "1,300", "fluctuationsRatio": "0.2", "fluctuationsType": {"name": "FALLING"},
+                            "localTradedAt": "2025-01-01T12:34:56"}}, {"value": 3}]
+            self.assertEqual(n.naver_rt("index", ["A"])["A"]["n"], 1)
+            self.assertEqual(n.naver_fx(), {"price": 1300, "ratio": -0.2, "at": "12:34:56"})
+            self.assertEqual(n.naver("test"), {"value": 3})
+
+
+class RegionalKoreaFlowsTests(unittest.TestCase):
+    def test_flows(self):
+        from regional.korea import flows as f
+        from unittest.mock import patch
+        quote = {"upDownStockInfo": {"riseCount": "1,002", "fallCount": "100"},
+                 "dealTrendInfo": {"foreignValue": "+1,000", "institutionalValue": "-4", "bizdate": "20250131"}}
+        with patch.object(f, "naver", return_value=quote):
+            panel = f.kr_flow({})
+            self.assertEqual(len(panel["rows"]), 6)
+            self.assertEqual([r["cls"] for r in panel["rows"][:3]], ["up", "up", "down"])
+            self.assertIn("1/31", panel["sub"])
+
+
+class RegionalKoreaSectorsTests(unittest.TestCase):
+    def test_sectors(self):
+        from regional.korea import sectors as s
+        from unittest.mock import patch
+        rows = [{"name": str(i), "changeRate": i} for i in range(20)] + [{"changeRate": None}]
+        with patch.object(s, "naver", return_value={"groups": rows}):
+            self.assertEqual([r["vals"][0] for r in s.kr_sectors({})["rows"]], list(range(19, 11, -1)) + list(range(7, -1, -1)))
+
+
+class RegionalKoreaSymbolsTests(unittest.TestCase):
+    def test_symbols(self):
+        from regional.korea.symbols import KR_RT_INDEX, KR_IDX, KR_PERF
+        self.assertEqual(len(set(code for code, _, _ in KR_RT_INDEX)), 4)
+        self.assertTrue({sym for _, _, sym in KR_RT_INDEX if sym} <= {r[0] for r in KR_IDX} <= {r[0] for r in KR_PERF})
+
+
+class RegionalKoreaMarketTests(unittest.TestCase):
+    def test_market(self):
+        from regional.korea import market as m
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        sample = {"KOSPI": {"closePriceRaw": 3000, "fluctuationsRatioRaw": -1, "marketStatus": "OPEN"}}
+        with patch.dict(MEMO, clear=True), patch.object(m, "naver_rt", side_effect=[sample, {}]), \
+             patch.object(m, "naver_fx", return_value={"price": 1400, "ratio": 1, "at": "10:00"}), patch("builtins.print"):
+            ctx = {"px": {"^KS11": [(0, 2900)]}}
+            result = m.kr_market(ctx)
+            self.assertTrue(result["live"])
+            self.assertEqual([r["cls"] for r in result["rows"]], ["down", "up"])
+            MEMO.clear()
+            self.assertEqual(m.kr_market(ctx)["rows"][0]["value"], "2,900.00")
+
+
+class RegionalKoreaPerformanceTests(unittest.TestCase):
+    def test_performance(self):
+        from regional.korea import performance as p
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(p, "naver_rt", return_value={"KOSPI": {"fluctuationsRatioRaw": 1.235}}):
+            panel = p.kr_perf({"px": {"^KS11": [(n, 100) for n in range(25)]}})
+            self.assertEqual(panel["rows"][0]["vals"], [1.24, 0, 0, 0])
+
+
+class RegionalKoreaLiveTests(unittest.TestCase):
+    def test_live(self):
+        from regional.korea import live as l
+        from regional.memo import MEMO
+        from unittest.mock import patch
+        with patch.dict(MEMO, clear=True), patch.object(l, "kr_market", return_value={"live": True}), \
+             patch.object(l, "kr_perf", side_effect=RuntimeError), patch.object(l, "kr_flow", return_value={}), \
+             patch.object(l, "kr_sectors", return_value={}), patch("builtins.print"):
+            data = l.kr_live({})
+            self.assertTrue(data["open"])
+            self.assertEqual(set(data["panels"]), {"sectors", "flow", "market"})
