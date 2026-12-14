@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1742 — 2026-12-14
+
+### Fixed
+
+- Keep failure time, error class and recognized HTTP status codes without copying raw messages. Exercise retry delay and socket cleanup.
+
 ## 0.1.1741 — 2026-12-14
 
 ### Fixed

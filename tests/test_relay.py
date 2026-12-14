@@ -134,3 +134,45 @@ class RelayRecoveryTests(unittest.TestCase):
             self.assertEqual((remaining, partial), (b"", []))
             self.assertEqual(pricing.LAST, {"X": [41, 2.5, None, None]})
             self.assertEqual(pricing.STATE["msgs"], 4)
+
+
+class RelayFailureTests(unittest.TestCase):
+    def test_session_retry_closes_both_sockets_and_limits_details(self):
+        from unittest.mock import Mock, patch
+        from relay import connection, diagnostics
+
+        client = connection.Conn()
+        first, second = Mock(), Mock()
+
+        calls = iter([first, second])
+
+        def fail_once():
+            current = next(calls, None)
+            if current is first:
+                client.sock = first
+                raise ConnectionError("untrusted response text")
+            client.sock = second
+            client.alive = False
+
+        with patch.dict(connection.STATE, errors=0, error="", conns=[]), \
+                patch.object(client, "session", side_effect=fail_once), \
+                patch.object(connection.time, "sleep") as wait:
+            client.run()
+            state = diagnostics.yrelay_status()
+        self.assertEqual(state["errors"], 1)
+        self.assertIn("ConnectionError", state["error"])
+        self.assertNotIn("untrusted", state["error"])
+        self.assertEqual(client.state, "닫힘")
+        self.assertIsNone(client.sock)
+        first.close.assert_called_once()
+        second.close.assert_called_once()
+        wait.assert_called_once_with(5)
+
+    def test_only_known_http_codes_are_retained(self):
+        from relay.failure import label
+        self.assertIn("HTTP 429", label(ConnectionError("웹소켓 연결 거절: HTTP 429")))
+        self.assertNotIn("429", label(ConnectionError("웹소켓 연결 거절: HTTP 429 echo")).split(" ", 1)[1])
+        error = OSError("untrusted")
+        error.code = 503
+        self.assertIn("HTTP 503", label(error))
+        self.assertNotIn("untrusted", label(error))

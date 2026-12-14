@@ -8,6 +8,8 @@ import ssl
 import threading
 import time
 
+from relay.failure import label
+
 from relay.frames import frame
 from relay.limits import IDLE
 from relay.state import LOCK, STATE
@@ -26,7 +28,7 @@ class Conn(threading.Thread):
         while self.alive:
             try: self.session()
             except Exception as e:
-                with LOCK: STATE["errors"] += 1; STATE["error"] = f"{time.strftime('%H:%M:%S')} {type(e).__name__}: {str(e)[:100]}"
+                with LOCK: STATE["errors"] += 1; STATE["error"] = label(e)
                 self.state = "끊김"
             finally:
                 try:

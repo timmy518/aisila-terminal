@@ -6,6 +6,8 @@ import os
 import re
 import time
 
+from relay.failure import label
+
 from relay.availability import yahoo_down
 from relay.batch import google_ask
 from relay.limits import GOOGLE_EVERY, GOOGLE_PAIRS, IDLE
@@ -39,7 +41,7 @@ def google_loop():
     #             rows = google_ask([[s.replace("-", "."), exch[s]] for s in known[i:i + GOOGLE_PAIRS]])
     #             publish_rows(rows, regular, stamp)
     #         GOOGLE["polls"] += 1; GOOGLE["error"] = ""
-    #     except Exception as e: GOOGLE["error"] = f"{time.strftime('%H:%M:%S')} {type(e).__name__}: {str(e)[:100]}"
+    #     except Exception as e: GOOGLE["error"] = label(e)
     #     time.sleep(GOOGLE_EVERY)
     # GOOGLE["thread"] = None
     return None
