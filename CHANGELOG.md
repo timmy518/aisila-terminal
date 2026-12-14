@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.17 — 2026-12-15
+
+### Added
+
+- Browse local issue and indicator history, search and paginate loaded rows without another provider call, and require explicit confirmation before removing a collection.
+
 ## 0.2.16 — 2026-12-15
 
 ### Added

@@ -25,7 +25,7 @@ function resultPanel(result) {
         <p class="os-sub">조회 시각 ${esc(result.retrieved)}</p></div>
         <div class="os-actions">${cardButton(result.card)}${button('결과 지우기','discard')}</div></div>
         ${resultTools.map(fn=>fn(result)).join('')}
-        ${resultGrid(result.records,(r,i)=>recordTools.map(fn=>fn(r,i,result)).join(''))}</section>`;
+        ${resultList(result)}</section>`;
 }
 actions.set('discard',()=>{
     serial++;
