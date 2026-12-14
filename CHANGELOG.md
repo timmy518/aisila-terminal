@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.13 — 2026-12-15
+
+### Added
+
+- Retrieve Companies House registry metadata with vault-only credentials. Return organization-level fields, excluding addresses and officer details.
+
 ## 0.2.12 — 2026-12-15
 
 ### Added

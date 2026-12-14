@@ -33,8 +33,8 @@ def resolve(service, query):
 
 def lookup(service, query):
     spec = resolve(service, query)
-    credential = secret_vault.get_secret(spec.secret) if spec.secret else ""
-    if spec.secret and not credential:
+    credential = secret_vault.get_secret(spec.vault_name) if spec.vault_name else ""
+    if spec.vault_name and not credential:
         raise SourceError("disabled")
     with budget.take(spec.budget_group or service, per_hour=spec.per_hour, spacing=spec.spacing):
         try:

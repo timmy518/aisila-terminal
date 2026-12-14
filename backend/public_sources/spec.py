@@ -15,7 +15,7 @@ class Provider:
     reader: Callable
     choices: dict | None = None
     pattern: str = ""
-    secret: str = ""
+    vault_name: str = ""
     contract: bool = False
     scheduled: bool = False
     per_hour: int = 60
@@ -34,6 +34,6 @@ class Provider:
 
     def describe(self, available, approved):
         return dict(name=self.name, card=self.card, label=self.label, hint=self.hint,
-                    choices=self.choices, credential=self.secret, contract=self.contract,
-                    ready=(not self.secret or self.secret in available) and approved,
+                    choices=self.choices, credential=self.vault_name, contract=self.contract,
+                    ready=(not self.vault_name or self.vault_name in available) and approved,
                     approved=approved, schedule=self.scheduled, docs=self.docs)
