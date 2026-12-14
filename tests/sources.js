@@ -47,6 +47,9 @@ module.exports = function checkSources(parts) {
     assert.equal(lab.labSnapshot(single).freq, 'A');
     single.series.frequency='2W';
     assert.equal(lab.labSnapshot(single),null);
+    const geo = vm.runInNewContext(bundle('regions')+'\n({isRegionalCenter})',{resultTools:[],recordTools:[],actions:new Map()});
+    assert.ok(geo.isRegionalCenter([126.98,37.57]));
+    assert.ok(!geo.isRegionalCenter([-181,0])&&!geo.isRegionalCenter([1,112])&&!geo.isRegionalCenter(['1',0]));
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

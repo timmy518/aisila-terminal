@@ -259,6 +259,7 @@
     "terminal/sources/reader.js",
     "terminal/sources/series.js",
     "terminal/sources/to_lab.js",
+    "terminal/sources/regions.js",
     "terminal/sources/events.js",
     "terminal/base/scheduler.js",
     "terminal/startup/market.js",

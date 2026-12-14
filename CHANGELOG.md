@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.14 — 2026-12-15
+
+### Added
+
+- Resolve populated places with GeoNames, show attribution, filter out non-place results, and pass a selected approximate center to Atlas.
+
 ## 0.2.13 — 2026-12-15
 
 ### Added

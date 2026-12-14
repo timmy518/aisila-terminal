@@ -3,9 +3,13 @@ from public_sources import gazette
 from public_sources import statcan
 from public_sources import socrata
 from public_sources import companies, labels
+from public_sources import places
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("places", "C61-01", "GeoNames", "도시 또는 마을 이름 · 예) 서울",
+             places.lookup, pattern=labels.PLACE_PATTERN, vault_name="osint_geonames_user",
+             docs="https://www.geonames.org/export/web-services.html"),
     Provider("companies", "C68-07", "Companies House", "영국 법인명 또는 법인 번호",
              companies.lookup, pattern=labels.TEXT_PATTERN, vault_name="osint_companies_key",
              docs="https://developer.company-information.service.gov.uk/get-started/"),
