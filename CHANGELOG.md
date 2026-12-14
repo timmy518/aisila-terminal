@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1765 — 2026-12-14
+
+### Changed
+
+- Check vault availability and stored values before cleanup. Test that missing and mismatched inputs abort without disclosing values.
+
 ## 0.1.1764 — 2026-12-14
 
 ### Changed

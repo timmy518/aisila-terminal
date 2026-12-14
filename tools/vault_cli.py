@@ -15,7 +15,6 @@
 """
 import argparse
 import getpass
-import hashlib
 import json
 import os
 import sys
@@ -31,13 +30,10 @@ TOOLS = os.path.join(ROOT, "tools")
 if TOOLS not in sys.path:
     sys.path.insert(1, TOOLS)
 
+from vault_commands.checks import _sha256, require_matches, require_vault
 from vault_commands.paths import _auth_file, _env_file, _settings_file
 from vault_commands.sources import _collect_plaintext_sources
 from vault_commands.write import _atomic_write_text
-
-
-def _sha256(val):
-    return hashlib.sha256(val.encode("utf-8")).hexdigest()
 
 
 def cmd_init(args):
@@ -125,26 +121,9 @@ def cmd_rotate(_args):
 
 def cmd_scrub(_args):
     """모든 기존 평문 키가 볼트에 동일하게 암호화되어 있음을 해시로 검증한 뒤에만 평문 키를 비운다."""
-    st = secret_vault.status()
-    if not st["ok"] or not st["vault_exists"]:
-        raise SystemExit("중단: 볼트가 정상 상태가 아닙니다 — " + (st["error"] or "암호화 파일 없음"))
-
-    collected, sources = _collect_plaintext_sources()
-    missing = []
-    mismatch = []
-    for k, plain in collected.items():
-        got = secret_vault.get_secret(k, strict=True)
-        if not got:
-            missing.append(k)
-        elif _sha256(got) != _sha256(plain):
-            mismatch.append(k)
-    if missing or mismatch:
-        msg = []
-        if missing:
-            msg.append("볼트에 없음: " + ", ".join(missing))
-        if mismatch:
-            msg.append("볼트 값과 다름: " + ", ".join(mismatch))
-        raise SystemExit("중단(평문 미수정): " + " | ".join(msg) + " — 먼저 migrate 를 실행하세요")
+    require_vault()
+    collected, _ = _collect_plaintext_sources()
+    require_matches(collected)
 
     cleaned = []
     sfile = _settings_file()

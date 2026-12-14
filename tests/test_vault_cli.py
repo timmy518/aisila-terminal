@@ -146,3 +146,15 @@ class VaultCommandTests(unittest.TestCase):
                 _atomic_write_text(self.env, "after")
         self.assertEqual(self.env.read_text(), "before")
         self.assertEqual(list(self.root.iterdir()), [self.env])
+
+    def test_require_matches(self):
+        from vault_commands import checks
+        with patch.object(secret_vault, "get_secret", side_effect=["", "other"]):
+            with self.assertRaises(SystemExit) as error:
+                checks.require_matches({"first": self.sample, "second": self.sample})
+        self.assertIn("first", str(error.exception))
+        self.assertIn("second", str(error.exception))
+        self.assertFalse(self.sample in str(error.exception))
+        with patch.object(secret_vault, "status", return_value={"ok": False, "error": "unavailable"}):
+            with self.assertRaises(SystemExit):
+                checks.require_vault()
