@@ -8,6 +8,7 @@ from unittest.mock import patch
 import auth
 import claude_tr
 import main
+from edition import PUBLIC
 from version import __version__
 from fastapi.testclient import TestClient
 
@@ -30,7 +31,9 @@ class AppTests(unittest.TestCase):
             86: "8c93f2e3208795408f60bcb80794dbe3624321afe3b72b2b7907353b6a959ae3",
             81: "af479a881b365ec5718af28981f995f93a0098d58dcf5262f79b613b7c8d07d6",
         }
-        self.assertEqual(digest, expected[len(routes)])
+        count = 81 if PUBLIC else 86
+        self.assertEqual(len(routes), count)
+        self.assertEqual(digest, expected[count])
 
     def test_auth_and_static_pages(self):
         client = TestClient(main.app, follow_redirects=False)
@@ -52,6 +55,26 @@ class AppTests(unittest.TestCase):
         layers = json.loads((root / "atlas_assets/atlas_layers.json").read_text(encoding="utf-8-sig"))
         ids = [row["id"] for row in layers["layers"]]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), {86: 104, 81: 98}[len(main.app.routes)])
+        self.assertEqual(len(ids), 98 if PUBLIC else 104)
         self.assertTrue(claude_tr.stopped())
 
+
+class EditionTests(unittest.TestCase):
+    def test_pair_of_supplemental_files(self):
+        from tempfile import TemporaryDirectory
+        from edition import is_public
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            a = root / "atlas_data/jp_quake/points.json"
+            b = root / "atlas_data/jp_tsunami/areas_nied.json"
+            self.assertTrue(is_public(root))
+            a.parent.mkdir(parents=True)
+            a.touch()
+            with self.assertRaisesRegex(AssertionError, "incomplete"):
+                is_public(root)
+            b.parent.mkdir(parents=True)
+            b.touch()
+            self.assertFalse(is_public(root))
+            a.unlink()
+            with self.assertRaisesRegex(AssertionError, "incomplete"):
+                is_public(root)

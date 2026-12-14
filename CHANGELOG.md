@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1734 — 2026-12-14
+
+### Changed
+
+- Identify the test edition by its pair of bundled datasets. Check the route count and full OpenAPI digest independently and reject incomplete copies.
+
 ## 0.1.1733 — 2026-12-14
 
 ### Added
