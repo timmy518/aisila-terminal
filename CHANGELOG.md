@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.12 — 2026-12-15
+
+### Added
+
+- Add a user-selected snapshot to the existing Lab without replacing previous work. Carry source frequency, missing observations, unit, flags and release times through local persistence.
+
 ## 0.2.11 — 2026-12-15
 
 ### Added

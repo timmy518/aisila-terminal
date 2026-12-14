@@ -40,6 +40,13 @@ module.exports = function checkSources(parts) {
     assert.equal(shape.path.split('M').length,3);
     assert.equal(shape.points[1].y,null);
     assert.equal(shape.low,0);
+    const lab = vm.runInNewContext(bundle('to_lab')+'\n({labSnapshot})',{resultTools:[],actions:new Map()});
+    const single = {series:{id:'s',frequency:'M'},records:[observation(1,0)]};
+    assert.equal(lab.labSnapshot(single).freq, 'M');
+    single.series.frequency='Y';
+    assert.equal(lab.labSnapshot(single).freq, 'A');
+    single.series.frequency='2W';
+    assert.equal(lab.labSnapshot(single),null);
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),
