@@ -10,3 +10,11 @@ class ContextTests(unittest.TestCase):
             self.assertTrue(is_clock_component(text, offset))
         for text in ("20", "19hike", "19:2"):
             self.assertFalse(is_clock_component(text, 0))
+
+    def test_years(self):
+        from translation_numbers.years import year_candidates
+        for prefix in ("fy", "cy", "’", "‘", "'"):
+            self.assertEqual(year_candidates("27", prefix, False, ""), [27, 1927, 2027, 2026])
+        self.assertIn(1970, year_candidates("70", "", True, "s"))
+        self.assertIsNone(year_candidates("70", "", False, "s"))
+        self.assertIsNone(year_candidates("2027", "fy", False, ""))

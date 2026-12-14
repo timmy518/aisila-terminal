@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1727 — 2026-12-14
+
+### Changed
+
+- Extract abbreviated year readings. Tested short fiscal years, calendar years and decades against unmarked quantities.
+
 ## 0.1.1726 — 2026-12-14
 
 ### Changed

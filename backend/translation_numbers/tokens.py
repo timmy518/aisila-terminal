@@ -2,6 +2,7 @@
 import re
 
 from translation_numbers.clock import is_clock_component
+from translation_numbers.years import year_candidates
 from translation_numbers.decimal import alts
 from translation_numbers.patterns import NUM, SYM, WORD
 from translation_numbers.scales import PHRASES
@@ -19,9 +20,9 @@ def number_tokens(low, cd, table):
         w1 = word.split()[0].rstrip(".") if word else ""
         attached = word and low[m.end(2):m.start(3)] in ("", "-")  # 127m · 100-M · 17-billion
         before = low[max(0, m.start(2) - 2):m.start(2)]
-        if len(raw) == 2 and raw.isdigit() and ((attached and w1 == "s") or before.endswith(("'", "’", "‘")) or before in ("fy", "cy")):
-            v = int(raw)  # 70s → 1970년대 · ‘25 → 2025년 · FY27 → 2026~27 회계연도 · CY26 → 2026년
-            ents.append([[v, 1900 + v, 2000 + v, 1999 + v], False, raw, m.start(2), m.end(2), 1, w1])
+        years = year_candidates(raw, before, attached, w1)
+        if years:
+            ents.append([years, False, raw, m.start(2), m.end(2), 1, w1])
             continue
         scale, scaled = 1, False
         for phrase, val in PHRASES:
