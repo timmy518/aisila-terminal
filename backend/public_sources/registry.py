@@ -5,9 +5,13 @@ from public_sources import socrata
 from public_sources import companies, labels
 from public_sources import places
 from public_sources import datagov
+from public_sources import lei
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("gleif", "D104", "GLEIF · LEI", "법인명 또는 LEI 20자리",
+             lei.lookup, pattern=labels.TEXT_PATTERN, per_hour=40,
+             docs="https://www.gleif.org/en/lei-data/gleif-api"),
     Provider("datagov", "C51-05", "Data.gov", "공공 데이터 주제 · 예) climate",
              datagov.lookup, pattern=labels.TEXT_PATTERN, vault_name="osint_datagov_key",
              docs="https://resources.data.gov/catalog-api/"),

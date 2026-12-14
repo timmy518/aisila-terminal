@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.23 — 2026-12-15
+
+### Added
+
+- Resolve LEIs or legal names in GLEIF. Display the jurisdiction and separate legal entity and registration statuses without assuming that similar names identify the same company.
+
 ## 0.2.22 — 2026-12-15
 
 ### Added
