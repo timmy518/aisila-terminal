@@ -55,6 +55,7 @@ AUTH_SECRET_KEYS = frozenset({
 })
 # Public-source credentials are vault-only. They have no plaintext settings fallback.
 SOURCE_SECRET_KEYS = frozenset({
+    "osint_weather_key",
     "osint_factcheck_key",
     "osint_youtube_key",
     "osint_companies_key",

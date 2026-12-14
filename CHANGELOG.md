@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.28 — 2026-12-15
+
+### Added
+
+- Require an individual server allowlist, vault credential and one-time cost confirmation for contract calls. Read current weather for fixed city centers without scheduling or archiving.
+
 ## 0.2.27 — 2026-12-15
 
 ### Added

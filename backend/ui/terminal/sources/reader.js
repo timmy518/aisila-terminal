@@ -27,14 +27,16 @@ function renderLookup() {
         ${s.schedule?'<p class="os-sub">조회한 공식 발행 목록과 통계는 이 서버의 공개자료 보관소에 남습니다.</p>':''}
         <p class="os-sub">조회 시 선택한 값만 해당 기관에 전송합니다. 개인 연락처·계정 정보·API 키는 입력하지 마세요.</p>
         ${conditions?`<p class="os-error">${esc(conditions)}</p>`:''}
+        ${s.contract&&s.ready?'<label class="os-actions os-gap"><input id="os-charge" type="checkbox" required>이 1회 조회에 적용되는 계약 조건, 요금 및 할당량을 확인했습니다.</label>':''}
         ${formTools.map(fn=>fn(s)).join('')}</form>
         <div role="status" id="os-reader-note" class="os-error os-gap">${esc(readerError)}</div>
         ${sameRead(s)?resultPanel(lastRead):''}`;
     $('os-provider').onchange=e=>switchTo(e.target.value);
+    if ($('os-charge')) $('os-input').oninput=()=>{ $('os-charge').checked=false; };
     $('os-reader').onsubmit=e=>{e.preventDefault(); runReader(s);};
 }
 async function runReader(s) {
-    if (!s.ready||readBusy) return;
+    if (!s.ready||readBusy||(s.contract&&!$('os-charge')?.checked)) return;
     const query=$('os-input').value.trim();
     if (!query) return;
     const ticket=++serial;
@@ -43,7 +45,9 @@ async function runReader(s) {
     lastRead=null;
     renderLookup();
     try {
-        const response=await request('lookup',{service:s.name,query});
+        const response=s.contract
+            ? await request('contract',{service:s.name,query,confirm:'check-cost-and-terms'})
+            : await request('lookup',{service:s.name,query});
         if (ticket===serial) lastRead={...response,choice:s.choices?query:''};
     } catch (err) {
         if (ticket===serial && selectedService()===s) readerError=err.message;

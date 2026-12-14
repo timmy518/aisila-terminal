@@ -48,3 +48,8 @@ async def source_plans(request: Request):
 @router.post("/schedule")
 async def source_schedule(request: Request):
     return await action(request, subscriptions.configure, ("service", "query", "hours"))
+
+
+@router.post("/contract")
+async def source_contract(request: Request):
+    return await action(request, service.contract, ("service", "query", "confirm"))

@@ -27,6 +27,7 @@ class AppTests(unittest.TestCase):
         extension = {(path, verb) for path, verb in paths if path.startswith("/api/mkt/osint/")}
         self.assertEqual(extension, {
             ("/api/mkt/osint/catalog", "GET"),
+            ("/api/mkt/osint/contract", "POST"),
             ("/api/mkt/osint/schedule", "POST"),
             ("/api/mkt/osint/plans", "POST"),
             ("/api/mkt/osint/remove", "POST"),

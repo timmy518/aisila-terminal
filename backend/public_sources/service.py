@@ -32,8 +32,17 @@ def resolve(service, query):
     return spec
 
 
-def lookup(service, query, *, lease=None):
+def contract(service, query, confirm):
     spec = resolve(service, query)
+    if not spec.contract or confirm != "check-cost-and-terms":
+        raise SourceError("locked")
+    return lookup(service, query, consent=True)
+
+
+def lookup(service, query, *, lease=None, consent=False):
+    spec = resolve(service, query)
+    if spec.contract and (not consent or lease is not None):
+        raise SourceError("locked")
     credential = secret_vault.get_secret(spec.vault_name) if spec.vault_name else ""
     if spec.vault_name and not credential:
         raise SourceError("disabled")

@@ -9,9 +9,13 @@ from public_sources import lei
 from public_sources import charities
 from public_sources import youtube
 from public_sources import factcheck
+from public_sources import weather
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("openweather", "C12-01", "OpenWeather · 현재 기상", "공개 도시 중심을 고르세요",
+             weather.lookup, choices=weather.CHOICES, vault_name="osint_weather_key",
+             contract=True, per_hour=12, spacing=8, docs="https://openweathermap.org/current"),
     Provider("factcheck", "D029", "Google Fact Check Tools", "공개 주장 또는 주제 · 개인 정보 제외",
              factcheck.lookup, pattern=labels.TEXT_PATTERN, vault_name="osint_factcheck_key",
              docs="https://developers.google.com/fact-check/tools/api/reference/rest/v1alpha1/claims/search"),
