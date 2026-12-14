@@ -1,6 +1,5 @@
 """관제·시세 공통 웹소켓."""
-import base64
-import os
+from transport.upgrade import request, response
 import socket
 import ssl
 from transport.frames import frame, parse
@@ -8,7 +7,7 @@ import time
 import zlib
 from urllib.parse import urlparse
 
-# ================================================================ 선박
+
 class WebSocket:
     """표준 라이브러리만으로 쓰는 웹소켓 클라이언트 (받기 위주). 압축(permessage-deflate)을 받아들인다."""
 
@@ -16,15 +15,17 @@ class WebSocket:
         u = urlparse(url)
         raw = socket.create_connection((u.hostname, u.port or 443), timeout=timeout)
         self.sock = ssl.create_default_context().wrap_socket(raw, server_hostname=u.hostname)
-        key = base64.b64encode(os.urandom(16)).decode()
-        self.sock.sendall((f"GET {(u.path or '/') + ('?' + u.query if u.query else '')} HTTP/1.1\r\nHost: {u.hostname}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {key}\r\n"
-                           "Sec-WebSocket-Version: 13\r\nSec-WebSocket-Extensions: permessage-deflate; client_no_context_takeover\r\n\r\n").encode())
-        self.buf, self.parts, self.packed, self.at = b"", [], False, time.time()  # at: 상대에게서 마지막으로 무언가 받은 때
-        while b"\r\n\r\n" not in self.buf: self._more()
-        head, _, self.buf = self.buf.partition(b"\r\n\r\n")
-        lines = head.decode("latin-1").split("\r\n")
-        if " 101" not in lines[0]: raise ConnectionError(lines[0])
-        ext = next((line.split(":", 1)[1].lower() for line in lines[1:] if line.lower().startswith("sec-websocket-extensions:")), "")
+        path = (u.path or "/") + ("?" + u.query if u.query else "")
+        extensions = "Sec-WebSocket-Extensions: permessage-deflate; client_no_context_takeover"
+        try:
+            self.sock.sendall(request(u.hostname, path, extensions))
+            code, ext, self.buf = response(self.sock, chunk_size=65536)
+            if code != "101":
+                raise ConnectionError("웹소켓 연결 거절: HTTP " + code)
+        except Exception:
+            self.close()
+            raise
+        self.parts, self.packed, self.at = [], False, time.time()
         self.deflate, self.fresh, self.inflater = "permessage-deflate" in ext, "server_no_context_takeover" in ext, zlib.decompressobj(-15)
 
     def _more(self):

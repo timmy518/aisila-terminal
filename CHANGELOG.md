@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1725 — 2026-12-14
+
+### Fixed
+
+- Close failed map and market handshakes and restrict errors to the response code. Verified extension flags and early messages on successful connections.
+
 ## 0.1.1724 — 2026-12-14
 
 ### Fixed
