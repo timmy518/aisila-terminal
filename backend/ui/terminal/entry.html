@@ -28,6 +28,7 @@
 /* @include terminal/charts/grid.css */
 /* @include terminal/layout/mobile.css */
 /* @include terminal/settings/dialog.css */
+/* @include terminal/sources/workspace.css */
     </style>
 </head>
 <body>
@@ -42,6 +43,7 @@
 /* @include terminal/macro/page.html */
 /* @include terminal/charts/page.html */
 /* @include terminal/options/page.html */
+/* @include terminal/sources/page.html */
 /* @include terminal/layout/extensions.html */
 /* @include terminal/perpetual/page.html */
 /* @include terminal/layout/cashflow.html */
@@ -252,6 +254,14 @@
 /* @include terminal/research/events.js */
 /* @include terminal/research/feed.js */
 /* @include terminal/research/navigation.js */
+    const sourceWorkspace = (() => {
+/* @include terminal/sources/model.js */
+/* @include terminal/sources/controls.js */
+/* @include terminal/sources/library.js */
+/* @include terminal/sources/detail.js */
+/* @include terminal/sources/events.js */
+        return {open};
+    })();
 /* @include terminal/base/scheduler.js */
 /* @include terminal/startup/market.js */
 /* @include terminal/startup/controls.js */

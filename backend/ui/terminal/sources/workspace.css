@@ -1,0 +1,64 @@
+#page-osint {
+    color: var(--text-main); background: var(--bg-base); padding: 6px;
+    overflow: auto; scrollbar-width: thin; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere;
+}
+#page-osint .os-head, #os-tabs, .os-actions, .os-toolbar, #os-detail header, .os-row {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+#page-osint .os-head {
+    background: var(--bg-panel); border: 1px solid var(--border-dim); padding: 8px 10px; gap: 14px;
+    position: sticky; top: -6px; z-index: 3;
+}
+#page-osint h2, #page-osint h3, #page-osint p { margin: 0; }
+#page-osint h2 { font-size: 16px; color: var(--text-bright); }
+#page-osint small, #page-osint .os-sub { color: #aaa; font-size: 12px; }
+#page-osint h2 small, #page-osint .os-kicker { color: var(--text-accent); font-weight: bold; }
+#os-note { margin-left: auto; color: var(--text-blue); font-size: 12px; }
+#page-osint :is(button, input, select) {
+    font: inherit; font-size: 12px; color: var(--text-main); background: var(--btn-bg);
+    border: 1px solid var(--border-dim); padding: 5px 9px; border-radius: 3px; min-height: 30px; max-width: 100%;
+}
+#page-osint :is(button:hover, a:hover, [aria-pressed="true"]) { color: var(--text-accent); border-color: var(--text-accent); }
+#page-osint :is(button, a, input, select, summary):focus-visible { outline: 2px solid var(--text-accent); outline-offset: 1px; }
+#page-osint button:disabled { cursor: default; opacity: .46; }
+#page-osint a { color: var(--text-blue); text-underline-offset: 3px; }
+#page-osint .os-primary { color: var(--bg-base); border-color: var(--text-accent); background: var(--text-accent); font-weight: bold; }
+#page-osint button.os-link { padding: 0; min-height: 0; border: none; background: transparent; color: var(--text-bright); text-align: left; font-size: 15px; font-weight: bold; }
+#page-osint button.os-link:hover { color: var(--text-accent); text-decoration: underline; }
+#os-main { margin: 8px auto; max-width: 1800px; }
+.os-box, .os-card { padding: 12px; border: 1px solid var(--border-dim); background: var(--bg-panel); }
+.os-card { display: flex; flex-direction: column; align-items: stretch; gap: 7px; min-width: 0; }
+.os-card:hover { border-color: #666; }
+.os-card .os-actions:last-child { margin-top: auto; padding-top: 5px; }
+.os-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(325px,100%),1fr)); gap: 8px; }
+.os-toolbar { gap: 9px; align-items: flex-end; margin-bottom: 10px; }
+.os-toolbar label { flex: 1 1 120px; display: grid; gap: 4px; font-size: 11px; min-width: 0; color: #aaa; }
+.os-toolbar label.os-query { flex: 3 1 260px; }
+.os-toolbar :is(input,select) { width: 100%; min-width: 0; }
+.os-row { justify-content: space-between; }
+.os-count { padding: 10px 2px; }
+.os-flag { display: inline-block; color: var(--text-blue); font-size: 11px; padding: 1px 5px; border: 1px solid var(--border-dim); }
+.os-actions { margin: 6px 0; }
+.os-gap { margin-top: 10px; }
+.os-tip { padding: 8px 11px; color: var(--text-main); border-left: 2px solid var(--text-accent); background: var(--btn-bg); }
+.os-error { color: var(--text-down); }
+#os-detail { background: var(--bg-panel); color: var(--text-main); width: min(760px,96vw); margin: auto; border: 1px solid #666; padding: 0; max-height: 90dvh; }
+#os-detail[open] { display: flex; flex-direction: column; }
+#os-detail::backdrop { background: #000b; }
+#os-detail header { flex: none; padding: 10px 14px; border-bottom: 1px solid var(--border-dim); }
+#os-title { color: var(--text-bright); flex: 1; font-size: 15px; }
+#os-detail-body { overflow: auto; padding: 14px; }
+#page-osint dl { display: grid; gap: 6px 9px; grid-template-columns: minmax(85px, 18%) 1fr; margin: 14px 0; }
+#page-osint dt { color: #aaa; }
+#page-osint dd { margin: 0; min-width: 0; }
+#page-osint summary { cursor: pointer; }
+@media (max-width: 900px) {
+    #page-osint { overflow: visible; }
+    #page-osint .os-head { position: static; gap: 5px 12px; }
+    #os-note { margin-left: 0; }
+    #page-osint .os-toolbar label { flex-basis: 40%; }
+    #page-osint .os-toolbar label.os-query { flex-basis: 100%; }
+    #page-osint :is(button,input,select) { min-height: 34px; }
+    #page-osint dl { grid-template-columns: 1fr; gap: 3px; }
+    #page-osint dd { margin-bottom: 6px; }
+}

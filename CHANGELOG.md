@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.1 — 2026-12-15
+
+### Added
+
+- Add a lazy source library to Analysis, with local favorites, multifield filters and related source cards. Searching the catalogue makes no requests to providers.
+
 ## 0.2.0 — 2026-12-15
 
 ### Added
