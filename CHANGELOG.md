@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.9 — 2026-12-15
+
+### Added
+
+- Read 12 curated series or an individual public WDS vector. Honor release time, source frequency, units, missing values, suppression and revisions.
+
 ## 0.2.8 — 2026-12-15
 
 ### Added

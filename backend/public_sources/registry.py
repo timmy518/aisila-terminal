@@ -1,8 +1,15 @@
 """List of explicit adapters. Registering a source never connects to it."""
 from public_sources import gazette
+from public_sources import statcan
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("statcan", "C76-02", "Statistics Canada", "캐나다 경제지표 · 최근 60개 기간",
+             statcan.lookup, choices=statcan.INDICATORS, per_hour=45,
+             docs="https://www.statcan.gc.ca/en/developers/wds/user-guide"),
+    Provider("vector", "C76-02", "Statistics Canada · 직접 지정", "공개 시계열 벡터 번호 · v 제외 숫자만 입력",
+             statcan.lookup, pattern=r"[1-9][0-9]{0,9}", per_hour=45, budget_group="statcan",
+             docs="https://www.statcan.gc.ca/en/developers/wds/user-guide"),
     Provider("gazette", "C76-03", "Canada Gazette", "부문을 골라 발행 목록을 확인합니다.",
              gazette.lookup, choices=gazette.PARTS, per_hour=18,
              docs="https://gazette.gc.ca/rss/sc-rb-eng.html"),

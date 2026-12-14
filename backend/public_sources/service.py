@@ -36,7 +36,7 @@ def lookup(service, query):
     credential = secret_vault.get_secret(spec.secret) if spec.secret else ""
     if spec.secret and not credential:
         raise SourceError("disabled")
-    with budget.take(service, per_hour=spec.per_hour, spacing=spec.spacing):
+    with budget.take(spec.budget_group or service, per_hour=spec.per_hour, spacing=spec.spacing):
         try:
             result = spec.reader(query, credential)
             raw = json.dumps(result, ensure_ascii=False, allow_nan=False)

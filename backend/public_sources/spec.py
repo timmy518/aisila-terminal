@@ -21,6 +21,7 @@ class Provider:
     per_hour: int = 60
     spacing: float = 1.5
     docs: str = ""
+    budget_group: str = ""
 
     def validate(self, query):
         if type(query) is not str or not 1 <= len(query) <= 100 or query != query.strip():
