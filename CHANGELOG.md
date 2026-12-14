@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.15 — 2026-12-15
+
+### Added
+
+- Search public Data.gov metadata using the v4 endpoint. Show harvest and modification dates separately, omitting contacts and unverified external destinations.
+
 ## 0.2.14 — 2026-12-15
 
 ### Added

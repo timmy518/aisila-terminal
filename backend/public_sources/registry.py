@@ -4,9 +4,13 @@ from public_sources import statcan
 from public_sources import socrata
 from public_sources import companies, labels
 from public_sources import places
+from public_sources import datagov
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("datagov", "C51-05", "Data.gov", "공공 데이터 주제 · 예) climate",
+             datagov.lookup, pattern=labels.TEXT_PATTERN, vault_name="osint_datagov_key",
+             docs="https://resources.data.gov/catalog-api/"),
     Provider("places", "C61-01", "GeoNames", "도시 또는 마을 이름 · 예) 서울",
              places.lookup, pattern=labels.PLACE_PATTERN, vault_name="osint_geonames_user",
              docs="https://www.geonames.org/export/web-services.html"),
