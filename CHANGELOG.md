@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1769 — 2026-12-14
+
+### Changed
+
+- Group cleanup checks and writes in the scrub command and test that unchanged files are left alone.
+
 ## 0.1.1768 — 2026-12-14
 
 ### Changed

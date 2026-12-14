@@ -30,13 +30,9 @@ TOOLS = os.path.join(ROOT, "tools")
 if TOOLS not in sys.path:
     sys.path.insert(1, TOOLS)
 
-from vault_commands.authentication import clean_auth
-from vault_commands.checks import _sha256, require_matches, require_vault
-from vault_commands.env_file import clean_env
-from vault_commands.paths import _auth_file, _env_file, _settings_file
-from vault_commands.settings import clean_settings
+from vault_commands.checks import _sha256
+from vault_commands.scrub import cmd_scrub
 from vault_commands.sources import _collect_plaintext_sources
-from vault_commands.write import _atomic_write_text
 
 
 def cmd_init(args):
@@ -120,45 +116,6 @@ def cmd_del(args):
 def cmd_rotate(_args):
     old_kid, new_kid, n = secret_vault.rotate_master_key()
     print(f"마스터키 교체 완료: {old_kid} → {new_kid} ({n}개 항목 재암호화·검증 완료)")
-
-
-def cmd_scrub(_args):
-    """모든 기존 평문 키가 볼트에 동일하게 암호화되어 있음을 해시로 검증한 뒤에만 평문 키를 비운다."""
-    require_vault()
-    collected, _ = _collect_plaintext_sources()
-    require_matches(collected)
-
-    cleaned = []
-    sfile = _settings_file()
-    if os.path.isfile(sfile):
-        with open(sfile, "r", encoding="utf-8") as f:
-            change = clean_settings(f.read())
-        if change:
-            _atomic_write_text(sfile, change[0])
-            cleaned.append(change[1])
-
-    efile = _env_file()
-    if os.path.isfile(efile):
-        with open(efile, "r", encoding="utf-8", errors="replace") as f:
-            change = clean_env(f.read())
-        if change:
-            _atomic_write_text(efile, change[0])
-            cleaned.append(change[1])
-
-    afile = _auth_file()
-    if os.path.isfile(afile):
-        with open(afile, "r", encoding="utf-8") as f:
-            change = clean_auth(f.read())
-        if change:
-            _atomic_write_text(afile, change[0])
-            cleaned.append(change[1])
-
-    if cleaned:
-        print("NAS 평문 키 비우기 완료:")
-        for c in cleaned:
-            print("  -", c)
-    else:
-        print("비울 평문 키가 이미 없습니다.")
 
 
 def cmd_status(_args):

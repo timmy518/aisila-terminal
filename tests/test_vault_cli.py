@@ -186,3 +186,11 @@ class VaultCommandTests(unittest.TestCase):
         clean, _ = clean_env(text)
         self.assertEqual(clean, "# comment\nDART_API_KEY=\nOTHER=a=b\nTZ=UTC")
         self.assertIsNone(clean_env(clean))
+
+    def test_cleanup_no_changes(self):
+        from vault_commands import scrub
+        self.settings.write_text('{"mode": "local"}')
+        with patch.object(scrub, "require_vault"), patch.object(scrub, "_atomic_write_text") as write:
+            scrub.cmd_scrub(None)
+        write.assert_not_called()
+        self.assertIn("이미 없습니다", self.output.getvalue())
