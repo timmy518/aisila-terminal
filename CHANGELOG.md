@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1713 — 2026-12-14
+
+### Changed
+
+- Move 7 account setup and identity test classes into a dedicated suite. Verified the original test bodies and discovery count.
+
 ## 0.1.1712 — 2026-12-14
 
 ### Changed

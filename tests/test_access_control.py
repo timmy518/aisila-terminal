@@ -10,102 +10,12 @@ class AccessControlPathsTests(unittest.TestCase):
         self.assertEqual(len({a.AUTH_FILE,a.CODE_FILE,a.SETTINGS_FILE}),3)
 
 
-class AccessControlPolicyTests(unittest.TestCase):
-    def test_policy(self):
-        from access_control import policy as p
-        self.assertTrue(p.RE_ID.fullmatch("test_123"))
-        self.assertFalse(p.RE_ID.fullmatch("a b"))
-        self.assertTrue(p.RE_MAIL.fullmatch("example@example.com"))
-        self.assertFalse(p.RE_HOST.fullmatch("bad host"))
-        self.assertEqual(p.DAYS,365)
-        self.assertIn("/login",p.OPEN)
-
-
 class AccessControlStateTests(unittest.TestCase):
     def test_state(self):
         from access_control import state as s
         self.assertIsNot(s.FAILS,s.RESET)
         self.assertIsNot(s.MAILS,s.TESTS)
         self.assertEqual(len({id(v) for v in (s.FAILS,s.RESET,s.MAILS,s.TESTS)}),4)
-
-
-class AccessControlAccountFileTests(unittest.TestCase):
-    def test_account_file(self):
-        from access_control import account_file as a
-        from tempfile import TemporaryDirectory
-        from unittest.mock import patch
-        from pathlib import Path
-        with TemporaryDirectory() as tmp,patch.object(a,"DATA_DIR",tmp),patch.object(a,"AUTH_FILE",str(Path(tmp)/"sample.json")),patch.dict(a.SEEN,stamp=None):
-            self.assertEqual(a.load(),{})
-            a.save({"item":{"test":1}})
-            result=a.load()
-            result["item"]["test"]=2
-            self.assertEqual(a.load(),{"item":{"test":1}})
-            Path(a.AUTH_FILE).write_text("[]",encoding="utf-8")
-            with self.assertRaises(ValueError):
-                a.load()
-
-
-class AccessControlSecretsTests(unittest.TestCase):
-    def test_secrets(self):
-        from access_control import secrets as a
-        from unittest.mock import patch,mock_open,call
-        import auth
-        self.assertIs(auth._api_token,a._api_token)
-        with patch.object(a.secret_vault,"get_secret",return_value="temporary") as get,patch("builtins.open",mock_open(read_data='{"theme":" light "}')) as read:
-            a._session_secret()
-            a._api_token()
-            self.assertEqual(get.call_args_list,[call("auth.secret",strict=True),call("auth.api_token",strict=True)])
-            read.assert_not_called()
-            self.assertEqual(a.setting("theme"),"light")
-            self.assertEqual(a.setting("auth.secret"),"temporary")
-
-
-class AccessControlBootstrapTests(unittest.TestCase):
-    def test_bootstrap(self):
-        from access_control import bootstrap as b
-        from tempfile import TemporaryDirectory
-        from pathlib import Path
-        from unittest.mock import patch
-        with TemporaryDirectory() as tmp,patch.object(b,"DATA_DIR",tmp),patch.object(b,"CODE_FILE",str(Path(tmp)/"setup")), \
-             patch.object(b,"load",return_value={}) as read,patch.object(b.secret_vault,"set_many") as save, \
-             patch.object(b,"_session_secret",return_value="present"),patch.object(b,"_api_token",return_value="present"):
-            self.assertEqual(b.state(),{})
-            first=Path(b.CODE_FILE).read_bytes()
-            b.state()
-            self.assertTrue(first and Path(b.CODE_FILE).read_bytes()==first)
-            read.return_value={"user":{"id":"sample"}}
-            self.assertEqual(b.state(),read.return_value)
-            save.assert_not_called()
-
-
-class AccessControlPasswordsTests(unittest.TestCase):
-    def test_passwords(self):
-        from access_control import passwords as p
-        from secrets import token_hex
-        self.assertTrue(p.same("값","값"))
-        self.assertFalse(p.same("값","다름"))
-        value=token_hex(12)
-        self.assertEqual(p.check_new("sample",value),"")
-        self.assertTrue(p.check_new("sample","short"))
-        self.assertTrue(p.check_new("invalid space",value))
-        self.assertFalse(p.same(p.digest(value,token_hex(16)),p.digest(value,token_hex(16))))
-
-
-class AccessControlUserTests(unittest.TestCase):
-    def test_user(self):
-        from access_control import user as u
-        from unittest.mock import patch
-        from secrets import token_hex
-        sample=token_hex(16)
-        record={}
-        with patch.object(u,"save") as save:
-            u.set_user(record,"sample",sample)
-            old=record["user"]["ver"]
-            u.set_user(record,"sample",sample)
-            self.assertTrue(old!=record["user"]["ver"])
-            self.assertEqual(save.call_count,2)
-            self.assertFalse(sample in str(record))
 
 
 class AccessControlSessionTests(unittest.TestCase):
@@ -121,24 +31,6 @@ class AccessControlSessionTests(unittest.TestCase):
             self.assertIsNone(s.session_of({"user":dict(account["user"],ver="second")},signed))
             now.return_value=200
             self.assertIsNone(s.session_of(account,signed))
-
-
-class AccessControlIdentityTests(unittest.TestCase):
-    def test_identity(self):
-        from access_control import identity as i
-        from types import SimpleNamespace
-        from unittest.mock import patch
-        from secrets import token_hex
-        value=token_hex(12)
-        req=SimpleNamespace(headers={},cookies={})
-        with patch.object(i,"state",return_value={"user":{"id":"test"}}),patch.object(i,"_api_token",return_value=value),patch.object(i,"session_of",return_value=None) as check:
-            self.assertFalse(i.logged(req))
-            check.return_value={"id":"test"}
-            self.assertTrue(i.logged(req))
-            req.headers["x-api-token"]=value
-            check.reset_mock()
-            self.assertTrue(i.logged(req))
-            check.assert_not_called()
 
 
 class AccessControlRequestTests(unittest.TestCase):
