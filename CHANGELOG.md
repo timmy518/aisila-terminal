@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.0 — 2026-12-15
+
+### Added
+
+- Provide 555 authenticated reference cards, 80 comparison scenarios and aggregate safeguards without connecting the directory to market feeds.
+
 ## 0.1.1788 — 2026-12-14
 
 ### Changed

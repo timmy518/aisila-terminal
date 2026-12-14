@@ -7,6 +7,7 @@ from terminal_app.atlas import register_atlas
 from terminal_app.relay import register_relay
 from terminal_app.broker import register_broker
 from terminal_app.korea import register_korea
+from terminal_app.public_sources import register_public_sources
 
 
 def install(app, workers):
@@ -17,3 +18,4 @@ def install(app, workers):
     register_relay(app)
     register_broker(app, workers)
     register_korea(app)
+    register_public_sources(app)

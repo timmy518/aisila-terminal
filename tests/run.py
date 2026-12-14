@@ -14,6 +14,8 @@ SOURCE = HERE.parent / "backend"
 
 
 CATALOGS = {
+    "public_sources/cards.json", "public_sources/cases.json",
+    "public_sources/guides.json", "public_sources/safeguards.json",
     "atlas_assets/atlas_layers.json", "kma_catalog.json", "lab_catalog.json", "ui/manifest.json",
     "atlas_data/jp_tsunami/areas.json", "atlas_data/jp_tsunami/areas_nied.json",
     "atlas_data/jp_quake/points.json",
