@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class MonitoringCacheTests(unittest.TestCase):
     def test_cache(self):
@@ -68,12 +70,11 @@ class MonitoringRegistryTests(unittest.TestCase):
     def test_registry(self):
         from monitoring.registry import LIVE
         import atlas
-        import main
         self.assertIs(LIVE, atlas.LIVE)
         self.assertTrue(all(callable(loader) for loader in LIVE.values()))
         self.assertTrue({"weather", "news", "kma_warn", "jp_jma", "kr_tide", "ioc_tide"} <= LIVE.keys())
         for name in ("gpsjam", "frontline", "jp_shake", "jp_eew"):
-            self.assertEqual(name in LIVE, len(main.app.routes) == 86)
+            self.assertEqual(name in LIVE, not PUBLIC)
 
 
 class MonitoringMountTests(unittest.TestCase):

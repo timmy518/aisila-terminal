@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class MonitoringLocationsSearchTests(unittest.TestCase):
     def test_search(self):
@@ -107,11 +109,10 @@ class MonitoringLocationsOptionalTests(unittest.TestCase):
         from monitoring.locations import optional as o
         from unittest.mock import patch
         from atlas import LIVE
-        import main
         with patch.object(o, "fetch") as send:
             for name in ("gpsjam", "frontline"):
-                self.assertEqual(name in LIVE, len(main.app.routes) == 86)
-            if len(main.app.routes) == 81:
+                self.assertEqual(name in LIVE, not PUBLIC)
+            if PUBLIC:
                 self.assertEqual(o.live_gpsjam({})["rows"], [])
                 self.assertEqual(o.live_frontline({})["features"], [])
             send.assert_not_called()

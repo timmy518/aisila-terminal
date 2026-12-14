@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class MonitoringMaritimeTypesTests(unittest.TestCase):
     def test_types(self):
@@ -53,26 +55,24 @@ class MonitoringMaritimeSupplementTests(unittest.TestCase):
     def test_supplement(self):
         from monitoring.maritime import supplement as s
         from unittest.mock import patch
-        import main
         with patch.dict(s.MEM, clear=True), patch.object(s, "cached", return_value=[1]) as memo, \
              patch.dict(s.VF_GATE, at=10), patch.object(s.time, "time", return_value=11) as clock:
             self.assertEqual(s.web_ships([1, 2, 3, 4], 8), [])
             memo.assert_not_called()
             clock.return_value = 15
-            self.assertEqual(s.web_ships([1, 2, 3, 4], 8), [1] if len(main.app.routes) == 86 else [])
+            self.assertEqual(s.web_ships([1, 2, 3, 4], 8), [1] if not PUBLIC else [])
 
 
 class MonitoringMaritimeLayersTests(unittest.TestCase):
     def test_layers(self):
         from monitoring.maritime import layers as l
         from unittest.mock import patch
-        import main
         row = [1, 2, 0, 0, "name", 0, 1, "", 0, "기타", ""]
         with patch.object(l, "conf", return_value=""), patch.dict(l.AIS, ships={}), patch.object(l, "cached", return_value=[row]), \
              patch.object(l, "web_ships", return_value=[row]) as web:
             data = l.live_ships({"w": 0, "s": 0, "e": 3, "n": 3})
             self.assertEqual(data["rows"], [row])
-            self.assertEqual(web.call_count, int(len(main.app.routes) == 86))
+            self.assertEqual(web.call_count, int(not PUBLIC))
 
 
 class MonitoringMaritimeDetailsTests(unittest.TestCase):

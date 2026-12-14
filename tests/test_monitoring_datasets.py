@@ -1,5 +1,7 @@
 import unittest
 
+from edition import PUBLIC
+
 
 class MonitoringDatasetsStorageTests(unittest.TestCase):
     def test_storage(self):
@@ -85,12 +87,11 @@ class MonitoringDatasetsCablesTests(unittest.TestCase):
     def test_cables(self):
         from monitoring.datasets import cables as c
         from unittest.mock import patch
-        import main
         with patch.object(c, "fetch") as query:
             query.return_value.json.return_value = {"features": [{}]}
             self.assertEqual(c.build_cables()["features"], [])
             self.assertEqual(c.build_landing()["rows"], [])
-            self.assertEqual(query.call_count, 2 if len(main.app.routes) == 86 else 0)
+            self.assertEqual(query.call_count, 2 if not PUBLIC else 0)
 
 
 class MonitoringDatasetsWikidataTests(unittest.TestCase):
@@ -140,7 +141,6 @@ class MonitoringDatasetsRegistryTests(unittest.TestCase):
         from monitoring.datasets import registry as r
         from monitoring.datasets.storage import SETS
         from unittest.mock import patch
-        import main
         with patch.dict(SETS, clear=True):
             r.register_datasets()
             expected = dict(SETS)
@@ -149,7 +149,7 @@ class MonitoringDatasetsRegistryTests(unittest.TestCase):
             self.assertEqual(SETS["airports"][1], 60)
             self.assertEqual(SETS["sanctions"][1], 7)
             for item in ("cables", "landing"):
-                self.assertEqual(item in SETS, len(main.app.routes) == 86)
+                self.assertEqual(item in SETS, not PUBLIC)
 
 
 class MonitoringDatasetsRoutesTests(unittest.TestCase):
@@ -157,10 +157,9 @@ class MonitoringDatasetsRoutesTests(unittest.TestCase):
         from monitoring.datasets import routes as r
         from fastapi import HTTPException
         from unittest.mock import mock_open, patch
-        import main
         with patch.object(r, "ensure_set", return_value="temp") as ensure, patch("builtins.open", mock_open(read_data=b"[]")):
             unknown = ["../file", "a" * 41]
-            if len(main.app.routes) == 81:
+            if PUBLIC:
                 unknown.extend(["CaBles", "landing"])
             for name in unknown:
                 with self.assertRaises(HTTPException) as error:
