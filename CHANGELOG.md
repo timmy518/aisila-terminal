@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.68 — 2026-12-15
+
+### Changed
+
+- Expand both guides with an illustrated source comparison, reader requirements, retention and removal steps, and an isolated setup alongside the main installation.
+
 ## 0.2.67 — 2026-12-15
 
 ### Changed

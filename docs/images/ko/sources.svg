@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 476" width="1240" height="476" role="img" aria-labelledby="title desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+<title id="title">관보와 경기 지표의 날짜 맞추기</title>
+<desc id="desc">가상의 관보 발표일, 시행일과 월간 통계의 대상 기간 및 보도일을 따로 놓고 비교합니다.</desc>
+<rect x="0" y="0" width="1240" height="476" rx="0" fill="#080a0c"/>
+<rect x="0" y="0" width="1240" height="48" rx="0" fill="#ffb000"/>
+<text x="20" y="31" font-size="20" fill="#101113" text-anchor="start" font-weight="700" font-family="Consolas, monospace">AISiLa Terminal</text>
+<text x="258.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">시장</text>
+<text x="321.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">뉴스</text>
+<text x="384.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">지도</text>
+<text x="447.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">관제</text>
+<rect x="482" y="7" width="56" height="34" rx="3" fill="#101113"/>
+<text x="510.0" y="30" font-size="15" fill="#ffb000" text-anchor="middle" font-weight="700">분석</text>
+<text x="573.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">파생</text>
+<text x="636.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">차트</text>
+<text x="731.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">무기한 선물</text>
+<text x="842.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">현금흐름</text>
+<text x="1217" y="30" font-size="14" fill="#101113" text-anchor="end" font-weight="700">화면 예시</text>
+<text x="21" y="87" font-size="21" fill="#f7f7f5" text-anchor="start" font-weight="700">공개자료   /   결합 사례   /   관보와 경기 지표</text>
+<text x="1218" y="86" font-size="19" fill="#53cdf4" text-anchor="end" font-weight="700" font-family="Consolas, monospace">J19</text>
+<rect x="16" y="113" width="392" height="151" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="16" y="113" width="392" height="39" rx="3" fill="#1e2328"/>
+<text x="30" y="139" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">01</text>
+<text x="65" y="139" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">Canada Gazette</text>
+<text x="396" y="138" font-size="13" fill="#a4abb1" text-anchor="end">C76-03</text>
+<text x="34" y="190" font-size="18" fill="#f7f7f5" text-anchor="start" font-weight="700">시행일</text>
+<text x="390" y="192" font-size="28" fill="#ffb000" text-anchor="end" font-weight="700" font-family="Consolas, monospace">04.01</text>
+<text x="34" y="239" font-size="17" fill="#d6d8d9" text-anchor="start">발표는 3월 12일</text>
+<rect x="424" y="113" width="392" height="151" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="424" y="113" width="392" height="39" rx="3" fill="#1e2328"/>
+<text x="438" y="139" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">02</text>
+<text x="473" y="139" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">Statistics Canada</text>
+<text x="804" y="138" font-size="13" fill="#a4abb1" text-anchor="end">C76-02</text>
+<text x="442" y="190" font-size="18" fill="#f7f7f5" text-anchor="start" font-weight="700">통계 기준 월</text>
+<text x="798" y="192" font-size="28" fill="#53cdf4" text-anchor="end" font-weight="700" font-family="Consolas, monospace">02</text>
+<text x="442" y="239" font-size="17" fill="#d6d8d9" text-anchor="start">발표는 3월 14일</text>
+<rect x="832" y="113" width="392" height="151" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="832" y="113" width="392" height="39" rx="3" fill="#1e2328"/>
+<text x="846" y="139" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">03</text>
+<text x="881" y="139" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">Google News</text>
+<text x="1212" y="138" font-size="13" fill="#a4abb1" text-anchor="end">C42-03</text>
+<text x="850" y="190" font-size="18" fill="#f7f7f5" text-anchor="start" font-weight="700">보도일</text>
+<text x="1206" y="192" font-size="28" fill="#42df89" text-anchor="end" font-weight="700" font-family="Consolas, monospace">03.15</text>
+<text x="850" y="239" font-size="17" fill="#d6d8d9" text-anchor="start">보도에서 인용한 원문 확인</text>
+<rect x="130" y="334" width="245" height="2" rx="0" fill="#465158"/>
+<rect x="124" y="329" width="12" height="12" rx="6" fill="#53cdf4"/>
+<text x="130" y="311" font-size="18" fill="#53cdf4" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">02</text>
+<text x="130" y="377" font-size="16" fill="#f7f7f5" text-anchor="middle" font-weight="700">통계 기준 월</text>
+<rect x="375" y="334" width="245" height="2" rx="0" fill="#465158"/>
+<rect x="369" y="329" width="12" height="12" rx="6" fill="#ffb000"/>
+<text x="375" y="311" font-size="18" fill="#ffb000" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">03.12</text>
+<text x="375" y="377" font-size="16" fill="#f7f7f5" text-anchor="middle" font-weight="700">관보 발표</text>
+<rect x="620" y="334" width="245" height="2" rx="0" fill="#465158"/>
+<rect x="614" y="329" width="12" height="12" rx="6" fill="#53cdf4"/>
+<text x="620" y="311" font-size="18" fill="#53cdf4" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">03.14</text>
+<text x="620" y="377" font-size="16" fill="#f7f7f5" text-anchor="middle" font-weight="700">통계 발표</text>
+<rect x="865" y="334" width="245" height="2" rx="0" fill="#465158"/>
+<rect x="859" y="329" width="12" height="12" rx="6" fill="#42df89"/>
+<text x="865" y="311" font-size="18" fill="#42df89" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">03.15</text>
+<text x="865" y="377" font-size="16" fill="#f7f7f5" text-anchor="middle" font-weight="700">기사 발행</text>
+<rect x="1104" y="329" width="12" height="12" rx="6" fill="#ffb000"/>
+<text x="1110" y="311" font-size="18" fill="#ffb000" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">04.01</text>
+<text x="1110" y="377" font-size="16" fill="#f7f7f5" text-anchor="middle" font-weight="700">규정 시행</text>
+<rect x="0" y="436" width="1240" height="40" rx="0" fill="#1b2024"/>
+<text x="19" y="462" font-size="15" fill="#53cdf4" text-anchor="start" font-weight="700">2월의 관측값으로 4월에 시행된 규정의 효과를 판단할 수 없습니다.</text>
+<text x="1221" y="461" font-size="14" fill="#a4abb1" text-anchor="end">가상 날짜 · 간격은 순서만 표시</text>
+</svg>

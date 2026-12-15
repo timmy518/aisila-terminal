@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 360" width="1240" height="360" role="img" aria-labelledby="title desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+<title id="title">What lives where</title>
+<desc id="desc">Browser preferences, persistent files and the external master key.</desc>
+<rect x="0" y="0" width="1240" height="360" rx="0" fill="#080a0c"/>
+<text x="20" y="37" font-size="21" fill="#ffb000" text-anchor="start" font-weight="700">AISiLa  /  Storage map</text>
+<text x="1217" y="36" font-size="16" fill="#a4abb1" text-anchor="end">Default Compose layout</text>
+<rect x="16" y="58" width="392" height="225" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="16" y="58" width="392" height="39" rx="3" fill="#1e2328"/>
+<text x="30" y="84" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">01</text>
+<text x="65" y="84" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">This browser</text>
+<text x="34" y="133" font-size="21" fill="#53cdf4" text-anchor="start" font-weight="700" font-family="Consolas, monospace">localStorage</text>
+<rect x="33" y="152" width="358" height="1" rx="0" fill="#313a3e"/>
+<text x="33" y="179" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">theme</text>
+<text x="390" y="179" font-size="15" fill="#d6d8d9" text-anchor="end">Colour theme</text>
+<rect x="33" y="193" width="358" height="1" rx="0" fill="#313a3e"/>
+<text x="33" y="220" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">labWs</text>
+<text x="390" y="220" font-size="15" fill="#d6d8d9" text-anchor="end">Lab workspace</text>
+<rect x="33" y="234" width="358" height="1" rx="0" fill="#313a3e"/>
+<text x="33" y="261" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">labSaved</text>
+<text x="390" y="261" font-size="15" fill="#d6d8d9" text-anchor="end">Saved Lab entries</text>
+<rect x="424" y="58" width="392" height="225" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="424" y="58" width="392" height="39" rx="3" fill="#1e2328"/>
+<text x="438" y="84" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">02</text>
+<text x="473" y="84" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">Server data</text>
+<text x="442" y="133" font-size="21" fill="#53cdf4" text-anchor="start" font-weight="700" font-family="Consolas, monospace">backend/data/</text>
+<rect x="441" y="152" width="358" height="1" rx="0" fill="#313a3e"/>
+<text x="441" y="179" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">auth.json</text>
+<text x="798" y="179" font-size="15" fill="#d6d8d9" text-anchor="end">Account data</text>
+<rect x="441" y="193" width="358" height="1" rx="0" fill="#313a3e"/>
+<text x="441" y="220" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">settings.json</text>
+<text x="798" y="220" font-size="15" fill="#d6d8d9" text-anchor="end">General settings</text>
+<rect x="441" y="234" width="358" height="1" rx="0" fill="#313a3e"/>
+<text x="441" y="261" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">secrets.enc.json</text>
+<text x="798" y="261" font-size="15" fill="#d6d8d9" text-anchor="end">Encrypted vault</text>
+<rect x="832" y="58" width="392" height="225" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="832" y="58" width="392" height="39" rx="3" fill="#1e2328"/>
+<text x="846" y="84" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">03</text>
+<text x="881" y="84" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">Kept separately</text>
+<text x="850" y="133" font-size="21" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">../aisila-secrets/</text>
+<rect x="849" y="152" width="358" height="1" rx="0" fill="#313a3e"/>
+<text x="849" y="179" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">master.key</text>
+<text x="1206" y="179" font-size="15" fill="#d6d8d9" text-anchor="end">Master key on host</text>
+<rect x="849" y="193" width="358" height="1" rx="0" fill="#313a3e"/>
+<text x="849" y="220" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">/run/secrets/</text>
+<text x="1206" y="220" font-size="15" fill="#d6d8d9" text-anchor="end">Container directory</text>
+<rect x="849" y="234" width="358" height="1" rx="0" fill="#313a3e"/>
+<text x="849" y="261" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">aisila_master.key</text>
+<text x="1206" y="261" font-size="15" fill="#d6d8d9" text-anchor="end">Read-only mount</text>
+<rect x="0" y="320" width="1240" height="40" rx="0" fill="#1b2024"/>
+<text x="19" y="346" font-size="15" fill="#53cdf4" text-anchor="start" font-weight="700">Restore the vault with its matching master key.</text>
+<text x="1221" y="345" font-size="14" fill="#a4abb1" text-anchor="end">Only templates belong in Git</text>
+</svg>
