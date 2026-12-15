@@ -4,11 +4,11 @@ function protection() {
         <p class="os-gap">제3자의 계정과 동선을 연결하거나 유출된 원문을 가져오지 않습니다.
             본인 확인과 피해 예방은 아래 공식 안내에서 진행하세요. 계정과 비밀번호를 이 화면에 입력하지 마세요.</p>
         <div class="os-actions">
-        <a href="https://www.kisa.or.kr/401/form?postSeq=2860" target="_blank" rel="noopener noreferrer">한국인터넷진흥원 안내 ↗</a>
+        <a href="https://www.kisa.or.kr/118" target="_blank" rel="noopener noreferrer">한국인터넷진흥원 안내 ↗</a>
         <a href="https://www.privacy.go.kr/" target="_blank" rel="noopener noreferrer">개인정보 포털 ↗</a>
         ${button('사고 대응 사례','scenario','J62')}${button('공개 전 검토','scenario','J61')}</div>
         <small>검토한 1,617행 중 555행은 출처 카드, 1,062행은 아래의 보호 대안으로 분류했습니다. 숫자는 실제 피해 및 유출 건수가 아닙니다.</small>
-        </section><div class="os-grid os-gap">${data.safeguards.map(x=>`<article class="os-card">
+        </section>${safetyPanel()}<div class="os-grid os-gap">${data.safeguards.map(x=>`<article class="os-card">
         <span class="os-kicker">${esc(x.title)} · ${x.count}행</span><b>${esc(x.alternative)}</b>
         <p>${esc(x.first)} / ${esc(x.second)}</p><small>${esc(x.limit)}</small></article>`).join('')}</div>`;
 }

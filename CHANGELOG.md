@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.46 — 2026-12-15
+
+### Added
+
+- Provide separate personal, authorized organization and publication review checklists with in-memory completion dates and no identifier fields.
+
 ## 0.2.45 — 2026-12-15
 
 ### Added
