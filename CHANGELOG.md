@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.35 — 2026-12-15
+
+### Added
+
+- Aggregate three already-loaded public Atlas hazard layers into regional cells. Link them to the desk and map with explicit reception times and no additional collection.
+
 ## 0.2.34 — 2026-12-15
 
 ### Added

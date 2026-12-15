@@ -8,6 +8,9 @@ resultTools.push(result=>result.service==='places' ? `<div class="os-box os-acti
 actions.set('region',async k=>{
     if (lastRead?.service!=='places') return;
     const center=lastRead.records[Number(k)]?.center;
+    return focusRegion(center);
+});
+async function focusRegion(center) {
     if (!isRegionalCenter(center)) return;
     jump('atlas');
     await tabLoaded.atlas;
@@ -17,4 +20,4 @@ actions.set('region',async k=>{
         await new Promise(done=>setTimeout(done,150));
     }
     if (onPage('atlas') && $('at-msg')) $('at-msg').textContent='지도가 아직 준비되지 않았습니다. 공개자료에서 다시 시도하세요.';
-});
+}

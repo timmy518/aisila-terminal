@@ -56,7 +56,7 @@ const Atlas = (() => {
 /* @include atlas/country.js */
 /* @include atlas/news.js */
 /* @include atlas/media.js */
-    return { start, shown, tick, force: false, debug: () => ({ map, conf, state, live, picked, sets }), turn: (id, on) => turn(layer(id), on), pick, openCountry, search, region: setRegion,
+    return { start, shown, tick, publicHazards, force: false, debug: () => ({ map, conf, state, live, picked, sets }), turn: (id, on) => turn(layer(id), on), pick, openCountry, search, region: setRegion,
         // 지진 알림(atlas_alert.js)을 누르면: 그 지역 탭으로 바꾸고 그 자리로 (2026-10-27)
         focus: (region, lon, lat, zoom) => { if (!booted) return false; if (region && regionOf(state.region)[0] !== region) setRegion(region); if (lon != null && lat != null) setTimeout(() => { try { map.flyTo({ center: [lon, lat], zoom: zoom || 7, duration: 1200, essential: true }); } catch (e) { /* 지도가 바뀌는 중 */ } }, 400); return true; } };
 })();

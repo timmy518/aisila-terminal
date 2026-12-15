@@ -27,3 +27,12 @@
         } catch (err) { const code = (String(err && err.message).match(/ (\d{3})$/) || [])[1]; s.note = `받지 못함${code ? ' (' + code + ')' : ''} · 30초 뒤 다시`; s.failed = Date.now(); if (!l.every && !l.view) delete sets[request(l)]; }
         finally { s.busy = false; renderCount(l); }
     }
+
+
+    // Share only loaded public hazard layers. Do not expose a generic live-data reader.
+    function publicHazards(key) {
+        if (!['fires','quakes','eonet'].includes(key) || !state?.on?.[key]) return null;
+        const part=live[key];
+        if (!part?.at || !Array.isArray(part.rows) || !Array.isArray(part.cols)) return null;
+        return {at:part.at, rows:part.rows, cols:part.cols};
+    }

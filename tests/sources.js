@@ -78,6 +78,12 @@ module.exports = function checkSources(parts) {
         {sections:[],actions:new Map(),root:{addEventListener(){}},modal:{addEventListener(){}}});
     assert.equal(local.dayGap('2028-02-28','2028-03-01'),2);
     assert.equal(local.dayGap('2026-05-12','2026-05-10'),-2);
+    const atlas=vm.runInNewContext(bundle('hazards')+'\n({summarizeHazards})',
+        {isRegionalCenter:geo.isRegionalCenter,sections:[],actions:new Map(),detailTypes:new Map()});
+    const hot=atlas.summarizeHazards('fires',{cols:['lon','lat','n'],rows:[[1,1,3],[1.5,1,2],[7,7,1],[190,50,3]]});
+    assert.equal(hot.length,2);
+    assert.equal(hot[0].count,5);
+    assert.equal(atlas.summarizeHazards('quakes',{cols:['lat','lon','mag'],rows:[[1,0,2.6],[1,1,5.4]]})[0].high,5.4);
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),
