@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1790 — 2026-12-15
+
+### Changed
+
+- Replaced the market illustration with a browser capture using fictional data so the menu and three columns match the terminal.
+
 ## 0.1.1789 — 2026-12-15
 
 ### Changed

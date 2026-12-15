@@ -10,7 +10,7 @@ New installation? [Create your account](#quick-start), then [plot three rows in 
   <img src="docs/images/en/market.svg" width="100%" alt="Market layout with alerts and news on the left, a sector heatmap and calendar in the middle, and trades and prices on the right.">
 </p>
 
-This illustration uses fictional prices and headlines. Check the timestamps in **01–02**, the sector and calendar in **03–04**, then the trade and quote times in **05–06**. The application uses Korean controls. The tables below pair them with their English descriptions.
+The screenshot shows the original Korean **시장** (Market) tab with fictional headlines and prices. Read alerts and news on the left, check sectors and scheduled releases in the center, then compare trade and quote timestamps on the right.
 
 > **Before you start**　This server has one administrator account. The example mapping `8000:8000` can expose the login page to other devices. Restrict access before creating the account. Keep setup codes, `backend/data`, the working Compose file, `.env` and the master key out of Git and public reports. For an existing installation, start with [Updates and recovery](#updates-and-recovery).
 
