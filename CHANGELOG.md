@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.39 — 2026-12-15
+
+### Added
+
+- Check publication dates, DOIs and retraction flags through opt-in OpenAlex lookups without requesting authors or abstracts.
+
 ## 0.2.38 — 2026-12-15
 
 ### Added

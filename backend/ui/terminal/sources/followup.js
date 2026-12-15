@@ -24,3 +24,6 @@ nextLookups.push({match:r=>!!r.doi && r.doi.length<=100 && byService('crossref')
     label:'Crossref에서 DOI 대조',target:'crossref',extract:r=>r.doi});
 nextLookups.push({match:(r,rsp)=>rsp.service==='arxiv'&&/v\d+$/.test(r.key),
     label:'최신 판본 확인 준비',target:'arxiv',extract:r=>r.key.replace(/v\d+$/,'')});
+
+nextLookups.push({match:(r,rsp)=>rsp.service!=='openalex'&&!!r.doi&&r.doi.length<=100,
+    label:'OpenAlex 대조 준비',target:'openalex',extract:r=>r.doi});

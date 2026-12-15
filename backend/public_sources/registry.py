@@ -15,9 +15,13 @@ from public_sources import opencompanies
 from public_sources import airports
 from public_sources import papers
 from public_sources import preprints
+from public_sources import alex
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("openalex", "D116", "OpenAlex", "문헌 제목 또는 DOI",
+             alex.lookup, pattern=papers.QUERY, vault_name="osint_openalex_key",
+             contract=True, per_hour=12, spacing=8, docs="https://developers.openalex.org/api-reference/works"),
     Provider("arxiv", "C04-52", "arXiv · 판본 대조", "공개 논문 ID · 필요하면 v1 등 판본 포함",
              preprints.lookup, pattern=preprints.IDENTIFIER, per_hour=24, spacing=5,
              docs="https://info.arxiv.org/help/api/tou.html"),
