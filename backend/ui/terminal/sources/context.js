@@ -25,7 +25,7 @@ function related() {
     }
     const {origin, title, ids} = context;
     main.innerHTML = `<div class="os-box"><div class="os-row"><strong>${esc(pageLabels[origin])}에서 이어 보기</strong>
-        <div class="os-actions">${button('← '+pageLabels[origin],'native',origin)}${button('문맥 지우기','forget')}</div></div>
+        <div class="os-actions">${button('← '+pageLabels[origin],'native',origin)}${['news','social'].includes(origin)?button('보도 시점 대조','press'):''}${button('문맥 지우기','forget')}</div></div>
         ${title?`<h3>${esc(title)}</h3>`:''}<p>브라우저 안에서 고른 참고처입니다. 검색어를 전송하거나 사실 여부를 자동 판정하지 않습니다.</p></div>
         <div class="os-grid">${ids.map(k=>sources.get(k)).filter(Boolean).map(c=>`<article class="os-card">
         <div class="os-row">${flag(c.theme)} ${flag(c.grade)}</div>${button(c.name,'card',c.id,'os-link')}

@@ -84,6 +84,13 @@ module.exports = function checkSources(parts) {
     assert.equal(hot.length,2);
     assert.equal(hot[0].count,5);
     assert.equal(atlas.summarizeHazards('quakes',{cols:['lat','lon','mag'],rows:[[1,0,2.6],[1,1,5.4]]})[0].high,5.4);
+    const press=vm.runInNewContext(bundle('model')+bundle('press')+'\n({localPress})',
+        {root:{addEventListener(){}},actions:new Map(),sections:[],detailTypes:new Map()});
+    const feed=[{ts:200,title:'Event 1',ko:'산불 공지',link:'private'},{ts:100,title:'Event 1'}];
+    assert.equal(press.localPress(feed,'').length,0);
+    assert.equal(press.localPress(feed,'event')[0].copies,2);
+    assert.equal(press.localPress(feed,'event')[0].ts,100);
+    assert.ok(!JSON.stringify(press.localPress(feed,'산불')).includes('private'));
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

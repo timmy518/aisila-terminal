@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.36 — 2026-12-15
+
+### Added
+
+- Compare first-seen times and deduplicated counts within the browser's current feeds. Keep social results aggregated, isolated from markets and alerts and free of account identifiers.
+
 ## 0.2.35 — 2026-12-15
 
 ### Added
