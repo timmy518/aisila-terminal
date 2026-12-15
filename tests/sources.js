@@ -184,6 +184,13 @@ module.exports = function checkSources(parts) {
     assert.throws(()=>compareValues.calculateRate(null,1,100));
     assert.throws(()=>compareValues.calculateRate(4,0,100));
     assert.throws(()=>compareValues.calculateRate(-1,3,100));
+    const recipes=vm.runInNewContext(bundle('recipes')+'\nexerciseTools');
+    assert.equal(Object.keys(recipes).length,80);
+    for(let i=1;i<=80;i++) {
+        const choices=recipes['J'+String(i).padStart(2,'0')];
+        assert.ok(choices.length>0&&new Set(choices).size===choices.length);
+        assert.ok(choices.every(x=>['time','quantity','table','cover','text','file','protection','history','plans'].includes(x)));
+    }
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

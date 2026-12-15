@@ -75,7 +75,7 @@ function desk() {
         ${ids.length?`<section class="os-box os-gap"><div class="os-row"><h3>${esc(selected?.title||'비교 중인 출처')}</h3>
             ${flag(ids.filter(k=>pinsFor(k).length).length+' / '+ids.length+' 출처에 자료 있음')}</div>
             ${selected?`<p>${esc(selected.key)} · ${esc(selected.out)}</p><small>${esc(selected.lim)}</small>`:''}
-            ${selected?progressPanel(selected):''}
+            ${selected?caseTools(selected)+progressPanel(selected):''}
             <div class="os-grid os-gap">${checklist(ids)}</div></section>`:''}
         ${deskPanels.map(fn=>fn()).join('')}
         <div class="os-grid os-gap">${ordered.map(([row,i])=>`<article class="os-card">

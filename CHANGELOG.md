@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.59 — 2026-12-15
+
+### Added
+
+- Connect every exercise to relevant comparison, verification or protection tools and applicable native terminal screens.
+
 ## 0.2.58 — 2026-12-15
 
 ### Added
