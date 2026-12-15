@@ -17,9 +17,13 @@ from public_sources import papers
 from public_sources import preprints
 from public_sources import alex
 from public_sources import gdelt
+from public_sources import spending
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("spending", "D117", "USAspending · 미국 연방 약정액", "원계약 유형",
+             spending.lookup, choices=spending.TOPICS, per_hour=12, spacing=6,
+             docs="https://api.usaspending.gov/docs/endpoints"),
     Provider("gdelt", "D075", "GDELT · 일별 보도량", "공개 주제",
              gdelt.lookup, choices=gdelt.TOPICS, per_hour=12, spacing=10,
              docs="https://blog.gdeltproject.org/gdelt-2-0-api-now-supports-raw-result-counts/"),

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.47 — 2026-12-15
+
+### Added
+
+- Request one of the five latest completed federal fiscal years from USAspending and compare award obligations separately from outlays.
+
 ## 0.2.46 — 2026-12-15
 
 ### Added

@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from public_sources.errors import SourceError
 
 HOSTS = {
+    "spending": "api.usaspending.gov",
     "gdelt": "api.gdeltproject.org",
     "openalex": "api.openalex.org",
     "arxiv": "export.arxiv.org",
@@ -79,8 +80,9 @@ def fetch(service, path, *, params=None, post=None, auth=None):
     if post is not None:
         body = json.dumps(post, allow_nan=False).encode("utf8")
         headers["Content-Type"] = "application/json"
-    deadline = monotonic() + TIMEOUT * 2
-    conn = HTTPSConnection(host, timeout=TIMEOUT)
+    timeout = 18 if service == "spending" else TIMEOUT
+    deadline = monotonic() + timeout * 2
+    conn = HTTPSConnection(host, timeout=timeout)
     try:
         conn.request("GET" if body is None else "POST", target, body=body, headers=headers)
         with conn.getresponse() as response:
