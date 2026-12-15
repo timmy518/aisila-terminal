@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.49 — 2026-12-15
+
+### Fixed
+
+- Reject mismatched DOI responses and malformed paths and preserve partial publication dates without inventing a day.
+
 ## 0.2.48 — 2026-12-15
 
 ### Added

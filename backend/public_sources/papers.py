@@ -1,4 +1,5 @@
 """Bibliographic data for public works. Do not return author profiles or abstracts."""
+from datetime import date
 import re
 from urllib.parse import quote
 
@@ -14,6 +15,16 @@ def _first(values):
     return label(values[0]) if isinstance(values,list) and values else ""
 
 
+def _published(parts):
+    if not isinstance(parts,list) or not 1 <= len(parts) <= 3 or any(type(n) is not int for n in parts):
+        return ""
+    try:
+        stamp = date(*(parts+[1]*(3-len(parts))))
+    except (ValueError, OverflowError):
+        return ""
+    return stamp.isoformat()[:(4,7,10)[len(parts)-1]]
+
+
 def crossref(query, credential):
     filters = {"filter":"doi:"+query} if DOI.fullmatch(query) else {"query.title":query}
     doc=fetch_json("crossref","/works",params={
@@ -26,11 +37,12 @@ def crossref(query, credential):
     for item in items[:10]:
         doi=label(item.get("DOI"))
         title=_first(item.get("title"))
-        if not title or not DOI.fullmatch(doi):
+        if (not title or not DOI.fullmatch(doi) or set(doi.split("/")).intersection(("..","."))
+                or (DOI.fullmatch(query) and doi.casefold()!=query.casefold())):
             continue
         parts=(item.get("published",{}).get("date-parts") or [[]])[0]
-        date="-".join(f"{int(n):02d}" for n in parts[:3] if n is not None)
-        records.append({"key":doi.lower(),"doi":doi,"title":title,"date":date,
+        published=_published(parts)
+        records.append({"key":doi.lower(),"doi":doi,"title":title,"date":published,
                         "url":"https://doi.org/"+quote(doi,safe="/"),
                         "fields":{"DOI":doi,"발행처":label(item.get("publisher")),
                                   "수록지":_first(item.get("container-title")),

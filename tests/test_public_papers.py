@@ -19,3 +19,13 @@ class PublicationTests(TestCase):
         for bad in ["http://other.org/","author@example", "https://doi.org/10.1234/sample"]:
             with self.assertRaisesRegex(SourceError,"input"):
                 service.resolve("crossref",bad)
+
+    @patch.object(papers,"fetch_json")
+    def test_precise_publication(self,read):
+        item={"title":["Notice"],"DOI":"10.1234/id","published":{"date-parts":[[2025,2,29]]}}
+        read.return_value={"message":{"items":[item,{**item,"DOI":"10.1234/a/../other"}]}}
+        self.assertEqual(papers.crossref("10.1234/another","")["records"],[])
+        self.assertEqual(papers.crossref("10.1234/ID","")["records"][0]["date"],"")
+        self.assertEqual(len(papers.crossref("Notice","")["records"]),1)
+        self.assertEqual(papers._published([2024,2,29]),"2024-02-29")
+        self.assertEqual(papers._published([2024]),"2024")
