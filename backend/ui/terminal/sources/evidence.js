@@ -35,6 +35,8 @@ actions.set('unpin',k=>{
     show('desk',false);
 });
 actions.set('clear-board',()=>{
+    if (!window.confirm('자료실 기록과 모든 결합 사례의 확인 표시를 지울까요?')) return;
+    reviewedCases.clear();
     evidence.length=0;
     exercise='';
     show('desk');
@@ -54,7 +56,7 @@ function checklist(ids) {
             <div class="os-actions">${cardButton(id)} ${flag(pinsFor(id).length+'건')}</div>
             <div class="os-actions">${list.map(s=>button(s.ready?'조회 · '+s.label:'조건 확인','reader',s.name)).join('')}
             ${localButtons(c)}${manualAllowed(c)?button('직접 기록','manual',id):''}</div></div>
-            <p>${esc(c.a)}</p><small>${esc(c.guard)}</small></div>`;
+            <p>${esc(c.a)}</p><small>${esc(c.guard)}</small>${checklistControl(id)}</div>`;
     }).join('');
 }
 function desk() {
@@ -73,6 +75,7 @@ function desk() {
         ${ids.length?`<section class="os-box os-gap"><div class="os-row"><h3>${esc(selected?.title||'비교 중인 출처')}</h3>
             ${flag(ids.filter(k=>pinsFor(k).length).length+' / '+ids.length+' 출처에 자료 있음')}</div>
             ${selected?`<p>${esc(selected.key)} · ${esc(selected.out)}</p><small>${esc(selected.lim)}</small>`:''}
+            ${selected?progressPanel(selected):''}
             <div class="os-grid os-gap">${checklist(ids)}</div></section>`:''}
         ${deskPanels.map(fn=>fn()).join('')}
         <div class="os-grid os-gap">${ordered.map(([row,i])=>`<article class="os-card">

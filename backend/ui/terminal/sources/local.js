@@ -9,6 +9,7 @@ function renderLocal() {
             ${localCard?cardButton(localCard):''}${button('입력 모두 지우기','local-reset')}</div></div>
         <p>사용 권한이 있는 공개 자료 또는 본인 파일만 선택하세요. 파일은 서버로 전송하지 않습니다.</p>
         <small>도구나 화면을 바꾸면 입력과 결과를 지웁니다. 랩에 직접 추가한 수치는 이 브라우저에 남습니다.</small>
+        ${exercise?button('자료실로 돌아가기 · '+findCase(exercise).title,'tab','desk'):''}
         <div class="os-actions">${[...localTools].map(([id,t])=>button(t.name,'local-tool',id,'',id===localTab)).join('')}</div>
         </section><section class="os-box os-gap" id="os-local"></section>`;
     current.mount($('os-local'));

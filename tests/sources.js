@@ -160,6 +160,12 @@ module.exports = function checkSources(parts) {
     const categories=pick.readerCategories([{name:'ted'},{name:'gazette'},{name:'future'}]);
     assert.equal(categories[0][1][0].name,'gazette');
     assert.equal(categories.at(-1)[1][0].name,'future');
+    const track=vm.runInNewContext(bundle('case_review')+'\n({reviewedCases,progressLabel,checkState})',
+        {actions:new Map(),root:{addEventListener(){}}});
+    assert.equal(track.checkState('J01','one'),0);
+    track.reviewedCases.set('J01',new Map([['one',2]]));
+    assert.ok(track.progressLabel({id:'J01',ids:['one','two']}).includes('범위 제한 1'));
+    assert.ok(track.progressLabel({id:'J02',ids:['one','two']}).includes('미확인 2'));
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

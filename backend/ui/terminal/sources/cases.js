@@ -8,7 +8,7 @@ function caseResults() {
     $('os-case-list').innerHTML = nav + '<div class="os-grid">' + cases.slice((page-1)*size, page*size).map(x=>
         `<article class="os-card"><div class="os-row"><b class="os-kicker">${x.id} / ${esc(x.screen)}</b>${flag(x.path)}</div>
         ${button(x.title,'scenario',x.id,'os-link')}
-        <p>${esc(x.out)}</p><small>${esc(x.lim)}</small><div class="os-actions">${x.ids.map(cardButton).join('')}</div>
+        <p>${esc(x.out)}</p>${reviewedCases.has(x.id)?flag(progressLabel(x)):''}<small>${esc(x.lim)}</small><div class="os-actions">${x.ids.map(cardButton).join('')}</div>
         <div class="os-actions">${button('비교 기준','scenario',x.id)}${button('이 묶음 비교','group',x.id)}</div></article>`
     ).join('')+'</div>'+(cases.length>size ? nav : '');
 }

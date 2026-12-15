@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.56 — 2026-12-15
+
+### Added
+
+- Track review states per scenario independently, export a compact reference checklist and confirm before clearing desk entries.
+
 ## 0.2.55 — 2026-12-15
 
 ### Changed
