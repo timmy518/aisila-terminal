@@ -24,6 +24,12 @@ function notice(message) {
 }
 function renderTabs() {
     $('os-tabs').innerHTML = [...views].map(([k, tab]) => button(tab.label(), 'tab', k, '', k === view)).join('');
+    const bar=$('os-tabs'), current=bar.querySelector('[aria-pressed="true"]');
+    if (current && bar.scrollWidth>bar.clientWidth) {
+        const rect=current.getBoundingClientRect(), area=bar.getBoundingClientRect();
+        if(rect.right>area.right||rect.left<area.left)
+            bar.scrollLeft+=rect.left-area.left+(rect.width-area.width)/2;
+    }
 }
 function top() {
     if (root.clientHeight >= root.scrollHeight && root.getBoundingClientRect().top < 0) root.scrollIntoView();

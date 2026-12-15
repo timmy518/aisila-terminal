@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.52 — 2026-12-15
+
+### Changed
+
+- Keep the selected tool visible in a horizontal mobile menu, and collapse the facets so the first result remains in view.
+
 ## 0.2.51 — 2026-12-15
 
 ### Changed
