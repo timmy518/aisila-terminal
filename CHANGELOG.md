@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.62 — 2026-12-15
+
+### Added
+
+- Connect all 515 active listings to a browser tool or a privacy checklist, including geographic labels, schedules and public imagery.
+
 ## 0.2.61 — 2026-12-15
 
 ### Added

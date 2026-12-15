@@ -39,4 +39,4 @@ function fileReview(box) {
     };
 }
 localTools.set('file',{name:'파일 지문·속성',mount:fileReview,supports:[
-    'doc','archive','clean','format','privacy','verify','photo','paper','fact','brief','table','opensource']});
+    'doc','archive','clean','format','privacy','verify','street','photo','paper','fact','brief','table','opensource']});

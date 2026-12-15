@@ -28,4 +28,4 @@ function compareDocuments(box) {
 }
 localTools.set('text',{name:'문서 대조',mount:compareDocuments,supports:[
     'archive','brief','notes','translation','doc','opensource','notice','media','paper','gaz','research',
-    'law','gov','brand','ads','format','clean','verify','fact','search','press','broadcast','rss']});
+    'law','gov','brand','ads','format','clean','verify','fact','search','press','broadcast','rss','geo','logis']});

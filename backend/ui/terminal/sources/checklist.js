@@ -48,5 +48,8 @@ actions.set('reset-checks',()=>{
     if (marks.some(row=>row.some(Boolean))&&!window.confirm('보호 점검 표시를 모두 지울까요?')) return;
     finished.fill(''); marks.forEach(row=>row.fill(false));protection();
 });
-blocks.push(c=>['breach','privacy'].includes(c.code)?button('보호 점검표','tab','protection'):'');
+function protectionButton(c) {
+    return c.grade!=='상태 보류'&&['breach','privacy','guide'].includes(c.code)?button('보호 점검표','tab','protection'):'';
+}
+blocks.push(protectionButton);
 deskTools.push(()=>['J61','J62','J63'].includes(exercise)?button('보호 점검표','tab','protection'):'');

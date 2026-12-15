@@ -46,4 +46,4 @@ function timeForm(box) {
 }
 localTools.set('time',{name:'시각 차이',mount:timeForm,supports:[
     'media','fact','broadcast','brief','flight','map','weather','wind','sat','fire','incident','notice',
-    'transport','port','press','gaz','rss','social','ads','trend','market','chain']});
+    'transport','port','logis','street','press','gaz','rss','social','ads','trend','market','chain']});
