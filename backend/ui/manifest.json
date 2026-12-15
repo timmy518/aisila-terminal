@@ -288,6 +288,7 @@
     "terminal/sources/checklist.js",
     "terminal/sources/reference.js",
     "terminal/sources/case_review.js",
+    "terminal/sources/time.js",
     "terminal/sources/events.js",
     "terminal/base/scheduler.js",
     "terminal/startup/market.js",

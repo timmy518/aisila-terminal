@@ -166,6 +166,15 @@ module.exports = function checkSources(parts) {
     track.reviewedCases.set('J01',new Map([['one',2]]));
     assert.ok(track.progressLabel({id:'J01',ids:['one','two']}).includes('범위 제한 1'));
     assert.ok(track.progressLabel({id:'J02',ids:['one','two']}).includes('미확인 2'));
+    const clock=vm.runInNewContext(bundle('time')+'\n({utcMoment,lagTime})',{localTools:new Map()});
+    const noon=clock.utcMoment('2026-10-01T12:00','+09:00');
+    assert.equal(noon,clock.utcMoment('2026-09-30T23:00','-04:00'));
+    assert.equal(noon,clock.utcMoment('2026-10-01T08:30','+05:30'));
+    assert.equal(clock.lagTime(noon,0).minutes,-noon/60000);
+    assert.equal(clock.lagTime(noon,noon+25*3600000).minutes,1500);
+    assert.throws(()=>clock.utcMoment('2025-02-29T03:00','+00:00'));
+    assert.throws(()=>clock.utcMoment('2026-12-01T00:00','+14:10'));
+    assert.throws(()=>clock.utcMoment('2026-12-01T00:00','-00:60'));
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

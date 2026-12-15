@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.57 — 2026-12-15
+
+### Added
+
+- Compare observation, publication and correction times using explicit UTC offsets, including cross-date and reversed intervals.
+
 ## 0.2.56 — 2026-12-15
 
 ### Added
