@@ -91,6 +91,26 @@ module.exports = function checkSources(parts) {
     assert.equal(press.localPress(feed,'event')[0].copies,2);
     assert.equal(press.localPress(feed,'event')[0].ts,100);
     assert.ok(!JSON.stringify(press.localPress(feed,'산불')).includes('private'));
+    const table = vm.runInNewContext(bundle('table_parse')+'\n({readTable,tableNumber,measureTable,tableDate})');
+    const csv=table.readTable('\uFEFF기간,수치,주석\r\n2026-01,"1,230.5","a\nb"\n2026-03,NA,"""x"""\n2026-02,0,ok',',');
+    assert.equal(csv.rows[1][2],'"x"');
+    const calc=table.measureTable(csv,0,1,'M');
+    assert.equal(calc.valid,2);
+    assert.equal(calc.mean,615.25);
+    assert.equal(calc.rows[0].value,null);
+    assert.equal(calc.rows[1].value,0);
+    assert.equal(table.tableDate('2026-Q3','Q'),'2026-07-01');
+    assert.equal(table.tableDate('2026-02-29','D'),'');
+    assert.equal(table.tableDate('2024-02-29','D'),'2024-02-29');
+    assert.equal(table.tableNumber('-.14e2'),-14);
+    for(const text of ['=3*5','1,23','-1e-700','9007199254740993','Infinity','@test'])
+        assert.ok(Number.isNaN(table.tableNumber(text)));
+    for(const bad of ['a,a\n1,2','a,b\n"1,2','a,b\n1,2,3','a,b\n"7"x,2','a,b\nx,\0'])
+        assert.throws(()=>table.readTable(bad,','));
+    const weekly=table.readTable('day\tv\n2026-12-14\t2\n2026-12-20\t1','\t');
+    assert.throws(()=>table.measureTable(weekly,0,1,'W'));
+    assert.equal(table.measureTable(weekly,0,1,'D').sum,3);
+    assert.throws(()=>table.measureTable(csv,0,1,'Y'));
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

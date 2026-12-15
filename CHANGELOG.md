@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.41 — 2026-12-15
+
+### Added
+
+- Parse bounded CSV and TSV locally, rejecting duplicate periods, invalid dates and formulas while keeping missing values distinct from zero.
+
 ## 0.2.40 — 2026-12-15
 
 ### Added

@@ -274,6 +274,7 @@
     "terminal/sources/coverage.js",
     "terminal/sources/hazards.js",
     "terminal/sources/press.js",
+    "terminal/sources/table_parse.js",
     "terminal/sources/events.js",
     "terminal/base/scheduler.js",
     "terminal/startup/market.js",
