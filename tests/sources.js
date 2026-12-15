@@ -122,6 +122,15 @@ module.exports = function checkSources(parts) {
     assert.throws(()=>textTools.reviewText('a\n'.repeat(500),'a'));
     assert.equal(textTools.countTerm('국문 Term, term','TERM'),2);
     assert.equal(textTools.numericReview('15% 15%','１５％')[0][1],1);
+    const file=vm.runInNewContext(bundle('inspect')+'\n({metadataFlags,identifyMatch})',{TextDecoder});
+    const meta=str=>file.metadataFlags(Uint8Array.from(Buffer.from(str,'latin1')).buffer);
+    assert.equal(meta('%PDF-1.7 /Author (ignored)').flags.length,1);
+    assert.ok(!JSON.stringify(meta('%PDF-1.7 /Author (ignored)')).includes('ignored'));
+    assert.equal(meta('\xff\xd8\xff\xe1\x00\x08Exif\0\0\xff\xfe\x00\x02').flags[0],'EXIF');
+    assert.equal(meta('\x89PNG\r\n\x1a\n\xff\xff\xff\xfftEXt').complete,false);
+    assert.equal(meta('\xff\xd8\xff\xff\xff\xff').complete,false);
+    assert.equal(meta('other').type,'기타 파일');
+    assert.equal(file.identifyMatch('',''),'비교할 수 없음');
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

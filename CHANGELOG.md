@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.44 — 2026-12-15
+
+### Added
+
+- Compare SHA-256 fingerprints against another file or a published digest and flag common JPEG, PNG and PDF metadata markers locally.
+
 ## 0.2.43 — 2026-12-15
 
 ### Added
