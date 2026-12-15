@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.65 — 2026-12-15
+
+### Added
+
+- Verify all eleven provider secrets with generated values in an isolated vault, covering encryption, service readiness, response privacy and scheduling restrictions.
+
 ## 0.2.64 — 2026-12-15
 
 ### Fixed
