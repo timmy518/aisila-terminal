@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.38 — 2026-12-15
+
+### Added
+
+- Check one arXiv identifier against the returned revision. Distinguish submission and update dates, offer DOI follow-ups and link to the abstract without copying papers.
+
 ## 0.2.37 — 2026-12-15
 
 ### Added

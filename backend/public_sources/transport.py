@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from public_sources.errors import SourceError
 
 HOSTS = {
+    "arxiv": "export.arxiv.org",
     "crossref": "api.crossref.org",
     "aeroapi": "aeroapi.flightaware.com",
     "fr24": "fr24api.flightradar24.com",

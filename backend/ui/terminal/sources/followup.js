@@ -19,3 +19,8 @@ nextLookups.push({match:(r,rsp)=>['companies','nonprofit'].includes(rsp.service)
 
 nextLookups.push({match:(r,rsp)=>rsp.service==='opencorporates' && r.jurisdiction==='gb' && /^[A-Z0-9]{6,10}$/.test(r.companyNo),
     label:'영국 원등록부에 번호 대조',target:'companies',extract:r=>r.companyNo});
+
+nextLookups.push({match:r=>!!r.doi && r.doi.length<=100 && byService('crossref')?.card!==lastRead.card,
+    label:'Crossref에서 DOI 대조',target:'crossref',extract:r=>r.doi});
+nextLookups.push({match:(r,rsp)=>rsp.service==='arxiv'&&/v\d+$/.test(r.key),
+    label:'최신 판본 확인 준비',target:'arxiv',extract:r=>r.key.replace(/v\d+$/,'')});
