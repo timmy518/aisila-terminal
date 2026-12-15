@@ -27,6 +27,11 @@ function selectedService() {
 function sameRead(s) { return lastRead && lastRead.service === s.name; }
 function switchTo(name) {
     if (!byService(name)) return;
+    if (readBusy) {
+        ++serial;
+        readBusy=false;
+        notice('이전 응답은 표시하지 않습니다. 이미 보낸 요청과 보관은 계속될 수 있습니다.');
+    }
     activeService=name;
     readerError='';
     show('lookup');

@@ -32,6 +32,7 @@ function renderLookup() {
         <div role="status" id="os-reader-note" class="os-error os-gap">${esc(readerError)}</div>
         ${sameRead(s)?resultPanel(lastRead):''}`;
     $('os-provider').onchange=e=>switchTo(e.target.value);
+    if(readBusy) $('os-input').disabled=true;
     if ($('os-charge')) $('os-input').oninput=()=>{ $('os-charge').checked=false; };
     $('os-reader').onsubmit=e=>{e.preventDefault(); runReader(s);};
 }
@@ -50,11 +51,13 @@ async function runReader(s) {
             : await request('lookup',{service:s.name,query});
         if (ticket===serial) lastRead={...response,choice:s.choices?query:''};
     } catch (err) {
-        if (ticket===serial && selectedService()===s) readerError=err.message;
+        if (ticket===serial && selectedService()?.name===s.name) readerError=err.message;
     } finally {
-        readBusy=false;
-        if (view==='lookup') renderLookup();
-        else if (ticket===serial) notice(lastRead?s.label+' 조회를 마쳤습니다.':readerError);
+        if (ticket===serial) {
+            readBusy=false;
+            if (view==='lookup') renderLookup();
+            else notice(lastRead?s.label+' 조회를 마쳤습니다.':readerError);
+        }
     }
 }
 views.set('lookup',{label:()=> '직접 조회',render:renderLookup});

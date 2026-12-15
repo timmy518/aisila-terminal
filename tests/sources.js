@@ -150,6 +150,12 @@ module.exports = function checkSources(parts) {
     assert.equal(join.referenceGroups([{provider:'youtube',fields:{'채널 ID':'Case'}},
         {provider:'channel',fields:{'채널 ID':'case'}}]).length,0);
     assert.equal(join.referenceGroups([{title:'Same'},{title:'Same'}]).length,0);
+    const change=vm.runInNewContext(bundle('requests')+'\n'+
+        "services=[{name:'gazette'},{name:'crossref'}];readBusy=true;serial=3;switchTo('crossref');"+
+        "({activeService,serial,readBusy})",{sections:[],actions:new Map(),notice(){},show(){}});
+    assert.equal(change.activeService,'crossref');
+    assert.equal(change.serial,4);
+    assert.equal(change.readBusy,false);
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

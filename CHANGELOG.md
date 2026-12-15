@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.53 — 2026-12-15
+
+### Fixed
+
+- Invalidate an outstanding reader when changing providers so a late reply cannot erase the new draft or replace an opened archive.
+
 ## 0.2.52 — 2026-12-15
 
 ### Changed
