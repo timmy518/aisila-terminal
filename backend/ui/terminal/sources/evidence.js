@@ -53,7 +53,7 @@ function checklist(ids) {
         return `<div class="os-box"><div class="os-row">
             <div class="os-actions">${cardButton(id)} ${flag(pinsFor(id).length+'건')}</div>
             <div class="os-actions">${list.map(s=>button(s.ready?'조회 · '+s.label:'조건 확인','reader',s.name)).join('')}
-            ${manualAllowed(c)?button('직접 기록','manual',id):''}</div></div>
+            ${localButtons(c)}${manualAllowed(c)?button('직접 기록','manual',id):''}</div></div>
             <p>${esc(c.a)}</p><small>${esc(c.guard)}</small></div>`;
     }).join('');
 }

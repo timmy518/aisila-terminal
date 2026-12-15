@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.42 — 2026-12-15
+
+### Added
+
+- Check local tables, plot missing observations and save only the chosen series to Lab. Clear local inputs when leaving the view.
+
 ## 0.2.41 — 2026-12-15
 
 ### Added

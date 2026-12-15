@@ -16,6 +16,7 @@ function accessOf(c) {
     if (adapters.length) list.push('직접 조회',adapters.some(s=>s.ready)?'조회 가능':'설정 필요');
     if (adapters.some(s=>s.schedule)) list.push('정기 갱신');
     if (adapters.some(s=>s.contract)||c.grade==='계약 검토') list.push('계약 확인');
+    if (localButtons(c)) list.push('문서·표');
     if (c.partners?.length) list.push('결합 추천');
     return list.filter(Boolean);
 }

@@ -44,8 +44,9 @@ function seriesPanel(result) {
     </div>`;
 }
 root.addEventListener('input',event=>{
-    if (event.target.id!=='os-plot-range'||!lastRead?.series) return;
-    const layout=chartLayout(lastRead.records);
+    const plotted=event.target.localSeries||lastRead;
+    if (event.target.id!=='os-plot-range'||!plotted?.series) return;
+    const layout=chartLayout(plotted.records);
     if (layout) $('os-plot').innerHTML=seriesGraphic(layout,event.target.valueAsNumber);
 });
 resultTools.push(seriesPanel);

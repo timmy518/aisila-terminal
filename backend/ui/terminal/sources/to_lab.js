@@ -18,7 +18,7 @@ resultTools.push(result=>{
         <small>현재 조회분을 이 브라우저에 저장합니다. 이후 발표되는 자료는 자동 반영되지 않습니다.</small></div>`;
 });
 actions.set('lab-add',async(_,el)=>{
-    const snap=labSnapshot(lastRead);
+    const snap=labSnapshot(el.localSeries||lastRead);
     if (!snap) return;
     el.disabled=true;
     try {
