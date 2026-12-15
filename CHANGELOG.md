@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.63 — 2026-12-15
+
+### Added
+
+- Test all nine authenticated source routes and a complete isolated session through reading, refresh, deduplication, active-plan protection and confirmed erasure.
+
 ## 0.2.62 — 2026-12-15
 
 ### Added
