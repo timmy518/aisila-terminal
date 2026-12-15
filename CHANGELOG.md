@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.58 — 2026-12-15
+
+### Added
+
+- Separate level changes, percentage-point differences, proportions and rates per population, guarding against unavailable or invalid denominators.
+
 ## 0.2.57 — 2026-12-15
 
 ### Added

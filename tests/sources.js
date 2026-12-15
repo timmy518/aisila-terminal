@@ -175,6 +175,15 @@ module.exports = function checkSources(parts) {
     assert.throws(()=>clock.utcMoment('2025-02-29T03:00','+00:00'));
     assert.throws(()=>clock.utcMoment('2026-12-01T00:00','+14:10'));
     assert.throws(()=>clock.utcMoment('2026-12-01T00:00','-00:60'));
+    const compareValues=vm.runInNewContext(bundle('quantity')+'\n({comparableNumbers,calculateRate})',{localTools:new Map()});
+    assert.equal(compareValues.comparableNumbers(0,100,false).relative,null);
+    assert.equal(compareValues.comparableNumbers(50,60,false).relative,20);
+    assert.equal(compareValues.comparableNumbers(50,60,true).relative,null);
+    assert.equal(compareValues.comparableNumbers(50,55,true).change,5);
+    assert.equal(compareValues.calculateRate(4,500,1000),8);
+    assert.throws(()=>compareValues.calculateRate(null,1,100));
+    assert.throws(()=>compareValues.calculateRate(4,0,100));
+    assert.throws(()=>compareValues.calculateRate(-1,3,100));
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),
