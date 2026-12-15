@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.67 — 2026-12-15
+
+### Changed
+
+- Document the scope of the directory, setup, opt-in retention, workflow and deletion controls with links to implementation and integration tests.
+
 ## 0.2.66 — 2026-12-15
 
 ### Added
