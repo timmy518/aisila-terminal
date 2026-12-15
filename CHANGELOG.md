@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.43 — 2026-12-15
+
+### Added
+
+- Compare document revisions locally by line, numeric mentions and the frequency of a chosen term in each language.
+
 ## 0.2.42 — 2026-12-15
 
 ### Added

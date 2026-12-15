@@ -5,3 +5,7 @@
 }
 #os-local textarea:focus-visible { outline:2px solid var(--text-accent); }
 #os-local input[type=file] { box-sizing:border-box; }
+
+#os-local .os-line { display:grid;grid-template-columns:84px 1fr;gap:6px;border-bottom:1px solid var(--border-dim);padding:5px; }
+#os-local .os-line b { color:var(--text-accent); }
+#os-local .os-line pre { white-space:pre-wrap;word-break:break-word;margin:0;min-width:0; }

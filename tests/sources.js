@@ -111,6 +111,17 @@ module.exports = function checkSources(parts) {
     assert.throws(()=>table.measureTable(weekly,0,1,'W'));
     assert.equal(table.measureTable(weekly,0,1,'D').sum,3);
     assert.throws(()=>table.measureTable(csv,0,1,'Y'));
+    const textTools=vm.runInNewContext(bundle('text_review')+'\n({reviewText,numericReview,countTerm})');
+    const edit=textTools.reviewText('기관\r\n수정 전\n종료','기관\n추가\n수정 후\n종료');
+    assert.equal(edit.equal,2);
+    assert.equal(edit.dropped,1);
+    assert.equal(edit.added,2);
+    assert.equal(edit.changes[0].num,2);
+    assert.equal(textTools.reviewText(' a  a ','a a',true).equal,1);
+    assert.equal(textTools.reviewText('a\na','a').dropped,1);
+    assert.throws(()=>textTools.reviewText('a\n'.repeat(500),'a'));
+    assert.equal(textTools.countTerm('국문 Term, term','TERM'),2);
+    assert.equal(textTools.numericReview('15% 15%','１５％')[0][1],1);
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

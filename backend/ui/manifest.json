@@ -278,6 +278,8 @@
     "terminal/sources/table_parse.js",
     "terminal/sources/local.js",
     "terminal/sources/table.js",
+    "terminal/sources/text_review.js",
+    "terminal/sources/text_tool.js",
     "terminal/sources/events.js",
     "terminal/base/scheduler.js",
     "terminal/startup/market.js",
