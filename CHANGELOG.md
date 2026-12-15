@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.1.1789 — 2026-12-15
+
+### Changed
+
+- Rewrite both guides for each edition with a market tour, account setup, a Lab exercise, recovery steps and a code map. Separate first-time installation from upgrades.
+
 ## 0.1.1788 — 2026-12-14
 
 ### Changed

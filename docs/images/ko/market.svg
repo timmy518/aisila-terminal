@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 586" width="1240" height="586" role="img" aria-labelledby="title desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+<title id="title">시장 화면 안내</title>
+<desc id="desc">세 열에 기사, 업종과 일정, 체결과 시세를 배치한 설명용 예시.</desc>
+<rect x="0" y="0" width="1240" height="586" rx="0" fill="#080a0c"/>
+<rect x="0" y="0" width="1240" height="48" rx="0" fill="#ffb000"/>
+<text x="20" y="31" font-size="20" fill="#101113" text-anchor="start" font-weight="700" font-family="Consolas, monospace">AISiLa Terminal</text>
+<rect x="230" y="7" width="56" height="34" rx="3" fill="#101113"/>
+<text x="258.0" y="30" font-size="15" fill="#ffb000" text-anchor="middle" font-weight="700">시장</text>
+<text x="321.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">뉴스</text>
+<text x="384.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">지도</text>
+<text x="447.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">관제</text>
+<text x="510.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">분석</text>
+<text x="573.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">파생</text>
+<text x="636.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">차트</text>
+<text x="731.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">무기한 선물</text>
+<text x="842.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">현금흐름</text>
+<text x="1217" y="30" font-size="14" fill="#101113" text-anchor="end" font-weight="700">화면 예시</text>
+<text x="18" y="77" font-size="14" fill="#a4abb1" text-anchor="start" font-weight="700" font-family="Consolas, monospace">INDEX A</text>
+<text x="101" y="77" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">3,206.60</text>
+<text x="236" y="77" font-size="14" fill="#42df89" text-anchor="end" font-weight="700" font-family="Consolas, monospace">+0.42%</text>
+<text x="263" y="77" font-size="14" fill="#a4abb1" text-anchor="start" font-weight="700" font-family="Consolas, monospace">INDEX B</text>
+<text x="346" y="77" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">982.33</text>
+<text x="481" y="77" font-size="14" fill="#ff7474" text-anchor="end" font-weight="700" font-family="Consolas, monospace">−0.18%</text>
+<text x="508" y="77" font-size="14" fill="#a4abb1" text-anchor="start" font-weight="700" font-family="Consolas, monospace">FX</text>
+<text x="591" y="77" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">1,304.10</text>
+<text x="726" y="77" font-size="14" fill="#42df89" text-anchor="end" font-weight="700" font-family="Consolas, monospace">+0.26%</text>
+<text x="753" y="77" font-size="14" fill="#a4abb1" text-anchor="start" font-weight="700" font-family="Consolas, monospace">GOLD</text>
+<text x="836" y="77" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">2,100.50</text>
+<text x="971" y="77" font-size="14" fill="#ff7474" text-anchor="end" font-weight="700" font-family="Consolas, monospace">−0.34%</text>
+<text x="998" y="77" font-size="14" fill="#a4abb1" text-anchor="start" font-weight="700" font-family="Consolas, monospace">OIL</text>
+<text x="1081" y="77" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">69.20</text>
+<text x="1216" y="77" font-size="14" fill="#42df89" text-anchor="end" font-weight="700" font-family="Consolas, monospace">+1.03%</text>
+<rect x="14" y="96" width="390" height="114" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="14" y="96" width="390" height="39" rx="3" fill="#1e2328"/>
+<text x="28" y="122" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">01</text>
+<text x="63" y="122" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">증시 속보</text>
+<text x="392" y="121" font-size="13" fill="#a4abb1" text-anchor="end">09:30</text>
+<text x="30" y="166" font-size="18" fill="#f7f7f5" text-anchor="start" font-weight="700">예시 기업 A, 분기 실적 발표</text>
+<text x="30" y="192" font-size="15" fill="#a4abb1" text-anchor="start">공시와 실적 발표 일정을 함께 확인</text>
+<rect x="14" y="222" width="390" height="310" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="14" y="222" width="390" height="39" rx="3" fill="#1e2328"/>
+<text x="28" y="248" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">02</text>
+<text x="63" y="248" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">실시간 뉴스</text>
+<text x="392" y="247" font-size="13" fill="#a4abb1" text-anchor="end">제목 묶기</text>
+<text x="29" y="286" font-size="14" fill="#53cdf4" text-anchor="start" font-family="Consolas, monospace">09:29</text>
+<text x="94" y="286" font-size="15" fill="#d6d8d9" text-anchor="start">산업 생산 지표 발표</text>
+<rect x="29" y="298" width="360" height="1" rx="0" fill="#252b30"/>
+<text x="29" y="322" font-size="14" fill="#53cdf4" text-anchor="start" font-family="Consolas, monospace">09:25</text>
+<text x="94" y="322" font-size="15" fill="#d6d8d9" text-anchor="start">장 초반 기술주 상승</text>
+<rect x="29" y="334" width="360" height="1" rx="0" fill="#252b30"/>
+<text x="29" y="358" font-size="14" fill="#53cdf4" text-anchor="start" font-family="Consolas, monospace">09:21</text>
+<text x="94" y="358" font-size="15" fill="#d6d8d9" text-anchor="start">수출 통계 잠정치 공개</text>
+<rect x="29" y="370" width="360" height="1" rx="0" fill="#252b30"/>
+<text x="29" y="394" font-size="14" fill="#53cdf4" text-anchor="start" font-family="Consolas, monospace">09:17</text>
+<text x="94" y="394" font-size="15" fill="#d6d8d9" text-anchor="start">물류 기업, 항만 운항 일정 변경</text>
+<rect x="29" y="406" width="360" height="1" rx="0" fill="#252b30"/>
+<text x="29" y="430" font-size="14" fill="#53cdf4" text-anchor="start" font-family="Consolas, monospace">09:13</text>
+<text x="94" y="430" font-size="15" fill="#d6d8d9" text-anchor="start">중앙은행, 회의 자료 공개</text>
+<rect x="29" y="442" width="360" height="1" rx="0" fill="#252b30"/>
+<text x="29" y="466" font-size="14" fill="#53cdf4" text-anchor="start" font-family="Consolas, monospace">09:09</text>
+<text x="94" y="466" font-size="15" fill="#d6d8d9" text-anchor="start">소매판매 전월 대비 증가</text>
+<rect x="29" y="478" width="360" height="1" rx="0" fill="#252b30"/>
+<text x="29" y="502" font-size="14" fill="#53cdf4" text-anchor="start" font-family="Consolas, monospace">09:05</text>
+<text x="94" y="502" font-size="15" fill="#d6d8d9" text-anchor="start">에너지 업종 거래량 증가</text>
+<rect x="416" y="96" width="418" height="231" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="416" y="96" width="418" height="39" rx="3" fill="#1e2328"/>
+<text x="430" y="122" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">03</text>
+<text x="465" y="122" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">섹터 히트맵</text>
+<text x="822" y="121" font-size="13" fill="#a4abb1" text-anchor="end">1일</text>
+<rect x="426" y="146" width="198" height="94" rx="1" fill="#135943"/>
+<text x="525.0" y="189.0" font-size="15" fill="#f7f7f5" text-anchor="middle" font-weight="700">기술</text>
+<text x="525.0" y="211.0" font-size="15" fill="#f7f7f5" text-anchor="middle" font-family="Consolas, monospace">+1.21%</text>
+<rect x="627" y="146" width="125" height="94" rx="1" fill="#702f34"/>
+<text x="689.5" y="189.0" font-size="15" fill="#f7f7f5" text-anchor="middle" font-weight="700">금융</text>
+<text x="689.5" y="211.0" font-size="15" fill="#f7f7f5" text-anchor="middle" font-family="Consolas, monospace">−0.54%</text>
+<rect x="755" y="146" width="69" height="94" rx="1" fill="#234338"/>
+<text x="789.5" y="189.0" font-size="15" fill="#f7f7f5" text-anchor="middle" font-weight="700">산업</text>
+<text x="789.5" y="211.0" font-size="15" fill="#f7f7f5" text-anchor="middle" font-family="Consolas, monospace">+0.2%</text>
+<rect x="426" y="243" width="140" height="74" rx="1" fill="#863139"/>
+<text x="496.0" y="276.0" font-size="15" fill="#f7f7f5" text-anchor="middle" font-weight="700">에너지</text>
+<text x="496.0" y="298.0" font-size="15" fill="#f7f7f5" text-anchor="middle" font-family="Consolas, monospace">−1.30%</text>
+<rect x="569" y="243" width="132" height="74" rx="1" fill="#18503a"/>
+<text x="635.0" y="276.0" font-size="15" fill="#f7f7f5" text-anchor="middle" font-weight="700">소비재</text>
+<text x="635.0" y="298.0" font-size="15" fill="#f7f7f5" text-anchor="middle" font-family="Consolas, monospace">+0.70%</text>
+<rect x="704" y="243" width="120" height="74" rx="1" fill="#1c403a"/>
+<text x="764.0" y="276.0" font-size="15" fill="#f7f7f5" text-anchor="middle" font-weight="700">헬스케어</text>
+<text x="764.0" y="298.0" font-size="15" fill="#f7f7f5" text-anchor="middle" font-family="Consolas, monospace">+0.40%</text>
+<rect x="416" y="339" width="418" height="193" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="416" y="339" width="418" height="39" rx="3" fill="#1e2328"/>
+<text x="430" y="365" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">04</text>
+<text x="465" y="365" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">주요 경제일정</text>
+<text x="822" y="364" font-size="13" fill="#a4abb1" text-anchor="end">미국</text>
+<text x="463" y="402" font-size="14" fill="#a4abb1" text-anchor="middle" font-weight="700">월</text>
+<text x="463" y="435" font-size="17" fill="#f7f7f5" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">10</text>
+<text x="544" y="402" font-size="14" fill="#a4abb1" text-anchor="middle" font-weight="700">화</text>
+<text x="544" y="435" font-size="17" fill="#f7f7f5" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">11</text>
+<text x="625" y="402" font-size="14" fill="#a4abb1" text-anchor="middle" font-weight="700">수</text>
+<rect x="594" y="413" width="62" height="31" rx="3" fill="#ffb000"/>
+<text x="625" y="435" font-size="17" fill="#101113" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">12</text>
+<text x="706" y="402" font-size="14" fill="#a4abb1" text-anchor="middle" font-weight="700">목</text>
+<text x="706" y="435" font-size="17" fill="#f7f7f5" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">13</text>
+<text x="787" y="402" font-size="14" fill="#a4abb1" text-anchor="middle" font-weight="700">금</text>
+<text x="787" y="435" font-size="17" fill="#f7f7f5" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">14</text>
+<text x="432" y="478" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">08:30</text>
+<text x="508" y="478" font-size="15" fill="#f7f7f5" text-anchor="start">고용 통계</text>
+<text x="432" y="509" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">14:00</text>
+<text x="508" y="509" font-size="15" fill="#f7f7f5" text-anchor="start">정책 회의</text>
+<rect x="846" y="96" width="380" height="186" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="846" y="96" width="380" height="39" rx="3" fill="#1e2328"/>
+<text x="860" y="122" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">05</text>
+<text x="895" y="122" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">체결 테이프</text>
+<text x="1214" y="121" font-size="13" fill="#a4abb1" text-anchor="end">시간 · 가격 · 수량</text>
+<text x="861" y="164" font-size="15" fill="#a4abb1" text-anchor="start" font-weight="700" font-family="Consolas, monospace">09:30:06</text>
+<text x="990" y="164" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">AAA</text>
+<text x="1136" y="164" font-size="15" fill="#42df89" text-anchor="end" font-weight="700" font-family="Consolas, monospace">102.50</text>
+<text x="1210" y="164" font-size="15" fill="#d6d8d9" text-anchor="end" font-weight="700" font-family="Consolas, monospace">50</text>
+<text x="861" y="195" font-size="15" fill="#a4abb1" text-anchor="start" font-weight="700" font-family="Consolas, monospace">09:30:05</text>
+<text x="990" y="195" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">AAA</text>
+<text x="1136" y="195" font-size="15" fill="#ff7474" text-anchor="end" font-weight="700" font-family="Consolas, monospace">102.48</text>
+<text x="1210" y="195" font-size="15" fill="#d6d8d9" text-anchor="end" font-weight="700" font-family="Consolas, monospace">120</text>
+<text x="861" y="226" font-size="15" fill="#a4abb1" text-anchor="start" font-weight="700" font-family="Consolas, monospace">09:30:04</text>
+<text x="990" y="226" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">AAA</text>
+<text x="1136" y="226" font-size="15" fill="#42df89" text-anchor="end" font-weight="700" font-family="Consolas, monospace">102.49</text>
+<text x="1210" y="226" font-size="15" fill="#d6d8d9" text-anchor="end" font-weight="700" font-family="Consolas, monospace">75</text>
+<text x="861" y="257" font-size="15" fill="#a4abb1" text-anchor="start" font-weight="700" font-family="Consolas, monospace">09:30:03</text>
+<text x="990" y="257" font-size="15" fill="#f7f7f5" text-anchor="start" font-weight="700" font-family="Consolas, monospace">AAA</text>
+<text x="1136" y="257" font-size="15" fill="#ff7474" text-anchor="end" font-weight="700" font-family="Consolas, monospace">102.45</text>
+<text x="1210" y="257" font-size="15" fill="#d6d8d9" text-anchor="end" font-weight="700" font-family="Consolas, monospace">30</text>
+<rect x="846" y="294" width="380" height="238" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="846" y="294" width="380" height="39" rx="3" fill="#1e2328"/>
+<text x="860" y="320" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">06</text>
+<text x="895" y="320" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">주요 시장</text>
+<text x="1214" y="319" font-size="13" fill="#a4abb1" text-anchor="end">기준 시각 09:30</text>
+<text x="863" y="362" font-size="16" fill="#f7f7f5" text-anchor="start">주가 지수 A</text>
+<text x="1091" y="362" font-size="16" fill="#d6d8d9" text-anchor="end" font-family="Consolas, monospace">3,206.60</text>
+<text x="1210" y="362" font-size="16" fill="#42df89" text-anchor="end" font-weight="700" font-family="Consolas, monospace">+0.42%</text>
+<rect x="860" y="374" width="350" height="1" rx="0" fill="#252b30"/>
+<text x="863" y="398" font-size="16" fill="#f7f7f5" text-anchor="start">주가 지수 B</text>
+<text x="1091" y="398" font-size="16" fill="#d6d8d9" text-anchor="end" font-family="Consolas, monospace">982.33</text>
+<text x="1210" y="398" font-size="16" fill="#ff7474" text-anchor="end" font-weight="700" font-family="Consolas, monospace">−0.18%</text>
+<rect x="860" y="410" width="350" height="1" rx="0" fill="#252b30"/>
+<text x="863" y="434" font-size="16" fill="#f7f7f5" text-anchor="start">환율</text>
+<text x="1091" y="434" font-size="16" fill="#d6d8d9" text-anchor="end" font-family="Consolas, monospace">1,304.10</text>
+<text x="1210" y="434" font-size="16" fill="#42df89" text-anchor="end" font-weight="700" font-family="Consolas, monospace">+0.26%</text>
+<rect x="860" y="446" width="350" height="1" rx="0" fill="#252b30"/>
+<text x="863" y="470" font-size="16" fill="#f7f7f5" text-anchor="start">금</text>
+<text x="1091" y="470" font-size="16" fill="#d6d8d9" text-anchor="end" font-family="Consolas, monospace">2,100.50</text>
+<text x="1210" y="470" font-size="16" fill="#ff7474" text-anchor="end" font-weight="700" font-family="Consolas, monospace">−0.34%</text>
+<rect x="860" y="482" width="350" height="1" rx="0" fill="#252b30"/>
+<text x="863" y="506" font-size="16" fill="#f7f7f5" text-anchor="start">원유</text>
+<text x="1091" y="506" font-size="16" fill="#d6d8d9" text-anchor="end" font-family="Consolas, monospace">69.20</text>
+<text x="1210" y="506" font-size="16" fill="#42df89" text-anchor="end" font-weight="700" font-family="Consolas, monospace">+1.03%</text>
+<rect x="0" y="546" width="1240" height="40" rx="0" fill="#1b2024"/>
+<text x="19" y="572" font-size="15" fill="#53cdf4" text-anchor="start" font-weight="700">시장  /  기사와 가격의 시각을 맞춰 읽기</text>
+<text x="1221" y="571" font-size="14" fill="#a4abb1" text-anchor="end">가상 자료로 그린 화면 안내</text>
+</svg>
