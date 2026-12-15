@@ -16,9 +16,13 @@ from public_sources import airports
 from public_sources import papers
 from public_sources import preprints
 from public_sources import alex
+from public_sources import gdelt
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("gdelt", "D075", "GDELT · 일별 보도량", "공개 주제",
+             gdelt.lookup, choices=gdelt.TOPICS, per_hour=12, spacing=10,
+             docs="https://blog.gdeltproject.org/gdelt-2-0-api-now-supports-raw-result-counts/"),
     Provider("openalex", "D116", "OpenAlex", "문헌 제목 또는 DOI",
              alex.lookup, pattern=papers.QUERY, vault_name="osint_openalex_key",
              contract=True, per_hour=12, spacing=8, docs="https://developers.openalex.org/api-reference/works"),

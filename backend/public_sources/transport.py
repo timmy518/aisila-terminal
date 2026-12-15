@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from public_sources.errors import SourceError
 
 HOSTS = {
+    "gdelt": "api.gdeltproject.org",
     "openalex": "api.openalex.org",
     "arxiv": "export.arxiv.org",
     "crossref": "api.crossref.org",

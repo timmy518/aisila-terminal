@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.40 — 2026-12-15
+
+### Added
+
+- Show daily GDELT article count and share for seven fixed public topics, omitting partial days and distinguishing missing denominators from zero.
+
 ## 0.2.39 — 2026-12-15
 
 ### Added
