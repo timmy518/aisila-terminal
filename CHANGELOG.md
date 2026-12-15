@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.54 — 2026-12-15
+
+### Fixed
+
+- Reject credential echoes in URL, JSON and Companies House basic authentication encoding, with tests for upstream exception messages.
+
 ## 0.2.53 — 2026-12-15
 
 ### Fixed

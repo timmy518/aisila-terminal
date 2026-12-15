@@ -1,5 +1,7 @@
 """Dispatch only approved lookups. Never serialize upstream errors or credentials."""
+from base64 import b64encode
 from datetime import datetime, timezone
+from urllib.parse import quote, quote_plus
 import json
 import os
 
@@ -39,6 +41,17 @@ def contract(service, query, confirm):
     return lookup(service, query, consent=True)
 
 
+def _reflected(raw, credential, service):
+    """Reject common HTTP encodings before any provider result can reach the UI."""
+    if not credential:
+        return False
+    patterns = {credential, quote(credential, safe=""), quote_plus(credential),
+                json.dumps(credential,ensure_ascii=False)[1:-1]}
+    if service == "companies":
+        patterns.add(b64encode((credential+":").encode("utf8")).decode("ascii"))
+    return any(token and token in raw for token in patterns)
+
+
 def lookup(service, query, *, lease=None, consent=False):
     spec = resolve(service, query)
     if spec.contract and (not consent or lease is not None):
@@ -50,7 +63,7 @@ def lookup(service, query, *, lease=None, consent=False):
         try:
             result = spec.reader(query, credential)
             raw = json.dumps(result, ensure_ascii=False, allow_nan=False)
-            if credential and credential in raw:
+            if _reflected(raw, credential, service):
                 raise SourceError("format")
             if len(raw) > 400000:
                 raise SourceError("format")
