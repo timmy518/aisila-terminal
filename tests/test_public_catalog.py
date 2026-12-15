@@ -31,7 +31,7 @@ class CatalogTests(TestCase):
         data = catalog()
         links = data["links"]
         self.assertEqual(set(links), {r["id"] for r in data["cards"] if r["grade"] != "상태 보류"})
-        self.assertEqual(sum(not r["related"] for r in links.values()), 317)
+        self.assertEqual(sum(not r["related"] for r in links.values()), 331)
         self.assertTrue(links["C42-13"]["related"])
         self.assertEqual(links["D153"], links["C60-15"])
         for url in ["http://example.org/", "https://name" + "@example.org/", "https://example.org/?q=value",

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.51 — 2026-12-15
+
+### Changed
+
+- Replace fourteen topic references with reviewed destinations, including provincial business registries and US and UK government data.
+
 ## 0.2.50 — 2026-12-15
 
 ### Added
