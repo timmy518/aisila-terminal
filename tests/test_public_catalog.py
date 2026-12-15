@@ -61,3 +61,14 @@ class CatalogTests(TestCase):
         self.assertIn("private", resp.headers["cache-control"])
         self.assertEqual(resp.json(), catalog())
         self.assertEqual(client.get(path + "/arbitrary").status_code, 404)
+
+    def test_suspended_sources_have_no_active_actions(self):
+        from public_sources.registry import PROVIDERS
+        data = catalog()
+        suspended = {c["id"] for c in data["cards"] if c["grade"] == "상태 보류"}
+        self.assertEqual(len(suspended),40)
+        self.assertFalse(suspended.intersection(data["links"]))
+        for spec in PROVIDERS.values():
+            self.assertFalse(suspended.intersection([spec.card,*spec.aliases]))
+        with self.assertRaises(ValueError):
+            validate([{"id":"x","grade":"상태 보류","partners":["y"]},{"id":"y","grade":"ok"}],[])

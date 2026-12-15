@@ -21,6 +21,8 @@ def validate(cards, cases):
         if peer and (peer == key or by_id.get(peer, {}).get("peer") != key):
             raise ValueError(f"Invalid paired listing for {key}")
         links = card.get("partners", [])
+        if card.get("grade") == "상태 보류" and (peer or links):
+            raise ValueError(f"Suspended source cannot recommend actions: {key}")
         if len(set(links)) != len(links) or set(links).intersection((key, peer)):
             raise ValueError(f"Unusable suggestion for {key}")
         if any(n not in by_id or by_id[n]["grade"] == "상태 보류" for n in links):

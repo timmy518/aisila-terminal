@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.60 — 2026-12-15
+
+### Fixed
+
+- Keep suspended listings descriptive, including the nine that previously offered native shortcuts, and test against accidental activation.
+
 ## 0.2.59 — 2026-12-15
 
 ### Added
