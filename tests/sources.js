@@ -138,6 +138,18 @@ module.exports = function checkSources(parts) {
     assert.ok(redact.canCover(specimen));
     assert.ok(!redact.canCover({...specimen,flags:['애니메이션']}));
     assert.ok(!redact.canCover({...specimen,height:4001}));
+    const join=vm.runInNewContext(bundle('reference')+'\n({publicReference,referenceGroups})',{deskPanels:[],recordTools:[]});
+    const paper={provider:'crossref',fields:{DOI:'10.1234/Demo'}};
+    const revision={provider:'arxiv',fields:{DOI:'10.1234/demo'}};
+    const co={provider:'companies',fields:{'법인 번호':'SC200044'}};
+    const other={provider:'opencorporates',fields:{'법인 번호':'sc200044','관할':'us'}};
+    assert.equal(join.referenceGroups([paper,revision,{...revision,manual:true}])[0].items.length,2);
+    assert.equal(join.referenceGroups([co,other]).length,0);
+    other.fields['관할']='gb';
+    assert.equal(join.referenceGroups([co,other]).length,1);
+    assert.equal(join.referenceGroups([{provider:'youtube',fields:{'채널 ID':'Case'}},
+        {provider:'channel',fields:{'채널 ID':'case'}}]).length,0);
+    assert.equal(join.referenceGroups([{title:'Same'},{title:'Same'}]).length,0);
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

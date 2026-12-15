@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.50 — 2026-12-15
+
+### Added
+
+- Match a defined set of publication, public channel, company and procurement identifiers with desk entries without joining records by names.
+
 ## 0.2.49 — 2026-12-15
 
 ### Fixed
