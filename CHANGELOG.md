@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.55 — 2026-12-15
+
+### Changed
+
+- Group source readers by task and show setup readiness, request spacing and shared per-process budgets separately from external quotas.
+
 ## 0.2.54 — 2026-12-15
 
 ### Fixed

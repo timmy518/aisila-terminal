@@ -1,6 +1,31 @@
+function readerCategories(specs) {
+    const columns=[
+        ['통계·관보',['gazette','statcan','vector','nyc','datagov']],
+        ['법인·비영리·조달',['gleif','companies','nonprofit','spending','ted','opencorporates']],
+        ['보도·기관 영상',['gdelt','factcheck','youtube','channel']],
+        ['논문',['crossref','arxiv','openalex']],
+        ['지명·기상·공항',['places','openweather','aeroapi','fr24']],
+        ['지표',['etherscan']]
+    ];
+    const left=new Map(specs.map(s=>[s.name,s]));
+    const rows=[];
+    for(const [title,names] of columns) {
+        const entries=names.map(k=>left.get(k)).filter(Boolean);
+        names.forEach(k=>left.delete(k));
+        if(entries.length) rows.push([title,entries]);
+    }
+    if(left.size) rows.push(['그 외',[...left.values()]]);
+    return rows;
+}
 function pickerOptions(s) {
-    return services.map(v=>`<option value="${esc(v.name)}" ${s===v?'selected':''}>
-        ${esc(v.label)}${v.ready?'':' · 설정 필요'}</option>`).join('');
+    return readerCategories(services).map(([title,options])=>`<optgroup label="${title}">${options.map(v=>
+        `<option value="${esc(v.name)}" ${s===v?'selected':''}>${esc(v.label)}${v.ready?'':' · 설정 필요'}</option>`
+    ).join('')}</optgroup>`).join('');
+}
+function readerLimits(s) {
+    return `<small>${services.length}개 조회 방식 중 ${services.filter(v=>v.ready).length}개 설정 충족 · 실제 응답은 조회 시 확인합니다.</small>
+        <p class="os-sub">이 서버 프로세스의 자체 제한 · 시간당 최대 ${s.hourly}회 · 요청 간격 ${s.interval}초 이상.
+        ${s.sharing?'같은 제공처의 다른 조회 방식과 합산합니다. ':''}외부 할당량은 별도입니다.</p>`;
 }
 function queryInput(s) {
     if (!s.choices) return '<input id="os-input" type="text" required maxlength="100" autocomplete="off" spellcheck="false">';
@@ -28,6 +53,7 @@ function renderLookup() {
         <p class="os-sub">조회 시 선택한 값만 해당 기관에 전송합니다. 개인 연락처·계정 정보·API 키는 입력하지 마세요.</p>
         ${conditions?`<p class="os-error">${esc(conditions)}</p>`:''}
         ${s.contract&&s.ready?'<label class="os-actions os-gap"><input id="os-charge" type="checkbox" required>이 1회 조회에 적용되는 계약 조건, 요금 및 할당량을 확인했습니다.</label>':''}
+        ${readerLimits(s)}
         ${formTools.map(fn=>fn(s)).join('')}</form>
         <div role="status" id="os-reader-note" class="os-error os-gap">${esc(readerError)}</div>
         ${sameRead(s)?resultPanel(lastRead):''}`;

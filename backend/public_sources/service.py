@@ -1,5 +1,6 @@
 """Dispatch only approved lookups. Never serialize upstream errors or credentials."""
 from base64 import b64encode
+from collections import Counter
 from datetime import datetime, timezone
 from urllib.parse import quote, quote_plus
 import json
@@ -21,7 +22,9 @@ def describe():
         available = set(secret_vault.list_names())
     except (secret_vault.VaultError, OSError, ValueError):
         available = set()
-    return {"services":[spec.describe(available, _approved(spec)) for spec in PROVIDERS.values()]}
+    groups = Counter(s.budget_group or s.name for s in PROVIDERS.values())
+    return {"services":[dict(s.describe(available, _approved(s)), hourly=s.per_hour, interval=s.spacing,
+                             sharing=groups[s.budget_group or s.name]>1) for s in PROVIDERS.values()]}
 
 
 def resolve(service, query):

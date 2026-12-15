@@ -156,6 +156,10 @@ module.exports = function checkSources(parts) {
     assert.equal(change.activeService,'crossref');
     assert.equal(change.serial,4);
     assert.equal(change.readBusy,false);
+    const pick=vm.runInNewContext(bundle('reader')+'\n({readerCategories})',{views:new Map()});
+    const categories=pick.readerCategories([{name:'ted'},{name:'gazette'},{name:'future'}]);
+    assert.equal(categories[0][1][0].name,'gazette');
+    assert.equal(categories.at(-1)[1][0].name,'future');
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

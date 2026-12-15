@@ -22,7 +22,7 @@ const forCard = c => services.filter(s=>s.card===c.id || s.card===c.peer || s.al
 const resultTools=[], recordTools=[], formTools=[];
 let lastRead, activeService='', readBusy=false, readerError='', serial=0;
 function selectedService() {
-    return byService(activeService)||services[0];
+    return byService(activeService)||byService('gazette')||services[0];
 }
 function sameRead(s) { return lastRead && lastRead.service === s.name; }
 function switchTo(name) {
