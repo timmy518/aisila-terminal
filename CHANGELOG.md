@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.37 — 2026-12-15
+
+### Added
+
+- Search Crossref titles and individual DOIs. Preserve publication date precision and omit author profiles and abstracts.
+
 ## 0.2.36 — 2026-12-15
 
 ### Added

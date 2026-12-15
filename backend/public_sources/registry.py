@@ -13,9 +13,13 @@ from public_sources import weather
 from public_sources import chain
 from public_sources import opencompanies
 from public_sources import airports
+from public_sources import papers
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("crossref", "C43-14", "Crossref", "논문 제목 또는 DOI · URL 제외",
+             papers.crossref, pattern=papers.QUERY, per_hour=30, spacing=4,
+             docs="https://www.crossref.org/documentation/retrieve-metadata/rest-api/"),
     Provider("aeroapi", "C47-04", "FlightAware · 공항 지연", "공항 단위 지연 공지",
              airports.delays, choices=airports.CHOICES, vault_name="osint_flightaware_key",
              contract=True, per_hour=6, spacing=15, docs="https://www.flightaware.com/commercial/aeroapi/"),
