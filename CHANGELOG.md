@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.33 — 2026-12-15
+
+### Added
+
+- Link carrier notices and compare two authorized dates in the browser with a port and timezone check. No booking, shipment or container identifiers are requested or stored.
+
 ## 0.2.32 — 2026-12-15
 
 ### Added

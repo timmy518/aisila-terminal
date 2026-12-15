@@ -74,6 +74,10 @@ module.exports = function checkSources(parts) {
     assert.equal(docs.length,1);
     assert.equal(docs[0].fields['정정 여부'],'정정 공시');
     assert.ok(!JSON.stringify(docs).includes('omitted'));
+    const local = vm.runInNewContext(bundle('shipping')+'\n({dayGap})',
+        {sections:[],actions:new Map(),root:{addEventListener(){}},modal:{addEventListener(){}}});
+    assert.equal(local.dayGap('2028-02-28','2028-03-01'),2);
+    assert.equal(local.dayGap('2026-05-12','2026-05-10'),-2);
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),
