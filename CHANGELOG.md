@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.34 — 2026-12-15
+
+### Added
+
+- Filter all cards by indicative coverage and actual service capabilities. Display the directory review date and mark uncertain coverage without guessing the supplier's country.
+
 ## 0.2.33 — 2026-12-15
 
 ### Added

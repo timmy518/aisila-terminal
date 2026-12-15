@@ -271,6 +271,7 @@
     "terminal/sources/filings.js",
     "terminal/sources/video.js",
     "terminal/sources/shipping.js",
+    "terminal/sources/coverage.js",
     "terminal/sources/events.js",
     "terminal/base/scheduler.js",
     "terminal/startup/market.js",

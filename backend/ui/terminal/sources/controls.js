@@ -1,6 +1,6 @@
 const root = $('page-osint'), main = $('os-main'), modal = $('os-detail');
 const favoritesKey = 'aisila.publicSources.favorites.v1';
-const fresh = () => ({q:'', grade:'', theme:'', screen:'', list:'', saved:false});
+const fresh = () => ({q:'', grade:'', theme:'', screen:'', list:'', region:'', access:'', saved:false});
 let data, sources, index, favorites, filters = fresh(), view = 'library', page = 1;
 let loading, noticeTimer, historyStack = [];
 const views = new Map(), actions = new Map(), sections = [];

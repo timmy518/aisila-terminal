@@ -1,12 +1,13 @@
 function libraryResults() {
-    const cards = selectCards(data.cards, index, filters, favorites);
+    const cards = selectCards(data.cards, index, filters, favorites).filter(c=>
+        (!filters.region||scopeOf(c)===filters.region)&&(!filters.access||accessOf(c).includes(filters.access)));
     const nav = pager(cards.length);
     const content = cards.slice((page - 1)*size, page*size).map(c =>
         `<article class="os-card"><div class="os-row"><span class="os-kicker">${c.id} / ${esc(c.screen)}</span>${flag(c.grade)}</div>
         ${button(c.name, 'card', c.id, 'os-link')}
-        <small>${esc(c.cat)} · ${esc(c.theme)}${c.price ? ' · '+esc(c.price) : ''}</small>
+        <small>${esc(scopeOf(c))} · ${esc(c.cat)} · ${esc(c.theme)}${c.price ? ' · '+esc(c.price) : ''}</small>
         <p>${esc(c.a)}</p><p class="os-sub">${esc(c.b)}</p>
-        <div class="os-actions">${button('상세','card',c.id)}${favButton(c.id)}${extras.map(fn => fn(c)).join('')}</div></article>`
+        <div class="os-actions">${button('상세','card',c.id)}${forCard(c).length?button('조회 옵션','reader',forCard(c)[0].name):''}${favButton(c.id)}${extras.map(fn => fn(c)).join('')}</div></article>`
     ).join('');
     $('os-results').innerHTML = nav + (content ? `<div class="os-grid">${content}</div>`
         : `<div class="os-box">일치하는 출처가 없습니다. ${button('필터 초기화','clear')}</div>`) + (cards.length>size ? nav : '');
@@ -17,6 +18,7 @@ function library() {
     main.innerHTML = `<div class="os-box">
         <div class="os-toolbar">
             <label class="os-query">출처와 용도 검색<input type="search" value="${esc(filters.q)}" maxlength="160" autocomplete="off" id="os-query" placeholder="예) 산불, 관보, NASA FIRMS"></label>
+            ${coverageControls(list)}
             ${summary('화면',options('screen'),filters.screen)}
             ${summary('주제',options('theme'),filters.theme)}
             ${summary('검토 상태',options('grade'),filters.grade)}
