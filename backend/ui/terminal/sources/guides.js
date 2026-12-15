@@ -14,7 +14,7 @@ function protection() {
 }
 function guides(){
     const groups = unique(data.guides.map(x=>x.group));
-    main.innerHTML = `<div class="os-tip">공개 재구성본과 별도 OSINT4ALL.com 도구 목록에서 활용 주제를 정리했습니다. 실제 호환성이나 이용 허가가 보장되지는 않습니다.
+    main.innerHTML = `${gettingStarted()}<div class="os-tip os-gap">공개 재구성본과 별도 OSINT4ALL.com 도구 목록에서 활용 주제를 정리했습니다. 실제 호환성이나 이용 허가가 보장되지는 않습니다.
         원본의 최신 내용은 달라질 수 있습니다. 아래는 편집 자료 75개를 주제별로 다시 정리한 제안입니다.</div>
         ${groups.map(g=>`<details class="os-box os-gap"><summary>${esc(g)} · ${data.guides.filter(v=>v.group===g).length}개</summary>
         <div class="os-grid os-gap">${data.guides.filter(x=>x.group===g).map(x=>`<article class="os-card">

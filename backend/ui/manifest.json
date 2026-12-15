@@ -292,6 +292,7 @@
     "terminal/sources/quantity.js",
     "terminal/sources/recipes.js",
     "terminal/sources/legal_id.js",
+    "terminal/sources/usage.js",
     "terminal/sources/events.js",
     "terminal/base/scheduler.js",
     "terminal/startup/market.js",

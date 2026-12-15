@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.66 — 2026-12-15
+
+### Added
+
+- Add in-app onboarding, storage and deletion guidance, reader setup states and direct links to the relevant provider documentation.
+
 ## 0.2.65 — 2026-12-15
 
 ### Added
