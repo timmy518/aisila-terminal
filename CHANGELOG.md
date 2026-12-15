@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.64 — 2026-12-15
+
+### Fixed
+
+- Allow delayed GDELT quota responses to reach the existing cooldown handler, without automatically retrying the request.
+
 ## 0.2.63 — 2026-12-15
 
 ### Added

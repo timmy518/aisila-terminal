@@ -24,3 +24,13 @@ class TopicVolumeTests(TestCase):
         for change in ({"value":2},{"norm":False},{"value":0.5},{"date":"20250401T030000Z"},{}):
             with self.assertRaises(SourceError):
                 self.read(point,{**point,**change})
+
+    def test_slow_rate_limit_is_reported_as_a_limit(self):
+        from public_sources import transport
+        with patch.object(transport,"HTTPSConnection") as conn:
+            conn.return_value.getresponse.return_value.__enter__.return_value.status=429
+            with self.assertRaisesRegex(SourceError,"limit"):
+                gdelt.lookup("drought","")
+            self.assertEqual(conn.call_args.kwargs["timeout"],18)
+            self.assertEqual(conn.return_value.request.call_count,1)
+            conn.return_value.close.assert_called_once()

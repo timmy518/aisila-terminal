@@ -81,7 +81,7 @@ def fetch(service, path, *, params=None, post=None, auth=None):
     if post is not None:
         body = json.dumps(post, allow_nan=False).encode("utf8")
         headers["Content-Type"] = "application/json"
-    timeout = 18 if service == "spending" else TIMEOUT
+    timeout = 18 if service in ("spending","gdelt") else TIMEOUT
     deadline = monotonic() + timeout * 2
     conn = HTTPSConnection(host, timeout=timeout)
     try:
