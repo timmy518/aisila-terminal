@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.48 — 2026-12-15
+
+### Added
+
+- Retrieve selected notice metadata and CPV codes for a single TED publication number with a link to the original notice.
+
 ## 0.2.47 — 2026-12-15
 
 ### Added

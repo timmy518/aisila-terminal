@@ -18,9 +18,13 @@ from public_sources import preprints
 from public_sources import alex
 from public_sources import gdelt
 from public_sources import spending
+from public_sources import ted
 from public_sources.spec import Provider
 
 _ADAPTERS = (
+    Provider("ted", "D119", "TED · EU 공공조달", "공고 번호 · 예 123456-2025",
+             ted.lookup, pattern=ted.PUBLICATION, per_hour=24, spacing=3,
+             docs="https://docs.ted.europa.eu/api/latest/search.html"),
     Provider("spending", "D117", "USAspending · 미국 연방 약정액", "원계약 유형",
              spending.lookup, choices=spending.TOPICS, per_hour=12, spacing=6,
              docs="https://api.usaspending.gov/docs/endpoints"),

@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from public_sources.errors import SourceError
 
 HOSTS = {
+    "ted": "api.ted.europa.eu",
     "spending": "api.usaspending.gov",
     "gdelt": "api.gdeltproject.org",
     "openalex": "api.openalex.org",
