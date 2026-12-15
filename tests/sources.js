@@ -189,8 +189,13 @@ module.exports = function checkSources(parts) {
     for(let i=1;i<=80;i++) {
         const choices=recipes['J'+String(i).padStart(2,'0')];
         assert.ok(choices.length>0&&new Set(choices).size===choices.length);
-        assert.ok(choices.every(x=>['time','quantity','table','cover','text','file','protection','history','plans'].includes(x)));
+        assert.ok(choices.every(x=>['time','quantity','table','cover','text','file','entity','protection','history','plans'].includes(x)));
     }
+    const codeTest=vm.runInNewContext(bundle('legal_id')+'\nlegalId',{localTools:new Map()});
+    assert.equal(codeTest('5493001kjtiigc8y1r12'),'5493001KJTIIGC8Y1R12');
+    assert.equal(codeTest('A'.repeat(18)+'26'),'A'.repeat(18)+'26');
+    assert.equal(codeTest('A'.repeat(18)+'01'),'');
+    assert.equal(codeTest('A'.repeat(17)+'ß26'),'');
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),

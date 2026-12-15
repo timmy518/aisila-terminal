@@ -8,11 +8,20 @@ from public_sources.transport import fetch_json
 LEI = re.compile("[A-Z0-9]{18}[0-9]{2}")
 
 
+def valid_key(code):
+    if not LEI.fullmatch(code):
+        return False
+    digits = "".join(str(int(c, 36)) for c in code[:18])
+    return int(code[-2:]) == 98 - int(digits+"00") % 97
+
+
 def lookup(query, credential):
     code = query.upper()
     by_id = LEI.fullmatch(code)
     path = "/api/v1/lei-records"
     if by_id:
+        if not query.isascii() or not valid_key(code):
+            raise SourceError("input")
         body = fetch_json("gleif", path+"/"+code)
         items = [body["data"]]
     else:
@@ -25,7 +34,7 @@ def lookup(query, credential):
         info = obj["attributes"]
         k = label(info["lei"])
         entity, reg = info["entity"], info["registration"]
-        if not LEI.fullmatch(k) or (by_id and k != code):
+        if not valid_key(k) or (by_id and k != code):
             continue
         if entity.get("category") == "SOLE_PROPRIETOR":
             continue

@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.61 — 2026-12-15
+
+### Added
+
+- Validate LEI check digits locally and on the server, then allow an explicit handoff to the GLEIF reader without an automatic lookup.
+
 ## 0.2.60 — 2026-12-15
 
 ### Fixed

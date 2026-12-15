@@ -5,7 +5,7 @@ from public_sources import lei
 
 class EntityTests(TestCase):
     def test_corporate_metadata(self):
-        key="A"*18+"01"
+        key="A"*18+"26"
         person={"legalName":{"name":"private"}, "category":"SOLE_PROPRIETOR"}
         org={"legalName":{"name":"Sample Company"}, "jurisdiction":"US-CA", "status":"ACTIVE",
              "legalAddress":{"city":"private"}}
@@ -21,3 +21,11 @@ class EntityTests(TestCase):
             result=lei.lookup(key.lower(),"")
             self.assertEqual(get.call_args.args[-1],"/api/v1/lei-records/"+key)
             self.assertEqual(result["records"][0]["key"],key)
+
+    @patch.object(lei, "fetch_json")
+    def test_invalid_key_stays_local(self, read):
+        self.assertTrue(lei.valid_key("5493001KJTIIGC8Y1R12"))
+        self.assertFalse(lei.valid_key("5493001KJTIIGC8Y1R13"))
+        with self.assertRaisesRegex(lei.SourceError,"input"):
+            lei.lookup("A"*18+"01","")
+        read.assert_not_called()
