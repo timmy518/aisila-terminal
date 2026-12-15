@@ -3,6 +3,32 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 
 module.exports = function checkSources(parts) {
+    // Keep the old tab indices for saved layouts and append the new analysis tool.
+    const pages = vm.runInNewContext(parts['terminal/layout/navigation.js'] + '\nPAGES.map(p => p.id).join(",")');
+    assert.equal(pages, 'market,news,map,atlas,research,macro,lab,war,deriv,charts,perp,cashflow,osint');
+    const original = new Map(), handlers = {}, toggle = {
+        addEventListener(type, fn) { handlers[type] = fn; }
+    };
+    let visible;
+    const shell = { classList: {toggle(key, on) { assert.equal(key, 'os-inline'); visible = on; }} };
+    const sandbox = {
+        $: id => id === 'pages' ? shell : toggle,
+        store: {get: (key, fallback) => original.get(key) ?? fallback, set: (key, v) => original.set(key, v)},
+        window: {addEventListener(type, fn) { handlers[type] = fn; }}
+    };
+    const prefs = parts['terminal/sources/context.js'].split('const pageLabels')[0];
+    vm.runInNewContext(prefs, {...sandbox});
+    assert.equal(visible, false);
+    toggle.checked = true;
+    handlers.change();
+    assert.equal(visible, true);
+    vm.runInNewContext(prefs, {...sandbox});
+    assert.equal(toggle.checked, true);
+    original.clear();
+    handlers.storage({key:null});
+    assert.equal(visible, false);
+    assert.equal(toggle.checked, false);
+
     const model = vm.runInNewContext(parts['terminal/sources/model.js'] +
         '\n({ matches, cleanTerm, indexCards, validSelection, selectCards })');
     const rows = [

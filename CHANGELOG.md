@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.69 — 2026-12-15
+
+### Changed
+
+- Restored the original tab order and article width. Cross-page source shortcuts can be enabled in Public sources. The Market preview shows the terminal with sample data.
+
 ## 0.2.68 — 2026-12-15
 
 ### Changed

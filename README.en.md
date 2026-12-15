@@ -10,7 +10,7 @@
   <img src="docs/images/en/market.svg" width="100%" alt="Market layout with alerts and news on the left, a sector heatmap and calendar in the middle, and trades and prices on the right.">
 </p>
 
-This illustration uses fictional prices and headlines. Check the timestamps in **01–02**, the sector and calendar in **03–04**, then the trade and quote times in **05–06**. The application uses Korean controls. The tables below pair them with their English descriptions.
+The screenshot shows the original Korean **시장** (Market) tab with fictional headlines and prices. Read alerts and news on the left, check sectors and scheduled releases in the center, then compare trade and quote timestamps on the right.
 
 > **Before you start**　This server has one administrator account. The example mapping `8000:8000` can expose the login page to other devices. Restrict access before creating the account. Keep setup codes, `backend/data`, the working Compose file, `.env` and the master key out of Git and public reports. For an existing installation, start with [Updates and recovery](#updates-and-recovery).
 
@@ -174,8 +174,8 @@ After signing in, append a fragment to the base URL. For example, `http://127.0.
 | 분석 → 리서치 · Research | `/#research` | Search by name or symbol. Inspect prices, volume, stories and filings for the same company. |
 | 분석 → 매크로 · Macro | `/#macro` | Choose a region, then check units, reference dates and rate maturities. |
 | 분석 → 랩 · Lab | `/#lab` | Load or paste a series, align dates, and use formulas, interval comparisons or alternate views. |
-| 분석 → 공개자료 · Public sources | `/#osint` | Search by use case and compare records. Try the [gazette example](#public-sources-workspace--공개자료-osint). |
 | 분석 → 전쟁 · War | `/#war` | Placeholder only. This page runs no separate analysis or collection. |
+| 분석 → 공개자료 · Public sources | `/#osint` | Search by use case and compare records. Try the [gazette example](#public-sources-workspace--공개자료-osint). |
 | 파생 · Options | `/#deriv` | Select a symbol and expiry. Read strikes, calls and puts alongside the source and timestamp. Some series use the previous close. |
 | 차트 · Charts | `/#charts` | Choose the instruments and chart engine. Check delay labels and symbols in external widgets. |
 | 무기한 선물 · Perpetuals | `/#perp` | Select an instrument and venue for depth, trades and liquidations. Leaving the page stops its live connection. |
@@ -224,6 +224,8 @@ Select **전체** (all dates) and check the three values in order, 100, 104 and 
 At `/cashflow`, enter a fictional deposit and one recurring expense and press **시뮬레이션 실행**. Change just the expense and compare the monthly rows and totals. Check the amount units and payment months. The browser posts the assumptions to `/api/simulate`. The server can request FX rates and security prices. Tax and insurance figures are model estimates.
 
 ## Public sources workspace / 공개자료 (OSINT)
+
+**공개자료** follows **전쟁** in the Analysis tab. Turn on **다른 탭에 바로가기 표시** in Public sources to add shortcuts to News, Research, Atlas and Lab, including **검증** next to news and social posts. Turn it off to restore the original headline width. The browser remembers this choice.
 
 **뉴스 → 소셜·OSINT** is a feed of collected posts. Open **분석 → 공개자료** to check sources, query conditions and underlying records. The workspace does not automatically inject its results into market alerts.
 

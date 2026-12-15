@@ -1,3 +1,19 @@
+// Keep the original panes at full width until the reader requests inline links.
+const entriesKey = 'aisila.publicSources.inline.v1';
+const entriesToggle = $('os-entries');
+function showEntries(enabled) {
+    entriesToggle.checked = enabled;
+    $('pages').classList.toggle('os-inline', enabled);
+}
+showEntries(store.get(entriesKey, '0') === '1');
+entriesToggle.addEventListener('change', () => {
+    showEntries(entriesToggle.checked);
+    store.set(entriesKey, entriesToggle.checked ? '1' : '0');
+});
+window.addEventListener('storage', event => {
+    if (event.key === entriesKey || event.key === null) showEntries(store.get(entriesKey, '0') === '1');
+});
+
 const pageLabels = {news:'뉴스',social:'소셜·OSINT',research:'리서치',lab:'랩',atlas:'관제'};
 const originPage = name => name==='social' ? 'news' : name;
 let context;
