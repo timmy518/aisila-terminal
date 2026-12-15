@@ -31,7 +31,7 @@ function top() {
 }
 function show(name = view, reset = true) {
     if (modal.open) modal.close();
-    if(view==='local'&&name!==view) localCard='';
+    if(view==='local'&&name!==view) { $('os-local')?.dispose?.(); localCard=''; }
     view = name;
     if (reset) { top(); page = 1; }
     renderTabs();

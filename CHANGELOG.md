@@ -2,6 +2,12 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.45 — 2026-12-15
+
+### Added
+
+- Allow manual opaque covers on a local photo, require review and check the new PNG for common metadata indicators before download.
+
 ## 0.2.44 — 2026-12-15
 
 ### Added

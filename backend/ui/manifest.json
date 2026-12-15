@@ -282,6 +282,8 @@
     "terminal/sources/text_tool.js",
     "terminal/sources/inspect.js",
     "terminal/sources/file_check.js",
+    "terminal/sources/cover.js",
+    "terminal/sources/cover_tool.js",
     "terminal/sources/events.js",
     "terminal/base/scheduler.js",
     "terminal/startup/market.js",

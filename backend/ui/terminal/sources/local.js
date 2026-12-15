@@ -2,6 +2,7 @@
 const localTools=new Map();
 let localTab='table', localCard='';
 function renderLocal() {
+    $('os-local')?.dispose?.();
     const current=localTools.get(localTab);
     main.innerHTML=`<section class="os-box"><div class="os-row">
         <h3>브라우저 안에서 확인</h3><div class="os-actions">

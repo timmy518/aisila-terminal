@@ -131,6 +131,13 @@ module.exports = function checkSources(parts) {
     assert.equal(meta('\xff\xd8\xff\xff\xff\xff').complete,false);
     assert.equal(meta('other').type,'기타 파일');
     assert.equal(file.identifyMatch('',''),'비교할 수 없음');
+    const redact=vm.runInNewContext(bundle('cover')+'\n({canCover,coverBounds})');
+    assert.deepEqual([...redact.coverBounds({x:8.1,y:9.9},{x:-3,y:2.5},10,7)],[0,2,9,5]);
+    assert.equal(redact.coverBounds({x:1,y:2},{x:1,y:4},10,10),null);
+    const specimen={complete:true,type:'PNG',flags:[],width:3000,height:4000};
+    assert.ok(redact.canCover(specimen));
+    assert.ok(!redact.canCover({...specimen,flags:['애니메이션']}));
+    assert.ok(!redact.canCover({...specimen,height:4001}));
     const state = {
         sources:new Map(rows.map(r=>[r.id,r])), extras:[], blocks:[],
         actions:new Map(), views:new Map(), detailTypes:new Map(),
