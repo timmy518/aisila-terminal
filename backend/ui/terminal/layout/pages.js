@@ -19,6 +19,7 @@
         if (page.id === 'perp') dvStart(); else dvStop();  // 무기한 선물 탭을 볼 때만 거래소에 붙는다
         if (page.id === 'deriv') opLoad();
         if (page.id === 'lab') labOpen();
+        if (page.id === 'osint') sourceWorkspace.open();
         if (page.id === 'atlas') atlasOpen();
         if (page.id === 'research' && rsLoaded !== rsSym) rsLoad();
         jobs.forEach(runJob);  // 이 페이지에서만 도는 갱신을 바로 시작한다

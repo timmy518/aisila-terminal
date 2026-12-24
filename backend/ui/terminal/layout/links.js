@@ -20,6 +20,7 @@
     });
     // 단축키: 설정에서 바꿀 수 있다 (SET.keys). 글을 입력하는 칸에서는 듣지 않는다
     document.addEventListener('keydown', (ev) => {
+        if ($('os-detail').open) return;
         if (setCapture) {  // 설정 창에서 단축키를 바꾸는 중: 다음에 누른 키를 담는다
             ev.preventDefault(); const text = keyText(ev); if (!text) return;
             if (text !== 'Escape') { SET.keys[setCapture] = text === 'Backspace' || text === 'Delete' ? '' : text; saveSet(); }

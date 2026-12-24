@@ -22,16 +22,17 @@ The screenshot shows the original Korean **시장** (Market) tab with fictional 
 4. [Documentation map](#documentation-map)
 5. [Screens at a glance](#screens-at-a-glance)
 6. [First tasks](#first-tasks)
-7. [Sources and keys](#sources-and-keys)
-8. [Files and backups](#files-and-backups)
-9. [Updates and recovery](#updates-and-recovery)
-10. [Troubleshooting](#troubleshooting)
-11. [Repository layout](#repository-layout)
-12. [Offline tests](#offline-tests)
-13. [Updating guides and figures](#updating-guides-and-figures)
-14. [Changes and contributions](#changes-and-contributions)
-15. [Contributors](#contributors)
-16. [License](#license)
+7. [Public sources workspace / 공개자료 (OSINT)](#public-sources-workspace--공개자료-osint)
+8. [Sources and keys](#sources-and-keys)
+9. [Files and backups](#files-and-backups)
+10. [Updates and recovery](#updates-and-recovery)
+11. [Troubleshooting](#troubleshooting)
+12. [Repository layout](#repository-layout)
+13. [Offline tests](#offline-tests)
+14. [Updating guides and figures](#updating-guides-and-figures)
+15. [Changes and contributions](#changes-and-contributions)
+16. [Contributors](#contributors)
+17. [License](#license)
 
 ## What you can do
 
@@ -39,6 +40,7 @@ The screenshot shows the original Korean **시장** (Market) tab with fictional 
 - **Read both maps.** Heatmap uses tile size and colour for securities. Atlas places observations and events at geographic locations. Check the legend and source on the screen you are using.
 - **Align reporting periods.** Select a region in Macro, then use dated values, formulas, interval comparisons and correlation matrices in Lab. A monthly observation and its publication date can belong to different months.
 - **Check expiry dates and payment schedules.** Inspect an option chain by expiry. In Cash flow, change a deposit, bond, dividend or expense assumption and compare monthly projections.
+- **Check a report against source records.** Use [Public sources](#public-sources-workspace--공개자료-osint) to open an institution's site, query a supported source or compare records on the desk. The server archive tracks revisions to selected datasets.
 
 ## Environment and editions
 
@@ -50,7 +52,7 @@ The screenshot shows the original Korean **시장** (Market) tab with fictional 
 | Network | The server contacts providers. Some maps, chart widgets and links make requests directly from the browser. Try the [sample rows](#paste-three-rows-into-lab) or [offline tests](#offline-tests) without an external data subscription. |
 | Processes | Each process starts its own background workers. Keep the default single worker to avoid duplicate collection. |
 | Public edition | Use your own accounts and data entitlements. See [source differences](#changes-in-the-public-edition) for substitutions and omissions. The separate navigation server and Android app are unnecessary. |
-| `main` | Includes Social & OSINT in News. The separate Public sources workspace is documented on `feature/osint-workspace`. |
+| `main` | Includes Social & OSINT in News and a dedicated OSINT tab. Directory search and comparison work without provider credentials. |
 
 <a name="set-up"></a>
 
@@ -154,6 +156,7 @@ docker compose ps
 | Configure credentials | [Key names](backend/vault_store/names.py) · [Vault CLI](tools/vault_cli.py) · [Migration](#migrating-older-keys) |
 | Change one screen | [Code map](#find-the-code) · [UI assembly manifest](backend/ui/manifest.json) |
 | Check coverage and attribution | [Public edition differences](#changes-in-the-public-edition) · [Third-party notices](THIRD_PARTY_NOTICES.md) |
+| Look up inputs, quotas and retention | [Workspace guide](#public-sources-workspace--공개자료-osint) · [Registry](backend/public_sources/registry.py) · [Session test](tests/test_public_session.py) |
 | Reproduce a change | [Release notes](CHANGELOG.md) · [한국어](CHANGELOG.ko.md) · [Test runner](tests/run.py) · [Version](backend/version.py) |
 
 ## Screens at a glance
@@ -174,6 +177,7 @@ After signing in, append a fragment to the base URL. For example, `http://127.0.
 | 차트 · Charts | `/#charts` | Choose the instruments and chart engine. Check delay labels and symbols in external widgets. |
 | 무기한 선물 · Perpetuals | `/#perp` | Select an instrument and venue for depth, trades and liquidations. Leaving the page stops its live connection. |
 | 현금흐름 · Cash flow | `/#cashflow` or `/cashflow` | Enter deposits, bonds, shares, income and expenses. The second URL opens just the calculator. |
+| OSINT · Public sources | `/#osint` | Search by use case and compare records. Try the [gazette example](#public-sources-workspace--공개자료-osint). |
 | 계정 · Account | `/login` and `/account` | Register, sign in, change a password or configure recovery mail. |
 
 <details>
@@ -216,6 +220,81 @@ Select **전체** (all dates) and check the three values in order, 100, 104 and 
 ### Compare two cash-flow scenarios
 
 At `/cashflow`, enter a fictional deposit and one recurring expense and press **시뮬레이션 실행**. Change just the expense and compare the monthly rows and totals. Check the amount units and payment months. The browser posts the assumptions to `/api/simulate`. The server can request FX rates and security prices. Tax and insurance figures are model estimates.
+
+## Public sources workspace / 공개자료 (OSINT)
+
+Select **OSINT** next to Cash flow or open `/#osint` after signing in. Ctrl-click or ⌘-click the tab to keep your current screen open. Turn on **다른 탭에 바로가기 표시** in Public sources to add shortcuts to News, Research, Atlas and Lab, including **검증** next to news and social posts. Turn it off to restore the original headline width. The browser remembers this choice.
+
+If an older server returns 404 for the catalog, the bundled directory still supports search, comparison and case studies. After restarting the server, select **다시 연결** to enable live queries, the archive and scheduling. Sign in again if the session has expired.
+
+**뉴스 → 소셜·OSINT** is a feed of collected posts. Open **OSINT** to check sources, query conditions and underlying records. The workspace does not automatically inject its results into market alerts.
+
+### Compare a gazette with an economic indicator
+
+1. In **결합 사례** (Cases), find **관보와 경기 지표** (`J19`). Choose **자료실에서 시작** to open the desk with Canada Gazette, Statistics Canada and reporting sources.
+2. Under **직접 조회**, select a Canada Gazette part, then **조회하기**. Inspect the issue and select **+ 자료실**. Read the original to distinguish a proposed rule from a final rule and locate its effective date.
+3. Choose a Statistics Canada preset. Check its reference period, unit and release date. Pin an observation to the desk or choose **랩 작업판에 추가** to copy the series to Lab. The copy is a snapshot.
+4. Open the Google News card and check which release the coverage cites. Use **출처표 CSV** or **출처표 JSON** to export a source list. Publication order alone cannot establish causality.
+
+<p align="center">
+  <img src="docs/images/en/sources.svg" width="100%" alt="A February observation is published in March before a rule takes effect in April. The timeline is fictional.">
+</p>
+
+### Search and compare
+
+The directory is a review snapshot based on 1,411 rows from a public reconstruction of [Start.me](https://start.me/p/L1rEYQ/osint4all) and 206 rows from the separate [OSINT4ALL site](https://osint4all.com/). They may overlap. We could not verify every item against the latest original page.
+
+| Screen | Scope |
+|---|---|
+| 출처 찾기 · Directory | Search 555 cards by task, screen or topic. 331 lead to providers and 184 lead to related alternatives. The 40 suspended cards have no external actions. Links open in a new tab. |
+| 비교 · 결합 사례 · Compare and cases | Compare 2–5 sources. Use the checklists for 80 cases to align dates, reference periods and identifiers. Count syndicated copies as one source. |
+| 이용 안내 · 보호 점검 · Guide and safeguards | Review 75 topics and provider requirements. The other 1,062 entries are grouped into 14 protective alternatives. The workspace excludes person tracking, raw leak lookup and unauthorized bulk collection. |
+| 관련 자료 · Related material | Consult context from News, Research, Atlas and Lab. Load an appropriate Atlas layer first if its observations are missing. |
+| 직접 조회 · Lookups | Submitting a supported query sends the selected input to its provider through the server. Browsing the directory alone sends no provider requests. A configured reader can still return an error. |
+| 자료실 · Desk | Pin up to 30 records in this window. Reloading clears the desk and review checklists. Manage downloads separately. Contract-gated results cannot be pinned. |
+| 문서·표 · Documents and tables | Check tables, file fingerprints and attributes, text changes, image redactions, time differences, ratios and legal entity identifiers in the browser. Use only authorized files. Switching tools clears the current inputs and results. Inspect exported copies separately. |
+
+<details>
+<summary>23 lookup modes, service codes and credentials</summary>
+
+Open **이용 안내 → 조회 준비 상태와 운영 설정** to see readiness. The server accepts the inputs defined in its [registry](backend/public_sources/registry.py). A provider link opens the source independently of the reader.
+
+| Provider documentation | Service code | Requirement or vault entry |
+|---|---|---|
+| [Canada Gazette issues](https://gazette.gc.ca/rss/sc-rb-eng.html) | `gazette` | No key · 3 scheduled choices |
+| [Statistics Canada presets](https://www.statcan.gc.ca/en/developers/wds/user-guide) | `statcan` | No key · 12 scheduled choices |
+| [NYC Open Data · Socrata](https://dev.socrata.com/docs/endpoints.html) | `nyc` | No key · 3 scheduled choices |
+| [Statistics Canada by vector number](https://www.statcan.gc.ca/en/developers/wds/user-guide) | `vector` | No key |
+| [GDELT daily coverage](https://blog.gdeltproject.org/gdelt-2-0-api-now-supports-raw-result-counts/) | `gdelt` | No key |
+| [TED procurement notices](https://docs.ted.europa.eu/api/latest/search.html) | `ted` | No key |
+| [USAspending obligations](https://api.usaspending.gov/docs/endpoints) | `spending` | No key |
+| [arXiv versions](https://info.arxiv.org/help/api/tou.html) | `arxiv` | No key |
+| [Crossref works](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) | `crossref` | No key |
+| [ProPublica nonprofits](https://projects.propublica.org/nonprofits/api/) | `nonprofit` | No key |
+| [GLEIF entity search](https://www.gleif.org/en/lei-data/gleif-api) | `gleif` | No key |
+| [Google Fact Check](https://developers.google.com/fact-check/tools/api/reference/rest/v1alpha1/claims/search) | `factcheck` | `osint_factcheck_key` |
+| [YouTube public video](https://developers.google.com/youtube/v3/docs/videos/list) | `youtube` | `osint_youtube_key` |
+| [YouTube institutional channel](https://developers.google.com/youtube/v3/docs/channels/list) | `channel` | `osint_youtube_key` |
+| [Companies House](https://developer.company-information.service.gov.uk/get-started/) | `companies` | `osint_companies_key` |
+| [GeoNames city or town](https://www.geonames.org/export/web-services.html) | `places` | `osint_geonames_user` |
+| [Data.gov datasets](https://resources.data.gov/catalog-api/) | `datagov` | `osint_datagov_key` |
+| [OpenWeather by city](https://openweathermap.org/current) | `openweather` | `osint_weather_key` · contract approval |
+| [FlightAware airport delays](https://www.flightaware.com/commercial/aeroapi/) | `aeroapi` | `osint_flightaware_key` · contract approval |
+| [Flightradar24 airport totals](https://fr24api.flightradar24.com/docs/endpoints/overview) | `fr24` | `osint_fr24_token` · contract approval |
+| [OpenAlex works](https://developers.openalex.org/api-reference/works) | `openalex` | `osint_openalex_key` · contract approval |
+| [OpenCorporates entities](https://api.opencorporates.com/documentation/API-Reference) | `opencorporates` | `osint_opencorporates_key` · contract approval |
+| [Etherscan gas fees](https://docs.etherscan.io/api-reference/endpoint/gasoracle) | `etherscan` | `osint_etherscan_key` · contract approval |
+
+Register credentials using [Sources and keys](#sources-and-keys). For contract-gated services, first check terms and costs. The operator may then put selected **service codes** in `AISILA_SOURCE_CONTRACTS` in `.env`, separated by commas without spaces. Leave it empty by default. Recreate the container after an environment change. Each query requires confirmation of its costs and quota. Credentialed or contractual services cannot be scheduled.
+
+</details>
+
+### Setup and data handling
+
+- **보관소 (Archive)** is shared across authenticated sessions on the server. Manual lookups of fixed datasets also write to this store. Eligible presets cover three Canada Gazette parts, twelve Canadian statistical series and three NYC Open Data series. A free-form vector lookup does not enter this archive.
+- The archive holds up to 520 entries per gazette part or 360 observations per series, with the previous value and a revision count. Weekly issues remain discoverable outside the news feed's 24-hour filter.
+- **정기 갱신 (Scheduled refresh)** starts disabled. Choose a provider, dataset and 6, 12, 24 or 168 hours. The first attempt is due one interval after saving. Run a manual lookup for an immediate result.
+- To **remove an archive**, choose **정기 갱신 → 갱신 중지** followed by **보관소 → 로컬 삭제** and confirm the target. Browser favorites, Lab copies and downloaded files are independent. Use server storage with working SQLite file locks.
 
 ## Sources and keys
 
@@ -298,6 +377,7 @@ One 964 news feed with a fixed access value is also excluded. See the [third-par
 | `backend/data/secrets.enc.json` | Authentication and provider values encrypted with AES-256-GCM | If you suspect a mismatch or corruption, preserve the original and verify a copy. |
 | `../aisila-secrets/master.key` | The master key in this guide | Restrict access and keep a separate backup. Losing it makes the existing ciphertext unreadable. |
 | `.env` and `docker-compose.yaml` | Mounts, ports and runtime configuration | These local files sit outside version control. Adjust paths when moving hosts. |
+| `backend/data/public_sources.sqlite3` | Fixed dataset archives and refresh plans | Back up the entire data directory while the server is stopped. The browser desk has its own lifetime. |
 
 See [path selection](backend/vault_store/paths.py). Include any overrides such as `TERMINAL_DATA_DIR` or `AISILA_VAULT_FILE` in your backup plan. The host CLI and container must refer to the **same underlying files**.
 
@@ -330,6 +410,8 @@ After backing up, check for local changes and confirm the active branch is `main
 | Only one panel is empty | Check `docker compose logs --tail 80 backend` for registration failures, provider errors and exhausted quotas. Redact logs before sharing. |
 | Two values disagree | Compare venue, currency, regular versus extended hours, delayed data labels, observation date and release date. Missing does not mean zero. |
 | Old layout or missing fragment | Check the mounted branch, [manifest](backend/ui/manifest.json), `@include` order and browser cache. |
+| Reader disabled or HTTP 429 | Inspect credentials and contract settings in 이용 안내. Respect provider limits. Scheduled and manual reads share a budget. |
+| Cannot remove archived data | Stop the associated refresh plan first. Check write permissions and SQLite file locking. |
 
 ## Repository layout
 
@@ -341,6 +423,7 @@ backend/
   vault_store/       Encrypted credentials
   ui/                HTML, CSS, JavaScript and assembly manifest
   atlas_assets/      Static Atlas data
+  public_sources/    Source directory, readers, archive and scheduling
   data/              Runtime data and settings template
 tools/               Key management and privacy checks
 tests/               Server and browser behaviour tests
@@ -365,7 +448,7 @@ Follow [main.py](backend/main.py) to the [application factory](backend/terminal_
 </details>
 
 <details>
-<summary>News, translation, maps, accounts</summary>
+<summary>News, translation, maps, accounts and public sources</summary>
 
 | Task | Starting points |
 |---|---|
@@ -375,6 +458,7 @@ Follow [main.py](backend/main.py) to the [application factory](backend/terminal_
 | Weather and coasts | [Weather](backend/weather_kr/) · [Seismic](backend/seismic/) · [Coasts](backend/coastal/) |
 | Sign-in | [Registration](backend/auth.py) · [First account](backend/access_control/setup.py) · [Access checks](backend/access_control/guard.py) |
 | Key management | [Vault](backend/vault_store/) · [Commands](tools/vault_commands/) · [Privacy checker](tools/privacy_check.py) |
+| Public sources | [Routes](backend/public_sources/routes.py) · [Readers](backend/public_sources/registry.py) · [UI](backend/ui/terminal/sources/) · [Refresh](backend/public_sources/refresh.py) |
 
 </details>
 
@@ -402,8 +486,11 @@ python -B tests/run.py
 ```
 
 The [test runner](tests/run.py) creates temporary settings and keys and blocks external connections. It checks API routes, authentication, calculations, UI assembly and circular imports, including imports inside functions. No production credentials or running container are required. Test provider availability and account entitlements separately.
+The [workspace session test](tests/test_public_session.py) uses temporary data to check unauthenticated requests, lookups, persistence, starting and stopping refreshes, and removal.
 
 ## Updating guides and figures
+
+After editing the directory, run `python -m public_sources.snapshot` in `backend`. Tests compare the decompressed fallback with the API catalog.
 
 - Update the [Korean](README.md) and [English](README.en.md) guides together. Check the contents and internal links after renaming a heading.
 - [Korean](docs/images/ko/) and [English](docs/images/en/) illustrations are static SVGs with fictional data. Keep private inputs, subscription URLs and keys out of the images. Check both languages for overlaps, external requests and scripts.

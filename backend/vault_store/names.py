@@ -53,7 +53,21 @@ AUTH_SECRET_KEYS = frozenset({
     "auth.secret",
     "auth.mail_pass",
 })
-ALL_SECRET_KEYS = SETTINGS_SECRET_KEYS | ENV_SECRET_KEYS | AUTH_SECRET_KEYS
+# Public-source credentials are vault-only. They have no plaintext settings fallback.
+SOURCE_SECRET_KEYS = frozenset({
+    "osint_openalex_key",
+    "osint_flightaware_key",
+    "osint_fr24_token",
+    "osint_opencorporates_key",
+    "osint_etherscan_key",
+    "osint_weather_key",
+    "osint_factcheck_key",
+    "osint_youtube_key",
+    "osint_companies_key",
+    "osint_geonames_user",
+    "osint_datagov_key",
+})
+ALL_SECRET_KEYS = SETTINGS_SECRET_KEYS | ENV_SECRET_KEYS | AUTH_SECRET_KEYS | SOURCE_SECRET_KEYS
 
 
 def is_secret_key(name):

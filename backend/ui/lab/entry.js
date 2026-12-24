@@ -43,5 +43,5 @@ const Lab = (() => {
 /* @include lab/compare_panel.js */
 /* @include lab/catalog_request.js */
 /* @include lab/start.js */
-    return { start, state: () => ({ ws, data, values, errors, chart, cmp }), addData, addFormula, refresh, openWorkspace };
+    return { start, state: () => ({ ws, data, values, errors, chart, cmp }), addData, addFormula, addPublicSeries, refresh, openWorkspace };
 })();

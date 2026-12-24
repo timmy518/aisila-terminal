@@ -22,16 +22,17 @@
 4. [문서 안내](#문서-안내)
 5. [화면 한눈에](#화면-한눈에)
 6. [처음 해 볼 작업](#처음-해-볼-작업)
-7. [출처와 키 관리](#출처와-키-관리)
-8. [파일과 백업](#파일과-백업)
-9. [업데이트와 복원](#업데이트와-복원)
-10. [문제 해결](#문제-해결)
-11. [저장소 구조](#저장소-구조)
-12. [오프라인 시험](#오프라인-시험)
-13. [문서와 그림 고치기](#문서와-그림-고치기)
-14. [변경 기록과 기여 안내](#변경-기록과-기여-안내)
-15. [기여자 (Contributors)](#기여자-contributors)
-16. [라이선스](#라이선스)
+7. [공개자료 사용법](#공개자료-사용법)
+8. [출처와 키 관리](#출처와-키-관리)
+9. [파일과 백업](#파일과-백업)
+10. [업데이트와 복원](#업데이트와-복원)
+11. [문제 해결](#문제-해결)
+12. [저장소 구조](#저장소-구조)
+13. [오프라인 시험](#오프라인-시험)
+14. [문서와 그림 고치기](#문서와-그림-고치기)
+15. [변경 기록과 기여 안내](#변경-기록과-기여-안내)
+16. [기여자 (Contributors)](#기여자-contributors)
+17. [라이선스](#라이선스)
 
 ## 무엇을 할 수 있나
 
@@ -39,6 +40,7 @@
 - **지도 두 종류 구분하기.** 「지도」는 종목의 비중과 수익률을 보여 줍니다. 「관제」는 사건이나 관측 지점을 지도 위에 표시합니다. 두 화면은 색과 크기의 의미가 다릅니다.
 - **같은 기간으로 맞추기.** 분석의 매크로에서 지역과 발표치를 확인하고 랩에서 날짜별 자료, 공식, 구간 대조와 상관행렬을 사용합니다. 월간 지표가 발표된 날과 그 수치가 가리키는 달은 다를 수 있습니다.
 - **만기와 현금 흐름 살피기.** 파생에서 종목과 만기를 고르고, 현금흐름에서 예금·채권·배당과 지출 가정을 바꿔 월별 결과를 비교합니다. 모의 계산 결과에는 입력값과 적용한 가정이 반영됩니다.
+- **발표를 원자료와 대조하기.** [공개자료](#공개자료-사용법)에서 출처를 골라 직접 조회하거나 제공처로 이동합니다. 선택한 근거는 자료실에서 비교하고, 지정 통계는 보관소에서 이전 값과 대조합니다.
 
 ## 실행 환경과 판 구분
 
@@ -50,7 +52,7 @@
 | 네트워크 | 서버가 자료 제공처에 요청하고 브라우저도 일부 지도·차트·위젯을 직접 엽니다. 외부 연결 없이 [샘플 입력](#랩에-세-줄-붙여-넣기)과 [오프라인 시험](#오프라인-시험)을 확인할 수 있습니다. |
 | 운영 단위 | 수집 작업이 프로세스마다 시작됩니다. 기본 단일 워커를 유지하면 같은 요청의 중복 실행을 피할 수 있습니다. |
 | 공개판 | 설치자가 직접 등록한 계정과 이용 권한으로 조회합니다. 공개판에서 제외하거나 대체한 경로는 [출처 차이 표](#게시본에서-달라지는-기능)에 정리했습니다. 내비 서버나 Android 앱은 설치할 필요가 없습니다. |
-| `main` | 뉴스의 「소셜·OSINT」를 포함합니다. 「분석 → 공개자료」가 필요하면 `feature/osint-workspace`로 전환한 사본의 README를 확인하세요. |
+| `main` | 뉴스의 「소셜·OSINT」와 상단의 「OSINT」를 모두 제공합니다. 출처 검색과 비교는 별도 API 키 없이 실행할 수 있습니다. |
 
 ## 빠른 시작
 
@@ -154,6 +156,7 @@ docker compose ps
 | 키 이름과 명령 확인 | [키 이름 목록](backend/vault_store/names.py) · [키 관리 명령](tools/vault_cli.py) · [이관·정리](#기존-키를-이관할-때) |
 | 화면 한 곳 고치기 | [기능별 코드 위치](#코드를-찾는-법) · [화면 조립 목록](backend/ui/manifest.json) |
 | 자료 출처와 사용 조건 확인 | [공개판의 수집 범위](#게시본에서-달라지는-기능) · [외부 저작물 고지](THIRD_PARTY_NOTICES.md) |
+| 공개자료의 입력·주기 확인 | [공개자료 사용법](#공개자료-사용법) · [조회 목록](backend/public_sources/registry.py) · [조회와 보관 시험](tests/test_public_session.py) |
 | 변경 이력과 재현 | [한국어](CHANGELOG.ko.md) · [English](CHANGELOG.md) · [시험 실행기](tests/run.py) · [실행 버전](backend/version.py) |
 
 ## 화면 한눈에
@@ -174,6 +177,7 @@ docker compose ps
 | 차트 | `/#charts` | 종목과 차트 방식을 고릅니다. 지연 표기와 외부 위젯의 종목 코드를 확인합니다. |
 | 무기한 선물 | `/#perp` | 종목과 거래소를 확인하고 호가·체결·청산을 봅니다. 해당 화면을 벗어나면 이 화면의 실시간 연결을 중단합니다. |
 | 현금흐름 | `/#cashflow` 또는 `/cashflow` | 예금·채권·주식·소득·지출을 넣고 「시뮬레이션 실행」을 누릅니다. 두 번째 주소는 계산기만 엽니다. |
+| OSINT | `/#osint` | 출처와 용도를 검색하고 여러 출처를 대조합니다. [관보와 경기 지표 예시](#공개자료-사용법)를 따라 해 보세요. |
 | 계정 | `/login` · `/account` | 최초 등록과 로그인, 비밀번호 변경, 메일 설정을 관리합니다. |
 
 <details>
@@ -216,6 +220,81 @@ docker compose ps
 ### 현금흐름 두 경우 비교하기
 
 `/cashflow`에서 임의의 예금과 월 지출만 입력해 한 번 계산합니다. 월 지출 한 칸만 바꾸고 다시 실행해 월별 표와 누계의 차이를 봅니다. 금액 단위와 지급 월을 먼저 확인하세요. 종목을 추가하면 서버가 시세와 환율을 조회할 수 있습니다. 입력한 계산 조건은 서버의 `POST /api/simulate`로 전송됩니다. 세금·보험료 결과는 모형의 추정치입니다.
+
+## 공개자료 사용법
+
+상단 **현금흐름** 오른쪽의 **OSINT**를 누르거나 로그인 후 `/#osint`를 엽니다. 기존 화면을 유지하려면 Ctrl 또는 ⌘를 누른 채 탭을 클릭하세요. 뉴스·리서치·관제·랩에서 바로 이동하려면 공개자료 상단의 **다른 탭에 바로가기 표시**를 켜세요. 뉴스와 소셜 글 옆에 **검증**이 나타납니다. 다시 끄면 기사 제목이 원래 폭으로 돌아옵니다. 이 선택은 브라우저에 저장됩니다.
+
+기존 서버에 파일만 교체했다면 새 API가 404로 응답할 수 있습니다. 이때 저장된 공개 목록으로 출처 검색·비교와 결합 사례를 이용할 수 있습니다. 직접 조회·보관소·정기 갱신은 서버를 다시 시작한 뒤 **다시 연결**을 누르세요. 로그인 오류가 나면 먼저 같은 주소에서 다시 로그인하세요.
+
+「뉴스 → 소셜·OSINT」는 수집된 글을 읽는 곳입니다. **「OSINT」**는 출처, 조회 조건과 원자료를 대조하는 별도 화면입니다. 두 화면의 자료는 시장 속보에 자동으로 추가되지 않습니다.
+
+### 관보와 경기 지표 비교하기
+
+1. 「결합 사례」에서 **관보와 경기 지표**(`J19`)를 찾아 **자료실에서 시작**을 누릅니다. 캐나다 관보, 캐나다 통계청, 관련 보도 카드가 연결됩니다.
+2. 「직접 조회」에서 Canada Gazette의 부문을 고르고 **조회하기**를 누릅니다. 발행분을 확인한 뒤 **+ 자료실**로 담습니다. 원문에서 예고·최종 규정 여부와 시행일을 확인합니다.
+3. Statistics Canada의 지정 통계를 골라 기준 월, 단위, 갱신일을 확인합니다. 필요한 관측값을 자료실에 담고, 시계열을 옮기려면 **랩 작업판에 추가**를 누릅니다. 랩에 남는 값은 그 시점의 사본입니다.
+4. Google News 카드를 열어 관련 보도가 같은 발표를 인용했는지 확인합니다. 자료실에서 확인한 근거를 **출처표 CSV**나 **출처표 JSON**으로 내려받습니다. 단순한 시간 순서만으로 인과관계를 판단하지 마세요.
+
+<p align="center">
+  <img src="docs/images/ko/sources.svg" width="100%" alt="2월 지표가 3월에 발표되고 새 규정은 4월부터 적용되는 가상 사례. 세 출처에서 무엇을 구분하는지 보여 줍니다.">
+</p>
+
+### 검색과 비교
+
+[Start.me](https://start.me/p/L1rEYQ/osint4all)의 공개 재구성본 1,411행과 별도 [OSINT4ALL](https://osint4all.com/) 206행을 바탕으로 만든 검토 시점의 목록입니다. 중복 가능성이 있고 최신 원본과의 전수 대조는 완료되지 않았습니다.
+
+| 화면 | 쓸 수 있는 기능과 한계 |
+|---|---|
+| 출처 찾기 | 카드 555개를 용도·화면·주제 등으로 찾습니다. 331개는 제공처, 184개는 관련 주제의 대안으로 이동하며 보류 40개는 외부 동작이 없습니다. 링크는 새 탭을 엽니다. |
+| 비교 · 결합 사례 | 2~5개 출처의 비교 기준을 확인합니다. 80개 사례의 확인표에서 발표 시각, 대상 기간과 식별자를 맞춥니다. 같은 원본의 전재는 한 근거로 셉니다. |
+| 이용 안내 · 보호 점검 | 75개 활용 주제와 제공처별 조건을 확인합니다. 나머지 1,062행은 14개 보호 대안으로 묶었습니다. 개인 추적, 유출 원문 조회, 무단 일괄 수집은 지원하지 않습니다. |
+| 관련 자료 | 뉴스·종목·관제·랩 등에서 연결된 자료를 살펴봅니다. 아직 열지 않은 관제 레이어나 자료가 없는 항목은 먼저 해당 화면에서 확인합니다. |
+| 직접 조회 | 선택한 입력을 서버가 해당 제공처에 전송합니다. 단순히 목록을 여는 것만으로 각 제공처를 조회하지 않습니다. 등록 상태와 실제 응답은 다를 수 있습니다. |
+| 자료실 | 현재 창에 근거를 최대 30건 담습니다. 새로고침하면 자료실과 확인표가 지워집니다. 내려받은 파일은 따로 관리합니다. 계약형 조회 결과에는 자료실 추가 기능을 제공하지 않습니다. |
+| 문서·표 | 권한 있는 파일로 표 검산, 파일 지문 확인, 문서 대조, 사진 가리기, 시각 차이, 변화량·비율, 법인 식별자 검사를 합니다. 브라우저에서 처리하며 도구를 바꾸면 입력과 결과를 비웁니다. 저장한 사본은 따로 검토하세요. |
+
+<details>
+<summary>23개 조회 방식과 필요한 키 이름</summary>
+
+「이용 안내 → 조회 준비 상태와 운영 설정」에서 조건을 확인합니다. [조회 정의](backend/public_sources/registry.py)에 지정된 입력만 받습니다. 기관 링크와 직접 조회는 동작이 다릅니다.
+
+| 제공처 안내 | 서비스 코드 | 조건 또는 키 이름 |
+|---|---|---|
+| [Canada Gazette](https://gazette.gc.ca/rss/sc-rb-eng.html) | `gazette` | 키 불필요 · 갱신 3개 |
+| [Statistics Canada](https://www.statcan.gc.ca/en/developers/wds/user-guide) | `statcan` | 키 불필요 · 갱신 12개 |
+| [Socrata · 뉴욕시](https://dev.socrata.com/docs/endpoints.html) | `nyc` | 키 불필요 · 갱신 3개 |
+| [Statistics Canada · 직접 지정](https://www.statcan.gc.ca/en/developers/wds/user-guide) | `vector` | 키 불필요 |
+| [GDELT · 일별 보도량](https://blog.gdeltproject.org/gdelt-2-0-api-now-supports-raw-result-counts/) | `gdelt` | 키 불필요 |
+| [TED · EU 공공조달](https://docs.ted.europa.eu/api/latest/search.html) | `ted` | 키 불필요 |
+| [USAspending · 미국 연방 약정액](https://api.usaspending.gov/docs/endpoints) | `spending` | 키 불필요 |
+| [arXiv · 판본 대조](https://info.arxiv.org/help/api/tou.html) | `arxiv` | 키 불필요 |
+| [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) | `crossref` | 키 불필요 |
+| [ProPublica · Nonprofit Explorer](https://projects.propublica.org/nonprofits/api/) | `nonprofit` | 키 불필요 |
+| [GLEIF · LEI](https://www.gleif.org/en/lei-data/gleif-api) | `gleif` | 키 불필요 |
+| [Google Fact Check Tools](https://developers.google.com/fact-check/tools/api/reference/rest/v1alpha1/claims/search) | `factcheck` | `osint_factcheck_key` |
+| [YouTube · 공개 영상](https://developers.google.com/youtube/v3/docs/videos/list) | `youtube` | `osint_youtube_key` |
+| [YouTube · 기관 채널](https://developers.google.com/youtube/v3/docs/channels/list) | `channel` | `osint_youtube_key` |
+| [Companies House](https://developer.company-information.service.gov.uk/get-started/) | `companies` | `osint_companies_key` |
+| [GeoNames](https://www.geonames.org/export/web-services.html) | `places` | `osint_geonames_user` |
+| [Data.gov](https://resources.data.gov/catalog-api/) | `datagov` | `osint_datagov_key` |
+| [OpenWeather · 현재 기상](https://openweathermap.org/current) | `openweather` | `osint_weather_key` · 계약 확인 |
+| [FlightAware · 공항 지연](https://www.flightaware.com/commercial/aeroapi/) | `aeroapi` | `osint_flightaware_key` · 계약 확인 |
+| [Flightradar24 · 전일 집계](https://fr24api.flightradar24.com/docs/endpoints/overview) | `fr24` | `osint_fr24_token` · 계약 확인 |
+| [OpenAlex](https://developers.openalex.org/api-reference/works) | `openalex` | `osint_openalex_key` · 계약 확인 |
+| [OpenCorporates](https://api.opencorporates.com/documentation/API-Reference) | `opencorporates` | `osint_opencorporates_key` · 계약 확인 |
+| [Etherscan · Gas Oracle](https://docs.etherscan.io/api-reference/endpoint/gasoracle) | `etherscan` | `osint_etherscan_key` · 계약 확인 |
+
+인증이 필요한 방식은 [키 관리](#출처와-키-관리) 절차로 등록합니다. 계약형은 이용 조건과 비용을 확인한 운영자가 `.env`의 `AISILA_SOURCE_CONTRACTS`에 허용할 **서비스 코드**만 쉼표로 구분해 지정합니다. 공백 없이 적고 기본값은 비워 두세요. 설정을 바꾸면 컨테이너에 다시 적용하고, 매번 해당 조회의 비용과 한도를 확인해야 합니다. 인증·계약형은 예약할 수 없습니다.
+
+</details>
+
+### 보관소와 정기 갱신
+
+- **보관소**는 같은 서버의 로그인 세션들이 함께 사용합니다. 지정 자료를 수동으로 조회해도 결과가 서버에 남습니다. 캐나다 관보 3개 부문, 캐나다 통계 12개 계열, 뉴욕시 공개자료 3개 계열이 대상입니다. 임의 벡터 번호 조회에는 이 보관 규칙이 적용되지 않습니다.
+- 관보는 부문별 최대 520개, 통계는 계열별 최대 360개를 보관합니다. 직전 값과 변경 횟수를 확인할 수 있습니다. 뉴스의 24시간 필터를 적용하지 않으므로 주간 발행분도 나중에 확인할 수 있습니다.
+- **정기 갱신**은 처음에 꺼져 있습니다. 제공처와 자료를 고르고 6시간·12시간·하루·일주일 중 하나를 저장하면 그 간격이 지난 뒤 첫 조회를 시도합니다. 바로 보려면 수동으로 조회하세요.
+- **삭제**하려면 「정기 갱신 → 갱신 중지」 후 「보관소 → 로컬 삭제」에서 대상을 확인합니다. 서버 보관본을 지워도 즐겨찾기, 랩에 추가한 값과 내려받은 파일은 남습니다. 서버 저장소는 파일 잠금이 정상 동작하는 위치를 쓰세요.
 
 ## 출처와 키 관리
 
@@ -300,6 +379,7 @@ python -I tools/vault_cli.py verify
 | `backend/data/secrets.enc.json` | AES-256-GCM으로 암호화한 인증·제공처 값 | 변조나 키 불일치가 의심되면 원본을 유지하고 복사본에서 검증합니다. |
 | `../aisila-secrets/master.key` | 이 안내에서 사용한 마스터키 위치 | 보관함과 접근 경로를 분리해 안전하게 보관합니다. 분실하면 기존 암호문을 읽을 수 없습니다. |
 | `.env` · `docker-compose.yaml` | 컨테이너 경로, 마운트, 포트와 실행 설정 | 일반 Git 복제에 포함되지 않습니다. 새 호스트의 경로를 맞춥니다. |
+| `backend/data/public_sources.sqlite3` | 보관한 지정 자료, 정기 갱신 계획 | 서버를 멈춘 상태에서 데이터 폴더 전체를 백업합니다. 브라우저 자료실과 별도입니다. |
 
 기본 위치는 [경로 선택 코드](backend/vault_store/paths.py)에서 확인할 수 있습니다. `TERMINAL_DATA_DIR`이나 `AISILA_VAULT_FILE`을 지정한 설치에서는 해당 경로를 백업에 포함하세요. 호스트용 관리 도구와 컨테이너가 **같은 실제 파일**을 가리켜야 합니다.
 
@@ -332,6 +412,8 @@ python -I tools/vault_cli.py verify
 | 로그인은 되지만 특정 화면만 비어 있음 | `docker compose logs --tail 80 backend`에서 해당 모듈의 등록 실패, 제공처 상태, 쿼터와 키 설정을 확인합니다. 로그는 민감한 부분을 가리고 공유하세요. |
 | 지표 값이 서로 다름 | 거래소, 통화, 정규장과 시간외, 지연 표시, 기준일과 발표일을 맞춥니다. 결측값을 0으로 해석하지 마세요. |
 | 화면 조각을 못 찾거나 기존 화면이 남음 | 마운트한 소스의 브랜치, [목록](backend/ui/manifest.json), `@include` 위치, 브라우저 캐시를 확인합니다. |
+| 직접 조회가 비활성 또는 429 | 「이용 안내」에서 키와 계약 조건을 확인한 뒤 해당 제공처의 제한이 풀릴 때까지 기다립니다. 수동 조회와 정기 갱신이 한도를 함께 씁니다. |
+| 보관본이 지워지지 않음 | 해당 자료의 정기 갱신부터 중지합니다. 데이터 폴더의 쓰기 권한과 SQLite 파일 잠금 지원을 확인합니다. |
 
 ## 저장소 구조
 
@@ -343,6 +425,7 @@ backend/
   vault_store/       암호화 보관함
   ui/                HTML, CSS, JavaScript 원본과 조립 목록
   atlas_assets/      관제 정적 자료
+  public_sources/    공개자료 목록, 조회, 보관, 정기 갱신
   data/              실행 데이터와 설정 견본
 tools/               키 관리와 개인정보 검사
 tests/               서버와 브라우저 동작 시험
@@ -367,7 +450,7 @@ docs/images/         한영 README용 그림
 </details>
 
 <details>
-<summary>뉴스 · 번역 · 관제 · 계정</summary>
+<summary>뉴스 · 번역 · 관제 · 계정 · 공개자료</summary>
 
 | 작업 | 먼저 볼 파일과 폴더 |
 |---|---|
@@ -377,6 +460,7 @@ docs/images/         한영 README용 그림
 | 기상과 해안 | [한국 기상](backend/weather_kr/) · [지진](backend/seismic/) · [해안](backend/coastal/) |
 | 로그인 | [인증 등록](backend/auth.py) · [첫 계정](backend/access_control/setup.py) · [접근 제어](backend/access_control/guard.py) |
 | 키 관리 | [보관함](backend/vault_store/) · [관리 명령](tools/vault_commands/) · [개인정보 검사](tools/privacy_check.py) |
+| 공개자료 | [요청](backend/public_sources/routes.py) · [조회 정의](backend/public_sources/registry.py) · [화면](backend/ui/terminal/sources/) · [갱신](backend/public_sources/refresh.py) |
 
 </details>
 
@@ -404,8 +488,11 @@ python -B tests/run.py
 ```
 
 [시험 실행기](tests/run.py)는 임시 설정과 임시 키를 만들고 외부 연결을 차단합니다. 서버 계정과 운영 API 키가 필요하지 않습니다. API 경로, 인증, 계산, 화면 조립, 함수 안쪽의 import를 포함한 순환 참조를 점검합니다. 실제 제공처의 가용성과 계약은 별도로 확인해야 합니다.
+[공개자료 통합 시험](tests/test_public_session.py)은 인증되지 않은 요청, 조회와 보관, 갱신 시작·중지, 삭제를 임시 데이터로 확인합니다.
 
 ## 문서와 그림 고치기
+
+공개자료 목록을 고친 뒤에는 `backend`에서 `python -m public_sources.snapshot`을 실행하세요. 시험에서 압축을 풀어 API가 제공하는 공개 목록과 대조합니다.
 
 - 한국어 [README.md](README.md)와 영어 [README.en.md](README.en.md)를 함께 수정합니다. 제목을 바꾸면 목차와 본문 링크를 확인합니다.
 - [한국어 그림](docs/images/ko/)과 [영어 그림](docs/images/en/)은 가상 자료를 쓴 정적 SVG입니다. 실제 구독 주소, 사용자 입력, 키 또는 개인 자료를 넣지 마세요. 외부 요청이나 스크립트가 없는지 확인하고 두 언어에서 글자가 겹치지 않는지 봅니다.

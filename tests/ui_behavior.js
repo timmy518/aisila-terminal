@@ -53,3 +53,5 @@ checkAsync(require('./lab_views.js')(parts));
 checkAsync(require('./atlas_layout.js')(parts));
 checkAsync(require('./option_simulation.js')(parts));
 checkAsync(require('./lab_catalog.js')(parts));
+
+require('./sources.js')(parts);

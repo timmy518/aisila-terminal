@@ -10,4 +10,18 @@
         .tools { display: flex; gap: 4px; }
         .tools button { background: #000; color: var(--text-accent); border: 0; padding: 2px 8px; font-size: 11px; white-space: nowrap; }
         @media (min-width: 901px) and (max-width: 1420px) { .clock { display: none; } .topbar { gap: 10px; } }  /* 탭이 늘어 좁은 화면에서는 시계를 숨긴다 */
-
+        /* 새 탭을 더해도 기존 순서와 오른쪽 설정 단추를 유지한다. */
+        @media (min-width: 901px) {
+            .topbar { flex-wrap: wrap; row-gap: 4px; }
+        }
+        @media (min-width: 901px) and (max-width: 1310px) {
+            .pager { gap: 2px; }
+            .pager button { padding-inline: 4px; }
+            .tools { margin-left: auto; }
+        }
+        @media (min-width: 1421px) and (max-width: 1460px) {
+            .pager { gap: 2px; }
+        }
+        @media (max-width: 350px) {
+            .pager button { padding-inline: 5px; }
+        }

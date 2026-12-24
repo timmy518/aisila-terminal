@@ -1,0 +1,15 @@
+#os-plot { margin-top:12px; font-variant-numeric:tabular-nums; }
+#os-plot svg { display:block; width:100%; height:clamp(115px,16vw,208px); margin-top:4px; }
+#page-osint #os-plot-range { width:100%; margin:0; display:block; min-height:22px; padding:0; accent-color:var(--text-accent); }
+.os-trend .os-row {font-size:12px;}
+.os-trend { margin:8px 0; }
+
+#page-osint button.os-primary:is(:hover,:focus-visible) { color:var(--bg-base); background:var(--text-bright); border-color:var(--text-bright); }
+@media (max-width:650px) {
+    #page-osint .os-head { gap:6px; padding:6px; position:static; }
+    #os-tabs { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; width:100%; }
+    #os-tabs>button { white-space:nowrap; flex:none; }
+    #os-reader .os-toolbar { flex-direction:column; gap:6px; align-items:stretch; }
+    #os-reader .os-toolbar label { flex:0 1 auto; }
+    #os-main .os-box { padding:8px; }
+}

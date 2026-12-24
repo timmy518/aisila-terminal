@@ -1,0 +1,17 @@
+#os-filter-toggle { display:none; }
+#os-facets { display:contents; }
+@media(max-width:900px){
+    #os-filter-toggle { display:block; }
+    #os-facets:not(.os-expanded) { display:none; }
+    #page-osint #os-tabs,#page-osint .os-pills {
+        width:100%; min-width:0; flex-wrap:nowrap; overflow-x:auto;
+        scrollbar-width:thin; padding-bottom:3px; overscroll-behavior-inline:contain;
+    }
+    #os-tabs button,#page-osint .os-pills button { white-space:nowrap; flex-shrink:0; }
+    #page-osint #os-tabs:after,#page-osint .os-pills:after {content:'';flex:0 0 4px;}
+    #page-osint .os-box { padding:9px; }
+    #os-note:empty { display:none; }
+    #os-tabs button:focus-visible { outline-offset:-2px; }
+    #page-osint .os-toolbar, #os-local form { min-width:0; }
+    #os-local input[type=file] { width:100%; }
+}

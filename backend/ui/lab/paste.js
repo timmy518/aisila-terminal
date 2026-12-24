@@ -15,3 +15,19 @@
         data.set(key, s); ws.items.push(it); place(it, s); msg = ''; el('lab-paste').value = ''; el('lab-paste-name').value = '';
         refresh();
     }
+
+
+    // A local snapshot retains official frequency even when there is just one observation.
+    function addPublicSeries(snap) {
+        if (ws.items.some(it=>it.key===snap.key)) return;
+        const {key,name,unit,freq,source}=snap;
+        const t=snap.dates.map(date=>F.toDay(date)), v=snap.values.slice();
+        if (v.length!==t.length || !v.some(Number.isFinite) || !Object.hasOwn(FREQ_ORDER,freq)
+                || t.some((day,i)=>!Number.isFinite(day)||(i && day<=t[i-1]))) throw Error('series');
+        const series={t,v,freq,unit,source};
+        const it={id:nextId(),var:nextVar(),kind:'data',key,name,show:true,type:'line',pane:1,axis:'l',color:nextColor(),series};
+        data.set(key,series);
+        ws.items.push(it);
+        place(it,{v:v.filter(Number.isFinite)});
+        refresh();
+    }

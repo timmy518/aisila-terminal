@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 476" width="1240" height="476" role="img" aria-labelledby="title desc" font-family="Arial, Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+<title id="title">Aligning policy announcements and statistics</title>
+<desc id="desc">Illustrative publication dates, reference months and effective dates for a three-source case.</desc>
+<rect x="0" y="0" width="1240" height="476" rx="0" fill="#080a0c"/>
+<rect x="0" y="0" width="1240" height="48" rx="0" fill="#ffb000"/>
+<text x="20" y="31" font-size="20" fill="#101113" text-anchor="start" font-weight="700" font-family="Consolas, monospace">AISiLa Terminal</text>
+<text x="266.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">Market</text>
+<text x="337.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">News</text>
+<text x="412.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">Heatmap</text>
+<text x="491.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">Atlas</text>
+<rect x="530" y="7" width="88" height="34" rx="3" fill="#101113"/>
+<text x="574.0" y="30" font-size="15" fill="#ffb000" text-anchor="middle" font-weight="700">Analysis</text>
+<text x="665.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">Options</text>
+<text x="748.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">Charts</text>
+<text x="843.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">Perpetuals</text>
+<text x="950.0" y="30" font-size="15" fill="#101113" text-anchor="middle" font-weight="700">Cash flow</text>
+<text x="1217" y="30" font-size="14" fill="#101113" text-anchor="end" font-weight="700">ILLUSTRATION</text>
+<text x="21" y="87" font-size="21" fill="#f7f7f5" text-anchor="start" font-weight="700">Public sources  /  Cases  /  Gazette and economic indicators</text>
+<text x="1218" y="86" font-size="19" fill="#53cdf4" text-anchor="end" font-weight="700" font-family="Consolas, monospace">J19</text>
+<rect x="16" y="113" width="392" height="151" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="16" y="113" width="392" height="39" rx="3" fill="#1e2328"/>
+<text x="30" y="139" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">01</text>
+<text x="65" y="139" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">Canada Gazette</text>
+<text x="396" y="138" font-size="13" fill="#a4abb1" text-anchor="end">C76-03</text>
+<text x="34" y="190" font-size="18" fill="#f7f7f5" text-anchor="start" font-weight="700">Effective date</text>
+<text x="390" y="192" font-size="28" fill="#ffb000" text-anchor="end" font-weight="700" font-family="Consolas, monospace">04.01</text>
+<text x="34" y="239" font-size="17" fill="#d6d8d9" text-anchor="start">Published on 12 March</text>
+<rect x="424" y="113" width="392" height="151" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="424" y="113" width="392" height="39" rx="3" fill="#1e2328"/>
+<text x="438" y="139" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">02</text>
+<text x="473" y="139" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">Statistics Canada</text>
+<text x="804" y="138" font-size="13" fill="#a4abb1" text-anchor="end">C76-02</text>
+<text x="442" y="190" font-size="18" fill="#f7f7f5" text-anchor="start" font-weight="700">Reference month</text>
+<text x="798" y="192" font-size="28" fill="#53cdf4" text-anchor="end" font-weight="700" font-family="Consolas, monospace">02</text>
+<text x="442" y="239" font-size="17" fill="#d6d8d9" text-anchor="start">Published on 14 March</text>
+<rect x="832" y="113" width="392" height="151" rx="4" fill="#111417" stroke="#33383e" stroke-width="1"/>
+<rect x="832" y="113" width="392" height="39" rx="3" fill="#1e2328"/>
+<text x="846" y="139" font-size="15" fill="#ffb000" text-anchor="start" font-weight="700" font-family="Consolas, monospace">03</text>
+<text x="881" y="139" font-size="17" fill="#f7f7f5" text-anchor="start" font-weight="700">Google News</text>
+<text x="1212" y="138" font-size="13" fill="#a4abb1" text-anchor="end">C42-03</text>
+<text x="850" y="190" font-size="18" fill="#f7f7f5" text-anchor="start" font-weight="700">News date</text>
+<text x="1206" y="192" font-size="28" fill="#42df89" text-anchor="end" font-weight="700" font-family="Consolas, monospace">03.15</text>
+<text x="850" y="239" font-size="17" fill="#d6d8d9" text-anchor="start">Check the original source cited</text>
+<rect x="130" y="334" width="245" height="2" rx="0" fill="#465158"/>
+<rect x="124" y="329" width="12" height="12" rx="6" fill="#53cdf4"/>
+<text x="130" y="311" font-size="18" fill="#53cdf4" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">02</text>
+<text x="130" y="377" font-size="16" fill="#f7f7f5" text-anchor="middle" font-weight="700">Reference month</text>
+<rect x="375" y="334" width="245" height="2" rx="0" fill="#465158"/>
+<rect x="369" y="329" width="12" height="12" rx="6" fill="#ffb000"/>
+<text x="375" y="311" font-size="18" fill="#ffb000" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">03.12</text>
+<text x="375" y="377" font-size="16" fill="#f7f7f5" text-anchor="middle" font-weight="700">Gazette issued</text>
+<rect x="620" y="334" width="245" height="2" rx="0" fill="#465158"/>
+<rect x="614" y="329" width="12" height="12" rx="6" fill="#53cdf4"/>
+<text x="620" y="311" font-size="18" fill="#53cdf4" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">03.14</text>
+<text x="620" y="377" font-size="16" fill="#f7f7f5" text-anchor="middle" font-weight="700">Statistics released</text>
+<rect x="865" y="334" width="245" height="2" rx="0" fill="#465158"/>
+<rect x="859" y="329" width="12" height="12" rx="6" fill="#42df89"/>
+<text x="865" y="311" font-size="18" fill="#42df89" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">03.15</text>
+<text x="865" y="377" font-size="16" fill="#f7f7f5" text-anchor="middle" font-weight="700">Story published</text>
+<rect x="1104" y="329" width="12" height="12" rx="6" fill="#ffb000"/>
+<text x="1110" y="311" font-size="18" fill="#ffb000" text-anchor="middle" font-weight="700" font-family="Consolas, monospace">04.01</text>
+<text x="1110" y="377" font-size="16" fill="#f7f7f5" text-anchor="middle" font-weight="700">Rule takes effect</text>
+<rect x="0" y="436" width="1240" height="40" rx="0" fill="#1b2024"/>
+<text x="19" y="462" font-size="15" fill="#53cdf4" text-anchor="start" font-weight="700">February observations cannot show the effect of an April rule.</text>
+<text x="1221" y="461" font-size="14" fill="#a4abb1" text-anchor="end">Fictional dates · not to scale</text>
+</svg>

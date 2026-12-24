@@ -2,6 +2,432 @@
 
 [한국어](CHANGELOG.ko.md)
 
+## 0.2.70 — 2026-12-24
+
+### Added
+
+- Merged the public sources workspace into a new OSINT tab after Cash flow. Existing tabs and shortcuts keep their order. Search and comparison remain available while the server awaits a restart.
+
+## 0.2.69 — 2026-12-15
+
+### Changed
+
+- Restored the original tab order and article width. Cross-page source shortcuts can be enabled in Public sources. The Market preview shows the terminal with sample data.
+
+## 0.2.68 — 2026-12-15
+
+### Changed
+
+- Expand both guides with an illustrated source comparison, reader requirements, retention and removal steps, and an isolated setup alongside the main installation.
+
+## 0.2.67 — 2026-12-15
+
+### Changed
+
+- Document the scope of the directory, setup, opt-in retention, workflow and deletion controls with links to implementation and integration tests.
+
+## 0.2.66 — 2026-12-15
+
+### Added
+
+- Add in-app onboarding, storage and deletion guidance, reader setup states and direct links to the relevant provider documentation.
+
+## 0.2.65 — 2026-12-15
+
+### Added
+
+- Verify all eleven provider secrets with generated values in an isolated vault, covering encryption, service readiness, response privacy and scheduling restrictions.
+
+## 0.2.64 — 2026-12-15
+
+### Fixed
+
+- Allow delayed GDELT quota responses to reach the existing cooldown handler, without automatically retrying the request.
+
+## 0.2.63 — 2026-12-15
+
+### Added
+
+- Test all nine authenticated source routes and a complete isolated session through reading, refresh, deduplication, active-plan protection and confirmed erasure.
+
+## 0.2.62 — 2026-12-15
+
+### Added
+
+- Connect all 515 active listings to a browser tool or a privacy checklist, including geographic labels, schedules and public imagery.
+
+## 0.2.61 — 2026-12-15
+
+### Added
+
+- Validate LEI check digits locally and on the server, then allow an explicit handoff to the GLEIF reader without an automatic lookup.
+
+## 0.2.60 — 2026-12-15
+
+### Fixed
+
+- Keep suspended listings descriptive, including the nine that previously offered native shortcuts, and test against accidental activation.
+
+## 0.2.59 — 2026-12-15
+
+### Added
+
+- Connect every exercise to relevant comparison, verification or protection tools and applicable native terminal screens.
+
+## 0.2.58 — 2026-12-15
+
+### Added
+
+- Separate level changes, percentage-point differences, proportions and rates per population, guarding against unavailable or invalid denominators.
+
+## 0.2.57 — 2026-12-15
+
+### Added
+
+- Compare observation, publication and correction times using explicit UTC offsets, including cross-date and reversed intervals.
+
+## 0.2.56 — 2026-12-15
+
+### Added
+
+- Track review states per scenario independently, export a compact reference checklist and confirm before clearing desk entries.
+
+## 0.2.55 — 2026-12-15
+
+### Changed
+
+- Group source readers by task and show setup readiness, request spacing and shared per-process budgets separately from external quotas.
+
+## 0.2.54 — 2026-12-15
+
+### Fixed
+
+- Reject credential echoes in URL, JSON and Companies House basic authentication encoding, with tests for upstream exception messages.
+
+## 0.2.53 — 2026-12-15
+
+### Fixed
+
+- Invalidate an outstanding reader when changing providers so a late reply cannot erase the new draft or replace an opened archive.
+
+## 0.2.52 — 2026-12-15
+
+### Changed
+
+- Keep the selected tool visible in a horizontal mobile menu, and collapse the facets so the first result remains in view.
+
+## 0.2.51 — 2026-12-15
+
+### Changed
+
+- Replace fourteen topic references with reviewed destinations, including provincial business registries and US and UK government data.
+
+## 0.2.50 — 2026-12-15
+
+### Added
+
+- Match a defined set of publication, public channel, company and procurement identifiers with desk entries without joining records by names.
+
+## 0.2.49 — 2026-12-15
+
+### Fixed
+
+- Reject mismatched DOI responses and malformed paths and preserve partial publication dates without inventing a day.
+
+## 0.2.48 — 2026-12-15
+
+### Added
+
+- Retrieve selected notice metadata and CPV codes for a single TED publication number with a link to the original notice.
+
+## 0.2.47 — 2026-12-15
+
+### Added
+
+- Request one of the five latest completed federal fiscal years from USAspending and compare award obligations separately from outlays.
+
+## 0.2.46 — 2026-12-15
+
+### Added
+
+- Provide separate personal, authorized organization and publication review checklists with in-memory completion dates and no identifier fields.
+
+## 0.2.45 — 2026-12-15
+
+### Added
+
+- Allow manual opaque covers on a local photo, require review and check the new PNG for common metadata indicators before download.
+
+## 0.2.44 — 2026-12-15
+
+### Added
+
+- Compare SHA-256 fingerprints against another file or a published digest and flag common JPEG, PNG and PDF metadata markers locally.
+
+## 0.2.43 — 2026-12-15
+
+### Added
+
+- Compare document revisions locally by line, numeric mentions and the frequency of a chosen term in each language.
+
+## 0.2.42 — 2026-12-15
+
+### Added
+
+- Check local tables, plot missing observations and save only the chosen series to Lab. Clear local inputs when leaving the view.
+
+## 0.2.41 — 2026-12-15
+
+### Added
+
+- Parse bounded CSV and TSV locally, rejecting duplicate periods, invalid dates and formulas while keeping missing values distinct from zero.
+
+## 0.2.40 — 2026-12-15
+
+### Added
+
+- Show daily GDELT article count and share for seven fixed public topics, omitting partial days and distinguishing missing denominators from zero.
+
+## 0.2.39 — 2026-12-15
+
+### Added
+
+- Check publication dates, DOIs and retraction flags through opt-in OpenAlex lookups without requesting authors or abstracts.
+
+## 0.2.38 — 2026-12-15
+
+### Added
+
+- Check one arXiv identifier against the returned revision. Distinguish submission and update dates, offer DOI follow-ups and link to the abstract without copying papers.
+
+## 0.2.37 — 2026-12-15
+
+### Added
+
+- Search Crossref titles and individual DOIs. Preserve publication date precision and omit author profiles and abstracts.
+
+## 0.2.36 — 2026-12-15
+
+### Added
+
+- Compare first-seen times and deduplicated counts within the browser's current feeds. Keep social results aggregated, isolated from markets and alerts and free of account identifiers.
+
+## 0.2.35 — 2026-12-15
+
+### Added
+
+- Aggregate three already-loaded public Atlas hazard layers into regional cells. Link them to the desk and map with explicit reception times and no additional collection.
+
+## 0.2.34 — 2026-12-15
+
+### Added
+
+- Filter all cards by indicative coverage and actual service capabilities. Display the directory review date and mark uncertain coverage without guessing the supplier's country.
+
+## 0.2.33 — 2026-12-15
+
+### Added
+
+- Link carrier notices and compare two authorized dates in the browser with a port and timezone check. No booking, shipment or container identifiers are requested or stored.
+
+## 0.2.32 — 2026-12-15
+
+### Added
+
+- Request airport-level FlightAware advisories after approval. Keep flight details and sort-only duration fields out of the response.
+
+## 0.2.31 — 2026-12-15
+
+### Added
+
+- Request only the previous UTC day's airport-level flight summary count with explicit contract approval. Never request individual movement records or imply a delay rate.
+
+## 0.2.30 — 2026-12-15
+
+### Added
+
+- Disambiguate OpenCorporates candidates by jurisdiction and number. Allow manually confirmed UK registry checks and exclude directors, addresses and third-party registry URLs.
+
+## 0.2.29 — 2026-12-15
+
+### Added
+
+- Read aggregate mainnet gas and utilization estimates with contract approval. Use one fixed query and accept no account or wallet identifiers.
+
+## 0.2.28 — 2026-12-15
+
+### Added
+
+- Require an individual server allowlist, vault credential and one-time cost confirmation for contract calls. Read current weather for fixed city centers without scheduling or archiving.
+
+## 0.2.27 — 2026-12-15
+
+### Added
+
+- Read selected public review metadata through Google Fact Check Tools. Deduplicate articles, attribute each rating to its publisher and omit claimant identities.
+
+## 0.2.26 — 2026-12-15
+
+### Added
+
+- Check a single public YouTube video's publication time or channel creation date with a vault key. Reject unlisted and private entries and provide terms and privacy links.
+
+## 0.2.25 — 2026-12-15
+
+### Added
+
+- Reuse issuer filings already loaded by Research. Separate reporting periods, filing dates and amendments, with manual original and amendment references for SEDAR+.
+
+## 0.2.24 — 2026-12-15
+
+### Added
+
+- Read public annual nonprofit filing totals by EIN. Prefill follow-up searches for registry checks without automatically transmitting a result to another provider.
+
+## 0.2.23 — 2026-12-15
+
+### Added
+
+- Resolve LEIs or legal names in GLEIF. Display the jurisdiction and separate legal entity and registration statuses without assuming that similar names identify the same company.
+
+## 0.2.22 — 2026-12-15
+
+### Added
+
+- Export local references to CSV or JSON. Limit detailed fields to user notes and selected public statistics and notices, quote text cells and neutralize spreadsheet formula prefixes.
+
+## 0.2.21 — 2026-12-15
+
+### Added
+
+- Align displayed dates and flag repeated evidence in the desk. Compare matching metric, unit and period types only, marking same-period vintage differences separately.
+
+## 0.2.20 — 2026-12-15
+
+### Added
+
+- Start a desk from any scenario or source comparison. Pin up to 30 public records and short manual references for cross-checking, with no server-side notebook or tracking history.
+
+## 0.2.19 — 2026-12-15
+
+### Added
+
+- Show explicit schedule controls, the next attempt and last success for each collection. Stopping future updates preserves archive contents.
+
+## 0.2.18 — 2026-12-15
+
+### Added
+
+- Gate periodic updates behind explicit per-topic schedules. Add bounded retries, per-job database leases, cancellation checks and shutdown-aware polling.
+
+## 0.2.17 — 2026-12-15
+
+### Added
+
+- Browse local issue and indicator history, search and paginate loaded rows without another provider call, and require explicit confirmation before removing a collection.
+
+## 0.2.16 — 2026-12-15
+
+### Added
+
+- Keep up to 520 issues per section and 360 observations per fixed series outside News. Track prior values and revisions, reject unit changes and never persist free-text searches.
+
+## 0.2.15 — 2026-12-15
+
+### Added
+
+- Search public Data.gov metadata using the v4 endpoint. Show harvest and modification dates separately, omitting contacts and unverified external destinations.
+
+## 0.2.14 — 2026-12-15
+
+### Added
+
+- Resolve populated places with GeoNames, show attribution, filter out non-place results, and pass a selected approximate center to Atlas.
+
+## 0.2.13 — 2026-12-15
+
+### Added
+
+- Retrieve Companies House registry metadata with vault-only credentials. Return organization-level fields, excluding addresses and officer details.
+
+## 0.2.12 — 2026-12-15
+
+### Added
+
+- Add a user-selected snapshot to the existing Lab without replacing previous work. Carry source frequency, missing observations, unit, flags and release times through local persistence.
+
+## 0.2.11 — 2026-12-15
+
+### Added
+
+- Plot observations with explicit gaps and a keyboard-accessible date slider. Preserve single points, improve mobile navigation and keep action labels legible on hover.
+
+## 0.2.10 — 2026-12-15
+
+### Added
+
+- Read three annual, citywide NYC Open Data metrics through Socrata. Keep dataset, columns and query structure fixed on the server.
+
+## 0.2.9 — 2026-12-15
+
+### Added
+
+- Read 12 curated series or an individual public WDS vector. Honor release time, source frequency, units, missing values, suppression and revisions.
+
+## 0.2.8 — 2026-12-15
+
+### Added
+
+- Show server-side credential and contract readiness, provide explicit lookup forms and render only selected metadata with source and publication dates.
+
+## 0.2.7 — 2026-12-15
+
+### Fixed
+
+- Retain official issue links with malformed publication dates. Sort them last and mark the date for manual review.
+
+## 0.2.6 — 2026-12-15
+
+### Added
+
+- Read Canada Gazette issues from three fixed feeds on explicit same-origin requests. Return issue metadata without copying notices into the news or alerts feeds.
+
+## 0.2.5 — 2026-12-15
+
+### Added
+
+- Restrict outbound requests to pinned HTTPS hosts. Reject redirects and oversized replies and provide a shared per-service request budget.
+
+## 0.2.4 — 2026-12-15
+
+### Added
+
+- Suggest public sources locally from headlines, symbols and active map topics. Add return paths to News, Social, Research, Atlas and Lab.
+
+## 0.2.3 — 2026-12-15
+
+### Added
+
+- Distinguish 317 provider references from 198 topic references. Use fixed external links without referrers and leave 40 held entries unlinked.
+
+## 0.2.2 — 2026-12-15
+
+### Added
+
+- Compare up to five sources, navigate related scenarios and review guidance and privacy alternatives without collecting activity history.
+
+## 0.2.1 — 2026-12-15
+
+### Added
+
+- Add a lazy source library to Analysis, with local favorites, multifield filters and related source cards. Searching the catalogue makes no requests to providers.
+
+## 0.2.0 — 2026-12-15
+
+### Added
+
+- Provide 555 authenticated reference cards, 80 comparison scenarios and aggregate safeguards without connecting the directory to market feeds.
+
 ## 0.1.1790 — 2026-12-15
 
 ### Changed
